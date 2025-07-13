@@ -1,0 +1,61 @@
+import React from "react";
+
+interface AuthLayoutProps {
+  children: React.ReactNode;
+  image: string;
+  alt: string;
+}
+
+const containerStyle = {
+  minHeight: "100vh",
+  background: "#0f172a",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "32px 16px",
+};
+const cardStyle = {
+  width: "100%",
+  maxWidth: 1024,
+  background: "#0f172a",
+  borderRadius: 16,
+  boxShadow: "0 10px 40px rgba(0,0,0,0.2)",
+  display: "flex",
+  flexDirection: "column",
+  overflow: "hidden",
+};
+const cardStyleMd = {
+  ...cardStyle,
+  flexDirection: "row",
+};
+const sideStyle = {
+  flex: 1,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: "#0f172a",
+  padding: 32,
+};
+const imgStyle = {
+  maxWidth: 256,
+  width: "100%",
+  height: "auto",
+};
+
+const AuthLayout: React.FC<AuthLayoutProps> = ({ children, image, alt }) => (
+  <div style={containerStyle}>
+    <div style={window.innerWidth >= 768 ? cardStyleMd : cardStyle}>
+      <div style={sideStyle}>{children}</div>
+      <div
+        style={{
+          ...sideStyle,
+          display: window.innerWidth >= 768 ? "flex" : "none",
+        }}
+      >
+        <img src={image} alt={alt} style={imgStyle} />
+      </div>
+    </div>
+  </div>
+);
+
+export default AuthLayout;

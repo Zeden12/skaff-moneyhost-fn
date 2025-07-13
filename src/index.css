@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
+      "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #0f172a;
+    color: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+@layer components {
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 12px;
+    transition: background 0.2s, color 0.2s;
+    color: #94a3b8;
+    cursor: pointer;
+    column-gap: 12px;
+  }
+  .sidebar-item:hover {
+    background: #334155;
+    color: #fff;
+  }
+  .sidebar-item.active {
+    background: #334155;
+    color: #fff;
+  }
+  .stat-card {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #334155;
+    transition: border 0.2s;
+  }
+  .stat-card:hover {
+    border: 1px solid #475569;
+  }
+  .chart-container {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #334155;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #1e293b;
+}
+
+@media (max-width: 900px) {
+  .dashboard-stat-row,
+  .admin-user-filters,
+  .admin-user-table-scroll,
+  .admin-pagination,
+  .admin-page-size-row {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    align-items: stretch !important;
+  }
+  .stat-card {
+    padding: 16px !important;
+  }
+  .sidebar-item {
+    font-size: 15px !important;
+    padding: 10px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-stat-row,
+  .admin-user-filters,
+  .admin-user-table-scroll,
+  .admin-pagination,
+  .admin-page-size-row {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  .stat-card {
+    padding: 10px !important;
+    font-size: 1rem !important;
+  }
+  .sidebar-item {
+    font-size: 14px !important;
+    padding: 8px !important;
+  }
+  .admin-user-table-scroll,
+  .admin-company-table-scroll,
+  .admin-agent-table-scroll,
+  .admin-shares-table-scroll,
+  .admin-investments-table-scroll {
+    overflow-x: auto !important;
+    width: 100% !important;
+  }
+  .modal {
+    min-width: 90vw !important;
+    max-width: 98vw !important;
+    padding: 10px !important;
+  }
+  .stat-card {
+    margin-bottom: 12px !important;
+  }
+}
+
+@media (max-width: 500px) {
+  .stat-card {
+    font-size: 0.95rem !important;
+    padding: 6px !important;
+  }
+  .sidebar-item {
+    font-size: 13px !important;
+    padding: 6px !important;
+  }
+  .modal {
+    min-width: 98vw !important;
+    max-width: 100vw !important;
+    padding: 4px !important;
+  }
+}
