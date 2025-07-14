@@ -339,33 +339,33 @@ const Pending: React.FC = () => {
           }}
         >
           <Header />
-          <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
-            <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-              <h2
-                style={{
-                  color: "#fff",
-                  fontSize: 32,
-                  fontWeight: 700,
-                  marginBottom: 32,
+        <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
+          <div style={{ maxWidth: 1400, margin: "0 auto" }}>
+            <h2
+              style={{
+                color: "#fff",
+                fontSize: 32,
+                fontWeight: 700,
+                marginBottom: 32,
                 }}
               >
                 Pending Withdrawals
               </h2>
-              <PendingFilters
-                search={search}
-                onSearchChange={setSearch}
-                dateRange={dateRange}
-                onDateRangeChange={setDateRange}
-              />
-              <PendingTable
-                data={paged}
-                page={page}
-                rowsPerPage={rowsPerPage}
-                total={filtered.length}
-                onPageChange={setPage}
-                onServe={handleServe}
-              />
-            </div>
+            <PendingFilters
+              search={search}
+              onSearchChange={setSearch}
+              dateRange={dateRange}
+              onDateRangeChange={setDateRange}
+            />
+            <PendingTable
+              data={paged}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              total={filtered.length}
+              onPageChange={setPage}
+              onServe={handleServe}
+            />
+          </div>
           </div>
         </main>
       </div>
