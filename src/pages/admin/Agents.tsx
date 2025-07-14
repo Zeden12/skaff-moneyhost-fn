@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from "react";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";
-import AgentFilters from "../../components/admin-agent/AgentFilters";
 import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
 import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
 import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
@@ -100,8 +99,9 @@ const Agents: React.FC = () => {
     location: "",
     status: "",
   });
-  const [selectedAgent, setSelectedAgent] = useState(null);
+  const [selectedAgent, setSelectedAgent] = useState<any>(null);
   const [showProfile, setShowProfile] = useState(false);
+
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
@@ -151,6 +151,7 @@ const Agents: React.FC = () => {
     setSelectedAgent(agent);
     setShowProfile(true);
   };
+
   const handleEnable = (agent: any) => {
     setSelectedAgent(agent);
     setShowEnable(true);

@@ -8,6 +8,8 @@ type User = {
   email: string;
   balance: number;
   status: "pending" | "approved" | "disabled";
+  sellRequests?: number;
+  soldShares?: number;
 };
 
 type UserProfileModalProps = {
@@ -30,6 +32,37 @@ const mockInvestments = [
     amount: 2000,
     interest: 120,
     status: "active",
+  },
+];
+
+// Mock sell requests data
+const mockSellRequests = [
+  {
+    id: "sr1",
+    shareName: "Company A",
+    sharesToSell: 5,
+    sellingPrice: 105000,
+    totalValue: 525000,
+    requestDate: "2024-06-15T10:30:00Z",
+    status: "pending" as const,
+  },
+  {
+    id: "sr2",
+    shareName: "Company B",
+    sharesToSell: 3,
+    sellingPrice: 85000,
+    totalValue: 255000,
+    requestDate: "2024-06-14T14:20:00Z",
+    status: "approved" as const,
+  },
+  {
+    id: "sr3",
+    shareName: "Company A",
+    sharesToSell: 2,
+    sellingPrice: 95000,
+    totalValue: 190000,
+    requestDate: "2024-06-13T09:15:00Z",
+    status: "rejected" as const,
   },
 ];
 const mockTransactions = [
@@ -146,6 +179,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <div>
               <b>Balance:</b> ${user.balance.toLocaleString()}
             </div>
+            <div>
+              <b>Sell Requests:</b> {user.sellRequests || 0}
+            </div>
+            <div>
+              <b>Sold Shares:</b> {user.soldShares || 0}
+            </div>
           </div>
 
           {/* Transfer Button */}
@@ -189,6 +228,52 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </td>
                   <td style={{ padding: 6, textAlign: "center" }}>
                     {inv.status}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h3 style={{ fontSize: 18, fontWeight: 600, margin: "18px 0 8px 0" }}>
+            Sell Requests
+          </h3>
+          <table style={{ width: "100%", marginBottom: 12 }}>
+            <thead>
+              <tr style={{ color: "#f59e0b" }}>
+                <th style={{ textAlign: "left", padding: 6 }}>Share</th>
+                <th style={{ textAlign: "right", padding: 6 }}>Shares</th>
+                <th style={{ textAlign: "right", padding: 6 }}>Selling Price</th>
+                <th style={{ textAlign: "right", padding: 6 }}>Total Value</th>
+                <th style={{ textAlign: "center", padding: 6 }}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockSellRequests.map((req) => (
+                <tr key={req.id}>
+                  <td style={{ padding: 6 }}>{req.shareName}</td>
+                  <td style={{ padding: 6, textAlign: "right" }}>
+                    {req.sharesToSell}
+                  </td>
+                  <td style={{ padding: 6, textAlign: "right" }}>
+                    ${req.sellingPrice.toLocaleString()}
+                  </td>
+                  <td style={{ padding: 6, textAlign: "right" }}>
+                    ${req.totalValue.toLocaleString()}
+                  </td>
+                  <td style={{ padding: 6, textAlign: "center" }}>
+                    <span
+                      style={{
+                        color:
+                          req.status === "approved"
+                            ? "#10b981"
+                            : req.status === "rejected"
+                            ? "#ef4444"
+                            : "#f59e0b",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {req.status}
+                    </span>
                   </td>
                 </tr>
               ))}
