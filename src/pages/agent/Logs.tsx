@@ -1,15 +1,14 @@
 import React, { useState, useMemo } from "react";
 import Sidebar from "../../components/agent-dashboard/Sidebar";
 import Header from "../../components/agent-dashboard/Header";
-// If you have agent-specific LogTable/LogFilters, use them; otherwise, use admin-logs components for now
-import LogTable from "../../components/admin-logs/LogTable";
-import LogFilters from "../../components/admin-logs/LogFilters";
+import LogTable from "../../components/agent-logs/LogTable";
+import LogFilters from "../../components/agent-logs/LogFilters";
 
 const mockLogs = [
   {
     id: "1",
     actionType: "Withdrawal Served",
-    timestamp: "2024-06-14T16:45:00Z",
+    timestamp: "2024-06-15T16:45:00Z",
     performedBy: "agent1@branch.com",
     performedByRole: "AGENT",
     target: "alice@example.com",
@@ -19,22 +18,72 @@ const mockLogs = [
   {
     id: "2",
     actionType: "Deposit",
-    timestamp: "2024-06-12T10:00:00Z",
-    performedBy: "agent2@branch.com",
+    timestamp: "2024-06-15T14:30:00Z",
+    performedBy: "agent1@branch.com",
     performedByRole: "AGENT",
-    target: "Company B",
+    target: "Company A",
     targetRole: "COMPANY",
-    message: "Agent deposited 200,000 Rwf to Company B.",
+    message: "Agent deposited 300,000 Rwf to Company A.",
   },
   {
     id: "3",
+    actionType: "Withdrawal Served",
+    timestamp: "2024-06-15T12:15:00Z",
+    performedBy: "agent1@branch.com",
+    performedByRole: "AGENT",
+    target: "bob@example.com",
+    targetRole: "USER",
+    message: "Agent served withdrawal of 250,000 Rwf for Bob Brown.",
+  },
+  {
+    id: "4",
+    actionType: "Deposit",
+    timestamp: "2024-06-14T16:20:00Z",
+    performedBy: "agent1@branch.com",
+    performedByRole: "AGENT",
+    target: "Company B",
+    targetRole: "COMPANY",
+    message: "Agent deposited 150,000 Rwf to Company B.",
+  },
+  {
+    id: "5",
     actionType: "Profile Updated",
-    timestamp: "2024-06-09T09:00:00Z",
+    timestamp: "2024-06-14T10:00:00Z",
     performedBy: "agent1@branch.com",
     performedByRole: "AGENT",
     target: "agent1@branch.com",
     targetRole: "AGENT",
-    message: "Agent updated their profile.",
+    message: "Agent updated their profile information.",
+  },
+  {
+    id: "6",
+    actionType: "Withdrawal Served",
+    timestamp: "2024-06-13T15:45:00Z",
+    performedBy: "agent1@branch.com",
+    performedByRole: "AGENT",
+    target: "maria@example.com",
+    targetRole: "USER",
+    message: "Agent served withdrawal of 750,000 Rwf for Maria Garcia.",
+  },
+  {
+    id: "7",
+    actionType: "Deposit",
+    timestamp: "2024-06-13T11:30:00Z",
+    performedBy: "agent1@branch.com",
+    performedByRole: "AGENT",
+    target: "Company C",
+    targetRole: "COMPANY",
+    message: "Agent deposited 400,000 Rwf to Company C.",
+  },
+  {
+    id: "8",
+    actionType: "Withdrawal Served",
+    timestamp: "2024-06-12T17:20:00Z",
+    performedBy: "agent1@branch.com",
+    performedByRole: "AGENT",
+    target: "david@example.com",
+    targetRole: "USER",
+    message: "Agent served withdrawal of 180,000 Rwf for David Kim.",
   },
 ];
 
@@ -197,9 +246,9 @@ const Logs: React.FC = () => {
             <LogFilters
               onFilter={setFilters}
               actionTypeOptions={ACTION_TYPE_OPTIONS}
-              roleOptions={[""]}
+              roleOptions={["USER", "COMPANY", "AGENT"]}
             />
-            <LogTable logs={paginatedLogs} onViewDetails={handleViewDetails} />
+            <LogTable data={paginatedLogs} onViewDetails={handleViewDetails} />
             {pagination}
           </div>
         </div>
