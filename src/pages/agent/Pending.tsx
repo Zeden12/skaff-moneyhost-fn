@@ -3,6 +3,7 @@ import Sidebar from "../../components/agent-dashboard/Sidebar";
 import Header from "../../components/agent-dashboard/Header";
 import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
+import { initialPending as initialDeposits } from "../../components/agent-dashboard/PendingDepositsCard";
 
 const initialData = [
   {
@@ -97,12 +98,10 @@ const initialData = [
   },
 ];
 
-function OtpModal({ open, onClose, onConfirm, details }: any) {
+function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
-
   if (!open) return null;
-
   const handleSubmit = () => {
     if (otp === "123456") {
       onConfirm();
@@ -112,7 +111,6 @@ function OtpModal({ open, onClose, onConfirm, details }: any) {
       setError("Invalid OTP. Please try again.");
     }
   };
-
   return (
     <div
       style={{
@@ -153,7 +151,177 @@ function OtpModal({ open, onClose, onConfirm, details }: any) {
           OTP Verification
         </div>
         <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
-          Please enter the OTP to serve the withdrawal for {details.user}.
+          Please enter the OTP to confirm the deposit for{" "}
+          {details.user || details.name}.
+        </div>
+        <div
+          style={{
+            background: "#181c2f",
+            borderRadius: 10,
+            padding: 18,
+            marginBottom: 8,
+          }}
+        >
+          <div
+            style={{
+              color: "#fff",
+              fontWeight: 600,
+              fontSize: 16,
+              marginBottom: 10,
+            }}
+          >
+            Deposit Details
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              rowGap: 8,
+              columnGap: 12,
+              fontSize: 14,
+              color: "#cbd5e1",
+            }}
+          >
+            <div>User Name</div>
+            <div style={{ fontWeight: 500 }}>
+              {details.user || details.name}
+            </div>
+            <div>User ID</div>
+            <div style={{ fontWeight: 500 }}>{details.userId}</div>
+            <div>Deposit amount</div>
+            <div style={{ fontWeight: 500 }}>{details.amount}</div>
+            <div>Time requested</div>
+            <div style={{ fontWeight: 500 }}>{details.time}</div>
+            <div>Current Agent Balance</div>
+            <div style={{ fontWeight: 500 }}>
+              {details.agentBalance?.toLocaleString()} rwf
+            </div>
+            <div>Agent Balance after deposit</div>
+            <div style={{ fontWeight: 500 }}>
+              {details.afterBalance?.toLocaleString()} rwf
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
+            Enter OTP:
+          </div>
+          <input
+            type="text"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            placeholder="Enter 6-digit OTP"
+            style={{
+              width: "100%",
+              borderRadius: 8,
+              background: "#22396a",
+              color: "#fff",
+              border: "1px solid #cbd5e1",
+              padding: 12,
+              fontSize: 16,
+              textAlign: "center",
+              letterSpacing: "2px",
+            }}
+            maxLength={6}
+          />
+          {error && (
+            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+              {error}
+            </div>
+          )}
+        </div>
+        <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+          <button
+            onClick={onClose}
+            style={{
+              background: "none",
+              border: "1.5px solid #cbd5e1",
+              color: "#cbd5e1",
+              borderRadius: 8,
+              padding: "8px 24px",
+              fontWeight: 600,
+              fontSize: 15,
+              cursor: "pointer",
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            style={{
+              background: "#10b981",
+              border: "none",
+              color: "#fff",
+              borderRadius: 8,
+              padding: "8px 24px",
+              fontWeight: 700,
+              fontSize: 15,
+              cursor: "pointer",
+            }}
+          >
+            Verify & Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+  if (!open) return null;
+  const handleSubmit = () => {
+    if (otp === "123456") {
+      onConfirm();
+      setOtp("");
+      setError("");
+    } else {
+      setError("Invalid OTP. Please try again.");
+    }
+  };
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(0,0,0,0.35)",
+        zIndex: 1000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          background: "#22396a",
+          borderRadius: 14,
+          padding: 32,
+          minWidth: 320,
+          maxWidth: 400,
+          width: "95vw",
+          boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 18,
+        }}
+      >
+        <div
+          style={{
+            color: "#fff",
+            fontWeight: 700,
+            fontSize: 22,
+            marginBottom: 2,
+          }}
+        >
+          OTP Verification
+        </div>
+        <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
+          Please enter the OTP to serve the withdrawal for{" "}
+          {details.user || details.name}.
         </div>
         <div
           style={{
@@ -184,22 +352,22 @@ function OtpModal({ open, onClose, onConfirm, details }: any) {
             }}
           >
             <div>User Name</div>
-            <div style={{ fontWeight: 500 }}>{details.user}</div>
+            <div style={{ fontWeight: 500 }}>
+              {details.user || details.name}
+            </div>
             <div>User ID</div>
             <div style={{ fontWeight: 500 }}>{details.userId}</div>
             <div>Withdrawal amount</div>
             <div style={{ fontWeight: 500 }}>{details.amount}</div>
-            <div>Date requested</div>
-            <div style={{ fontWeight: 500 }}>{details.date}</div>
             <div>Time requested</div>
             <div style={{ fontWeight: 500 }}>{details.time}</div>
             <div>Current Agent Balance</div>
             <div style={{ fontWeight: 500 }}>
-              {details.agentBalance.toLocaleString()} rwf
+              {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after withdrawal</div>
             <div style={{ fontWeight: 500 }}>
-              {details.afterBalance.toLocaleString()} rwf
+              {details.afterBalance?.toLocaleString()} rwf
             </div>
           </div>
         </div>
@@ -272,21 +440,38 @@ const Pending: React.FC = () => {
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState({ start: "", end: "" });
   const [page, setPage] = useState(1);
-  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [depositModalOpen, setDepositModalOpen] = useState(false);
+  const [withdrawalModalOpen, setWithdrawalModalOpen] = useState(false);
   const [selected, setSelected] = useState<any>(null);
+  const [typeFilter, setTypeFilter] = useState<string | null>(null); // NEW
   const rowsPerPage = 10;
+
+  const combinedData = [
+    ...initialData.map((item) => ({ ...item, type: "Withdrawal" })),
+    ...initialDeposits.map((item) => ({
+      user: item.name,
+      amount: item.amount,
+      date: item.time.split(" – ")[0],
+      userId: item.userId,
+      time: item.time,
+      agentBalance: item.agentBalance,
+      afterBalance: item.afterBalance,
+      type: "Deposit",
+    })),
+  ];
 
   // Filtering logic
   const filtered = useMemo(() => {
-    return initialData.filter((row) => {
+    return combinedData.filter((row) => {
       const matchesSearch = row.user
         .toLowerCase()
         .includes(search.toLowerCase());
       const afterStart = !dateRange.start || row.date >= dateRange.start;
       const beforeEnd = !dateRange.end || row.date <= dateRange.end;
-      return matchesSearch && afterStart && beforeEnd;
+      const matchesType = typeFilter ? row.type === typeFilter : true;
+      return matchesSearch && afterStart && beforeEnd && matchesType;
     });
-  }, [search, dateRange]);
+  }, [search, dateRange, typeFilter]);
 
   const paged = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
@@ -296,29 +481,48 @@ const Pending: React.FC = () => {
 
   const handleServe = (row: any) => {
     setSelected(row);
-    setOtpModalOpen(true);
+    if (row.type === "Deposit") setDepositModalOpen(true);
+    else setWithdrawalModalOpen(true);
   };
-
-  const handleOtpModalClose = () => {
-    setOtpModalOpen(false);
+  const handleDepositModalClose = () => {
+    setDepositModalOpen(false);
     setSelected(null);
   };
-
-  const handleOtpModalConfirm = () => {
-    // Remove the served withdrawal from the list
-    const updatedData = initialData.filter((item) => item !== selected);
-    // In a real app, you would update the backend here
-    alert(`Withdrawal served successfully for ${selected.user}!`);
-    setOtpModalOpen(false);
+  const handleWithdrawalModalClose = () => {
+    setWithdrawalModalOpen(false);
+    setSelected(null);
+  };
+  const handleDepositModalConfirm = () => {
+    // Remove the confirmed deposit from the list (update data as needed)
+    // In a real app, update backend here
+    alert(
+      `Deposit confirmed successfully for ${selected.user || selected.name}!`
+    );
+    setDepositModalOpen(false);
+    setSelected(null);
+  };
+  const handleWithdrawalModalConfirm = () => {
+    // Remove the served withdrawal from the list (update data as needed)
+    // In a real app, update backend here
+    alert(
+      `Withdrawal served successfully for ${selected.user || selected.name}!`
+    );
+    setWithdrawalModalOpen(false);
     setSelected(null);
   };
 
   return (
     <>
-      <OtpModal
-        open={otpModalOpen}
-        onClose={handleOtpModalClose}
-        onConfirm={handleOtpModalConfirm}
+      <DepositOtpModal
+        open={depositModalOpen}
+        onClose={handleDepositModalClose}
+        onConfirm={handleDepositModalConfirm}
+        details={selected || {}}
+      />
+      <WithdrawalOtpModal
+        open={withdrawalModalOpen}
+        onClose={handleWithdrawalModalClose}
+        onConfirm={handleWithdrawalModalConfirm}
         details={selected || {}}
       />
       <div
@@ -339,33 +543,94 @@ const Pending: React.FC = () => {
           }}
         >
           <Header />
-          <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
-            <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-              <h2
-                style={{
-                  color: "#fff",
-                  fontSize: 32,
-                  fontWeight: 700,
-                  marginBottom: 32,
+        <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
+          <div style={{ maxWidth: 1400, margin: "0 auto" }}>
+            <h2
+              style={{
+                color: "#fff",
+                fontSize: 32,
+                fontWeight: 700,
+                marginBottom: 32,
                 }}
               >
-                Pending Withdrawals
+                Pending Transactions
               </h2>
-              <PendingFilters
-                search={search}
-                onSearchChange={setSearch}
-                dateRange={dateRange}
-                onDateRangeChange={setDateRange}
-              />
-              <PendingTable
-                data={paged}
-                page={page}
-                rowsPerPage={rowsPerPage}
-                total={filtered.length}
-                onPageChange={setPage}
-                onServe={handleServe}
-              />
-            </div>
+              <div style={{ display: "flex", gap: 16, marginBottom: 24 }}>
+                <button
+                  onClick={() => setTypeFilter("Withdrawal")}
+                  style={{
+                    padding: "10px 24px",
+                    background:
+                      typeFilter === "Withdrawal" ? "#2563eb" : "#23263a",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 6,
+                    fontWeight: 600,
+                    fontSize: 16,
+                    cursor: "pointer",
+                    boxShadow:
+                      typeFilter === "Withdrawal"
+                        ? "0 2px 8px #2563eb33"
+                        : undefined,
+                    transition: "background 0.2s, box-shadow 0.2s",
+                  }}
+                >
+                  View Pending Withdrawals
+                </button>
+                <button
+                  onClick={() => setTypeFilter("Deposit")}
+                  style={{
+                    padding: "10px 24px",
+                    background:
+                      typeFilter === "Deposit" ? "#10b981" : "#23263a",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 6,
+                    fontWeight: 600,
+                    fontSize: 16,
+                    cursor: "pointer",
+                    boxShadow:
+                      typeFilter === "Deposit"
+                        ? "0 2px 8px #10b98133"
+                        : undefined,
+                    transition: "background 0.2s, box-shadow 0.2s",
+                  }}
+                >
+                  View Pending Deposits
+                </button>
+                <button
+                  onClick={() => setTypeFilter(null)}
+                  style={{
+                    padding: "10px 24px",
+                    background: !typeFilter ? "#334155" : "#23263a",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 6,
+                    fontWeight: 600,
+                    fontSize: 16,
+                    cursor: "pointer",
+                    transition: "background 0.2s",
+                  }}
+                >
+                  Show All
+                </button>
+              </div>
+            <PendingFilters
+              search={search}
+              onSearchChange={setSearch}
+              dateRange={dateRange}
+              onDateRangeChange={setDateRange}
+            />
+            <PendingTable
+              data={paged}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              total={filtered.length}
+              onPageChange={setPage}
+              onServe={handleServe}
+                showTypeColumn={true}
+            />
+          </div>
           </div>
         </main>
       </div>

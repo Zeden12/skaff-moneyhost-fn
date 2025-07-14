@@ -195,17 +195,6 @@ const SharesTable: React.FC<SharesTableProps> = ({
                   <button
                     style={{
                       ...buttonBase,
-                      background: "#2563eb",
-                      color: "#fff",
-                    }}
-                    onClick={() => onSetSellingPrice?.(share)}
-                    title="Set Selling Price"
-                  >
-                    Set Selling Price
-                  </button>
-                  <button
-                    style={{
-                      ...buttonBase,
                       background: "#1e40af",
                       color: "#fff",
                     }}
