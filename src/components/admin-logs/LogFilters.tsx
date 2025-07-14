@@ -18,22 +18,32 @@ const LogFilters: React.FC<LogFiltersProps> = ({
   actionTypeOptions,
   roleOptions,
 }) => {
-  const [actionType, setActionType] = useState("");
-  const [performedByRole, setPerformedByRole] = useState("");
-  const [performedBy, setPerformedBy] = useState("");
-  const [targetRole, setTargetRole] = useState("");
-  const [target, setTarget] = useState("");
-  const [date, setDate] = useState("");
+  const [filters, setFilters] = useState({
+    actionType: "",
+    performedByRole: "",
+    performedBy: "",
+    targetRole: "",
+    target: "",
+    date: "",
+  });
 
-  const handleChange = () => {
-    onFilter({
-      actionType,
-      performedByRole,
-      performedBy,
-      targetRole,
-      target,
-      date,
-    });
+  const handleFilterChange = (key: string, value: string) => {
+    const newFilters = { ...filters, [key]: value };
+    setFilters(newFilters);
+    onFilter(newFilters);
+  };
+
+  const clearFilters = () => {
+    const clearedFilters = {
+      actionType: "",
+      performedByRole: "",
+      performedBy: "",
+      targetRole: "",
+      target: "",
+      date: "",
+    };
+    setFilters(clearedFilters);
+    onFilter(clearedFilters);
   };
 
   return (
@@ -43,14 +53,59 @@ const LogFilters: React.FC<LogFiltersProps> = ({
         flexWrap: "wrap",
         gap: 12,
         alignItems: "flex-end",
+        background: "#1e293b",
+        borderRadius: 12,
+        padding: 24,
+        marginBottom: 24,
+        border: "1px solid #334155",
       }}
     >
-      <select
-        value={actionType}
-        onChange={(e) => {
-          setActionType(e.target.value);
-          setTimeout(handleChange, 0);
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
+          marginBottom: 16,
         }}
+      >
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: 18,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
+          Filter Logs
+        </h3>
+        <button
+          onClick={clearFilters}
+          style={{
+            padding: "8px 16px",
+            background: "#334155",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            fontSize: 14,
+            fontWeight: 500,
+            cursor: "pointer",
+            transition: "background 0.2s",
+          }}
+          onMouseOver={(e) => {
+            e.currentTarget.style.background = "#475569";
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.background = "#334155";
+          }}
+        >
+          Clear Filters
+        </button>
+      </div>
+
+      <select
+        value={filters.actionType}
+        onChange={(e) => handleFilterChange("actionType", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
@@ -67,11 +122,8 @@ const LogFilters: React.FC<LogFiltersProps> = ({
         ))}
       </select>
       <select
-        value={performedByRole}
-        onChange={(e) => {
-          setPerformedByRole(e.target.value);
-          setTimeout(handleChange, 0);
-        }}
+        value={filters.performedByRole}
+        onChange={(e) => handleFilterChange("performedByRole", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
@@ -92,11 +144,8 @@ const LogFilters: React.FC<LogFiltersProps> = ({
       <input
         type="text"
         placeholder="Performed by (email/name)"
-        value={performedBy}
-        onChange={(e) => {
-          setPerformedBy(e.target.value);
-          setTimeout(handleChange, 0);
-        }}
+        value={filters.performedBy}
+        onChange={(e) => handleFilterChange("performedBy", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
@@ -107,11 +156,8 @@ const LogFilters: React.FC<LogFiltersProps> = ({
         }}
       />
       <select
-        value={targetRole}
-        onChange={(e) => {
-          setTargetRole(e.target.value);
-          setTimeout(handleChange, 0);
-        }}
+        value={filters.targetRole}
+        onChange={(e) => handleFilterChange("targetRole", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
@@ -132,11 +178,8 @@ const LogFilters: React.FC<LogFiltersProps> = ({
       <input
         type="text"
         placeholder="Target (email/name/company)"
-        value={target}
-        onChange={(e) => {
-          setTarget(e.target.value);
-          setTimeout(handleChange, 0);
-        }}
+        value={filters.target}
+        onChange={(e) => handleFilterChange("target", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
@@ -148,11 +191,8 @@ const LogFilters: React.FC<LogFiltersProps> = ({
       />
       <input
         type="date"
-        value={date}
-        onChange={(e) => {
-          setDate(e.target.value);
-          setTimeout(handleChange, 0);
-        }}
+        value={filters.date}
+        onChange={(e) => handleFilterChange("date", e.target.value)}
         style={{
           padding: 8,
           borderRadius: 6,
