@@ -18,17 +18,12 @@ import Companies from "./pages/admin/Companies";
 import Agents from "./pages/admin/Agents";
 import Shares from "./pages/admin/Shares";
 import Investors from "./pages/admin/Investors";
+
 import AgentDashboard from "./pages/agent/Dashboard";
 import Pending from "./pages/agent/Pending";
 import AgentLogs from "./pages/agent/Logs";
 import Appeal from "./pages/agent/Appeal";
-// Agent dashboard feature placeholders
-// const Appeal = () => (
-//   <div style={{ color: "#fff", padding: 40 }}>Appeal (Coming Soon)</div>
-// );
-const AgentSettings = () => (
-  <div style={{ color: "#fff", padding: 40 }}>Agent Settings (Coming Soon)</div>
-);
+import Reports from "./pages/agent/Reports";
 import "./App.css";
 
 function App() {
@@ -59,7 +54,7 @@ function App() {
           <Route path="/agent/pending" element={<Pending />} />
           <Route path="/agent/logs" element={<AgentLogs />} />
           <Route path="/agent/appeal" element={<Appeal />} />
-          <Route path="/agent/settings" element={<AgentSettings />} />
+          <Route path="/agent/reports" element={<Reports />} />
         </Routes>
       </div>
     </Router>
