@@ -53,40 +53,10 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
+          gridTemplateColumns: "1fr 1fr",
           gap: 8,
         }}
       >
-        {/* Current Balance */}
-        <div
-          style={{
-            background: "#23263a",
-            borderRadius: 6,
-            padding: 10,
-            border: "1px solid #334155",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              color: "#94a3b8",
-              fontSize: 12,
-              fontWeight: 500,
-              marginBottom: 2,
-            }}
-          >
-            Balance
-          </div>
-          <div
-            style={{
-              color: "#fff",
-              fontSize: 16,
-              fontWeight: 700,
-            }}
-          >
-            {formatCurrency(balanceData.currentBalance)}
-          </div>
-        </div>
         {/* Total Deposits */}
         <div
           style={{

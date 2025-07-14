@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const initialPending = [
+export const initialPending = [
   {
     name: "Alice Smith",
     amount: "50,000 rwf",
