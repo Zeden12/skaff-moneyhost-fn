@@ -1,0 +1,252 @@
+import React from "react";
+import { MoreHorizontal, Calendar, TrendingUp } from "lucide-react";
+
+interface PayoutData {
+  shareName: string;
+  investors: number;
+  interestRate: number;
+  nextPayoutDate: string;
+  totalDue: number;
+}
+
+interface UpcomingPayoutsPanelProps {
+  title?: string;
+  payouts: PayoutData[];
+}
+
+const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
+  title = "Upcoming Interest Payouts",
+  payouts,
+}) => {
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-RW", {
+      style: "currency",
+      currency: "RWF",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  return (
+    <div
+      style={{
+        background: "var(--surface-3, #1e293b)",
+        borderRadius: 12,
+        padding: 24,
+        border: "1px solid #334155",
+        width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: 24,
+        }}
+      >
+        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+          {title}
+        </h3>
+        <button
+          style={{
+            color: "#94a3b8",
+            background: "transparent",
+            border: "none",
+            outline: "none",
+            padding: 0,
+            margin: 0,
+            cursor: "pointer",
+            borderRadius: 6,
+            transition: "color 0.2s",
+          }}
+          onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
+          onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
+        >
+          <MoreHorizontal style={{ width: 18, height: 18 }} />
+        </button>
+      </div>
+
+      {payouts.length === 0 ? (
+        <div
+          style={{ color: "#94a3b8", textAlign: "center", padding: "20px 0" }}
+        >
+          No upcoming payouts
+        </div>
+      ) : (
+        <div style={{ overflowX: "auto" }}>
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: 14,
+            }}
+          >
+            <thead>
+              <tr style={{ borderBottom: "1px solid #334155" }}>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "12px 0",
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 13,
+                  }}
+                >
+                  Share Name
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "12px 0",
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 13,
+                  }}
+                >
+                  Investors
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "12px 0",
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 13,
+                  }}
+                >
+                  Interest Rate
+                </th>
+                <th
+                  style={{
+                    textAlign: "left",
+                    padding: "12px 0",
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 13,
+                  }}
+                >
+                  Next Payout
+                </th>
+                <th
+                  style={{
+                    textAlign: "right",
+                    padding: "12px 0",
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 13,
+                  }}
+                >
+                  Total Due
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {payouts.map((payout, index) => (
+                <tr
+                  key={index}
+                  style={{
+                    borderBottom: "1px solid #334155",
+                    transition: "background 0.2s",
+                  }}
+                  onMouseOver={(e) => (e.currentTarget.style.background = "#334155")}
+                  onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+                >
+                  <td
+                    style={{
+                      padding: "12px 0",
+                      color: "#d1d5db",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {payout.shareName}
+                  </td>
+                  <td
+                    style={{
+                      padding: "12px 0",
+                      color: "#94a3b8",
+                    }}
+                  >
+                    {payout.investors}
+                  </td>
+                  <td
+                    style={{
+                      padding: "12px 0",
+                      color: "#10b981",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {payout.interestRate}%
+                  </td>
+                  <td
+                    style={{
+                      padding: "12px 0",
+                      color: "#94a3b8",
+                    }}
+                  >
+                    {formatDate(payout.nextPayoutDate)}
+                  </td>
+                  <td
+                    style={{
+                      padding: "12px 0",
+                      color: "#f59e0b",
+                      fontWeight: 600,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(payout.totalDue)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      
+      {payouts.length > 0 && (
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 16,
+            borderTop: "1px solid #334155",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ color: "#94a3b8", fontSize: 14 }}>
+            Showing {payouts.length} upcoming payouts
+          </div>
+          <button
+            style={{
+              color: "#2563eb",
+              background: "transparent",
+              border: "none",
+              fontSize: 14,
+              fontWeight: 500,
+              cursor: "pointer",
+              padding: "4px 8px",
+              borderRadius: 6,
+              transition: "background 0.2s",
+            }}
+            onMouseOver={(e) => (e.currentTarget.style.background = "#1e3a8a")}
+            onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+          >
+            View All Payouts
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default UpcomingPayoutsPanel; 
