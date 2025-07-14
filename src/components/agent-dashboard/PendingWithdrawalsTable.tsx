@@ -34,16 +34,23 @@ const initialPending = [
     afterBalance: 230000,
   },
 ];
-const initialServed = [
-  { name: "John Doe", amount: "100,000 rwf", status: "Approved" },
-  { name: "Jane Doe", amount: "120,000 rwf", status: "Approved" },
-  { name: "Simon Loe", amount: "140,000 rwf", status: "Approved" },
-  { name: "Devon Lane", amount: "80,000 rwf", status: "Approved" },
-];
 
-function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
-  const [remarks, setRemarks] = useState("");
+function OtpModal({ open, onClose, onConfirm, details }: any) {
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+
   if (!open) return null;
+
+  const handleSubmit = () => {
+    if (otp === "123456") {
+      onConfirm();
+      setOtp("");
+      setError("");
+    } else {
+      setError("Invalid OTP. Please try again.");
+    }
+  };
+
   return (
     <div
       style={{
@@ -81,12 +88,10 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
             marginBottom: 2,
           }}
         >
-          Confirm withdrawal
+          OTP Verification
         </div>
         <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
-          Please review the withdrawal details carefully before confirming. Once
-          confirmed, the amount will be transferred from the user to your agent
-          wallet.
+          Please enter the OTP to serve the withdrawal for {details.name}.
         </div>
         <div
           style={{
@@ -104,7 +109,7 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
               marginBottom: 10,
             }}
           >
-            Details
+            Withdrawal Details
           </div>
           <div
             style={{
@@ -120,7 +125,7 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
             <div style={{ fontWeight: 500 }}>{details.name}</div>
             <div>User ID</div>
             <div style={{ fontWeight: 500 }}>{details.userId}</div>
-            <div>Requested amount</div>
+            <div>Withdrawal amount</div>
             <div style={{ fontWeight: 500 }}>{details.amount}</div>
             <div>Time requested</div>
             <div style={{ fontWeight: 500 }}>{details.time}</div>
@@ -133,26 +138,34 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
               {details.afterBalance.toLocaleString()} rwf
             </div>
           </div>
-          <div style={{ marginTop: 16 }}>
-            <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
-              Enter any remarks about this transaction (optional):
-            </div>
-            <textarea
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              style={{
-                width: "100%",
-                minHeight: 56,
-                borderRadius: 8,
-                background: "#22396a",
-                color: "#fff",
-                border: "none",
-                padding: 10,
-                fontSize: 14,
-                resize: "vertical",
-              }}
-            />
+        </div>
+        <div>
+          <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
+            Enter OTP:
           </div>
+          <input
+            type="text"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            placeholder="Enter 6-digit OTP"
+            style={{
+              width: "100%",
+              borderRadius: 8,
+              background: "#22396a",
+              color: "#fff",
+              border: "1px solid #cbd5e1",
+              padding: 12,
+              fontSize: 16,
+              textAlign: "center",
+              letterSpacing: "2px",
+            }}
+            maxLength={6}
+          />
+          {error && (
+            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+              {error}
+            </div>
+          )}
         </div>
         <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
           <button
@@ -171,9 +184,9 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
             Cancel
           </button>
           <button
-            onClick={() => onConfirm(remarks)}
+            onClick={handleSubmit}
             style={{
-              background: "#a78bfa",
+              background: "#6366f1",
               border: "none",
               color: "#fff",
               borderRadius: 8,
@@ -183,7 +196,7 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
               cursor: "pointer",
             }}
           >
-            confirm
+            Verify & Serve
           </button>
         </div>
       </div>
@@ -193,38 +206,32 @@ function ConfirmWithdrawalModal({ open, onClose, onConfirm, details }: any) {
 
 const PendingWithdrawalsTable: React.FC = () => {
   const [pending, setPending] = useState(initialPending);
-  const [served, setServed] = useState(initialServed);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
   const [selected, setSelected] = useState<any>(null);
 
   const handleServeClick = (row: any) => {
     setSelected(row);
-    setModalOpen(true);
+    setOtpModalOpen(true);
   };
-  const handleModalClose = () => {
-    setModalOpen(false);
+
+  const handleOtpModalClose = () => {
+    setOtpModalOpen(false);
     setSelected(null);
   };
-  const handleModalConfirm = (remarks: string) => {
-    setServed([
-      { name: selected.name, amount: selected.amount, status: "Approved" },
-      ...served,
-    ]);
+
+  const handleOtpModalConfirm = () => {
     setPending(pending.filter((row) => row !== selected));
-    setModalOpen(false);
+    setOtpModalOpen(false);
     setSelected(null);
-    alert(
-      "Withdrawal served and approved!" +
-        (remarks ? `\nRemarks: ${remarks}` : "")
-    );
+    alert("Withdrawal served successfully!");
   };
 
   return (
     <>
-      <ConfirmWithdrawalModal
-        open={modalOpen}
-        onClose={handleModalClose}
-        onConfirm={handleModalConfirm}
+      <OtpModal
+        open={otpModalOpen}
+        onClose={handleOtpModalClose}
+        onConfirm={handleOtpModalConfirm}
         details={selected || {}}
       />
       <div
@@ -303,74 +310,6 @@ const PendingWithdrawalsTable: React.FC = () => {
                     }}
                   >
                     No pending withdrawals
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div
-        style={{
-          background: "#181c2f",
-          borderRadius: 16,
-          padding: 20,
-          flex: 1,
-          minWidth: 0,
-          marginTop: 24,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 10,
-          }}
-        >
-          <span style={{ color: "#94a3b8", fontWeight: 600, fontSize: 15 }}>
-            Served withdrawals
-          </span>
-          <button
-            style={{
-              color: "#6366f1",
-              background: "none",
-              border: "none",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            View all history
-          </button>
-        </div>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ color: "#94a3b8", fontSize: 13, textAlign: "left" }}>
-                <th style={{ padding: "6px 0" }}>Name</th>
-                <th style={{ padding: "6px 0" }}>Amount</th>
-                <th style={{ padding: "6px 0" }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {served.map((row, i) => (
-                <tr key={i} style={{ color: "#fff", fontSize: 15 }}>
-                  <td style={{ padding: "6px 0" }}>{row.name}</td>
-                  <td style={{ padding: "6px 0" }}>{row.amount}</td>
-                  <td style={{ padding: "6px 0" }}>{row.status}</td>
-                </tr>
-              ))}
-              {served.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={3}
-                    style={{
-                      color: "#94a3b8",
-                      textAlign: "center",
-                      padding: 16,
-                    }}
-                  >
-                    No served withdrawals
                   </td>
                 </tr>
               )}

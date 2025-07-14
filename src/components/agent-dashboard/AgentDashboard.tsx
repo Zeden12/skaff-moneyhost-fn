@@ -2,11 +2,22 @@ import React from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import StatCards from "./StatCards";
+import BalanceCard from "./BalanceCard";
 import Chart from "./Chart";
 import PendingWithdrawalsTable from "./PendingWithdrawalsTable";
 import PendingDepositsCard from "./PendingDepositsCard";
+import ScrollToTop from "./ScrollToTop";
 
 const AgentDashboard: React.FC = () => {
+  // Mock balance data for the agent
+  const balanceData = {
+    currentBalance: 1250000,
+    totalDeposits: 3500000,
+    totalWithdrawals: 2250000,
+    todayDeposits: 450000,
+    todayWithdrawals: 300000,
+  };
+
   // Responsive styles for grid layout
   React.useEffect(() => {
     const styleSheet = document.createElement("style");
@@ -101,10 +112,12 @@ const AgentDashboard: React.FC = () => {
           </div>
           {/* Right Sidebar Panels */}
           <div className="agent-dashboard-right" style={rightColStyle}>
+            <BalanceCard balanceData={balanceData} />
             <PendingDepositsCard />
             <PendingWithdrawalsTable />
           </div>
         </div>
+        <ScrollToTop />
       </main>
     </div>
   );
