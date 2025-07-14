@@ -7,6 +7,7 @@ import CreateShareModal from "../../components/admin-shares/CreateShareModal";
 import EnableShareModal from "../../components/admin-shares/EnableShareModal";
 import DisableShareModal from "../../components/admin-shares/DisableShareModal";
 import SpecifyShareValueModal from "../../components/admin-shares/SpecifyShareValueModal";
+import SetSellingPriceModal from "../../components/admin-shares/SetSellingPriceModal";
 
 const mockShares = [
   {
@@ -16,6 +17,7 @@ const mockShares = [
     totalShares: 200,
     costPerShare: 50,
     interestRate: 5,
+    sellingPrice: 52000, // Added selling price
   },
   {
     id: "s2",
@@ -24,6 +26,7 @@ const mockShares = [
     totalShares: 150,
     costPerShare: 40,
     interestRate: 4,
+    sellingPrice: 42000, // Added selling price
   },
   {
     id: "s3",
@@ -32,6 +35,7 @@ const mockShares = [
     totalShares: 180,
     costPerShare: 60,
     interestRate: 6,
+    sellingPrice: 63000, // Added selling price
   },
 ];
 
@@ -59,6 +63,9 @@ const Shares: React.FC = () => {
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
   const [showSpecifyValue, setShowSpecifyValue] = useState(false);
+  const [showSetSellingPriceModal, setShowSetSellingPriceModal] =
+    useState(false);
+  const [selectedShareForSelling, setSelectedShareForSelling] = useState(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
@@ -119,6 +126,19 @@ const Shares: React.FC = () => {
     setShowEnable(false);
     setShowDisable(false);
     setSelectedShare(null);
+  };
+
+  const handleSetSellingPrice = (shareId: string, sellingPrice: number) => {
+    setShares((prev) =>
+      prev.map((share) =>
+        share.id === shareId ? { ...share, sellingPrice } : share
+      )
+    );
+  };
+
+  const handleOpenSetSellingPriceModal = (share: any) => {
+    setSelectedShareForSelling(share);
+    setShowSetSellingPriceModal(true);
   };
 
   // Page size selector
@@ -316,6 +336,7 @@ const Shares: React.FC = () => {
           onEnable={handleEnable}
           onDisable={handleDisable}
           onDelete={handleDelete}
+          onSetSellingPrice={handleOpenSetSellingPriceModal}
         />
       </div>
       {pagination}
@@ -340,6 +361,16 @@ const Shares: React.FC = () => {
           companies={companies}
           onSetValue={() => setShowSpecifyValue(false)}
           onClose={() => setShowSpecifyValue(false)}
+        />
+      )}
+      {showSetSellingPriceModal && selectedShareForSelling && (
+        <SetSellingPriceModal
+          share={selectedShareForSelling}
+          onSetSellingPrice={handleSetSellingPrice}
+          onClose={() => {
+            setShowSetSellingPriceModal(false);
+            setSelectedShareForSelling(null);
+          }}
         />
       )}
     </div>

@@ -8,6 +8,7 @@ type Share = {
   totalShares: number;
   costPerShare: number;
   interestRate: number;
+  sellingPrice?: number;
 };
 
 type SharesTableProps = {
@@ -16,6 +17,7 @@ type SharesTableProps = {
   onEnable: (share: Share) => void;
   onDisable: (share: Share) => void;
   onDelete: (share: Share) => void;
+  onSetSellingPrice?: (share: Share) => void;
 };
 
 const statusColors: Record<string, string> = {
@@ -40,6 +42,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
   onEnable,
   onDisable,
   onDelete,
+  onSetSellingPrice,
 }) => {
   const isMobile = useIsMobile();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
@@ -88,6 +91,11 @@ const SharesTable: React.FC<SharesTableProps> = ({
           <div style={{ color: "#fff", fontSize: 15 }}>
             Interest Rate: {share.interestRate}%
           </div>
+          {share.sellingPrice && (
+            <div style={{ color: "#f59e0b", fontSize: 15 }}>
+              Selling Price: ${share.sellingPrice.toLocaleString()}
+            </div>
+          )}
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
               style={{
@@ -142,6 +150,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
             <th style={{ textAlign: "right", padding: 12 }}>
               Interest Rate (%)
             </th>
+            <th style={{ textAlign: "right", padding: 12 }}>Selling Price</th>
             <th style={{ textAlign: "center", padding: 12 }}>Actions</th>
           </tr>
         </thead>
@@ -164,6 +173,11 @@ const SharesTable: React.FC<SharesTableProps> = ({
               <td style={{ padding: 12, textAlign: "right" }}>
                 {share.interestRate}%
               </td>
+              <td style={{ padding: 12, textAlign: "right" }}>
+                {share.sellingPrice
+                  ? `$${share.sellingPrice.toLocaleString()}`
+                  : "Not set"}
+              </td>
               <td style={{ padding: 12, textAlign: "center" }}>
                 <div
                   style={{ display: "flex", gap: 8, justifyContent: "center" }}
@@ -177,6 +191,17 @@ const SharesTable: React.FC<SharesTableProps> = ({
                     onClick={() => onViewProfile(share)}
                   >
                     View
+                  </button>
+                  <button
+                    style={{
+                      ...buttonBase,
+                      background: "#2563eb",
+                      color: "#fff",
+                    }}
+                    onClick={() => onSetSellingPrice?.(share)}
+                    title="Set Selling Price"
+                  >
+                    Set Selling Price
                   </button>
                   <button
                     style={{
