@@ -88,7 +88,9 @@ const AgentTable: React.FC<AgentTableProps> = ({
           >
             {agent.status.charAt(0).toUpperCase() + agent.status.slice(1)}
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <div
+            style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}
+          >
             <button
               style={{
                 ...buttonBase,
@@ -99,6 +101,7 @@ const AgentTable: React.FC<AgentTableProps> = ({
             >
               View
             </button>
+
             {agent.status === "disabled" ? (
               <button
                 style={{
@@ -175,7 +178,12 @@ const AgentTable: React.FC<AgentTableProps> = ({
               </td>
               <td style={{ padding: 12, textAlign: "center" }}>
                 <div
-                  style={{ display: "flex", gap: 8, justifyContent: "center" }}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    justifyContent: "center",
+                    flexWrap: "wrap",
+                  }}
                 >
                   <button
                     style={{
@@ -187,6 +195,7 @@ const AgentTable: React.FC<AgentTableProps> = ({
                   >
                     View
                   </button>
+
                   {agent.status === "disabled" ? (
                     <button
                       style={{

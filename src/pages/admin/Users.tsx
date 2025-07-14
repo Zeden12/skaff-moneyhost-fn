@@ -15,6 +15,8 @@ const mockUsers = [
     email: "john@example.com",
     balance: 1200.5,
     status: "pending" as const,
+    sellRequests: 2,
+    soldShares: 5,
   },
   {
     id: "2",
@@ -23,6 +25,8 @@ const mockUsers = [
     email: "alice@example.com",
     balance: 5000,
     status: "approved" as const,
+    sellRequests: 1,
+    soldShares: 3,
   },
   {
     id: "3",
@@ -31,6 +35,8 @@ const mockUsers = [
     email: "bob@example.com",
     balance: 0,
     status: "disabled" as const,
+    sellRequests: 0,
+    soldShares: 0,
   },
   {
     id: "4",
@@ -39,6 +45,8 @@ const mockUsers = [
     email: "maria.garcia@example.com",
     balance: 3200.75,
     status: "approved" as const,
+    sellRequests: 3,
+    soldShares: 8,
   },
   {
     id: "5",
@@ -47,6 +55,8 @@ const mockUsers = [
     email: "david.kim@example.com",
     balance: 150.0,
     status: "pending" as const,
+    sellRequests: 1,
+    soldShares: 0,
   },
   {
     id: "6",
@@ -55,6 +65,8 @@ const mockUsers = [
     email: "fatima.alfarsi@example.com",
     balance: 780.25,
     status: "approved" as const,
+    sellRequests: 0,
+    soldShares: 0,
   },
   {
     id: "7",
@@ -63,6 +75,8 @@ const mockUsers = [
     email: "chen.wei@example.com",
     balance: 0,
     status: "disabled" as const,
+    sellRequests: 0,
+    soldShares: 0,
   },
   {
     id: "8",
@@ -71,6 +85,8 @@ const mockUsers = [
     email: "olivia.johnson@example.com",
     balance: 2100.5,
     status: "approved" as const,
+    sellRequests: 2,
+    soldShares: 4,
   },
   {
     id: "9",
@@ -79,6 +95,8 @@ const mockUsers = [
     email: "ahmed.hassan@example.com",
     balance: 950.0,
     status: "pending" as const,
+    sellRequests: 0,
+    soldShares: 0,
   },
   {
     id: "10",
@@ -87,6 +105,8 @@ const mockUsers = [
     email: "sophia.lee@example.com",
     balance: 4000.0,
     status: "approved" as const,
+    sellRequests: 1,
+    soldShares: 2,
   },
 ];
 

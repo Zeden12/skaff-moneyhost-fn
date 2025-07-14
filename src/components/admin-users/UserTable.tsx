@@ -8,6 +8,8 @@ type User = {
   email: string;
   balance: number;
   status: "pending" | "approved" | "disabled";
+  sellRequests?: number;
+  soldShares?: number;
 };
 
 type UserTableProps = {
@@ -128,6 +130,7 @@ const UserTable: React.FC<UserTableProps> = ({
               ${user.balance.toLocaleString()}
             </span>
           </div>
+
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
               style={{
