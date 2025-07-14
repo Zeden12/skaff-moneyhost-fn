@@ -1,7 +1,7 @@
 import React from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import "../agent-completed/datepicker-dark.css";
+import "../../assets/datepicker-dark.css";
 
 type Props = {
   search: string;

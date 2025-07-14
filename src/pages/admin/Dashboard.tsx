@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import BarChart from "../../components/admin-dashboard/BarChart";
+import SellingChart from "../../components/admin-dashboard/SellingChart";
 import PendingVerificationPanel from "../../components/admin-dashboard/PendingVerificationPanel";
 import PendingWithdrawalsPanel from "../../components/admin-dashboard/PendingWithdrawalsPanel";
+import PendingSellRequestsPanel from "../../components/admin-dashboard/PendingSellRequestsPanel";
 import UserActivityOverviewPanel from "../../components/admin-dashboard/UserActivityOverviewPanel";
 import RecentPlatformActivityPanel from "../../components/admin-dashboard/RecentPlatformActivityPanel";
 
@@ -25,6 +27,14 @@ const Dashboard: React.FC = () => {
     (sum, inv) => sum + inv.value,
     0
   );
+
+  // Selling statistics
+  const sellingStats = {
+    totalSellRequests: 12500000, // $12.5M
+    approvedSales: 11300000, // $11.3M
+    rejectedSales: 1200000, // $1.2M
+    pendingRequests: 1500000, // $1.5M
+  };
 
   // These would come from backend/api in a real app
   const statCards = [
@@ -48,6 +58,27 @@ const Dashboard: React.FC = () => {
       change: "21.17%",
       isPositive: true,
       chartColor: "#3b82f6",
+    },
+    {
+      title: "Total Sell Requests",
+      value: `$${(sellingStats.totalSellRequests / 1000000).toFixed(1)}M`,
+      change: "15.2%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Approved Sales",
+      value: `$${(sellingStats.approvedSales / 1000000).toFixed(1)}M`,
+      change: "12.8%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Pending Sell Requests",
+      value: `$${(sellingStats.pendingRequests / 1000000).toFixed(1)}M`,
+      change: "8.5%",
+      isPositive: false,
+      chartColor: "#f59e0b",
     },
   ];
 
@@ -187,6 +218,85 @@ const Dashboard: React.FC = () => {
     },
   ];
 
+  // Mock sell requests data with state management
+  const [sellRequests, setSellRequests] = useState([
+    {
+      id: "sr1",
+      userId: "u1",
+      userName: "John Doe",
+      userEmail: "john@example.com",
+      shareId: "s1",
+      shareName: "Company A",
+      sharesToSell: 5,
+      currentPrice: 100000,
+      sellingPrice: 105000,
+      totalValue: 525000,
+      requestDate: "2024-06-15T10:30:00Z",
+      status: "pending" as const,
+      holdingPeriod: 4,
+    },
+    {
+      id: "sr2",
+      userId: "u2",
+      userName: "Alice Smith",
+      userEmail: "alice@example.com",
+      shareId: "s2",
+      shareName: "Company B",
+      sharesToSell: 3,
+      currentPrice: 80000,
+      sellingPrice: 85000,
+      totalValue: 255000,
+      requestDate: "2024-06-14T14:20:00Z",
+      status: "approved" as const,
+      holdingPeriod: 6,
+    },
+    {
+      id: "sr3",
+      userId: "u3",
+      userName: "Bob Brown",
+      userEmail: "bob@example.com",
+      shareId: "s1",
+      shareName: "Company A",
+      sharesToSell: 2,
+      currentPrice: 100000,
+      sellingPrice: 95000,
+      totalValue: 190000,
+      requestDate: "2024-06-13T09:15:00Z",
+      status: "rejected" as const,
+      holdingPeriod: 2,
+    },
+    {
+      id: "sr4",
+      userId: "u4",
+      userName: "Maria Garcia",
+      userEmail: "maria@example.com",
+      shareId: "s3",
+      shareName: "Company C",
+      sharesToSell: 8,
+      currentPrice: 120000,
+      sellingPrice: 125000,
+      totalValue: 1000000,
+      requestDate: "2024-06-12T16:45:00Z",
+      status: "pending" as const,
+      holdingPeriod: 5,
+    },
+    {
+      id: "sr5",
+      userId: "u5",
+      userName: "David Kim",
+      userEmail: "david@example.com",
+      shareId: "s2",
+      shareName: "Company B",
+      sharesToSell: 4,
+      currentPrice: 80000,
+      sellingPrice: 82000,
+      totalValue: 328000,
+      requestDate: "2024-06-11T11:30:00Z",
+      status: "pending" as const,
+      holdingPeriod: 3,
+    },
+  ]);
+
   const userActivities = [
     { label: "New Users", color: "#2563eb", percentage: 85 },
     { label: "Approved verifications", color: "#1e40af", percentage: 70 },
@@ -215,6 +325,54 @@ const Dashboard: React.FC = () => {
       type: "distribution" as const,
     },
   ];
+
+  // Handlers for sell requests
+  const handleApproveSellRequest = (requestId: string) => {
+    // In a real app, this would make an API call
+    console.log(`Approved sell request: ${requestId}`);
+    // Update local state
+    setSellRequests((prev) =>
+      prev.map((req) =>
+        req.id === requestId ? { ...req, status: "approved" as const } : req
+      )
+    );
+  };
+
+  const handleRejectSellRequest = (requestId: string) => {
+    // In a real app, this would make an API call
+    console.log(`Rejected sell request: ${requestId}`);
+    // Update local state
+    setSellRequests((prev) =>
+      prev.map((req) =>
+        req.id === requestId ? { ...req, status: "rejected" as const } : req
+      )
+    );
+  };
+
+  // Selling data for chart
+  const sellingData = {
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    datasets: [
+      {
+        label: "Sell Requests",
+        data: [1200000, 1800000, 1500000, 2200000, 2800000, 3200000],
+        backgroundColor: "rgba(37, 99, 235, 0.8)",
+        borderColor: "#2563eb",
+      },
+      {
+        label: "Approved Sales",
+        data: [1000000, 1600000, 1300000, 2000000, 2500000, 2900000],
+        backgroundColor: "rgba(16, 185, 129, 0.8)",
+        borderColor: "#10b981",
+      },
+      {
+        label: "Rejected Sales",
+        data: [200000, 200000, 200000, 200000, 300000, 300000],
+        backgroundColor: "rgba(239, 68, 68, 0.8)",
+        borderColor: "#ef4444",
+      },
+    ],
+  };
 
   // Responsive styles
   const dashboardGridStyle: React.CSSProperties = {
@@ -249,17 +407,20 @@ const Dashboard: React.FC = () => {
   // Media queries for responsiveness
   const styleSheet = document.createElement("style");
   styleSheet.innerHTML = `
+    @media (max-width: 1400px) {
+      .dashboard-stat-row { grid-template-columns: repeat(2, 1fr) !important; }
+    }
     @media (max-width: 1200px) {
       .dashboard-grid { grid-template-columns: 1fr; gap: 24px !important; }
       .dashboard-main { gap: 24px !important; }
-      .dashboard-stat-row { grid-template-columns: 1fr !important; gap: 24px !important; }
+      .dashboard-stat-row { grid-template-columns: repeat(2, 1fr) !important; gap: 24px !important; }
       .dashboard-bottom-row { grid-template-columns: 1fr !important; gap: 24px !important; }
       .dashboard-right { flex-direction: row !important; gap: 24px !important; }
     }
     @media (max-width: 700px) {
       .dashboard-grid { padding: 12px !important; gap: 12px !important; }
       .dashboard-main { gap: 12px !important; }
-      .dashboard-stat-row { gap: 12px !important; }
+      .dashboard-stat-row { grid-template-columns: 1fr !important; gap: 12px !important; }
       .dashboard-bottom-row { gap: 12px !important; }
       .dashboard-right { gap: 12px !important; }
     }
@@ -281,6 +442,8 @@ const Dashboard: React.FC = () => {
         </div>
         {/* Investments Chart */}
         <AreaChart title="Investments" data={investmentData} />
+        {/* Selling Chart */}
+        <SellingChart title="Share Selling Trends" data={sellingData} />
         {/* Bottom Row: BarChart and RecentPlatformActivityPanel */}
         <div className="dashboard-bottom-row" style={bottomRowStyle}>
           <BarChart title="Share Purchases Over Time" data={shareData} />
@@ -299,6 +462,12 @@ const Dashboard: React.FC = () => {
         <PendingWithdrawalsPanel
           title="Pending Withdrawal Requests"
           withdrawals={pendingWithdrawals}
+        />
+        <PendingSellRequestsPanel
+          title="Pending Sell Requests"
+          requests={sellRequests}
+          onApprove={handleApproveSellRequest}
+          onReject={handleRejectSellRequest}
         />
         <UserActivityOverviewPanel
           title="User Activity Overview"

@@ -1,118 +1,189 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Home,
   Clock,
   CheckCircle,
   FileText,
   Flag,
-  Settings as SettingsIcon,
   LogOut,
   Shield,
+  ChevronLeft,
+  ChevronRight,
+  BarChart3,
 } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
-const navStyle = { display: "flex", alignItems: "center", gap: 12 };
-const isActive = (path: string) => window.location.pathname === path;
+interface MenuItem {
+  icon: React.ElementType;
+  label: string;
+  path: string;
+}
 
 const Sidebar: React.FC = () => {
-  const [hovered, setHovered] = React.useState<string | null>(null);
+  const location = useLocation();
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // Collapse sidebar on small screens
+  React.useEffect(() => {
+    const check = () => setCollapsed(window.innerWidth <= 900);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const menuItems: MenuItem[] = [
+    { icon: Home, label: "Dashboard", path: "/agent/dashboard" },
+    { icon: Clock, label: "Pending", path: "/agent/pending" },
+    { icon: FileText, label: "Logs", path: "/agent/logs" },
+    { icon: Flag, label: "Appeal", path: "/agent/appeal" },
+    { icon: BarChart3, label: "Reports", path: "/agent/reports" },
+  ];
+
+  const getMenuItemStyle = (active: boolean, hovered: boolean) => ({
+    display: "flex",
+    alignItems: "center",
+    gap: 14,
+    padding: "10px 18px",
+    borderRadius: 10,
+    background: active ? "#23263a" : hovered ? "#23263a" : "none",
+    color: active ? "#fff" : hovered ? "#fff" : "#94a3b8",
+    fontWeight: 500,
+    fontSize: 15,
+    textDecoration: "none",
+    cursor: "pointer",
+    transition: "background 0.2s, color 0.2s",
+    minHeight: 44,
+  });
+
   return (
     <aside
       style={{
-        width: 240,
+        width: collapsed ? 80 : 280,
+        minWidth: collapsed ? 80 : 280,
+        maxWidth: collapsed ? 80 : 280,
+        boxSizing: "border-box",
         background: "#181c2f",
-        color: "#fff",
+        borderRight: "1.5px solid #23263a",
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        padding: "32px 0 0 0",
         minHeight: "100vh",
-        boxSizing: "border-box",
+        boxShadow: "2px 0 8px 0 rgba(0,0,0,0.04)",
+        transition: "width 0.2s",
+        position: "relative",
       }}
     >
-      <div style={{ fontWeight: 700, fontSize: 20, marginBottom: 40 }}>
-        SKAFF MONEY HOST
-      </div>
-      {/* Main Nav */}
-      <nav
+      {/* Collapse/Expand Button */}
+      <button
+        onClick={() => setCollapsed((c) => !c)}
         style={{
-          width: "100%",
+          position: "absolute",
+          top: 18,
+          right: collapsed ? 12 : -18,
+          zIndex: 2,
+          background: "#23263a",
+          border: "none",
+          borderRadius: 8,
+          width: 36,
+          height: 36,
           display: "flex",
-          flexDirection: "column",
-          gap: 8,
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          transition: "right 0.2s",
+        }}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        {collapsed ? (
+          <ChevronRight style={{ color: "#94a3b8", width: 22, height: 22 }} />
+        ) : (
+          <ChevronLeft style={{ color: "#94a3b8", width: 22, height: 22 }} />
+        )}
+      </button>
+      {/* Logo */}
+      <div
+        style={{
+          padding: collapsed ? "32px 0 28px 0" : "32px 0 28px 32px",
+          borderBottom: "1.5px solid #23263a",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: collapsed ? "center" : "flex-start",
         }}
       >
-        <a
-          href="/agent/dashboard"
+        {!collapsed && (
+          <h2
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              color: "#fff",
+              letterSpacing: 0.5,
+            }}
+          >
+            Skaff Money Host
+          </h2>
+        )}
+        {collapsed && (
+          <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>
+            S
+          </span>
+        )}
+      </div>
+      {/* Main Menu */}
+      <nav
+        style={{ flex: 1, padding: collapsed ? "32px 0 0 0" : "32px 0 0 0" }}
+      >
+        <ul
           style={{
-            padding: "12px 24px",
-            borderRadius: 8,
-            background: isActive("/agent/dashboard") ? "#23263a" : "none",
-            color: "#fff",
-            textDecoration: "none",
-            fontWeight: 600,
-            marginBottom: 4,
-            ...navStyle,
+            display: "flex",
+            flexDirection: "column",
+            gap: 4,
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
           }}
         >
-          <Home size={18} color="#fff" />
-          Dashboard
-        </a>
-        <a
-          href="/agent/pending"
-          style={{
-            padding: "12px 24px",
-            borderRadius: 8,
-            background: isActive("/agent/pending") ? "#23263a" : "none",
-            color: isActive("/agent/pending") ? "#fff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: 600,
-            ...navStyle,
-          }}
-        >
-          <Clock
-            size={18}
-            color={isActive("/agent/pending") ? "#fff" : "#94a3b8"}
-          />
-          Pending
-        </a>
-        <a
-          href="/agent/logs"
-          style={{
-            padding: "12px 24px",
-            borderRadius: 8,
-            background: isActive("/agent/logs") ? "#23263a" : "none",
-            color: isActive("/agent/logs") ? "#fff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: 600,
-            ...navStyle,
-          }}
-        >
-          <FileText
-            size={18}
-            color={isActive("/agent/logs") ? "#fff" : "#94a3b8"}
-          />
-          Logs
-        </a>
-        <a
-          href="/agent/appeal"
-          style={{
-            padding: "12px 24px",
-            borderRadius: 8,
-            background: isActive("/agent/appeal") ? "#23263a" : "none",
-            color: isActive("/agent/appeal") ? "#fff" : "#94a3b8",
-            textDecoration: "none",
-            fontWeight: 600,
-            ...navStyle,
-          }}
-        >
-          <Flag
-            size={18}
-            color={isActive("/agent/appeal") ? "#fff" : "#94a3b8"}
-          />
-          Appeal
-        </a>
+          {menuItems.map((item, index) => (
+            <li key={index} style={{ position: "relative" }}>
+              <Link
+                to={item.path}
+                style={getMenuItemStyle(
+                  location.pathname === item.path,
+                  hovered === item.label
+                )}
+                onMouseOver={() => setHovered(item.label)}
+                onMouseOut={() => setHovered(null)}
+              >
+                <item.icon style={{ width: 22, height: 22, marginRight: 0 }} />
+                {!collapsed && (
+                  <span style={{ marginLeft: 2 }}>{item.label}</span>
+                )}
+                {/* Tooltip for collapsed mode */}
+                {collapsed && hovered === item.label && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      left: 60,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "#23263a",
+                      color: "#fff",
+                      padding: "4px 12px",
+                      borderRadius: 6,
+                      fontSize: 14,
+                      fontWeight: 500,
+                      whiteSpace: "nowrap",
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+                      zIndex: 10,
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <div style={{ flex: 1 }} />
       {/* Bottom Menu */}
       <div
         style={{
@@ -154,7 +225,29 @@ const Sidebar: React.FC = () => {
               onMouseOut={() => setHovered(null)}
             >
               <LogOut style={{ width: 22, height: 22, marginRight: 0 }} />
-              <span style={{ marginLeft: 2 }}>Log out</span>
+              {!collapsed && <span style={{ marginLeft: 2 }}>Log out</span>}
+              {/* Tooltip for collapsed mode */}
+              {collapsed && hovered === "Log out" && (
+                <span
+                  style={{
+                    position: "absolute",
+                    left: 60,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "#23263a",
+                    color: "#ef4444",
+                    padding: "4px 12px",
+                    borderRadius: 6,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    whiteSpace: "nowrap",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+                    zIndex: 10,
+                  }}
+                >
+                  Log out
+                </span>
+              )}
             </a>
           </li>
         </ul>
