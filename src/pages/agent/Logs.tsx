@@ -4,6 +4,80 @@ import Header from "../../components/agent-dashboard/Header";
 import LogTable from "../../components/agent-logs/LogTable";
 import LogFilters from "../../components/agent-logs/LogFilters";
 
+// Log Details Modal
+const LogDetailsModal = ({ open, onClose, log }) => {
+  if (!open || !log) return null;
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(0,0,0,0.5)",
+        zIndex: 2000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          background: "#23263a",
+          borderRadius: 16,
+          padding: 32,
+          minWidth: 340,
+          color: "#fff",
+          maxWidth: 400,
+          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+          position: "relative",
+        }}
+      >
+        <button
+          onClick={onClose}
+          style={{
+            position: "absolute",
+            top: 16,
+            right: 16,
+            background: "none",
+            border: "none",
+            color: "#fff",
+            fontSize: 22,
+            cursor: "pointer",
+          }}
+        >
+          &times;
+        </button>
+        <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}>
+          Log Details
+        </h2>
+        <div style={{ marginBottom: 10 }}>
+          <b>Action:</b> {log.actionType}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Timestamp:</b> {new Date(log.timestamp).toLocaleString()}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Performed By:</b> {log.performedBy}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Performed By Role:</b> {log.performedByRole}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Target:</b> {log.target}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Target Role:</b> {log.targetRole}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Message:</b> {log.message}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const mockLogs = [
   {
     id: "1",
@@ -47,13 +121,13 @@ const mockLogs = [
   },
   {
     id: "5",
-    actionType: "Profile Updated",
+    actionType: "Appeals",
     timestamp: "2024-06-14T10:00:00Z",
     performedBy: "agent1@branch.com",
     performedByRole: "AGENT",
     target: "agent1@branch.com",
     targetRole: "AGENT",
-    message: "Agent updated their profile information.",
+    message: "Agent made an appeal regarding a disputed withdrawal.",
   },
   {
     id: "6",
@@ -88,12 +162,7 @@ const mockLogs = [
 ];
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
-const ACTION_TYPE_OPTIONS = [
-  "",
-  "Withdrawal Served",
-  "Deposit",
-  "Profile Updated",
-];
+const ACTION_TYPE_OPTIONS = ["", "Withdrawal Served", "Deposit", "Appeals"];
 
 const Logs: React.FC = () => {
   const [logs] = useState(mockLogs);
@@ -243,6 +312,11 @@ const Logs: React.FC = () => {
             >
               Agent Logs
             </h2>
+            <LogDetailsModal
+              open={showLogDetails}
+              onClose={handleCloseModal}
+              log={selectedLog}
+            />
             <LogFilters
               onFilter={setFilters}
               actionTypeOptions={ACTION_TYPE_OPTIONS}
