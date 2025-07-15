@@ -3,12 +3,6 @@ import { Wallet, TrendingUp, Clock, Users } from "lucide-react";
 
 const cardData = [
   {
-    label: "Total Received",
-    value: "1,500,000 Rwf",
-    icon: <TrendingUp size={28} color="#10b981" />,
-    onClick: () => alert("View received details"),
-  },
-  {
     label: "Pending Deposits",
     value: "5 Pending",
     icon: <Wallet size={28} color="#6366f1" />,
@@ -32,8 +26,8 @@ const StatCards: React.FC = () => (
   <div
     style={{
       display: "grid",
-      gridTemplateColumns: "repeat(4, 1fr)",
-      gap: 24,
+      gridTemplateColumns: "repeat(3, 1fr)",
+      gap: 32,
     }}
   >
     {cardData.map((card, i) => (
