@@ -1,6 +1,6 @@
 import React from "react";
 import CompanyLayout from "../../layouts/CompanyLayout";
-import StatCard from "../../components/company-dashboard/StatCard";
+import StatCard from "../../components/company-common/StatCard";
 import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
@@ -159,26 +159,26 @@ const Dashboard: React.FC = () => {
           <StatCard
             title="Wallet Balance"
             value={formatCurrency(walletBalance)}
-            chartColor="#2563eb"
-            icon={<Wallet size={24} />}
+            color="#2563eb"
+            icon={<Wallet size={36} />}
           />
           <StatCard
             title="Shares Sold"
             value={sharesSold.toLocaleString()}
-            chartColor="#22d3ee"
-            icon={<PieChart size={24} />}
+            color="#22d3ee"
+            icon={<PieChart size={36} />}
           />
           <StatCard
             title="Shares Remaining"
             value={sharesRemaining.toLocaleString()}
-            chartColor="#f59e0b"
-            icon={<PackageCheck size={24} />}
+            color="#f59e0b"
+            icon={<PackageCheck size={36} />}
           />
           <StatCard
             title="Total Investors"
             value={totalInvestors.toLocaleString()}
-            chartColor="#10b981"
-            icon={<Users size={24} />}
+            color="#10b981"
+            icon={<Users size={36} />}
           />
         </div>
 
