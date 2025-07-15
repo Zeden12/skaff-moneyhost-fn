@@ -1,5 +1,9 @@
 import React from "react";
-import { Bell, Search, Sun, ChevronDown } from "lucide-react";
+import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import AdminProfileModal from "./AdminProfileModal";
+import NotificationBell from "./NotificationBell";
+import NotificationDropdown from "./NotificationDropdown";
+import { mockNotifications, Notification } from "../../types/Notification";
 
 const iconButtonStyle = {
   padding: 10,
@@ -22,6 +26,34 @@ const iconButtonHoverStyle = {
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [showProfile, setShowProfile] = React.useState(false);
+  // Mock user info, replace with backend/user context
+  const user = {
+    id: "admin1",
+    name: "Admin",
+    email: "admin@email.com",
+    phone: "+250788000111",
+  };
+  const handleResetPassword = (newPassword: string) => {
+    // TODO: Integrate with backend (API call to update password for admin)
+    // For now, just log
+    console.log("Reset password to:", newPassword);
+  };
+
+  const [notifications, setNotifications] =
+    React.useState<Notification[]>(mockNotifications);
+  const adminNotifications = notifications.filter(
+    (n) => n.target === "admin" || n.target === "all"
+  );
+  const [notifOpen, setNotifOpen] = React.useState(false);
+  const unreadCount = adminNotifications.filter((n) => !n.read).length;
+  const notifBellRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleMarkRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
+
   return (
     <header
       style={{
@@ -53,7 +85,7 @@ const Header: React.FC = () => {
               margin: 0,
             }}
           >
-            Hello, Admin
+            Hello, {user.name}
           </h1>
         </div>
         <div
@@ -71,7 +103,6 @@ const Header: React.FC = () => {
           >
             <Sun style={{ width: 22, height: 22, color: "#94a3b8" }} />
           </button>
-
           <button
             style={
               hovered === "search" ? iconButtonHoverStyle : iconButtonStyle
@@ -82,29 +113,19 @@ const Header: React.FC = () => {
             <Search style={{ width: 22, height: 22, color: "#94a3b8" }} />
           </button>
           {/* Notifications */}
-          <div style={{ position: "relative", display: "inline-block" }}>
-            <button
-              style={
-                hovered === "bell" ? iconButtonHoverStyle : iconButtonStyle
-              }
-              onMouseOver={() => setHovered("bell")}
-              onMouseOut={() => setHovered(null)}
-            >
-              <Bell style={{ width: 22, height: 22, color: "#94a3b8" }} />
-              <span
-                style={{
-                  position: "absolute",
-                  top: 8,
-                  right: 8,
-                  width: 10,
-                  height: 10,
-                  background: "#ef4444",
-                  borderRadius: "50%",
-                  border: "2px solid #181c2f",
-                }}
-              ></span>
-            </button>
-          </div>
+          <NotificationBell
+            unreadCount={unreadCount}
+            onClick={() => setNotifOpen((o) => !o)}
+            ref={notifBellRef}
+          />
+          {notifOpen && (
+            <NotificationDropdown
+              notifications={adminNotifications}
+              onMarkRead={handleMarkRead}
+              onClose={() => setNotifOpen(false)}
+              anchorRef={notifBellRef}
+            />
+          )}
           {/* Admin Profile */}
           <div
             style={{
@@ -136,55 +157,18 @@ const Header: React.FC = () => {
                 justifyContent: "center",
               }}
             >
-              <span style={{ fontSize: 16, fontWeight: 500, color: "#fff" }}>
-                A
-              </span>
+              <UserCircle size={22} color="#fff" />
             </div>
-            <span style={{ fontSize: 15, color: "#d1d5db" }}>Admin</span>
+            <span style={{ fontSize: 15, color: "#d1d5db" }}>{user.name}</span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
-            {/* Profile Dropdown/Modal */}
-            {showProfile && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: 48,
-                  right: 0,
-                  background: "#23263a",
-                  borderRadius: 12,
-                  boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-                  minWidth: 200,
-                  padding: 20,
-                  zIndex: 100,
-                  color: "#fff",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  gap: 10,
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: 16 }}>Admin</div>
-                <div style={{ color: "#94a3b8", fontSize: 14 }}>
-                  admin@email.com
-                </div>
-                <button
-                  style={{
-                    marginTop: 10,
-                    background: "#ef4444",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "8px 16px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    cursor: "pointer",
-                    width: "100%",
-                  }}
-                  onClick={() => alert("Logout (placeholder)")}
-                >
-                  Logout
-                </button>
-              </div>
-            )}
+            {/* Profile Modal */}
+            <AdminProfileModal
+              admin={user}
+              onClose={() => setShowProfile(false)}
+              canChangePassword={true}
+              open={showProfile}
+              minimal={true}
+            />
           </div>
         </div>
       </div>
