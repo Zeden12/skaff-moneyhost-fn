@@ -66,6 +66,7 @@ const Shares: React.FC = () => {
   const [showSetSellingPriceModal, setShowSetSellingPriceModal] =
     useState(false);
   const [selectedShareForSelling, setSelectedShareForSelling] = useState(null);
+  const [showSelectShareModal, setShowSelectShareModal] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
@@ -103,7 +104,15 @@ const Shares: React.FC = () => {
 
   // Handlers
   const handleViewProfile = (share: any) => {
-    setSelectedShare(share);
+    // Map the share to the expected fields for ShareProfileModal
+    setSelectedShare({
+      id: share.id,
+      name: share.company, // No name field, use company as name
+      company: share.company,
+      value: share.availableShares ?? 0, // Use availableShares as value
+      status: share.status ?? "enabled", // Default to enabled if not present
+      transactions: share.transactions ?? 0, // Default to 0 if not present
+    });
     setShowProfile(true);
   };
   const handleEnable = (share: any) => {
@@ -136,9 +145,9 @@ const Shares: React.FC = () => {
     );
   };
 
-  const handleOpenSetSellingPriceModal = (share: any) => {
-    setSelectedShareForSelling(share);
-    setShowSetSellingPriceModal(true);
+  // Handler for new dynamic modal
+  const handleOpenSetSellingPriceModal = () => {
+    setShowSelectShareModal(true);
   };
 
   // Page size selector
@@ -327,6 +336,21 @@ const Shares: React.FC = () => {
         >
           Specify Share Value
         </button>
+        <button
+          onClick={handleOpenSetSellingPriceModal}
+          style={{
+            padding: "10px 24px",
+            background: "#2563eb",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            fontWeight: 600,
+            fontSize: 16,
+            cursor: "pointer",
+          }}
+        >
+          Set Selling Price
+        </button>
       </div>
       {pageSizeSelector}
       <div style={{ width: "100%", overflowX: "auto" }}>
@@ -336,7 +360,7 @@ const Shares: React.FC = () => {
           onEnable={handleEnable}
           onDisable={handleDisable}
           onDelete={handleDelete}
-          onSetSellingPrice={handleOpenSetSellingPriceModal}
+          // Removed onSetSellingPrice from here
         />
       </div>
       {pagination}
@@ -362,6 +386,116 @@ const Shares: React.FC = () => {
           onSetValue={() => setShowSpecifyValue(false)}
           onClose={() => setShowSpecifyValue(false)}
         />
+      )}
+      {showSelectShareModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 1000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              borderRadius: 12,
+              padding: 32,
+              minWidth: 340,
+              color: "#fff",
+              maxWidth: 400,
+              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+              position: "relative",
+            }}
+          >
+            <button
+              onClick={() => setShowSelectShareModal(false)}
+              style={{
+                position: "absolute",
+                top: 16,
+                right: 16,
+                background: "none",
+                border: "none",
+                color: "#fff",
+                fontSize: 22,
+                cursor: "pointer",
+              }}
+            >
+              &times;
+            </button>
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+              Select Share/Company
+            </h2>
+            <select
+              value={selectedShareForSelling ? selectedShareForSelling.id : ""}
+              onChange={(e) => {
+                const found = shares.find((s) => s.id === e.target.value);
+                setSelectedShareForSelling(found);
+              }}
+              style={{
+                width: "100%",
+                padding: 10,
+                borderRadius: 6,
+                border: "1px solid #334155",
+                background: "#181c2f",
+                color: "#fff",
+                fontSize: 16,
+                marginBottom: 20,
+              }}
+            >
+              <option value="" disabled>
+                Select a share/company
+              </option>
+              {shares.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.company}
+                </option>
+              ))}
+            </select>
+            <div
+              style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
+            >
+              <button
+                onClick={() => setShowSelectShareModal(false)}
+                style={{
+                  padding: "8px 18px",
+                  background: "#334155",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (selectedShareForSelling) {
+                    setShowSetSellingPriceModal(true);
+                    setShowSelectShareModal(false);
+                  }
+                }}
+                disabled={!selectedShareForSelling}
+                style={{
+                  padding: "8px 18px",
+                  background: selectedShareForSelling ? "#2563eb" : "#334155",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 6,
+                  cursor: selectedShareForSelling ? "pointer" : "not-allowed",
+                }}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {showSetSellingPriceModal && selectedShareForSelling && (
         <SetSellingPriceModal

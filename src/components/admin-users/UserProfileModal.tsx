@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import OtpModal from "../admin-common/OtpModal";
 
 type User = {
@@ -10,11 +10,15 @@ type User = {
   status: "pending" | "approved" | "disabled";
   sellRequests?: number;
   soldShares?: number;
+  phone?: string; // Added phone field
 };
 
 type UserProfileModalProps = {
   user: User;
   onClose: () => void;
+  canChangePassword?: boolean;
+  open?: boolean;
+  minimal?: boolean;
 };
 
 // Mock data for demonstration
@@ -97,6 +101,9 @@ const mockUsers = [
 const UserProfileModal: React.FC<UserProfileModalProps> = ({
   user,
   onClose,
+  canChangePassword = false,
+  open = true,
+  minimal = false,
 }) => {
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -104,6 +111,18 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     recipientId: "",
     amount: "",
   });
+  const [showChangePass, setShowChangePass] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setShowChangePass(false);
+      setShowTransferModal(false);
+    }
+  }, [open]);
 
   const handleTransfer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,6 +139,27 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     // You could show a success message here
   };
 
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess(false);
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    // TODO: Integrate with backend
+    setSuccess(true);
+    setPassword("");
+    setConfirmPassword("");
+    setTimeout(() => setShowChangePass(false), 1200);
+  };
+
+  if (!open) return null;
+  const isAdmin = minimal && user.email === "admin@email.com";
   return (
     <>
       <div
@@ -164,7 +204,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             &times;
           </button>
           <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>
-            User Profile
+            {isAdmin ? "Admin Profile" : "Profile"}
           </h2>
           <div style={{ marginBottom: 16 }}>
             <div>
@@ -173,112 +213,269 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <div>
               <b>Email:</b> {user.email}
             </div>
-            <div>
-              <b>Status:</b> {user.status}
-            </div>
-            <div>
-              <b>Balance:</b> ${user.balance.toLocaleString()}
-            </div>
-            <div>
-              <b>Sell Requests:</b> {user.sellRequests || 0}
-            </div>
-            <div>
-              <b>Sold Shares:</b> {user.soldShares || 0}
-            </div>
-          </div>
-
-          {/* Transfer Button */}
-          <button
-            onClick={() => setShowTransferModal(true)}
-            style={{
-              padding: "10px 20px",
-              background: "#3b82f6",
-              color: "#fff",
-              border: "none",
-              borderRadius: 8,
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: 14,
-            }}
-          >
-            Transfer Funds
-          </button>
-
-          <h3 style={{ fontSize: 18, fontWeight: 600, margin: "18px 0 8px 0" }}>
-            Investments
-          </h3>
-          <table style={{ width: "100%", marginBottom: 12 }}>
-            <thead>
-              <tr style={{ color: "#a78bfa" }}>
-                <th style={{ textAlign: "left", padding: 6 }}>Share</th>
-                <th style={{ textAlign: "right", padding: 6 }}>Amount</th>
-                <th style={{ textAlign: "right", padding: 6 }}>Interest</th>
-                <th style={{ textAlign: "center", padding: 6 }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockInvestments.map((inv) => (
-                <tr key={inv.id}>
-                  <td style={{ padding: 6 }}>{inv.share}</td>
-                  <td style={{ padding: 6, textAlign: "right" }}>
-                    ${inv.amount}
-                  </td>
-                  <td style={{ padding: 6, textAlign: "right" }}>
-                    ${inv.interest}
-                  </td>
-                  <td style={{ padding: 6, textAlign: "center" }}>
-                    {inv.status}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <h3 style={{ fontSize: 18, fontWeight: 600, margin: "18px 0 8px 0" }}>
-            Sell Requests
-          </h3>
-          <table style={{ width: "100%", marginBottom: 12 }}>
-            <thead>
-              <tr style={{ color: "#f59e0b" }}>
-                <th style={{ textAlign: "left", padding: 6 }}>Share</th>
-                <th style={{ textAlign: "right", padding: 6 }}>Shares</th>
-                <th style={{ textAlign: "right", padding: 6 }}>Selling Price</th>
-                <th style={{ textAlign: "right", padding: 6 }}>Total Value</th>
-                <th style={{ textAlign: "center", padding: 6 }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockSellRequests.map((req) => (
-                <tr key={req.id}>
-                  <td style={{ padding: 6 }}>{req.shareName}</td>
-                  <td style={{ padding: 6, textAlign: "right" }}>
-                    {req.sharesToSell}
-                  </td>
-                  <td style={{ padding: 6, textAlign: "right" }}>
-                    ${req.sellingPrice.toLocaleString()}
-                  </td>
-                  <td style={{ padding: 6, textAlign: "right" }}>
-                    ${req.totalValue.toLocaleString()}
-                  </td>
-                  <td style={{ padding: 6, textAlign: "center" }}>
-                    <span
+            {user.phone && (
+              <div>
+                <b>Phone:</b> {user.phone}
+              </div>
+            )}
+            {canChangePassword && (
+              <button
+                style={{
+                  marginTop: 18,
+                  background: "#2563eb",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 8,
+                  padding: "10px 18px",
+                  fontWeight: 600,
+                  fontSize: 15,
+                  cursor: "pointer",
+                  width: "100%",
+                }}
+                onClick={() => setShowChangePass(true)}
+              >
+                Change Password
+              </button>
+            )}
+            {showChangePass && (
+              <div
+                style={{
+                  position: "fixed",
+                  top: 0,
+                  left: 0,
+                  width: "100vw",
+                  height: "100vh",
+                  background: "rgba(0,0,0,0.5)",
+                  zIndex: 3000,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <div
+                  style={{
+                    background: "#23263a",
+                    borderRadius: 16,
+                    padding: 32,
+                    minWidth: 340,
+                    color: "#fff",
+                    maxWidth: 400,
+                    boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+                    position: "relative",
+                  }}
+                >
+                  <button
+                    onClick={() => setShowChangePass(false)}
+                    style={{
+                      position: "absolute",
+                      top: 16,
+                      right: 16,
+                      background: "none",
+                      border: "none",
+                      color: "#fff",
+                      fontSize: 22,
+                      cursor: "pointer",
+                    }}
+                  >
+                    &times;
+                  </button>
+                  <h2
+                    style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}
+                  >
+                    Change Password
+                  </h2>
+                  <form onSubmit={handleChangePassword}>
+                    <input
+                      type="password"
+                      placeholder="New password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                       style={{
-                        color:
-                          req.status === "approved"
-                            ? "#10b981"
-                            : req.status === "rejected"
-                            ? "#ef4444"
-                            : "#f59e0b",
+                        width: "100%",
+                        padding: 12,
+                        borderRadius: 8,
+                        background: "#1e293b",
+                        border: "1px solid #334155",
+                        color: "#fff",
+                        marginBottom: 10,
+                        fontSize: 15,
+                      }}
+                      required
+                    />
+                    <input
+                      type="password"
+                      placeholder="Confirm new password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      style={{
+                        width: "100%",
+                        padding: 12,
+                        borderRadius: 8,
+                        background: "#1e293b",
+                        border: "1px solid #334155",
+                        color: "#fff",
+                        marginBottom: 10,
+                        fontSize: 15,
+                      }}
+                      required
+                    />
+                    {error && (
+                      <div
+                        style={{
+                          color: "#ef4444",
+                          fontSize: 13,
+                          marginBottom: 8,
+                        }}
+                      >
+                        {error}
+                      </div>
+                    )}
+                    {success && (
+                      <div
+                        style={{
+                          color: "#10b981",
+                          fontWeight: 600,
+                          fontSize: 16,
+                          marginBottom: 8,
+                        }}
+                      >
+                        Password changed successfully!
+                      </div>
+                    )}
+                    <button
+                      type="submit"
+                      style={{
+                        background: "#2563eb",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: 8,
+                        padding: "10px 18px",
                         fontWeight: 600,
+                        fontSize: 15,
+                        cursor: "pointer",
+                        width: "100%",
                       }}
                     >
-                      {req.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                      Save Password
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* Only show the rest if not minimal */}
+          {!minimal && (
+            <>
+              {/* Transfer Button */}
+              <button
+                onClick={() => setShowTransferModal(true)}
+                style={{
+                  padding: "10px 20px",
+                  background: "#3b82f6",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  fontWeight: 600,
+                  fontSize: 14,
+                }}
+              >
+                Transfer Funds
+              </button>
+
+              <h3
+                style={{
+                  fontSize: 18,
+                  fontWeight: 600,
+                  margin: "18px 0 8px 0",
+                }}
+              >
+                Investments
+              </h3>
+              <table style={{ width: "100%", marginBottom: 12 }}>
+                <thead>
+                  <tr style={{ color: "#a78bfa" }}>
+                    <th style={{ textAlign: "left", padding: 6 }}>Share</th>
+                    <th style={{ textAlign: "right", padding: 6 }}>Amount</th>
+                    <th style={{ textAlign: "right", padding: 6 }}>Interest</th>
+                    <th style={{ textAlign: "center", padding: 6 }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mockInvestments.map((inv) => (
+                    <tr key={inv.id}>
+                      <td style={{ padding: 6 }}>{inv.share}</td>
+                      <td style={{ padding: 6, textAlign: "right" }}>
+                        ${inv.amount}
+                      </td>
+                      <td style={{ padding: 6, textAlign: "right" }}>
+                        ${inv.interest}
+                      </td>
+                      <td style={{ padding: 6, textAlign: "center" }}>
+                        {inv.status}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <h3
+                style={{
+                  fontSize: 18,
+                  fontWeight: 600,
+                  margin: "18px 0 8px 0",
+                }}
+              >
+                Sell Requests
+              </h3>
+              <table style={{ width: "100%", marginBottom: 12 }}>
+                <thead>
+                  <tr style={{ color: "#f59e0b" }}>
+                    <th style={{ textAlign: "left", padding: 6 }}>Share</th>
+                    <th style={{ textAlign: "right", padding: 6 }}>Shares</th>
+                    <th style={{ textAlign: "right", padding: 6 }}>
+                      Selling Price
+                    </th>
+                    <th style={{ textAlign: "right", padding: 6 }}>
+                      Total Value
+                    </th>
+                    <th style={{ textAlign: "center", padding: 6 }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mockSellRequests.map((req) => (
+                    <tr key={req.id}>
+                      <td style={{ padding: 6 }}>{req.shareName}</td>
+                      <td style={{ padding: 6, textAlign: "right" }}>
+                        {req.sharesToSell}
+                      </td>
+                      <td style={{ padding: 6, textAlign: "right" }}>
+                        ${req.sellingPrice.toLocaleString()}
+                      </td>
+                      <td style={{ padding: 6, textAlign: "right" }}>
+                        ${req.totalValue.toLocaleString()}
+                      </td>
+                      <td style={{ padding: 6, textAlign: "center" }}>
+                        <span
+                          style={{
+                            color:
+                              req.status === "approved"
+                                ? "#10b981"
+                                : req.status === "rejected"
+                                ? "#ef4444"
+                                : "#f59e0b",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {req.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
         </div>
       </div>
 

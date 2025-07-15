@@ -59,9 +59,9 @@ const Sidebar: React.FC = () => {
   return (
     <aside
       style={{
-        width: collapsed ? 80 : 280,
-        minWidth: collapsed ? 80 : 280,
-        maxWidth: collapsed ? 80 : 280,
+        width: collapsed ? 60 : 220,
+        minWidth: collapsed ? 60 : 220,
+        maxWidth: collapsed ? 60 : 220,
         boxSizing: "border-box",
         background: "#181c2f",
         borderRight: "1.5px solid #23263a",
