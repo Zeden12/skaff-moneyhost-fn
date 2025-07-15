@@ -24,6 +24,12 @@ import Pending from "./pages/agent/Pending";
 import AgentLogs from "./pages/agent/Logs";
 import Appeal from "./pages/agent/Appeal";
 import Reports from "./pages/agent/Reports";
+
+
+import CompanyDashboard from "./pages/company/Dashboard";
+import CompanyShares from "./pages/company/Shares";
+import CompanyInvestments from "./pages/company/Investment";
+
 import "./App.css";
 
 function App() {
@@ -55,6 +61,12 @@ function App() {
           <Route path="/agent/logs" element={<AgentLogs />} />
           <Route path="/agent/appeal" element={<Appeal />} />
           <Route path="/agent/reports" element={<Reports />} />
+
+          {/* Company routes */}
+          <Route path="/company/dashboard" element={<CompanyDashboard />} />
+          <Route path="/company/shares" element={<CompanyShares />} />
+          <Route path="/company/investments" element={<CompanyInvestments />} />
+
         </Routes>
       </div>
     </Router>
