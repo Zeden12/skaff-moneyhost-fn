@@ -1,0 +1,210 @@
+import React, { useState, useMemo } from "react";
+import CompanyLayout from "../../layouts/CompanyLayout";
+import InterestPayoutStatCards from "../../components/company-interest-payout/InterestPayoutStatCards";
+import InterestPayoutTable from "../../components/company-interest-payout/InterestPayoutTable";
+import InterestPayoutDetailModal from "../../components/company-interest-payout/InterestPayoutDetailModal";
+import dayjs from "dayjs";
+
+// Mock data
+const mockCycles = [
+  {
+    id: "c1",
+    period: "Jan–Mar 2024",
+    shareName: "Share 1",
+    investorsCount: 12,
+    totalPaid: 120000,
+    payoutDate: "2024-04-01T10:00:00Z",
+    status: "Completed",
+    investors: [
+      {
+        id: "i1",
+        name: "John Doe",
+        amountInvested: 10000,
+        interestRate: 0.15,
+        interestPaid: 3750,
+        wallet: "Main Wallet",
+        dateCredited: "2024-04-01T10:00:00Z",
+        status: "success",
+      },
+      {
+        id: "i2",
+        name: "Jane Smith",
+        amountInvested: 20000,
+        interestRate: 0.15,
+        interestPaid: 7500,
+        wallet: "Main Wallet",
+        dateCredited: "2024-04-01T10:00:00Z",
+        status: "success",
+      },
+    ],
+  },
+  {
+    id: "c2",
+    period: "Apr–Jun 2024",
+    shareName: "Share 2",
+    investorsCount: 8,
+    totalPaid: 80000,
+    payoutDate: "2024-07-01T10:00:00Z",
+    status: "Scheduled",
+    investors: [
+      {
+        id: "i3",
+        name: "Alex Kim",
+        amountInvested: 15000,
+        interestRate: 0.12,
+        interestPaid: 2250,
+        wallet: "Main Wallet",
+        dateCredited: "2024-07-01T10:00:00Z",
+        status: "pending",
+      },
+    ],
+  },
+  {
+    id: "c3",
+    period: "Jan–Mar 2024",
+    shareName: "Share 3",
+    investorsCount: 5,
+    totalPaid: 50000,
+    payoutDate: "2024-04-01T10:00:00Z",
+    status: "Failed",
+    investors: [
+      {
+        id: "i4",
+        name: "Chris Lee",
+        amountInvested: 10000,
+        interestRate: 0.18,
+        interestPaid: 4500,
+        wallet: "Main Wallet",
+        dateCredited: "2024-04-01T10:00:00Z",
+        status: "failed",
+      },
+    ],
+  },
+];
+
+const shareOptions = ["Share 1", "Share 2", "Share 3"];
+const statusOptions = ["Completed", "Scheduled", "Failed"];
+
+const InterestPayout: React.FC = () => {
+  // Table filters
+  const [filters, setFilters] = useState({
+    share: "",
+    dateRange: { start: "", end: "" },
+    status: "",
+  });
+  // Modal state
+  const [showDetail, setShowDetail] = useState(false);
+  const [selectedCycle, setSelectedCycle] = useState<any>(null);
+  // Manual payout modal state (not implemented yet)
+  // const [showTriggerModal, setShowTriggerModal] = useState(false);
+
+  // Filtered cycles
+  const filteredCycles = useMemo(() => {
+    return mockCycles.filter((cycle) => {
+      const shareMatch = !filters.share || cycle.shareName === filters.share;
+      const afterStart =
+        !filters.dateRange.start ||
+        dayjs(cycle.payoutDate).isSameOrAfter(
+          dayjs(filters.dateRange.start),
+          "day"
+        );
+      const beforeEnd =
+        !filters.dateRange.end ||
+        dayjs(cycle.payoutDate).isSameOrBefore(
+          dayjs(filters.dateRange.end),
+          "day"
+        );
+      const statusMatch = !filters.status || cycle.status === filters.status;
+      return shareMatch && afterStart && beforeEnd && statusMatch;
+    });
+  }, [filters]);
+
+  // Stat card values
+  const nextPayoutCycle = mockCycles.find((c) => c.status === "Scheduled");
+  const lastPayoutCycle = mockCycles.find((c) => c.status === "Completed");
+  const totalInterestDue = nextPayoutCycle ? nextPayoutCycle.totalPaid : 0;
+  const investorsAffected = nextPayoutCycle
+    ? nextPayoutCycle.investorsCount
+    : 0;
+
+  // Handlers
+  const handleView = (cycle: any) => {
+    setSelectedCycle(cycle);
+    setShowDetail(true);
+  };
+  const handleRetry = (cycle: any) => {
+    alert(`Retry payout for ${cycle.period} - ${cycle.shareName}`);
+  };
+  const handleCloseDetail = () => {
+    setShowDetail(false);
+    setSelectedCycle(null);
+  };
+  const handleTriggerPayout = () => {
+    alert("Trigger payout now (manual option)");
+  };
+
+  return (
+    <CompanyLayout>
+      <div style={{ padding: 16, background: "#181c2f", minHeight: "100vh" }}>
+        <h1
+          style={{
+            color: "#fff",
+            fontSize: 20,
+            fontWeight: 700,
+            marginBottom: 18,
+          }}
+        >
+          Interest Payouts
+        </h1>
+        {/* Stat Cards */}
+        <div style={{ marginBottom: 24 }}>
+          <InterestPayoutStatCards
+            nextPayoutDate={nextPayoutCycle ? nextPayoutCycle.payoutDate : "-"}
+            totalInterestDue={totalInterestDue}
+            investorsAffected={investorsAffected}
+            lastPayout={
+              lastPayoutCycle
+                ? {
+                    date: lastPayoutCycle.payoutDate,
+                    amount: lastPayoutCycle.totalPaid,
+                  }
+                : { date: "-", amount: 0 }
+            }
+            onTriggerPayout={handleTriggerPayout}
+            allowManualPayout={true}
+          />
+        </div>
+        {/* Table & Filters */}
+        <div
+          style={{
+            background: "#23263a",
+            borderRadius: 14,
+            padding: 24,
+            minHeight: 320,
+          }}
+        >
+          <InterestPayoutTable
+            cycles={filteredCycles}
+            filters={filters}
+            onFilterChange={setFilters}
+            shareOptions={shareOptions}
+            statusOptions={statusOptions}
+            onView={handleView}
+            onRetry={handleRetry}
+          />
+        </div>
+        {/* Detail Modal */}
+        {showDetail && selectedCycle && (
+          <InterestPayoutDetailModal
+            cyclePeriod={selectedCycle.period}
+            shareName={selectedCycle.shareName}
+            investors={selectedCycle.investors}
+            onClose={handleCloseDetail}
+          />
+        )}
+      </div>
+    </CompanyLayout>
+  );
+};
+
+export default InterestPayout;
