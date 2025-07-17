@@ -24,17 +24,14 @@ const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/company/dashboard" },
   { icon: BarChart2, label: "Shares", path: "/company/shares" },
   { icon: TrendingUp, label: "Investments", path: "/company/investments" },
-  {
-    icon: Wallet,
-    label: "Wallet",
-    path: "/company/wallet",
-  },
+  { icon: Wallet, label: "Wallet", path: "/company/wallet" },
   {
     icon: Calendar,
     label: "Interest Payouts",
     path: "/company/interest-payouts",
   },
-  { icon: FileText, label: "Logs & Reports", path: "/company/logs-reports" },
+  { icon: FileText, label: "Logs", path: "/company/logs" },
+  { icon: List, label: "Reports", path: "/company/reports" },
 ];
 
 const SIDEBAR_WIDTH = 280;

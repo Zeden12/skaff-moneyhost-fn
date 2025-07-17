@@ -76,13 +76,18 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
       <div
         style={{
           background: "#1e293b",
-          borderRadius: 12,
+          borderRadius: 18,
           padding: 0,
-          maxWidth: 800,
+          maxWidth: 520,
           width: "100%",
-          maxHeight: "90vh",
+          minHeight: 520,
+          maxHeight: "92vh",
           overflow: "hidden",
-          border: "1px solid #334155",
+          border: "1.5px solid #334155",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "flex-start",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -92,9 +97,9 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "24px 24px 0 24px",
-            borderBottom: "1px solid #334155",
-            paddingBottom: 20,
+            padding: "32px 40px 0 40px",
+            borderBottom: "1.5px solid #334155",
+            paddingBottom: 24,
           }}
         >
           <div>
@@ -102,9 +107,10 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
               style={{
                 color: "#fff",
                 fontSize: 24,
-                fontWeight: 700,
+                fontWeight: 800,
                 margin: 0,
                 marginBottom: 4,
+                letterSpacing: 0.5,
               }}
             >
               Admin Profile
@@ -114,6 +120,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                 color: "#94a3b8",
                 fontSize: 14,
                 margin: 0,
+                fontWeight: 500,
               }}
             >
               {admin.name} ({admin.email})
@@ -125,11 +132,12 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
               background: "none",
               color: "#94a3b8",
               cursor: "pointer",
-              padding: 8,
-              borderRadius: 6,
+              padding: 10,
+              borderRadius: 8,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              transition: "background 0.2s, color 0.2s",
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.background = "#334155";
@@ -140,7 +148,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
               e.currentTarget.style.color = "#94a3b8";
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 20 20">
+            <svg width="24" height="24" viewBox="0 0 20 20">
               <path
                 d="M10 8.586l4.95-4.95 1.414 1.414L11.414 10l4.95 4.95-1.414 1.414L10 11.414l-4.95 4.95-1.414-1.414L8.586 10l-4.95-4.95L5.05 3.636 10 8.586z"
                 fill="currentColor"
@@ -150,36 +158,47 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
         </div>
         <div
           style={{
-            padding: "24px 24px 0 24px",
-            maxHeight: "calc(90vh - 100px)",
+            padding: "40px 40px 0 40px",
+            maxHeight: "calc(92vh - 120px)",
             overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
         >
           {/* Profile Information */}
           <div
             style={{
               background: "#23263a",
-              borderRadius: 8,
-              padding: 20,
-              marginBottom: 24,
-              border: "1px solid #334155",
+              borderRadius: 14,
+              padding: 36,
+              marginBottom: 32,
+              border: "1.5px solid #334155",
+              width: "100%",
+              maxWidth: 420,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              boxShadow: "0 2px 12px rgba(0,0,0,0.10)",
             }}
           >
             <h3
               style={{
                 color: "#fff",
                 fontSize: 18,
-                fontWeight: 600,
-                margin: "0 0 16px 0",
+                fontWeight: 700,
+                margin: "0 0 18px 0",
+                letterSpacing: 0.2,
               }}
             >
               Profile Information
             </h3>
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                gap: 16,
+                display: "flex",
+                flexDirection: "column",
+                gap: 22,
+                width: "100%",
               }}
             >
               <div>
@@ -193,7 +212,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                 >
                   Name
                 </div>
-                <div style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>
+                <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
                   {admin.name}
                 </div>
               </div>
@@ -209,7 +228,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                   Email
                 </div>
                 <div
-                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 600 }}
+                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
                 >
                   {admin.email}
                 </div>
@@ -226,7 +245,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                   >
                     Phone
                   </div>
-                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>
+                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
                     {admin.phone}
                   </div>
                 </div>
@@ -235,40 +254,46 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             <div
               style={{
                 display: "flex",
-                flexDirection: minimal ? "row" : "column",
-                gap: minimal ? 12 : 0,
-                marginTop: minimal ? 18 : 0,
-                justifyContent: minimal ? "flex-end" : undefined,
+                flexDirection: "column",
+                gap: 18,
+                marginTop: 32,
+                width: "100%",
+                alignItems: "center",
               }}
             >
-              {minimal && (
-                <button
-                  style={{
-                    background: "#2563eb",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "10px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setShowEditProfile(true)}
-                >
-                  Edit Profile
-                </button>
-              )}
+              <button
+                style={{
+                  background: "#2563eb",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "14px 32px",
+                  fontWeight: 700,
+                  fontSize: 17,
+                  cursor: "pointer",
+                  width: "100%",
+                  maxWidth: 260,
+                  boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
+                  marginBottom: 0,
+                }}
+                onClick={() => setShowEditProfile(true)}
+              >
+                Edit Profile
+              </button>
               {canChangePassword && (
                 <button
                   style={{
-                    background: "#2563eb",
+                    background: "#a78bfa",
                     color: "#fff",
                     border: "none",
-                    borderRadius: 8,
-                    padding: "10px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
+                    borderRadius: 10,
+                    padding: "14px 32px",
+                    fontWeight: 700,
+                    fontSize: 17,
                     cursor: "pointer",
+                    width: "100%",
+                    maxWidth: 260,
+                    boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
                   }}
                   onClick={() => setShowChangePass(true)}
                 >

@@ -1,9 +1,11 @@
 import React from "react";
 import { Notification } from "../../types/Notification";
+import { Trash2, Bell, Info, Scale, DollarSign } from "lucide-react";
 
 interface NotificationDropdownProps {
   notifications: Notification[];
   onMarkRead: (id: string) => void;
+  onDelete: (id: string) => void;
   onClose: () => void;
   anchorRef?: React.RefObject<HTMLElement>;
 }
@@ -11,19 +13,20 @@ interface NotificationDropdownProps {
 const typeIcon = (type: string) => {
   switch (type) {
     case "withdrawal_request":
-      return "💸";
+      return <DollarSign size={20} color="#f59e42" />;
     case "appeal":
-      return "⚖️";
+      return <Scale size={20} color="#a78bfa" />;
     case "info":
-      return "ℹ️";
+      return <Info size={20} color="#38bdf8" />;
     default:
-      return "🔔";
+      return <Bell size={20} color="#fbbf24" />;
   }
 };
 
 const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   notifications,
   onMarkRead,
+  onDelete,
   onClose,
 }) => {
   return (
@@ -82,6 +85,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                 borderBottom: "1px solid #334155",
                 background: notif.read ? "none" : "#1e293b",
                 cursor: "pointer",
+                position: "relative",
               }}
               onClick={() => onMarkRead(notif.id)}
             >
@@ -115,6 +119,25 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                   NEW
                 </span>
               )}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(notif.id);
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#ef4444",
+                  marginLeft: 8,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  padding: 2,
+                }}
+                title="Delete notification"
+              >
+                <Trash2 size={18} />
+              </button>
             </div>
           ))
         )}

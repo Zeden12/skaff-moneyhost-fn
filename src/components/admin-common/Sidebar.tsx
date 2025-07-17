@@ -43,6 +43,7 @@ const Sidebar: React.FC = () => {
     { icon: UserCog, label: "Agents", path: "/admin/agents" },
     { icon: Share2, label: "Shares", path: "/admin/shares" },
     { icon: TrendingUp, label: "Investors", path: "/admin/investors" },
+    { icon: Shield, label: "Appeal", path: "/admin/appeal" }, // Added Appeal above Logs
     { icon: FileText, label: "Logs", path: "/admin/logs" },
   ];
 

@@ -193,16 +193,17 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                 color: "#fff",
                 fontSize: 18,
                 fontWeight: 600,
-                margin: "0 0 16px 0",
+                margin: "0 0 18px 0",
               }}
             >
               Profile Information
             </h3>
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                gap: 16,
+                display: "flex",
+                flexDirection: "column",
+                gap: 22,
+                width: "100%",
               }}
             >
               <div>
@@ -216,7 +217,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                 >
                   Name
                 </div>
-                <div style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>
+                <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
                   {agent.name}
                 </div>
               </div>
@@ -232,7 +233,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                   Email
                 </div>
                 <div
-                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 600 }}
+                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
                 >
                   {agent.email}
                 </div>
@@ -266,7 +267,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                   >
                     Phone
                   </div>
-                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>
+                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
                     {agent.phone}
                   </div>
                 </div>
@@ -503,7 +504,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         marginBottom: 8,
                       }}
                     >
-                      Current Balance
+                      Served Users
                     </div>
                     <div
                       style={{
@@ -512,7 +513,8 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      {formatCurrency(balanceData.currentBalance)}
+                      {120}{" "}
+                      {/* mock value, replace with real data if available */}
                     </div>
                   </div>
                   <div

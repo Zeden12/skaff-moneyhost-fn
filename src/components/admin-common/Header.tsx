@@ -54,6 +54,10 @@ const Header: React.FC = () => {
     );
   };
 
+  const handleDeleteNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
   return (
     <header
       style={{
@@ -122,6 +126,7 @@ const Header: React.FC = () => {
             <NotificationDropdown
               notifications={adminNotifications}
               onMarkRead={handleMarkRead}
+              onDelete={handleDeleteNotification}
               onClose={() => setNotifOpen(false)}
               anchorRef={notifBellRef}
             />
