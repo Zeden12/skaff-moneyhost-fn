@@ -25,9 +25,8 @@ import Pending from "./pages/agent/Pending";
 import AgentLogs from "./pages/agent/Logs";
 import Appeal from "./pages/agent/Appeal";
 import Reports from "./pages/agent/Reports";
+
 import CompanyDashboard from "./pages/company/Dashboard";
-<<<<<<< Updated upstream
-=======
 import CompanyShares from "./pages/company/Shares";
 import CompanyInvestments from "./pages/company/Investment";
 import Wallet from "./pages/company/Wallet";
@@ -35,7 +34,6 @@ import InterestPayout from "./pages/company/InterestPayout";
 import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
 
->>>>>>> Stashed changes
 import "./App.css";
 
 function App() {
@@ -43,14 +41,12 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          {/* Landing page route */}
           <Route path="/" element={<Landing />} />
-          {/* Auth routes */}
           <Route path="/auth/login" element={<Login />} />
           <Route path="/auth/signup" element={<Signup />} />
           <Route path="/auth/forgot-password" element={<ForgotPassword />} />
           <Route path="/auth/reset-password" element={<ResetPassword />} />
-          {/* Admin routes */}
+
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="dashboard" element={<Dashboard />} />
@@ -62,16 +58,14 @@ function App() {
             <Route path="investors" element={<Investors />} />
             <Route path="appeal" element={<AdminAppeal />} />
           </Route>
-          {/* Agent routes */}
+
           <Route path="/agent/dashboard" element={<AgentDashboard />} />
           <Route path="/agent/pending" element={<Pending />} />
           <Route path="/agent/logs" element={<AgentLogs />} />
           <Route path="/agent/appeal" element={<Appeal />} />
           <Route path="/agent/reports" element={<Reports />} />
-          {/* Company routes */}
+
           <Route path="/company/dashboard" element={<CompanyDashboard />} />
-<<<<<<< Updated upstream
-=======
           <Route path="/company/shares" element={<CompanyShares />} />
           <Route path="/company/investments" element={<CompanyInvestments />} />
           <Route path="/company/wallet" element={<Wallet />} />
@@ -81,7 +75,6 @@ function App() {
           />
           <Route path="/company/logs" element={<CompanyLogs />} />
           <Route path="/company/reports" element={<CompanyReports />} />
->>>>>>> Stashed changes
         </Routes>
       </div>
     </Router>
