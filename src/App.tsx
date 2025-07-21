@@ -34,6 +34,10 @@ import InterestPayout from "./pages/company/InterestPayout";
 import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
 
+import UserLayout from "./layouts/UserLayout";
+import UserDashboard from "./pages/user/Dashboard";
+import UserShares from "./pages/user/Shares";
+
 import "./App.css";
 
 function App() {
@@ -75,6 +79,12 @@ function App() {
           />
           <Route path="/company/logs" element={<CompanyLogs />} />
           <Route path="/company/reports" element={<CompanyReports />} />
+
+          <Route path="/user" element={<UserLayout />}>
+            <Route path="dashboard" element={<UserDashboard />} />
+            <Route path="shares" element={<UserShares />} />
+            <Route index element={<UserDashboard />} />
+          </Route>
         </Routes>
       </div>
     </Router>
