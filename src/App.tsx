@@ -18,6 +18,7 @@ import Companies from "./pages/admin/Companies";
 import Agents from "./pages/admin/Agents";
 import Shares from "./pages/admin/Shares";
 import Investors from "./pages/admin/Investors";
+import AdminAppeal from "./pages/admin/Appeal";
 
 import AgentDashboard from "./pages/agent/Dashboard";
 import Pending from "./pages/agent/Pending";
@@ -28,6 +29,10 @@ import Reports from "./pages/agent/Reports";
 import CompanyDashboard from "./pages/company/Dashboard";
 import CompanyShares from "./pages/company/Shares";
 import CompanyInvestments from "./pages/company/Investment";
+import Wallet from "./pages/company/Wallet";
+import InterestPayout from "./pages/company/InterestPayout";
+import CompanyLogs from "./pages/company/Logs";
+import CompanyReports from "./pages/company/Reports";
 
 import "./App.css";
 
@@ -41,6 +46,7 @@ function App() {
           <Route path="/auth/signup" element={<Signup />} />
           <Route path="/auth/forgot-password" element={<ForgotPassword />} />
           <Route path="/auth/reset-password" element={<ResetPassword />} />
+
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="dashboard" element={<Dashboard />} />
@@ -50,15 +56,25 @@ function App() {
             <Route path="agents" element={<Agents />} />
             <Route path="shares" element={<Shares />} />
             <Route path="investors" element={<Investors />} />
+            <Route path="appeal" element={<AdminAppeal />} />
           </Route>
+
           <Route path="/agent/dashboard" element={<AgentDashboard />} />
           <Route path="/agent/pending" element={<Pending />} />
           <Route path="/agent/logs" element={<AgentLogs />} />
           <Route path="/agent/appeal" element={<Appeal />} />
           <Route path="/agent/reports" element={<Reports />} />
+
           <Route path="/company/dashboard" element={<CompanyDashboard />} />
           <Route path="/company/shares" element={<CompanyShares />} />
           <Route path="/company/investments" element={<CompanyInvestments />} />
+          <Route path="/company/wallet" element={<Wallet />} />
+          <Route
+            path="/company/interest-payouts"
+            element={<InterestPayout />}
+          />
+          <Route path="/company/logs" element={<CompanyLogs />} />
+          <Route path="/company/reports" element={<CompanyReports />} />
         </Routes>
       </div>
     </Router>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
 
 type AgentBalanceData = {
@@ -14,6 +14,14 @@ type Props = {
 };
 
 const BalanceCard: React.FC<Props> = ({ balanceData }) => {
+  const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("daily");
+
+  // Mock values for weekly and monthly (replace with real data as needed)
+  const weeklyDeposits = 700000; // mock
+  const weeklyWithdrawals = 500000; // mock
+  const monthlyDeposits = 3000000; // mock
+  const monthlyWithdrawals = 2100000; // mock
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-RW", {
       style: "currency",
@@ -21,6 +29,16 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
       minimumFractionDigits: 0,
     }).format(amount);
   };
+
+  let deposits = balanceData.todayDeposits;
+  let withdrawals = balanceData.todayWithdrawals;
+  if (period === "weekly") {
+    deposits = weeklyDeposits;
+    withdrawals = weeklyWithdrawals;
+  } else if (period === "monthly") {
+    deposits = monthlyDeposits;
+    withdrawals = monthlyWithdrawals;
+  }
 
   return (
     <div
@@ -49,6 +67,28 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
       >
         <Wallet size={16} />
         My Balance
+      </div>
+      {/* Period Selector */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        {["daily", "weekly", "monthly"].map((p) => (
+          <button
+            key={p}
+            onClick={() => setPeriod(p as "daily" | "weekly" | "monthly")}
+            style={{
+              padding: "6px 16px",
+              borderRadius: 6,
+              border: period === p ? "2px solid #7c3aed" : "1px solid #334155",
+              background: period === p ? "#23263a" : "transparent",
+              color: period === p ? "#fff" : "#94a3b8",
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: "pointer",
+              transition: "all 0.15s",
+            }}
+          >
+            {p.charAt(0).toUpperCase() + p.slice(1)}
+          </button>
+        ))}
       </div>
       <div
         style={{
@@ -89,7 +129,7 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
               fontWeight: 700,
             }}
           >
-            {formatCurrency(balanceData.totalDeposits)}
+            {formatCurrency(deposits)}
           </div>
         </div>
         {/* Total Withdrawals */}
@@ -124,7 +164,7 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
               fontWeight: 700,
             }}
           >
-            {formatCurrency(balanceData.totalWithdrawals)}
+            {formatCurrency(withdrawals)}
           </div>
         </div>
       </div>
