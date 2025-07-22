@@ -38,6 +38,7 @@ const Sidebar: React.FC = () => {
     { icon: BarChart2, label: "Shares", path: "/user/shares" },
     { icon: DollarSign, label: "Withdrawals", path: "/user/withdrawals" },
     { icon: Repeat, label: "Transfer Funds", path: "/user/transfer" },
+    { icon: PieChart, label: "Appeal", path: "/user/appeal" }, // Appeal item added above VIP Room
     { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true }, // Set visible: false to hide
   ];
 

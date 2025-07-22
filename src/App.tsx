@@ -37,6 +37,9 @@ import CompanyReports from "./pages/company/Reports";
 import UserLayout from "./layouts/UserLayout";
 import UserDashboard from "./pages/user/Dashboard";
 import UserShares from "./pages/user/Shares";
+import Withdrawals from "./pages/user/Withdrawals";
+import Transfer from "./pages/user/Transfer";
+import UserAppeal from "./pages/user/Appeal";
 
 import "./App.css";
 
@@ -83,6 +86,9 @@ function App() {
           <Route path="/user" element={<UserLayout />}>
             <Route path="dashboard" element={<UserDashboard />} />
             <Route path="shares" element={<UserShares />} />
+            <Route path="withdrawals" element={<Withdrawals />} />
+            <Route path="transfer" element={<Transfer />} />
+            <Route path="appeal" element={<UserAppeal />} />
             <Route index element={<UserDashboard />} />
           </Route>
         </Routes>
