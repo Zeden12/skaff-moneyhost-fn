@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
-import BarChart from "../../components/admin-dashboard/BarChart";
-import SellingChart from "../../components/admin-dashboard/SellingChart";
 import PendingVerificationPanel from "../../components/admin-dashboard/PendingVerificationPanel";
 import PendingWithdrawalsPanel from "../../components/admin-dashboard/PendingWithdrawalsPanel";
 import PendingSellRequestsPanel from "../../components/admin-dashboard/PendingSellRequestsPanel";
 import UserActivityOverviewPanel from "../../components/admin-dashboard/UserActivityOverviewPanel";
 import RecentPlatformActivityPanel from "../../components/admin-dashboard/RecentPlatformActivityPanel";
+import ShareTrendsWidget, {
+  ShareTrendsWidgetData,
+} from "../../components/ShareTrendsWidget";
+import VipRoomRequestsPanel from "../../components/admin-dashboard/VipRoomRequestsPanel";
 
 const Dashboard: React.FC = () => {
   // Add mock investments for demo
@@ -374,6 +376,17 @@ const Dashboard: React.FC = () => {
     ],
   };
 
+  const shareTrendsData: ShareTrendsWidgetData = {
+    status: "buy",
+    endsIn: "2d 5h",
+    nextPayout: "Sep 25, 2025",
+    chart: {
+      dates: ["Jul 10", "Jul 11", "Jul 12", "Jul 13", "Jul 14"],
+      bought: [20, 35, 40, 30, 50],
+      sold: [10, 15, 25, 20, 30],
+    },
+  };
+
   // Responsive styles
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
@@ -440,13 +453,12 @@ const Dashboard: React.FC = () => {
             <StatCard key={index} {...card} />
           ))}
         </div>
+        <ShareTrendsWidget data={shareTrendsData} />
         {/* Investments Chart */}
         <AreaChart title="Investments" data={investmentData} />
-        {/* Selling Chart */}
-        <SellingChart title="Share Selling Trends" data={sellingData} />
-        {/* Bottom Row: BarChart and RecentPlatformActivityPanel */}
+        {/* Remove SellingChart and BarChart */}
+        {/* Bottom Row: Only RecentPlatformActivityPanel remains */}
         <div className="dashboard-bottom-row" style={bottomRowStyle}>
-          <BarChart title="Share Purchases Over Time" data={shareData} />
           <RecentPlatformActivityPanel
             title="Recent Platform Activity"
             activities={recentActivities}
@@ -455,6 +467,7 @@ const Dashboard: React.FC = () => {
       </div>
       {/* Right Sidebar Panels */}
       <div className="dashboard-right" style={rightColStyle}>
+        <VipRoomRequestsPanel />
         <PendingVerificationPanel
           title="Pending Verification Requests"
           users={pendingUsers}

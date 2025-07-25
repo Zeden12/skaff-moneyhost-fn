@@ -4,6 +4,8 @@ import InterestPayoutStatCards from "../../components/company-interest-payout/In
 import InterestPayoutTable from "../../components/company-interest-payout/InterestPayoutTable";
 import InterestPayoutDetailModal from "../../components/company-interest-payout/InterestPayoutDetailModal";
 import dayjs from "dayjs";
+import StatCards from "../../components/company-dashboard/StatCards";
+import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
 
 // Mock data
 const mockCycles = [
@@ -145,35 +147,18 @@ const InterestPayout: React.FC = () => {
 
   return (
     <CompanyLayout>
-      <div style={{ padding: 16, background: "#181c2f", minHeight: "100vh" }}>
+      <div style={{ padding: 32 }}>
         <h1
           style={{
             color: "#fff",
-            fontSize: 20,
+            fontSize: 28,
             fontWeight: 700,
-            marginBottom: 18,
+            marginBottom: 28,
           }}
         >
           Interest Payouts
         </h1>
-        {/* Stat Cards */}
-        <div style={{ marginBottom: 24 }}>
-          <InterestPayoutStatCards
-            nextPayoutDate={nextPayoutCycle ? nextPayoutCycle.payoutDate : "-"}
-            totalInterestDue={totalInterestDue}
-            investorsAffected={investorsAffected}
-            lastPayout={
-              lastPayoutCycle
-                ? {
-                    date: lastPayoutCycle.payoutDate,
-                    amount: lastPayoutCycle.totalPaid,
-                  }
-                : { date: "-", amount: 0 }
-            }
-            onTriggerPayout={handleTriggerPayout}
-            allowManualPayout={true}
-          />
-        </div>
+        <StatCards />
         {/* Table & Filters */}
         <div
           style={{
@@ -181,6 +166,7 @@ const InterestPayout: React.FC = () => {
             borderRadius: 14,
             padding: 24,
             minHeight: 320,
+            marginBottom: 32,
           }}
         >
           <InterestPayoutTable
@@ -193,6 +179,41 @@ const InterestPayout: React.FC = () => {
             onRetry={handleRetry}
           />
         </div>
+        {/* Recent Transactions Panel */}
+        <RecentTransactionsPanel
+          transactions={[
+            {
+              user: "Alex M.",
+              amount: 50000,
+              share: "Inzozi Motors",
+              date: "2025-07-10",
+            },
+            {
+              user: "Diane K.",
+              amount: 75000,
+              share: "GreenEnergy",
+              date: "2025-07-08",
+            },
+            {
+              user: "John S.",
+              amount: 100000,
+              share: "Saka Microtech",
+              date: "2025-07-05",
+            },
+            {
+              user: "Sarah L.",
+              amount: 60000,
+              share: "Inzozi Motors",
+              date: "2025-07-03",
+            },
+            {
+              user: "Mike R.",
+              amount: 45000,
+              share: "GreenEnergy",
+              date: "2025-07-01",
+            },
+          ]}
+        />
         {/* Detail Modal */}
         {showDetail && selectedCycle && (
           <InterestPayoutDetailModal

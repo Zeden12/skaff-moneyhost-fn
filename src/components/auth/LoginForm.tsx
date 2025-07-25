@@ -133,26 +133,6 @@ const LoginForm: React.FC = () => {
       >
         Log in
       </button>
-      <div style={{ display: "flex", alignItems: "center", margin: "16px 0" }}>
-        <div style={{ flex: 1, height: 1, background: "#334155" }} />
-        <span style={{ margin: "0 8px", color: "#94a3b8", fontSize: 14 }}>
-          or
-        </span>
-        <div style={{ flex: 1, height: 1, background: "#334155" }} />
-      </div>
-      <button
-        type="button"
-        style={googleHover ? googleButtonHoverStyle : googleButtonStyle}
-        onMouseOver={() => setGoogleHover(true)}
-        onMouseOut={() => setGoogleHover(false)}
-      >
-        <img
-          src="https://www.svgrepo.com/show/475656/google-color.svg"
-          alt="Google"
-          style={{ width: 20, height: 20 }}
-        />
-        Sign up with Google
-      </button>
       <div style={{ textAlign: "center", color: "#94a3b8", fontSize: 14 }}>
         Don't have an account?{" "}
         <a

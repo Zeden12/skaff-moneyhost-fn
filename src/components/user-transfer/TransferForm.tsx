@@ -11,9 +11,14 @@ const TransferForm: React.FC = () => {
   const [recipient, setRecipient] = useState(mockRecipients[0].id);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showVipModal, setShowVipModal] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (Number(amount) > 10000000) {
+      setShowVipModal(true);
+      return;
+    }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -154,6 +159,79 @@ const TransferForm: React.FC = () => {
           {loading ? "Transferring..." : "Transfer"}
         </button>
       </form>
+      {showVipModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 3000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          onClick={() => setShowVipModal(false)}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              color: "#fff",
+              borderRadius: 12,
+              padding: 32,
+              minWidth: 320,
+              boxShadow: "0 4px 32px #0004",
+              textAlign: "center",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>
+              VIP Room Suggestion
+            </div>
+            <div style={{ color: "#fff", fontSize: 15, marginBottom: 18 }}>
+              Your transfer amount exceeds 10,000,000 RWF.
+              <br />
+              For large transactions, we recommend using the <b>VIP Room</b> for
+              higher limits and priority processing.
+              <br />
+              Would you like to visit the VIP Room page?
+            </div>
+            <button
+              style={{
+                padding: "8px 24px",
+                borderRadius: 8,
+                background: "#2563eb",
+                color: "#fff",
+                border: "none",
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: "pointer",
+                marginRight: 8,
+              }}
+              onClick={() => (window.location.href = "/user/vip-room")}
+            >
+              Go to VIP Room
+            </button>
+            <button
+              style={{
+                padding: "8px 24px",
+                borderRadius: 8,
+                background: "#334155",
+                color: "#fff",
+                border: "none",
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: "pointer",
+              }}
+              onClick={() => setShowVipModal(false)}
+            >
+              Continue Anyway
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

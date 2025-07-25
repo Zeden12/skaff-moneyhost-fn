@@ -1,24 +1,34 @@
 import React from "react";
-import { Wallet, TrendingUp, Clock, Users } from "lucide-react";
+import StatCard from "../../components/admin-dashboard/StatCard";
 
-const cardData = [
+const statCards = [
   {
-    label: "Pending Deposits",
-    value: "5 Pending",
-    icon: <Wallet size={28} color="#6366f1" />,
-    onClick: () => alert("View pending deposits"),
+    title: "Agent Balance",
+    value: "1,800,000 RWF",
+    change: "+1.5%",
+    isPositive: true,
+    chartColor: "#2563eb",
   },
   {
-    label: "Pending Withdrawals",
-    value: "7 Pending",
-    icon: <Clock size={28} color="#f59e42" />,
-    onClick: () => alert("View pending withdrawals"),
+    title: "Pending Withdrawals",
+    value: "120,000 RWF",
+    change: "-0.8%",
+    isPositive: false,
+    chartColor: "#fbbf24",
   },
   {
-    label: "Served Users",
-    value: "125 served users",
-    icon: <Users size={28} color="#f472b6" />,
-    onClick: () => alert("View served users"),
+    title: "Served Withdrawals",
+    value: "950,000 RWF",
+    change: "+2.3%",
+    isPositive: true,
+    chartColor: "#4ade80",
+  },
+  {
+    title: "Total Users Managed",
+    value: "120",
+    change: "+3",
+    isPositive: true,
+    chartColor: "#a78bfa",
   },
 ];
 
@@ -26,52 +36,13 @@ const StatCards: React.FC = () => (
   <div
     style={{
       display: "grid",
-      gridTemplateColumns: "repeat(3, 1fr)",
-      gap: 32,
+      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+      gap: 24,
+      marginBottom: 36,
     }}
   >
-    {cardData.map((card, i) => (
-      <button
-        key={i}
-        onClick={card.onClick}
-        style={{
-          background: "#181c2f",
-          borderRadius: 16,
-          padding: 24,
-          minWidth: 0,
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          minHeight: 80,
-          border: "none",
-          cursor: "pointer",
-          transition: "box-shadow 0.2s, background 0.2s",
-          boxShadow: "0 2px 8px 0 rgba(30,41,59,0.10)",
-          outline: "none",
-        }}
-        onMouseOver={(e) => (e.currentTarget.style.background = "#23263a")}
-        onMouseOut={(e) => (e.currentTarget.style.background = "#181c2f")}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            marginBottom: 8,
-          }}
-        >
-          {card.icon}
-          <span style={{ color: "#94a3b8", fontSize: 15, fontWeight: 500 }}>
-            {card.label}
-          </span>
-        </div>
-        <div
-          style={{ color: "#fff", fontSize: 22, fontWeight: 700, marginTop: 8 }}
-        >
-          {card.value}
-        </div>
-      </button>
+    {statCards.map((card, i) => (
+      <StatCard key={i} {...card} />
     ))}
   </div>
 );
