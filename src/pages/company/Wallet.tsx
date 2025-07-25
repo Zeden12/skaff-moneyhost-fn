@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import StatCard from "../../components/company-common/StatCard";
+import StatCards from "../../components/company-dashboard/StatCards";
 import CompanyLayout from "../../layouts/CompanyLayout";
 import dayjs from "dayjs";
 import TransactionHistoryTable, {
@@ -71,12 +71,7 @@ const mockTransactions: Transaction[] = [
   },
 ];
 
-const typeOptions = [
-  "Deposit",
-  "Withdrawal",
-  "Transfer",
-  "Interest Payout",
-];
+const typeOptions = ["Deposit", "Withdrawal", "Transfer", "Interest Payout"];
 const statusOptions = ["Completed", "Pending", "Failed"];
 
 const TABS = [
@@ -129,59 +124,18 @@ const Wallet: React.FC = () => {
 
   return (
     <CompanyLayout>
-      <div style={{ padding: 16, background: "#181c2f", minHeight: "100vh" }}>
+      <div style={{ padding: 32 }}>
         <h1
           style={{
             color: "#fff",
-            fontSize: 20,
+            fontSize: 28,
             fontWeight: 700,
-            marginBottom: 18,
+            marginBottom: 28,
           }}
         >
-          Company Wallet
+          Wallet
         </h1>
-        {/* Stat Cards */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 24,
-            marginBottom: 24,
-          }}
-        >
-          <StatCard
-            title="Available Balance"
-            value={`RWF ${mockBalances.available.toLocaleString()}`}
-            description={`Updated: ${dayjs(mockBalances.updatedAt).format(
-              "YYYY-MM-DD HH:mm"
-            )}`}
-            icon="💼"
-          />
-          <StatCard
-            title="Savings Account"
-            value={`RWF ${mockBalances.savings.toLocaleString()}`}
-            description={`Updated: ${dayjs(mockBalances.updatedAt).format(
-              "YYYY-MM-DD HH:mm"
-            )}`}
-            icon="🏦"
-          />
-          <StatCard
-            title="Total Deposits"
-            value={`RWF ${mockBalances.deposits.toLocaleString()}`}
-            description={`Updated: ${dayjs(mockBalances.updatedAt).format(
-              "YYYY-MM-DD HH:mm"
-            )}`}
-            icon="📈"
-          />
-          <StatCard
-            title="Total Withdrawals"
-            value={`RWF ${mockBalances.withdrawals.toLocaleString()}`}
-            description={`Updated: ${dayjs(mockBalances.updatedAt).format(
-              "YYYY-MM-DD HH:mm"
-            )}`}
-            icon="📉"
-          />
-        </div>
+        <StatCards />
         {/* Tab Switch Buttons */}
         <div style={{ display: "flex", gap: 12, marginBottom: 28 }}>
           {TABS.map((t) => (

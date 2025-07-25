@@ -5,6 +5,7 @@ import MySharesTable from "../../components/user-shares/MySharesTable";
 import SharesFilters from "../../components/user-shares/SharesFilters";
 import MySharesFilters from "../../components/user-shares/MySharesFilters";
 import OtpModal from "../../components/admin-common/OtpModal";
+import TradingActions from "../../components/user-shares/TradingActions";
 
 const mockShares = [
   { id: "s1", company: "Company A", available: 100, price: 52000, interest: 5 },
@@ -31,7 +32,11 @@ const mockMyShares = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20];
 
 const Shares: React.FC = () => {
-  const [view, setView] = useState<"available" | "my">("available");
+  // Trading status state at top level
+  const [tradingStatus, setTradingStatus] = useState<"buy" | "sell" | "closed">(
+    "buy"
+  );
+  const [view, setView] = useState<"available" | "my">("my");
   const [availableFilters, setAvailableFilters] = useState({
     company: "",
     interest: "",
@@ -53,6 +58,9 @@ const Shares: React.FC = () => {
     null
   );
   const [amount, setAmount] = useState(1);
+  // Modal for trading status error
+  const [showTradeStatusModal, setShowTradeStatusModal] = useState(false);
+  const [tradeStatusMsg, setTradeStatusMsg] = useState("");
 
   // Filtering logic for available shares
   const filteredShares = useMemo(() => {
@@ -102,12 +110,22 @@ const Shares: React.FC = () => {
 
   // Modal handlers
   const handleInvest = (share: any) => {
+    if (tradingStatus !== "buy") {
+      setTradeStatusMsg("Buying is not allowed at this time.");
+      setShowTradeStatusModal(true);
+      return;
+    }
     setSelectedShare(share);
     setDetailsAction("invest");
     setShowDetails(true);
     setAmount(1);
   };
   const handleSell = (share: any) => {
+    if (tradingStatus !== "sell") {
+      setTradeStatusMsg("Selling is not allowed at this time.");
+      setShowTradeStatusModal(true);
+      return;
+    }
     setSelectedShare(share);
     setDetailsAction("sell");
     setShowDetails(true);
@@ -238,7 +256,92 @@ const Shares: React.FC = () => {
         Invest in Shares
       </h1>
       <StatCards />
+      {/* Trading status display */}
+      <div style={{ color: "#94a3b8", fontSize: 15, marginBottom: 12 }}>
+        Trading Status:{" "}
+        <b
+          style={{
+            color:
+              tradingStatus === "buy"
+                ? "#22c55e"
+                : tradingStatus === "sell"
+                ? "#ef4444"
+                : "#94a3b8",
+          }}
+        >
+          {tradingStatus.toUpperCase()}
+        </b>
+      </div>
+      {tradingStatus === "closed" && (
+        <div style={{ color: "#ef4444", fontSize: 15, marginBottom: 12 }}>
+          Trading is currently closed. Please wait for the next cycle.
+        </div>
+      )}
+      {/* Demo controls for switching status (remove in prod) */}
+      <div style={{ marginBottom: 18, display: "flex", gap: 8 }}>
+        <button
+          style={{
+            padding: "6px 18px",
+            borderRadius: 8,
+            background: "#334155",
+            color: "#fff",
+            border: "none",
+            fontWeight: 600,
+            fontSize: 15,
+            cursor: "pointer",
+          }}
+          onClick={() => setTradingStatus("buy")}
+        >
+          Set BUY
+        </button>
+        <button
+          style={{
+            padding: "6px 18px",
+            borderRadius: 8,
+            background: "#334155",
+            color: "#fff",
+            border: "none",
+            fontWeight: 600,
+            fontSize: 15,
+            cursor: "pointer",
+          }}
+          onClick={() => setTradingStatus("sell")}
+        >
+          Set SELL
+        </button>
+        <button
+          style={{
+            padding: "6px 18px",
+            borderRadius: 8,
+            background: "#334155",
+            color: "#fff",
+            border: "none",
+            fontWeight: 600,
+            fontSize: 15,
+            cursor: "pointer",
+          }}
+          onClick={() => setTradingStatus("closed")}
+        >
+          Set CLOSED
+        </button>
+      </div>
       <div style={{ display: "flex", gap: 12, marginBottom: 28 }}>
+        <button
+          onClick={() => setView("my")}
+          style={{
+            background: view === "my" ? "#2563eb" : "transparent",
+            color: view === "my" ? "#fff" : "#94a3b8",
+            border: view === "my" ? "2px solid #2563eb" : "1px solid #334155",
+            borderRadius: 8,
+            padding: "10px 28px",
+            fontWeight: 700,
+            fontSize: 15,
+            cursor: "pointer",
+            transition: "all 0.15s",
+          }}
+        >
+          My Shares
+        </button>
         <button
           onClick={() => setView("available")}
           style={{
@@ -255,22 +358,6 @@ const Shares: React.FC = () => {
           }}
         >
           Available Shares
-        </button>
-        <button
-          onClick={() => setView("my")}
-          style={{
-            background: view === "my" ? "#2563eb" : "transparent",
-            color: view === "my" ? "#fff" : "#94a3b8",
-            border: view === "my" ? "2px solid #2563eb" : "1px solid #334155",
-            borderRadius: 8,
-            padding: "10px 28px",
-            fontWeight: 700,
-            fontSize: 15,
-            cursor: "pointer",
-            transition: "all 0.15s",
-          }}
-        >
-          My Shares
         </button>
       </div>
       {view === "available" ? (
@@ -543,6 +630,59 @@ const Shares: React.FC = () => {
             <div style={{ marginBottom: 10 }}>
               <b>Interest:</b> {selectedShare.interest}%
             </div>
+          </div>
+        </div>
+      )}
+      {/* Modal for trading status error */}
+      {showTradeStatusModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.4)",
+            zIndex: 3000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          onClick={() => setShowTradeStatusModal(false)}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              color: "#fff",
+              borderRadius: 12,
+              padding: 32,
+              minWidth: 320,
+              boxShadow: "0 4px 32px #0004",
+              textAlign: "center",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>
+              Notice
+            </div>
+            <div style={{ color: "#fff", fontSize: 15, marginBottom: 18 }}>
+              {tradeStatusMsg}
+            </div>
+            <button
+              style={{
+                padding: "8px 24px",
+                borderRadius: 8,
+                background: "#2563eb",
+                color: "#fff",
+                border: "none",
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: "pointer",
+              }}
+              onClick={() => setShowTradeStatusModal(false)}
+            >
+              OK
+            </button>
           </div>
         </div>
       )}

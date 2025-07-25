@@ -4,6 +4,7 @@ import SharesFilters from "../../components/company-shares/SharesFilters";
 import StatCard from "../../components/company-common/StatCard";
 import CompanyLayout from "../../layouts/CompanyLayout";
 import { X, Layers } from "lucide-react";
+import StatCards from "../../components/company-dashboard/StatCards";
 
 // Mock share data (replace with API integration later)
 const mockShares = [
@@ -145,30 +146,18 @@ const Shares: React.FC = () => {
     <CompanyLayout>
       <div style={containerStyle}>
         <h1 style={headerStyle}>Issued Shares</h1>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 24,
-            marginBottom: 32,
-          }}
-        >
-          <StatCard
-            title="Total Shares Issued"
-            value={totalSharesIssued.toLocaleString()}
-          />
-          <StatCard
-            title="Total Shares Sold"
-            value={totalSharesSold.toLocaleString()}
-          />
-          <StatCard
-            title="Total Investors"
-            value={totalInvestors.toLocaleString()}
-          />
-          <StatCard
-            title="Total Value Sold"
-            value={`RWF ${totalValue.toLocaleString()}`}
-          />
+        <div style={{ padding: 32 }}>
+          <h1
+            style={{
+              color: "#fff",
+              fontSize: 28,
+              fontWeight: 700,
+              marginBottom: 28,
+            }}
+          >
+            Shares
+          </h1>
+          <StatCards />
         </div>
         <div
           style={{

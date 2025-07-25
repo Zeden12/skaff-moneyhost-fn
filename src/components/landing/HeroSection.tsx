@@ -98,7 +98,6 @@ const HeroSection = () => (
           objectFit: "cover",
           borderRadius: 32,
           boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
-          background: "#1e293b",
         }}
       />
     </div>

@@ -4,6 +4,7 @@ import InvestmentsFilters from "../../components/company-investments/Investments
 import StatCard from "../../components/company-common/StatCard";
 import InvestmentDetailModal from "../../components/company-investments/InvestmentDetailModal";
 import CompanyLayout from "../../layouts/CompanyLayout";
+import StatCards from "../../components/company-dashboard/StatCards";
 
 // Mock data for investments and shares
 const mockInvestments = [
@@ -141,31 +142,7 @@ const Investment: React.FC = () => {
     <CompanyLayout>
       <div style={containerStyle}>
         <h1 style={headerStyle}>Investments</h1>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 24,
-            marginBottom: 32,
-          }}
-        >
-          <StatCard
-            title="Total Invested"
-            value={`RWF ${totalInvested.toLocaleString()}`}
-          />
-          <StatCard
-            title="Active Investors"
-            value={totalInvestors.toLocaleString()}
-          />
-          <StatCard
-            title="Total Shares Sold"
-            value={totalSharesSold.toLocaleString()}
-          />
-          <StatCard
-            title="Next Payout Due"
-            value={nextPayout ? nextPayout.toLocaleDateString() : "-"}
-          />
-        </div>
+        <StatCards />
         <div
           style={{
             background: "#23263a",

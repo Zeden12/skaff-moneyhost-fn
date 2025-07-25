@@ -1,10 +1,42 @@
 import React from "react";
-import CompanyLayout from "../../layouts/CompanyLayout";
-import StatCard from "../../components/company-common/StatCard";
+import StatCards from "../../components/company-dashboard/StatCards";
 import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
 import { Wallet, PieChart, PackageCheck, Users } from "lucide-react";
+import CompanyLayout from "../../layouts/CompanyLayout";
+
+const dashboardGridStyle: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "2fr 1fr",
+  gap: 32,
+  padding: "24px 24px 0 24px",
+  minHeight: "100vh",
+  background: "#0f172a",
+};
+const mainColStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 32,
+};
+const rightColStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 32,
+};
+
+const investmentData = [
+  { name: "Company A", value: 3000, previousValue: 2500 },
+  { name: "Company B", value: 2800, previousValue: 3200 },
+  { name: "Company C", value: 3500, previousValue: 2800 },
+  { name: "Company D", value: 3719, previousValue: 3200 },
+  { name: "Company E", value: 3200, previousValue: 2900 },
+  { name: "Company F", value: 3800, previousValue: 3500 },
+  { name: "Company G", value: 3400, previousValue: 3100 },
+  { name: "Company H", value: 3600, previousValue: 3300 },
+  { name: "Company I", value: 3900, previousValue: 3700 },
+  { name: "Company J", value: 4100, previousValue: 3900 },
+];
 
 const Dashboard: React.FC = () => {
   // Mock data for stat cards
@@ -133,62 +165,24 @@ const Dashboard: React.FC = () => {
 
   return (
     <CompanyLayout>
-      <div
-        className="company-dashboard-bg"
-        style={{
-          minHeight: "100vh",
-          width: "100%",
-          background: "#0f172a",
-          padding: "24px 24px 0 24px",
-          overflowX: "hidden",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: 28,
-            fontWeight: 700,
-            marginBottom: 24,
-            color: "#fff",
-          }}
-        >
-          Dashboard
-        </h1>
-
-        {/* Summary Cards */}
-        <div className="company-dashboard-grid">
-          <StatCard
-            title="Wallet Balance"
-            value={formatCurrency(walletBalance)}
-            color="#2563eb"
-            icon={<Wallet size={36} />}
-          />
-          <StatCard
-            title="Shares Sold"
-            value={sharesSold.toLocaleString()}
-            color="#22d3ee"
-            icon={<PieChart size={36} />}
-          />
-          <StatCard
-            title="Shares Remaining"
-            value={sharesRemaining.toLocaleString()}
-            color="#f59e0b"
-            icon={<PackageCheck size={36} />}
-          />
-          <StatCard
-            title="Total Investors"
-            value={totalInvestors.toLocaleString()}
-            color="#10b981"
-            icon={<Users size={36} />}
-          />
-        </div>
-
-        {/* Interest Chart */}
-        <div style={{ marginBottom: 32 }}>
+      <div className="dashboard-grid" style={dashboardGridStyle}>
+        {/* Main Content */}
+        <div className="dashboard-main" style={mainColStyle}>
+          <h1
+            style={{
+              color: "#fff",
+              fontSize: 28,
+              fontWeight: 700,
+              marginBottom: 0,
+            }}
+          >
+            Dashboard
+          </h1>
+          <StatCards />
           <InterestChart />
         </div>
-
-        {/* Bottom Section: Upcoming Payouts and Recent Transactions */}
-        <div className="company-dashboard-bottom">
+        {/* Right Sidebar Panels */}
+        <div className="dashboard-right" style={rightColStyle}>
           <UpcomingPayoutsPanel payouts={upcomingPayouts} />
           <RecentTransactionsPanel transactions={recentTransactions} />
         </div>

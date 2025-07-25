@@ -3,6 +3,7 @@ import Sidebar from "../../components/company-common/Sidebar";
 import Header from "../../components/company-common/Header";
 import LogTable from "../../components/company-logs/LogTable";
 import LogFilters from "../../components/company-logs/LogFilters";
+import StatCards from "../../components/company-dashboard/StatCards";
 
 // Log Details Modal
 const LogDetailsModal = ({ open, onClose, log }) => {
@@ -310,6 +311,17 @@ const Logs: React.FC = () => {
       <div style={{ flex: 1, background: "#181c2f" }}>
         <Header />
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
+          <h1
+            style={{
+              color: "#fff",
+              fontSize: 28,
+              fontWeight: 700,
+              marginBottom: 28,
+            }}
+          >
+            Logs
+          </h1>
+          <StatCards />
           <h1
             style={{
               color: "#fff",
