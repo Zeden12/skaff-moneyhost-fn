@@ -376,10 +376,11 @@ const Dashboard: React.FC = () => {
     ],
   };
 
+  const [shareTrendType, setShareTrendType] = useState<"buy" | "sell">("buy");
   const shareTrendsData: ShareTrendsWidgetData = {
-    status: "buy",
-    endsIn: "2d 5h",
-    nextPayout: "Sep 25, 2025",
+    status: shareTrendType,
+    endsIn: shareTrendType === "buy" ? "2d 5h" : "1d 3h",
+    nextPayout: shareTrendType === "buy" ? "Sep 25, 2025" : "Oct 10, 2025",
     chart: {
       dates: ["Jul 10", "Jul 11", "Jul 12", "Jul 13", "Jul 14"],
       bought: [20, 35, 40, 30, 50],

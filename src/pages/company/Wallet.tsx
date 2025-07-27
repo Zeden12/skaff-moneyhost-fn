@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from "react";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 import CompanyLayout from "../../layouts/CompanyLayout";
 import dayjs from "dayjs";
 import TransactionHistoryTable, {
@@ -122,6 +124,37 @@ const Wallet: React.FC = () => {
     // Here you would trigger API call and update state
   };
 
+  const walletCards: StatCardData[] = [
+    {
+      title: "Available Balance",
+      value: `RWF ${mockBalances.available.toLocaleString()}`,
+      change: "+3.2%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Savings",
+      value: `RWF ${mockBalances.savings.toLocaleString()}`,
+      change: "+1.1%",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Deposits",
+      value: `RWF ${mockBalances.deposits.toLocaleString()}`,
+      change: "+2.4%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Withdrawals",
+      value: `RWF ${mockBalances.withdrawals.toLocaleString()}`,
+      change: "-0.8%",
+      isPositive: false,
+      chartColor: "#fbbf24",
+    },
+  ];
+
   return (
     <CompanyLayout>
       <div style={{ padding: 32 }}>
@@ -135,7 +168,7 @@ const Wallet: React.FC = () => {
         >
           Wallet
         </h1>
-        <StatCards />
+        <StatCards cards={walletCards} />
         {/* Tab Switch Buttons */}
         <div style={{ display: "flex", gap: 12, marginBottom: 28 }}>
           {TABS.map((t) => (

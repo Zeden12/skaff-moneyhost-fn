@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useLayoutEffect, useState } from "react";
 import { Notification } from "../../types/Notification";
 import { Trash2, Bell, Info, Scale, DollarSign } from "lucide-react";
 
@@ -7,7 +7,7 @@ interface NotificationDropdownProps {
   onMarkRead: (id: string) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
-  anchorRef?: React.RefObject<HTMLElement>;
+  anchorRef: React.RefObject<HTMLElement>;
 }
 
 const typeIcon = (type: string) => {
@@ -28,21 +28,67 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   onMarkRead,
   onDelete,
   onClose,
+  anchorRef,
 }) => {
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<{ top: number; left: number }>({
+    top: 80,
+    left: 0,
+  });
+
+  // Position the dropdown near the bell icon
+  useLayoutEffect(() => {
+    if (anchorRef.current && dropdownRef.current) {
+      const dropdownRect = dropdownRef.current.getBoundingClientRect();
+      let left = window.innerWidth - dropdownRect.width - 8; // 8px margin from right
+      setPosition({
+        top: anchorRef.current.getBoundingClientRect().bottom + 8,
+        left,
+      });
+    }
+  }, [anchorRef, notifications.length]);
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  // Close if clicking outside
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node) &&
+        anchorRef.current &&
+        !anchorRef.current.contains(e.target as Node)
+      ) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [onClose, anchorRef]);
+
   return (
     <div
+      ref={dropdownRef}
       style={{
-        position: "absolute",
-        top: 48,
-        right: 0,
-        background: "#23263a",
+        position: "fixed",
+        top: position.top,
+        left: position.left,
+        background: "rgba(30,41,59,0.98)",
         borderRadius: 10,
         boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
         minWidth: 320,
-        zIndex: 2000,
+        zIndex: 4000,
         color: "#fff",
         border: "1px solid #334155",
         padding: 0,
+        pointerEvents: "auto",
       }}
     >
       <div

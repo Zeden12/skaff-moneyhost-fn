@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -53,36 +53,38 @@ interface ShareTrendsWidgetProps {
 }
 
 const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
-  const status = data.status;
+  const [trendType, setTrendType] = useState<"buy" | "sell">("buy");
+  const status = trendType;
   const statusLabel = STATUS_LABELS[status];
   const statusStyle = STATUS_COLORS[status];
 
   const chartData = {
     labels: data.chart.dates,
     datasets: [
-      {
-        label: "Shares Bought",
-        data: data.chart.bought,
-        fill: true,
-        backgroundColor: "rgba(37, 99, 235, 0.15)",
-        borderColor: "#2563eb",
-        tension: 0.4,
-        pointRadius: 0,
-        borderWidth: 2,
-        order: 1,
-      },
-      {
-        label: "Shares Sold",
-        data: data.chart.sold,
-        fill: true,
-        backgroundColor: "rgba(30, 64, 175, 0.15)",
-        borderColor: "#1e40af",
-        tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "#1e40af",
-        borderWidth: 2,
-        order: 2,
-      },
+      trendType === "buy"
+        ? {
+            label: "Shares Bought",
+            data: data.chart.bought,
+            fill: true,
+            backgroundColor: "rgba(37, 99, 235, 0.15)",
+            borderColor: "#2563eb",
+            tension: 0.4,
+            pointRadius: 0,
+            borderWidth: 2,
+            order: 1,
+          }
+        : {
+            label: "Shares Sold",
+            data: data.chart.sold,
+            fill: true,
+            backgroundColor: "rgba(30, 64, 175, 0.15)",
+            borderColor: "#1e40af",
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: "#1e40af",
+            borderWidth: 2,
+            order: 2,
+          },
     ],
   };
 
@@ -161,21 +163,28 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
             Share Trends
           </h3>
         </div>
-        <span
+        <select
+          value={trendType}
+          onChange={(e) => setTrendType(e.target.value as "buy" | "sell")}
           style={{
-            fontWeight: 700,
-            fontSize: 15,
-            padding: "2px 14px",
+            background: "#23263a",
+            color: "#fff",
+            border: "1.5px solid #334155",
             borderRadius: 8,
-            background: statusStyle.bg,
-            color: statusStyle.color,
-            border: `1.5px solid ${statusStyle.border}`,
-            letterSpacing: 1,
-            marginLeft: 8,
+            padding: "6px 18px",
+            fontSize: 15,
+            fontWeight: 600,
+            outline: "none",
+            cursor: "pointer",
+            minWidth: 110,
+            boxShadow: "none",
+            appearance: "none",
+            transition: "border 0.2s, background 0.2s",
           }}
         >
-          {statusLabel}
-        </span>
+          <option value="buy">Buying</option>
+          <option value="sell">Selling</option>
+        </select>
       </div>
       {/* Status Info */}
       <div

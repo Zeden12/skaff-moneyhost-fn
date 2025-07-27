@@ -4,7 +4,9 @@ import InterestPayoutStatCards from "../../components/company-interest-payout/In
 import InterestPayoutTable from "../../components/company-interest-payout/InterestPayoutTable";
 import InterestPayoutDetailModal from "../../components/company-interest-payout/InterestPayoutDetailModal";
 import dayjs from "dayjs";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
 
 // Mock data
@@ -129,6 +131,39 @@ const InterestPayout: React.FC = () => {
     ? nextPayoutCycle.investorsCount
     : 0;
 
+  const payoutCards: StatCardData[] = [
+    {
+      title: "Next Payout Amount",
+      value: `RWF ${totalInterestDue.toLocaleString()}`,
+      change: "+2.0%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Investors Affected",
+      value: investorsAffected.toString(),
+      change: "+1.1%",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Last Payout Amount",
+      value: lastPayoutCycle
+        ? `RWF ${lastPayoutCycle.totalPaid.toLocaleString()}`
+        : "N/A",
+      change: "+1.5%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Total Cycles",
+      value: mockCycles.length.toString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#fbbf24",
+    },
+  ];
+
   // Handlers
   const handleView = (cycle: any) => {
     setSelectedCycle(cycle);
@@ -158,7 +193,7 @@ const InterestPayout: React.FC = () => {
         >
           Interest Payouts
         </h1>
-        <StatCards />
+        <StatCards cards={payoutCards} />
         {/* Table & Filters */}
         <div
           style={{

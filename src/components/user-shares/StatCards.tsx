@@ -1,20 +1,27 @@
 import React from "react";
+import StatCard from "../admin-dashboard/StatCard";
 
 const statCards = [
   {
     title: "Total Shares Owned",
     value: "350",
-    color: "#a78bfa",
+    change: "+2.5%",
+    isPositive: true,
+    chartColor: "#a78bfa",
   },
   {
     title: "Total Invested",
     value: "2,500,000 RWF",
-    color: "#2563eb",
+    change: "+1.2%",
+    isPositive: true,
+    chartColor: "#2563eb",
   },
   {
     title: "Interest Earned",
     value: "120,000 RWF",
-    color: "#10b981",
+    change: "+0.8%",
+    isPositive: true,
+    chartColor: "#10b981",
   },
 ];
 
@@ -28,32 +35,7 @@ const StatCards: React.FC = () => (
     }}
   >
     {statCards.map((card, i) => (
-      <div
-        key={i}
-        style={{
-          background: "#23263a",
-          borderRadius: 12,
-          padding: 24,
-          border: `2px solid ${card.color}`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-        }}
-      >
-        <div
-          style={{
-            color: card.color,
-            fontSize: 14,
-            fontWeight: 600,
-            marginBottom: 8,
-          }}
-        >
-          {card.title}
-        </div>
-        <div style={{ color: "#fff", fontSize: 22, fontWeight: 700 }}>
-          {card.value}
-        </div>
-      </div>
+      <StatCard key={i} {...card} />
     ))}
   </div>
 );

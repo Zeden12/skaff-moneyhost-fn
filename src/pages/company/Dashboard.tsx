@@ -1,5 +1,7 @@
 import React from "react";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
@@ -36,6 +38,37 @@ const investmentData = [
   { name: "Company H", value: 3600, previousValue: 3300 },
   { name: "Company I", value: 3900, previousValue: 3700 },
   { name: "Company J", value: 4100, previousValue: 3900 },
+];
+
+const dashboardCards: StatCardData[] = [
+  {
+    title: "Wallet Balance",
+    value: "1,200,000 RWF",
+    change: "+3.2%",
+    isPositive: true,
+    chartColor: "#2563eb",
+  },
+  {
+    title: "Shares Sold",
+    value: "3,500",
+    change: "+2.1%",
+    isPositive: true,
+    chartColor: "#a78bfa",
+  },
+  {
+    title: "Shares Remaining",
+    value: "1,500",
+    change: "-1.5%",
+    isPositive: false,
+    chartColor: "#fbbf24",
+  },
+  {
+    title: "Total Investors",
+    value: "120",
+    change: "+0.8%",
+    isPositive: true,
+    chartColor: "#10b981",
+  },
 ];
 
 const Dashboard: React.FC = () => {
@@ -178,7 +211,7 @@ const Dashboard: React.FC = () => {
           >
             Dashboard
           </h1>
-          <StatCards />
+          <StatCards cards={dashboardCards} />
           <InterestChart />
         </div>
         {/* Right Sidebar Panels */}

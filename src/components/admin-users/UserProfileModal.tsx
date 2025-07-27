@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import OtpModal from "../admin-common/OtpModal";
+import EditProfileModal from "../admin-common/EditProfileModal";
 
 type User = {
   id: string;
@@ -116,6 +117,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
 
   useEffect(() => {
     if (!open) {
@@ -159,84 +161,249 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   };
 
   if (!open) return null;
-  const isAdmin = minimal && user.email === "admin@email.com";
   return (
-    <>
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: "rgba(0, 0, 0, 0.8)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 4000,
+        padding: 20,
+      }}
+      onClick={onClose}
+    >
       <div
         style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100vw",
-          height: "100vh",
-          background: "rgba(0,0,0,0.5)",
-          zIndex: 1000,
+          background: "#1e293b",
+          borderRadius: 18,
+          padding: 0,
+          maxWidth: 520,
+          width: "100%",
+          minHeight: 520,
+          maxHeight: "92vh",
+          overflow: "hidden",
+          border: "1.5px solid #334155",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: "column",
+          justifyContent: "flex-start",
         }}
+        onClick={(e) => e.stopPropagation()}
       >
+        {/* Header */}
         <div
           style={{
-            background: "#23263a",
-            borderRadius: 12,
-            padding: 32,
-            minWidth: 480,
-            color: "#fff",
-            maxHeight: "80vh",
-            overflowY: "auto",
-            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "32px 40px 0 40px",
+            borderBottom: "1.5px solid #334155",
+            paddingBottom: 24,
           }}
         >
+          <div>
+            <h2
+              style={{
+                color: "#fff",
+                fontSize: 24,
+                fontWeight: 800,
+                margin: 0,
+                marginBottom: 4,
+                letterSpacing: 0.5,
+              }}
+            >
+              User Profile
+            </h2>
+            <p
+              style={{
+                color: "#94a3b8",
+                fontSize: 14,
+                margin: 0,
+                fontWeight: 500,
+              }}
+            >
+              {user.firstName} {user.lastName} ({user.email})
+            </p>
+          </div>
           <button
             onClick={onClose}
             style={{
-              position: "absolute",
-              top: 16,
-              right: 16,
               background: "none",
-              border: "none",
-              color: "#fff",
-              fontSize: 22,
+              color: "#94a3b8",
               cursor: "pointer",
+              padding: 10,
+              borderRadius: 8,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "background 0.2s, color 0.2s",
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.background = "#334155";
+              e.currentTarget.style.color = "#fff";
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.background = "none";
+              e.currentTarget.style.color = "#94a3b8";
             }}
           >
-            &times;
+            <svg width="24" height="24" viewBox="0 0 20 20">
+              <path
+                d="M10 8.586l4.95-4.95 1.414 1.414L11.414 10l4.95 4.95-1.414 1.414L10 11.414l-4.95 4.95-1.414-1.414L8.586 10l-4.95-4.95L5.05 3.636 10 8.586z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
-          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>
-            {isAdmin ? "Admin Profile" : "Profile"}
-          </h2>
-          <div style={{ marginBottom: 16 }}>
-            <div>
-              <b>Name:</b> {user.firstName} {user.lastName}
-            </div>
-            <div>
-              <b>Email:</b> {user.email}
-            </div>
-            {user.phone && (
+        </div>
+        <div
+          style={{
+            padding: "40px 40px 0 40px",
+            maxHeight: "calc(92vh - 120px)",
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          {/* Profile Information */}
+          <div
+            style={{
+              background: "#23263a",
+              borderRadius: 14,
+              padding: 36,
+              marginBottom: 32,
+              border: "1.5px solid #334155",
+              width: "100%",
+              maxWidth: 420,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              boxShadow: "0 2px 12px rgba(0,0,0,0.10)",
+            }}
+          >
+            <h3
+              style={{
+                color: "#fff",
+                fontSize: 18,
+                fontWeight: 700,
+                margin: "0 0 18px 0",
+                letterSpacing: 0.2,
+              }}
+            >
+              Profile Information
+            </h3>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 22,
+                width: "100%",
+              }}
+            >
               <div>
-                <b>Phone:</b> {user.phone}
+                <div
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    fontWeight: 500,
+                    marginBottom: 4,
+                  }}
+                >
+                  Name
+                </div>
+                <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                  {user.firstName} {user.lastName}
+                </div>
               </div>
-            )}
-            {canChangePassword && (
+              <div>
+                <div
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    fontWeight: 500,
+                    marginBottom: 4,
+                  }}
+                >
+                  Email
+                </div>
+                <div
+                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
+                >
+                  {user.email}
+                </div>
+              </div>
+              {user.phone && (
+                <div>
+                  <div
+                    style={{
+                      color: "#94a3b8",
+                      fontSize: 14,
+                      fontWeight: 500,
+                      marginBottom: 4,
+                    }}
+                  >
+                    Phone
+                  </div>
+                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                    {user.phone}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 18,
+                marginTop: 32,
+                width: "100%",
+                alignItems: "center",
+              }}
+            >
               <button
                 style={{
-                  marginTop: 18,
                   background: "#2563eb",
                   color: "#fff",
                   border: "none",
-                  borderRadius: 8,
-                  padding: "10px 18px",
-                  fontWeight: 600,
-                  fontSize: 15,
+                  borderRadius: 10,
+                  padding: "14px 32px",
+                  fontWeight: 700,
+                  fontSize: 17,
                   cursor: "pointer",
                   width: "100%",
+                  maxWidth: 260,
+                  boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
+                  marginBottom: 0,
+                }}
+                onClick={() => setShowEditProfile(true)}
+              >
+                Edit Profile
+              </button>
+              <button
+                style={{
+                  background: "#a78bfa",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "14px 32px",
+                  fontWeight: 700,
+                  fontSize: 17,
+                  cursor: "pointer",
+                  width: "100%",
+                  maxWidth: 260,
+                  boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
                 }}
                 onClick={() => setShowChangePass(true)}
               >
                 Change Password
               </button>
-            )}
+            </div>
             {showChangePass && (
               <div
                 style={{
@@ -246,7 +413,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   width: "100vw",
                   height: "100vh",
                   background: "rgba(0,0,0,0.5)",
-                  zIndex: 3000,
+                  zIndex: 5000,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -284,7 +451,25 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   >
                     Change Password
                   </h2>
-                  <form onSubmit={handleChangePassword}>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setError("");
+                      setSuccess(false);
+                      if (password.length < 6) {
+                        setError("Password must be at least 6 characters.");
+                        return;
+                      }
+                      if (password !== confirmPassword) {
+                        setError("Passwords do not match.");
+                        return;
+                      }
+                      setSuccess(true);
+                      setPassword("");
+                      setConfirmPassword("");
+                      setTimeout(() => setShowChangePass(false), 1200);
+                    }}
+                  >
                     <input
                       type="password"
                       placeholder="New password"
@@ -362,277 +547,20 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </div>
               </div>
             )}
+            {showEditProfile && (
+              <EditProfileModal
+                admin={user}
+                onClose={() => setShowEditProfile(false)}
+                onSave={(updated) => {
+                  // TODO: Save logic (mock for now)
+                  setShowEditProfile(false);
+                }}
+              />
+            )}
           </div>
-          {/* Only show the rest if not minimal */}
-          {!minimal && (
-            <>
-              {/* Transfer Button */}
-              <button
-                onClick={() => setShowTransferModal(true)}
-                style={{
-                  padding: "10px 20px",
-                  background: "#3b82f6",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 8,
-                  cursor: "pointer",
-                  fontWeight: 600,
-                  fontSize: 14,
-                }}
-              >
-                Transfer Funds
-              </button>
-
-              <h3
-                style={{
-                  fontSize: 18,
-                  fontWeight: 600,
-                  margin: "18px 0 8px 0",
-                }}
-              >
-                Investments
-              </h3>
-              <table style={{ width: "100%", marginBottom: 12 }}>
-                <thead>
-                  <tr style={{ color: "#a78bfa" }}>
-                    <th style={{ textAlign: "left", padding: 6 }}>Share</th>
-                    <th style={{ textAlign: "right", padding: 6 }}>Amount</th>
-                    <th style={{ textAlign: "right", padding: 6 }}>Interest</th>
-                    <th style={{ textAlign: "center", padding: 6 }}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mockInvestments.map((inv) => (
-                    <tr key={inv.id}>
-                      <td style={{ padding: 6 }}>{inv.share}</td>
-                      <td style={{ padding: 6, textAlign: "right" }}>
-                        ${inv.amount}
-                      </td>
-                      <td style={{ padding: 6, textAlign: "right" }}>
-                        ${inv.interest}
-                      </td>
-                      <td style={{ padding: 6, textAlign: "center" }}>
-                        {inv.status}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <h3
-                style={{
-                  fontSize: 18,
-                  fontWeight: 600,
-                  margin: "18px 0 8px 0",
-                }}
-              >
-                Sell Requests
-              </h3>
-              <table style={{ width: "100%", marginBottom: 12 }}>
-                <thead>
-                  <tr style={{ color: "#f59e0b" }}>
-                    <th style={{ textAlign: "left", padding: 6 }}>Share</th>
-                    <th style={{ textAlign: "right", padding: 6 }}>Shares</th>
-                    <th style={{ textAlign: "right", padding: 6 }}>
-                      Selling Price
-                    </th>
-                    <th style={{ textAlign: "right", padding: 6 }}>
-                      Total Value
-                    </th>
-                    <th style={{ textAlign: "center", padding: 6 }}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mockSellRequests.map((req) => (
-                    <tr key={req.id}>
-                      <td style={{ padding: 6 }}>{req.shareName}</td>
-                      <td style={{ padding: 6, textAlign: "right" }}>
-                        {req.sharesToSell}
-                      </td>
-                      <td style={{ padding: 6, textAlign: "right" }}>
-                        ${req.sellingPrice.toLocaleString()}
-                      </td>
-                      <td style={{ padding: 6, textAlign: "right" }}>
-                        ${req.totalValue.toLocaleString()}
-                      </td>
-                      <td style={{ padding: 6, textAlign: "center" }}>
-                        <span
-                          style={{
-                            color:
-                              req.status === "approved"
-                                ? "#10b981"
-                                : req.status === "rejected"
-                                ? "#ef4444"
-                                : "#f59e0b",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {req.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
         </div>
       </div>
-
-      {/* Transfer Modal */}
-      {showTransferModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 1100,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              background: "#23263a",
-              borderRadius: 12,
-              padding: 32,
-              minWidth: 400,
-              color: "#fff",
-              position: "relative",
-            }}
-          >
-            <button
-              onClick={() => setShowTransferModal(false)}
-              style={{
-                position: "absolute",
-                top: 16,
-                right: 16,
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: 22,
-                cursor: "pointer",
-              }}
-            >
-              &times;
-            </button>
-            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>
-              Transfer Funds
-            </h2>
-            <form onSubmit={handleTransfer}>
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", marginBottom: 8 }}>
-                  From: {user.firstName} {user.lastName} ($
-                  {user.balance.toLocaleString()})
-                </label>
-              </div>
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", marginBottom: 8 }}>To:</label>
-                <select
-                  value={transferData.recipientId}
-                  onChange={(e) =>
-                    setTransferData((prev) => ({
-                      ...prev,
-                      recipientId: e.target.value,
-                    }))
-                  }
-                  required
-                  style={{
-                    width: "100%",
-                    padding: "10px 12px",
-                    borderRadius: 6,
-                    border: "1px solid #334155",
-                    background: "#1e293b",
-                    color: "#fff",
-                    fontSize: 14,
-                  }}
-                >
-                  <option value="">Select recipient</option>
-                  {mockUsers
-                    .filter((u) => u.id !== user.id)
-                    .map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name} ({u.email})
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ display: "block", marginBottom: 8 }}>
-                  Amount ($):
-                </label>
-                <input
-                  type="number"
-                  value={transferData.amount}
-                  onChange={(e) =>
-                    setTransferData((prev) => ({
-                      ...prev,
-                      amount: e.target.value,
-                    }))
-                  }
-                  required
-                  min="0.01"
-                  max={user.balance}
-                  step="0.01"
-                  style={{
-                    width: "100%",
-                    padding: "10px 12px",
-                    borderRadius: 6,
-                    border: "1px solid #334155",
-                    background: "#1e293b",
-                    color: "#fff",
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-              <div
-                style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowTransferModal(false)}
-                  style={{
-                    padding: "8px 16px",
-                    background: "#334155",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    cursor: "pointer",
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  style={{
-                    padding: "8px 16px",
-                    background: "#3b82f6",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    cursor: "pointer",
-                  }}
-                >
-                  Transfer
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* OTP Modal */}
-      {showOtpModal && (
-        <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={() => setShowOtpModal(false)}
-        />
-      )}
-    </>
+    </div>
   );
 };
 

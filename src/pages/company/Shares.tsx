@@ -4,7 +4,9 @@ import SharesFilters from "../../components/company-shares/SharesFilters";
 import StatCard from "../../components/company-common/StatCard";
 import CompanyLayout from "../../layouts/CompanyLayout";
 import { X, Layers } from "lucide-react";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 
 // Mock share data (replace with API integration later)
 const mockShares = [
@@ -97,6 +99,37 @@ const Shares: React.FC = () => {
     0
   );
 
+  const sharesCards: StatCardData[] = [
+    {
+      title: "Total Shares Issued",
+      value: totalSharesIssued.toLocaleString(),
+      change: "+2.1%",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Total Shares Sold",
+      value: totalSharesSold.toLocaleString(),
+      change: "+1.5%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Total Investors",
+      value: totalInvestors.toLocaleString(),
+      change: "+0.8%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Total Value Sold",
+      value: `RWF ${totalValue.toLocaleString()}`,
+      change: "+1.2%",
+      isPositive: true,
+      chartColor: "#fbbf24",
+    },
+  ];
+
   // Handlers
   const handleView = (share: any) => {
     setSelectedShare(share);
@@ -157,7 +190,7 @@ const Shares: React.FC = () => {
           >
             Shares
           </h1>
-          <StatCards />
+          <StatCards cards={sharesCards} />
         </div>
         <div
           style={{

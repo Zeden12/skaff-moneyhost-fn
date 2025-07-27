@@ -3,7 +3,9 @@ import Sidebar from "../../components/company-common/Sidebar";
 import Header from "../../components/company-common/Header";
 import LogTable from "../../components/company-logs/LogTable";
 import LogFilters from "../../components/company-logs/LogFilters";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 
 // Log Details Modal
 const LogDetailsModal = ({ open, onClose, log }) => {
@@ -224,6 +226,42 @@ const Logs: React.FC = () => {
     setSelectedLog(null);
   };
 
+  // Stat cards for logs
+  const logCards: StatCardData[] = [
+    {
+      title: "Total Logs",
+      value: logs.length.toString(),
+      change: "+0.0%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Profile Updates",
+      value: logs
+        .filter((l) => l.actionType === "Profile Updated")
+        .length.toString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Deposits",
+      value: logs.filter((l) => l.actionType === "Deposit").length.toString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Withdrawals Served",
+      value: logs
+        .filter((l) => l.actionType === "Withdrawal Served")
+        .length.toString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#fbbf24",
+    },
+  ];
+
   // Pagination controls
   const pagination = (
     <div
@@ -321,7 +359,7 @@ const Logs: React.FC = () => {
           >
             Logs
           </h1>
-          <StatCards />
+          <StatCards cards={logCards} />
           <h1
             style={{
               color: "#fff",

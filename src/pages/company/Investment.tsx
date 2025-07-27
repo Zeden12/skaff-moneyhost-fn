@@ -4,7 +4,7 @@ import InvestmentsFilters from "../../components/company-investments/Investments
 import StatCard from "../../components/company-common/StatCard";
 import InvestmentDetailModal from "../../components/company-investments/InvestmentDetailModal";
 import CompanyLayout from "../../layouts/CompanyLayout";
-import StatCards from "../../components/company-dashboard/StatCards";
+import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
 
 // Mock data for investments and shares
 const mockInvestments = [
@@ -117,6 +117,37 @@ const Investment: React.FC = () => {
     return next;
   }, null as Date | null);
 
+  const investmentCards: StatCardData[] = [
+    {
+      title: "Total Invested",
+      value: `RWF ${totalInvested.toLocaleString()}`,
+      change: "+2.5%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Total Investors",
+      value: totalInvestors.toLocaleString(),
+      change: "+1.2%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Total Shares Sold",
+      value: totalSharesSold.toLocaleString(),
+      change: "+1.8%",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Next Payout",
+      value: nextPayout ? nextPayout.toLocaleDateString() : "N/A",
+      change: "",
+      isPositive: true,
+      chartColor: "#fbbf24",
+    },
+  ];
+
   // Handlers
   const handleView = (investment: any) => {
     setSelectedInvestment(investment);
@@ -142,7 +173,7 @@ const Investment: React.FC = () => {
     <CompanyLayout>
       <div style={containerStyle}>
         <h1 style={headerStyle}>Investments</h1>
-        <StatCards />
+        <StatCards cards={investmentCards} />
         <div
           style={{
             background: "#23263a",

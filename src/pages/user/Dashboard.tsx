@@ -71,8 +71,8 @@ const UserDashboard: React.FC = () => {
         <StatCards />
         <QuickActions />
         <AreaChart title="Investments" data={investmentData} />
-        <InterestTrendsChart />
         <ShareTrendsWidget data={shareTrendsData} />
+        <InterestTrendsChart />
       </div>
       {/* Right Sidebar Panels */}
       <div className="dashboard-right" style={rightColStyle}>

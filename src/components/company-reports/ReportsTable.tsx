@@ -118,6 +118,7 @@ const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
                 color: "#fff",
                 fontWeight: 600,
                 fontSize: 14,
+                minWidth: "220px"
               }}
             >
               Actions
@@ -162,54 +163,64 @@ const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
                     {getStatusText(report.status)}
                   </span>
                 </td>
-                <td style={{ padding: "16px", textAlign: "center" }}>
-                  {report.downloadUrl && (
+                <td style={{ padding: "16px" }}>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    gap: '8px',
+                    flexWrap: 'nowrap' // Prevent wrapping to new line
+                  }}>
+                    {report.downloadUrl && (
+                      <button
+                        onClick={() => onDownload(report)}
+                        style={{
+                          padding: "6px 12px",
+                          minWidth: "80px",
+                          background: "#3b82f6",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          transition: "background 0.2s",
+                          whiteSpace: 'nowrap',
+                        }}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.background = "#2563eb")
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.background = "#3b82f6")
+                        }
+                      >
+                        Download
+                      </button>
+                    )}
                     <button
-                      onClick={() => onDownload(report)}
+                      onClick={() => onDelete(report.id)}
                       style={{
                         padding: "6px 12px",
-                        background: "#3b82f6",
+                        minWidth: "80px",
+                        background: "#ef4444",
                         color: "#fff",
                         border: "none",
                         borderRadius: 6,
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
-                        marginRight: 8,
                         transition: "background 0.2s",
+                        whiteSpace: 'nowrap',
                       }}
                       onMouseOver={(e) =>
-                        (e.currentTarget.style.background = "#2563eb")
+                        (e.currentTarget.style.background = "#dc2626")
                       }
                       onMouseOut={(e) =>
-                        (e.currentTarget.style.background = "#3b82f6")
+                        (e.currentTarget.style.background = "#ef4444")
                       }
                     >
-                      Download
+                      Delete
                     </button>
-                  )}
-                  <button
-                    onClick={() => onDelete(report.id)}
-                    style={{
-                      padding: "6px 12px",
-                      background: "#ef4444",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: 6,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      transition: "background 0.2s",
-                    }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.background = "#b91c1c")
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.background = "#ef4444")
-                    }
-                  >
-                    Delete
-                  </button>
+                  </div>
                 </td>
               </tr>
             ))

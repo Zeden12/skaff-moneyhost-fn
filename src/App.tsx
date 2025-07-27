@@ -41,6 +41,7 @@ import Withdrawals from "./pages/user/Withdrawals";
 import Transfer from "./pages/user/Transfer";
 import UserAppeal from "./pages/user/Appeal";
 import VipRoom from "./pages/user/VipRoom";
+import Deposit from "./pages/user/Deposit";
 
 import "./App.css";
 
@@ -88,6 +89,7 @@ function App() {
             <Route path="dashboard" element={<UserDashboard />} />
             <Route path="shares" element={<UserShares />} />
             <Route path="withdrawals" element={<Withdrawals />} />
+            <Route path="deposit" element={<Deposit />} />
             <Route path="transfer" element={<Transfer />} />
             <Route path="appeal" element={<UserAppeal />} />
             <Route path="vip-room" element={<VipRoom />} />
