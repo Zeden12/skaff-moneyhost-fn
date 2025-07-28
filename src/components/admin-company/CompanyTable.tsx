@@ -196,16 +196,29 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
                   >
                     View Profile
                   </button>
-                  <button
-                    style={{
-                      ...buttonBase,
-                      background: "#1e40af",
-                      color: "#fff",
-                    }}
-                    onClick={() => onDisable(company)}
-                  >
-                    Disable
-                  </button>
+                  {company.status === "disabled" ? (
+                    <button
+                      style={{
+                        ...buttonBase,
+                        background: "#10b981",
+                        color: "#fff",
+                      }}
+                      onClick={() => onEnable(company)}
+                    >
+                      Enable
+                    </button>
+                  ) : (
+                    <button
+                      style={{
+                        ...buttonBase,
+                        background: "#ef4444",
+                        color: "#fff",
+                      }}
+                      onClick={() => onDisable(company)}
+                    >
+                      Disable
+                    </button>
+                  )}
                   <button
                     style={{
                       ...buttonBase,

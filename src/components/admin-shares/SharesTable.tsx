@@ -110,7 +110,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
             <button
               style={{
                 ...buttonBase,
-                background: "#1e40af",
+                background: "#ef4444",
                 color: "#fff",
               }}
               onClick={() => onDisable(share)}
@@ -195,7 +195,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
                   <button
                     style={{
                       ...buttonBase,
-                      background: "#1e40af",
+                      background: "#ef4444",
                       color: "#fff",
                     }}
                     onClick={() => onDisable(share)}

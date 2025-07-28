@@ -69,7 +69,7 @@ const AppealTable: React.FC<Props> = ({
                     style={{
                       padding: "8px 18px",
                       borderRadius: 8,
-                      background: "#7c3aed",
+                      background: "#3b82f6",
                       color: "#fff",
                       fontWeight: 600,
                       fontSize: 15,

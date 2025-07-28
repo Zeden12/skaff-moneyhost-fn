@@ -14,6 +14,9 @@ export interface Notification {
   actor?: string; // e.g., "John Doe"
   meta?: Record<string, any>; // for extra info (e.g., withdrawal amount)
   target: NotificationTarget;
+  title?: string;
+  timestamp?: Date;
+  data?: Record<string, any>;
 }
 
 export const mockNotifications: Notification[] = [

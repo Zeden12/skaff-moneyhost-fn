@@ -1,6 +1,6 @@
 import React from "react";
 import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
-// import UserProfileModal from "./UserProfileModal"; // Placeholder for user profile modal
+import UserProfileModal from "../admin-users/UserProfileModal";
 import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";
@@ -25,7 +25,7 @@ const iconButtonHoverStyle = {
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
-  const [showProfile, setShowProfile] = React.useState(false);
+  const [showProfileModal, setShowProfileModal] = React.useState(false);
   // Mock user info, replace with backend/user context
   const user = {
     id: "user1",
@@ -141,7 +141,7 @@ const Header: React.FC = () => {
             }}
             onMouseOver={() => setHovered("profile")}
             onMouseOut={() => setHovered(null)}
-            onClick={() => setShowProfile((v) => !v)}
+            onClick={() => setShowProfileModal(true)}
             tabIndex={0}
             aria-label="Open profile menu"
             role="button"
@@ -161,14 +161,23 @@ const Header: React.FC = () => {
             </div>
             <span style={{ fontSize: 15, color: "#d1d5db" }}>{user.name}</span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
-            {/* Profile Modal */}
-            {/* <UserProfileModal
-              user={user}
-              onClose={() => setShowProfile(false)}
-              open={showProfile}
-              minimal={true}
-            /> */}
           </div>
+          {showProfileModal && (
+            <UserProfileModal
+              user={{
+                id: user.id,
+                firstName: user.name.split(" ")[0] || user.name,
+                lastName: user.name.split(" ")[1] || "",
+                email: user.email,
+                phone: user.phone,
+                balance: 1000000,
+                status: "approved",
+              }}
+              onClose={() => setShowProfileModal(false)}
+              open={showProfileModal}
+              minimal={true}
+            />
+          )}
         </div>
       </div>
     </header>

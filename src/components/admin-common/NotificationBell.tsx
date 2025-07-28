@@ -6,11 +6,12 @@ interface NotificationBellProps {
   onClick: () => void;
 }
 
-const NotificationBell: React.FC<NotificationBellProps> = ({
-  unreadCount,
-  onClick,
-}) => (
+const NotificationBell = React.forwardRef<
+  HTMLButtonElement,
+  NotificationBellProps
+>(({ unreadCount, onClick }, ref) => (
   <button
+    ref={ref}
     onClick={onClick}
     style={{
       position: "relative",
@@ -44,6 +45,6 @@ const NotificationBell: React.FC<NotificationBellProps> = ({
       </span>
     )}
   </button>
-);
+));
 
 export default NotificationBell;
