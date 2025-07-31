@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type UserFiltersProps = {
   onFilter: (filters: { name: string; email: string; status: string }) => void;
 };
 
 const UserFilters: React.FC<UserFiltersProps> = ({ onFilter }) => {
+  const { isMobile } = useResponsive();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
@@ -14,7 +16,13 @@ const UserFilters: React.FC<UserFiltersProps> = ({ onFilter }) => {
   };
 
   return (
-    <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+    <div
+      style={{
+        display: isMobile ? "block" : "flex",
+        gap: isMobile ? 8 : 16,
+        marginBottom: isMobile ? 8 : 16,
+      }}
+    >
       <input
         type="text"
         placeholder="Search by name"
@@ -29,7 +37,8 @@ const UserFilters: React.FC<UserFiltersProps> = ({ onFilter }) => {
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 160,
+          minWidth: isMobile ? 0 : 160,
+          fontSize: isMobile ? 12 : 14,
         }}
       />
       <input
@@ -46,7 +55,8 @@ const UserFilters: React.FC<UserFiltersProps> = ({ onFilter }) => {
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 180,
+          minWidth: isMobile ? 0 : 180,
+          fontSize: isMobile ? 12 : 14,
         }}
       />
       <select
@@ -61,7 +71,8 @@ const UserFilters: React.FC<UserFiltersProps> = ({ onFilter }) => {
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 140,
+          minWidth: isMobile ? 0 : 140,
+          fontSize: isMobile ? 12 : 14,
         }}
       >
         <option value="">All Statuses</option>

@@ -36,8 +36,7 @@ const Sidebar: React.FC = () => {
   const menuItems: MenuItem[] = [
     { icon: Home, label: "Dashboard", path: "/user/dashboard" },
     { icon: BarChart2, label: "Shares", path: "/user/shares" },
-    { icon: DollarSign, label: "Withdrawals", path: "/user/withdrawals" },
-    { icon: DollarSign, label: "Deposit", path: "/user/deposit" },
+    { icon: DollarSign, label: "Wallet", path: "/user/wallet" },
     { icon: Repeat, label: "Transfer Funds", path: "/user/transfer" },
     { icon: PieChart, label: "Appeal", path: "/user/appeal" }, // Appeal item added above VIP Room
     { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true }, // Set visible: false to hide

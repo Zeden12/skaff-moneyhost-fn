@@ -1,218 +1,239 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useResponsive } from "../../hooks/useResponsive";
 
 const testimonials = [
   {
-    quote: "Skaff money host makes it so easy to invest and grow my savings. I've never felt more in control of my money.",
+    quote:
+      "Skaff money host makes it so easy to invest and grow my savings. I've never felt more in control of my money.",
     name: "John Doe",
-    role: "Investor",
-    image: "https://randomuser.me/api/portraits/men/32.jpg"
+    title: "Investor",
+    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
   },
-  {
-    quote: "The platform is incredibly user-friendly and the returns are exactly as promised. Highly recommend!",
-    name: "Sarah Johnson",
-    role: "Business Owner",
-    image: "https://randomuser.me/api/portraits/women/44.jpg"
-  },
-  {
-    quote: "Withdrawing funds through local agents is so convenient. Great service and support!",
-    name: "Michael Chen",
-    role: "Freelancer",
-    image: "https://randomuser.me/api/portraits/men/15.jpg"
-  }
+  // Add more testimonials as needed
 ];
 
 const TestimonialsSection = () => {
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [index, setIndex] = useState(0);
+  const { isMobile, isTablet } = useResponsive();
+  const testimonial = testimonials[index];
 
-  const nextTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-  };
-
-  const prevTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
+  // Layout logic
+  const isStacked = isMobile || isTablet;
 
   return (
     <section
       style={{
         width: "100%",
-        maxWidth: "1200px",
+        maxWidth: 1200,
         margin: "0 auto",
         boxSizing: "border-box",
-        padding: "64px 32px 0 32px",
+        padding: isMobile
+          ? "32px 12px 24px 12px"
+          : isTablet
+          ? "48px 20px 32px 20px"
+          : "64px 32px 64px 32px",
+        display: "flex",
+        flexDirection: isStacked ? "column" : "row",
+        alignItems: isStacked ? "stretch" : "flex-start",
+        gap: isMobile ? 24 : isTablet ? 32 : 64,
+        overflowX: "hidden",
       }}
     >
+      {/* Left panel or heading */}
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: 48,
-          alignItems: "center",
-          marginBottom: 64,
-          width: "100%",
+          flex: isStacked ? "none" : 1,
+          marginBottom: isStacked ? 24 : 0,
+          textAlign: isStacked ? "center" : "left",
         }}
       >
-        {/* Left: Headline and navigation */}
-        <div>
-          <h2
+        <h2
+          style={{
+            fontSize: isMobile ? 20 : isTablet ? 24 : 28,
+            fontWeight: 700,
+            color: "#fff",
+            marginBottom: isMobile ? 8 : 16,
+            lineHeight: 1.2,
+          }}
+        >
+          Trusted by <br /> Everyday Investors
+        </h2>
+        <p
+          style={{
+            color: "#d1d5db",
+            fontSize: isMobile ? 14 : 16,
+            marginBottom: isMobile ? 16 : 24,
+            maxWidth: 320,
+            marginLeft: isStacked ? "auto" : 0,
+            marginRight: isStacked ? "auto" : 0,
+          }}
+        >
+          Hear from the people who use Skaff to invest, earn, and withdraw with
+          confidence.
+        </p>
+        {/* Carousel navigation */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: isStacked ? "center" : "flex-start",
+            gap: 12,
+            marginBottom: isStacked ? 16 : 0,
+          }}
+        >
+          <button
+            aria-label="Previous testimonial"
+            onClick={() =>
+              setIndex((prev) =>
+                prev === 0 ? testimonials.length - 1 : prev - 1
+              )
+            }
             style={{
-              fontSize: 28,
-              fontWeight: 700,
+              background: "#1e293b",
+              border: "none",
+              borderRadius: "50%",
+              width: 40,
+              height: 40,
               color: "#fff",
-              marginBottom: 12,
-              lineHeight: 1.2,
-            }}
-          >
-            Trusted by <span style={{ fontWeight: 800 }}>Everyday Investors</span>
-          </h2>
-          <p
-            style={{
-              color: "#d1d5db",
-              marginBottom: 32,
-              maxWidth: 400,
-              fontSize: 17,
-            }}
-          >
-            Hear from the people who use Skaff to invest, earn, and withdraw with
-            confidence.
-          </p>
-          <div style={{ display: "flex", alignItems: "center", columnGap: 16 }}>
-            <button
-              onClick={prevTestimonial}
-              style={{
-                width: 40,
-                height: 40,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "50%",
-                background: "#1e293b",
-                border: "1px solid #334155",
-                color: "#94a3b8",
-                transition: "color 0.2s, background 0.2s",
-                fontSize: 18,
-                cursor: "pointer",
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.color = "#fff";
-                e.currentTarget.style.background = "#334155";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.color = "#94a3b8";
-                e.currentTarget.style.background = "#1e293b";
-              }}
-            >
-              <ChevronLeft style={{ width: 20, height: 20 }} />
-            </button>
-            <button
-              onClick={nextTestimonial}
-              style={{
-                width: 40,
-                height: 40,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "50%",
-                background: "#1e293b",
-                border: "1px solid #334155",
-                color: "#94a3b8",
-                transition: "color 0.2s, background 0.2s",
-                fontSize: 18,
-                cursor: "pointer",
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.color = "#fff";
-                e.currentTarget.style.background = "#334155";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.color = "#94a3b8";
-                e.currentTarget.style.background = "#1e293b";
-              }}
-            >
-              <ChevronRight style={{ width: 20, height: 20 }} />
-            </button>
-          </div>
-        </div>
-        {/* Right: Testimonial */}
-        <div>
-          <blockquote
-            style={{
-              color: "#fff",
-              fontSize: 20,
-              fontWeight: 500,
-              marginBottom: 16,
               display: "flex",
-              flexDirection: "column",
-              rowGap: 16,
-              lineHeight: 1.5,
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 18,
+              cursor: "pointer",
+              opacity: 0.85,
+              transition: "background 0.2s, opacity 0.2s",
             }}
           >
-            <span
-              style={{
-                fontSize: 40,
-                color: "#60a5fa",
-                fontWeight: 700,
-                lineHeight: 1,
-              }}
-            >
-              "
-            </span>
-            {testimonials[currentTestimonial].quote}
-          </blockquote>
-          <div style={{ display: "flex", alignItems: "center", marginTop: 16 }}>
-            <img
-              src={testimonials[currentTestimonial].image}
-              alt={testimonials[currentTestimonial].name}
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: "50%",
-                marginRight: 12,
-                border: "4px solid #60a5fa",
-              }}
-            />
-            <div>
-              <div style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-                {testimonials[currentTestimonial].name}
-              </div>
-              <div style={{ color: "#94a3b8", fontSize: 14 }}>
-                {testimonials[currentTestimonial].role}
-              </div>
-            </div>
-          </div>
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            aria-label="Next testimonial"
+            onClick={() =>
+              setIndex((prev) =>
+                prev === testimonials.length - 1 ? 0 : prev + 1
+              )
+            }
+            style={{
+              background: "#1e293b",
+              border: "none",
+              borderRadius: "50%",
+              width: 40,
+              height: 40,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 18,
+              cursor: "pointer",
+              opacity: 0.85,
+              transition: "background 0.2s, opacity 0.2s",
+            }}
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </div>
-      {/* CTA Section */}
-      <div style={{ textAlign: "center", marginTop: 32 }}>
-        <h3
+      {/* Testimonial content */}
+      <div
+        style={{
+          flex: isStacked ? "none" : 2,
+          background: "#181c2f",
+          borderRadius: 16,
+          padding: isMobile ? 18 : isTablet ? 28 : 40,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          boxSizing: "border-box",
+          width: isStacked ? "100%" : "auto",
+          maxWidth: isStacked ? "100%" : 600,
+          margin: isStacked ? "0 auto" : 0,
+        }}
+      >
+        <p
           style={{
-            fontSize: 24,
-            fontWeight: 600,
             color: "#fff",
-            marginBottom: 24,
+            fontSize: isMobile ? 16 : isTablet ? 18 : 20,
+            fontWeight: 500,
+            lineHeight: 1.5,
+            marginBottom: isMobile ? 16 : 24,
+            textAlign: "center",
+            wordBreak: "break-word",
+            width: "100%",
+            maxWidth: "100%",
           }}
         >
-          Ready to grow your money with ease?
-        </h3>
-        <Link
-          to="/auth/signup"
+          {testimonial.quote}
+        </p>
+        <div
           style={{
-            padding: "12px 32px",
-            borderRadius: 12,
-            background: "#fff",
-            color: "#0f172a",
-            fontWeight: 600,
-            textDecoration: "none",
-            fontSize: 16,
-            transition: "background 0.2s",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            marginBottom: isMobile ? 16 : 24,
           }}
-          onMouseOver={(e) => (e.currentTarget.style.background = "#e5e7eb")}
-          onMouseOut={(e) => (e.currentTarget.style.background = "#fff")}
         >
-          Get Started
-        </Link>
+          <img
+            src={testimonial.avatar}
+            alt={testimonial.name}
+            style={{
+              width: isMobile ? 40 : 56,
+              height: isMobile ? 40 : 56,
+              borderRadius: "50%",
+              marginBottom: 8,
+              objectFit: "cover",
+            }}
+          />
+          <span
+            style={{
+              color: "#fff",
+              fontWeight: 600,
+              fontSize: isMobile ? 14 : 16,
+            }}
+          >
+            {testimonial.name}
+          </span>
+          <span style={{ color: "#94a3b8", fontSize: isMobile ? 12 : 14 }}>
+            {testimonial.title}
+          </span>
+        </div>
+        {/* CTA */}
+        <div
+          style={{
+            width: "100%",
+            textAlign: "center",
+            marginTop: isMobile ? 8 : 16,
+          }}
+        >
+          <h3
+            style={{
+              color: "#fff",
+              fontSize: isMobile ? 16 : 20,
+              fontWeight: 600,
+              marginBottom: isMobile ? 10 : 16,
+            }}
+          >
+            Ready to grow your money with ease?
+          </h3>
+          <button
+            style={{
+              padding: isMobile ? "10px 20px" : "12px 32px",
+              borderRadius: 8,
+              background: "#fff",
+              color: "#0f172a",
+              fontWeight: 600,
+              fontSize: isMobile ? 15 : 16,
+              border: "none",
+              outline: "none",
+              cursor: "pointer",
+              transition: "background 0.2s, color 0.2s",
+              width: isMobile ? "100%" : "auto",
+              margin: "0 auto",
+              display: "inline-block",
+            }}
+          >
+            Get Started
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 interface ActivityItem {
   action: string;
@@ -55,12 +56,23 @@ const getActivityIcon = (type: string) => {
 const RecentPlatformActivityPanel: React.FC<
   RecentPlatformActivityPanelProps
 > = ({ title, activities }) => {
+  const { isMobile, isTablet } = useResponsive();
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 24;
+  const rowGap = isMobile ? 8 : 16;
+  const avatarSize = isMobile ? 16 : 24;
+  const iconFontSize = isMobile ? 11 : 14;
+  const labelFontSize = isMobile ? 11 : 14;
+  const userFontSize = isMobile ? 9 : 12;
+  const amountFontSize = isMobile ? 11 : 14;
+
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
         width: "100%",
         maxWidth: "100%",
@@ -72,10 +84,17 @@ const RecentPlatformActivityPanel: React.FC<
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 24,
+          marginBottom: headerMargin,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: headerFontSize,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
           {title}
         </h3>
         <button
@@ -89,15 +108,22 @@ const RecentPlatformActivityPanel: React.FC<
             cursor: "pointer",
             borderRadius: 6,
             transition: "color 0.2s",
+            width: isMobile ? 18 : 24,
+            height: isMobile ? 18 : 24,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
           onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
-          <MoreHorizontal style={{ width: 18, height: 18 }} />
+          <MoreHorizontal
+            style={{ width: isMobile ? 13 : 18, height: isMobile ? 13 : 18 }}
+          />
         </button>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", rowGap: 16 }}>
+      <div style={{ display: "flex", flexDirection: "column", rowGap }}>
         {activities.map((activity, index) => (
           <div
             key={index}
@@ -105,7 +131,7 @@ const RecentPlatformActivityPanel: React.FC<
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              padding: 12,
+              padding: isMobile ? 6 : 12,
               borderRadius: 12,
               transition: "background 0.2s",
             }}
@@ -115,17 +141,21 @@ const RecentPlatformActivityPanel: React.FC<
             }
           >
             <div
-              style={{ display: "flex", alignItems: "center", columnGap: 12 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                columnGap: isMobile ? 6 : 12,
+              }}
             >
               <div
                 style={{
-                  width: 24,
-                  height: 24,
+                  width: avatarSize,
+                  height: avatarSize,
                   borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: 14,
+                  fontSize: iconFontSize,
                   background: getActivityBg(activity.type),
                 }}
               >
@@ -135,18 +165,22 @@ const RecentPlatformActivityPanel: React.FC<
               </div>
               <div>
                 <div
-                  style={{ color: "#d1d5db", fontSize: 14, fontWeight: 500 }}
+                  style={{
+                    color: "#d1d5db",
+                    fontSize: labelFontSize,
+                    fontWeight: 500,
+                  }}
                 >
                   {activity.action}
                 </div>
-                <div style={{ color: "#6b7280", fontSize: 12 }}>
+                <div style={{ color: "#6b7280", fontSize: userFontSize }}>
                   {activity.user}
                 </div>
               </div>
             </div>
             <div
               style={{
-                fontSize: 14,
+                fontSize: amountFontSize,
                 fontWeight: 500,
                 color: getActivityColor(activity.type),
               }}

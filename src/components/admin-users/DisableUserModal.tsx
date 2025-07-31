@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import OtpModal from "../admin-common/OtpModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type User = {
   id: string;
@@ -19,6 +20,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
   user,
   onClose,
 }) => {
+  const { isMobile } = useResponsive();
   const [submitted, setSubmitted] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
 
@@ -52,9 +54,9 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
       <div
         style={{
           background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 360,
+          borderRadius: isMobile ? 0 : 12,
+          padding: isMobile ? 12 : 32,
+          minWidth: isMobile ? undefined : 360,
           color: "#fff",
           position: "relative",
         }}
@@ -74,7 +76,13 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>
+        <h2
+          style={{
+            fontSize: isMobile ? 16 : 20,
+            fontWeight: 700,
+            marginBottom: 16,
+          }}
+        >
           Disable User
         </h2>
         {submitted ? (
@@ -82,7 +90,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
             style={{
               color: "#ef4444",
               fontWeight: 700,
-              fontSize: 18,
+              fontSize: isMobile ? 14 : 18,
               textAlign: "center",
               margin: "24px 0",
             }}

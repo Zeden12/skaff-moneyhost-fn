@@ -1,5 +1,6 @@
 import React from "react";
 import { DeleteConfirmationOtpModal } from "../admin-common/OtpModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type Investment = {
   id: string;
@@ -36,17 +37,6 @@ const buttonBase = {
   marginRight: 8,
 };
 
-function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState(false);
-  React.useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth <= 600);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-  return isMobile;
-}
-
 const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
   investments,
   onViewProfile,
@@ -54,104 +44,131 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
   onDisable,
   onDelete,
 }) => {
-  const isMobile = useIsMobile();
+  const { isMobile } = useResponsive();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
   const [investmentToDelete, setInvestmentToDelete] =
     React.useState<Investment | null>(null);
 
-  const content = isMobile ? (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {investments.map((investment) => (
-        <div
-          key={investment.id}
-          style={{
-            background: "#1e293b",
-            borderRadius: 12,
-            padding: 20,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-            border: "1px solid #334155",
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-          }}
-        >
-          <div style={{ fontWeight: 600, color: "#fff", fontSize: 17 }}>
-            {investment.name}
-          </div>
-          <div style={{ color: "#60a5fa", fontSize: 15 }}>
-            Investor: {investment.investor}
-          </div>
-          <div style={{ color: "#a78bfa", fontSize: 15 }}>
-            Value: ${investment.value.toLocaleString()}
-          </div>
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {investments.map((investment) => (
           <div
+            key={investment.id}
             style={{
-              color: statusColors[investment.status],
-              fontWeight: 600,
-              fontSize: 15,
+              background: "#1e293b",
+              borderRadius: 12,
+              padding: 12,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+              border: "1px solid #334155",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
             }}
           >
-            {investment.status.charAt(0).toUpperCase() +
-              investment.status.slice(1)}
-          </div>
-          <div style={{ color: "#fff", fontSize: 15 }}>
-            Date: {investment.date}
-          </div>
-          <div style={{ color: "#fff", fontSize: 15 }}>
-            Returns: ${investment.returns.toLocaleString()}
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button
+            <div style={{ fontWeight: 600, color: "#fff", fontSize: 15 }}>
+              {investment.name}
+            </div>
+            <div style={{ color: "#60a5fa", fontSize: 13 }}>
+              Investor: {investment.investor}
+            </div>
+            <div style={{ color: "#a78bfa", fontSize: 13 }}>
+              Value: ${investment.value.toLocaleString()}
+            </div>
+            <div
               style={{
-                ...buttonBase,
-                background: "#3b82f6",
-                color: "#fff",
+                color: statusColors[investment.status],
+                fontWeight: 600,
+                fontSize: 13,
               }}
-              onClick={() => onViewProfile(investment)}
             >
-              View
-            </button>
-            {investment.status === "disabled" ? (
+              {investment.status.charAt(0).toUpperCase() +
+                investment.status.slice(1)}
+            </div>
+            <div style={{ color: "#fff", fontSize: 13 }}>
+              Date: {investment.date}
+            </div>
+            <div style={{ color: "#fff", fontSize: 13 }}>
+              Returns: ${investment.returns.toLocaleString()}
+            </div>
+            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
               <button
                 style={{
                   ...buttonBase,
-                  background: "#10b981",
+                  fontSize: 11,
+                  padding: "6px 10px",
+                  background: "#3b82f6",
                   color: "#fff",
                 }}
-                onClick={() => onEnable(investment)}
+                onClick={() => onViewProfile(investment)}
               >
-                Enable
+                View
               </button>
-            ) : (
+              {investment.status === "disabled" ? (
+                <button
+                  style={{
+                    ...buttonBase,
+                    fontSize: 11,
+                    padding: "6px 10px",
+                    background: "#10b981",
+                    color: "#fff",
+                  }}
+                  onClick={() => onEnable(investment)}
+                >
+                  Enable
+                </button>
+              ) : (
+                <button
+                  style={{
+                    ...buttonBase,
+                    fontSize: 11,
+                    padding: "6px 10px",
+                    background: "#ef4444",
+                    color: "#fff",
+                  }}
+                  onClick={() => onDisable(investment)}
+                >
+                  Disable
+                </button>
+              )}
               <button
                 style={{
                   ...buttonBase,
-                  background: "#ef4444",
+                  fontSize: 11,
+                  padding: "6px 10px",
+                  background: "#334155",
                   color: "#fff",
                 }}
-                onClick={() => onDisable(investment)}
+                onClick={() => {
+                  setInvestmentToDelete(investment);
+                  setShowDeleteModal(true);
+                }}
               >
-                Disable
+                Delete
               </button>
-            )}
-            <button
-              style={{
-                ...buttonBase,
-                background: "#334155",
-                color: "#fff",
-              }}
-              onClick={() => {
-                setInvestmentToDelete(investment);
-                setShowDeleteModal(true);
-              }}
-            >
-              Delete
-            </button>
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
-  ) : (
+        ))}
+        {/* OTP Delete Modal */}
+        {showDeleteModal && investmentToDelete && (
+          <DeleteConfirmationOtpModal
+            entityName={`investment ${investmentToDelete.name}`}
+            onConfirm={() => {
+              onDelete(investmentToDelete);
+              setShowDeleteModal(false);
+              setInvestmentToDelete(null);
+            }}
+            onClose={() => {
+              setShowDeleteModal(false);
+              setInvestmentToDelete(null);
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
     <div style={{ width: "100%", overflowX: "auto" }}>
       <table
         style={{ minWidth: 900, width: "100%", borderCollapse: "collapse" }}
@@ -194,7 +211,9 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
                 ${investment.returns.toLocaleString()}
               </td>
               <td style={{ padding: 12, textAlign: "center" }}>
-                <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+                <div
+                  style={{ display: "flex", gap: 8, justifyContent: "center" }}
+                >
                   <button
                     style={{
                       ...buttonBase,
@@ -249,39 +268,6 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
       </table>
     </div>
   );
-
-  return (
-    <div
-      style={{
-        background: "#1e293b",
-        borderRadius: 12,
-        padding: 24,
-        minWidth: 900,
-      }}
-    >
-      {content}
-    </div>
-  );
 };
 
 export default InvestmentsTable;
-
-{
-  /* OTP Delete Modal */
-}
-{
-  showDeleteModal && investmentToDelete && (
-    <DeleteConfirmationOtpModal
-      entityName={`investment ${investmentToDelete.name}`}
-      onConfirm={() => {
-        onDelete(investmentToDelete);
-        setShowDeleteModal(false);
-        setInvestmentToDelete(null);
-      }}
-      onClose={() => {
-        setShowDeleteModal(false);
-        setInvestmentToDelete(null);
-      }}
-    />
-  );
-}

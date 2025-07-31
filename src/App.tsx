@@ -19,6 +19,7 @@ import Agents from "./pages/admin/Agents";
 import Shares from "./pages/admin/Shares";
 import Investors from "./pages/admin/Investors";
 import AdminAppeal from "./pages/admin/Appeal";
+import AdminWallet from "./pages/admin/Wallet";
 
 import AgentDashboard from "./pages/agent/Dashboard";
 import Pending from "./pages/agent/Pending";
@@ -29,7 +30,7 @@ import Reports from "./pages/agent/Reports";
 import CompanyDashboard from "./pages/company/Dashboard";
 import CompanyShares from "./pages/company/Shares";
 import CompanyInvestments from "./pages/company/Investment";
-import Wallet from "./pages/company/Wallet";
+import CompanyWallet from "./pages/company/Wallet";
 import InterestPayout from "./pages/company/InterestPayout";
 import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
@@ -37,11 +38,10 @@ import CompanyReports from "./pages/company/Reports";
 import UserLayout from "./layouts/UserLayout";
 import UserDashboard from "./pages/user/Dashboard";
 import UserShares from "./pages/user/Shares";
-import Withdrawals from "./pages/user/Withdrawals";
+import UserWallet from "./pages/user/Wallet";
 import Transfer from "./pages/user/Transfer";
 import UserAppeal from "./pages/user/Appeal";
 import VipRoom from "./pages/user/VipRoom";
-import Deposit from "./pages/user/Deposit";
 
 import "./App.css";
 
@@ -65,6 +65,7 @@ function App() {
             <Route path="agents" element={<Agents />} />
             <Route path="shares" element={<Shares />} />
             <Route path="investors" element={<Investors />} />
+            <Route path="wallet" element={<AdminWallet />} />
             <Route path="appeal" element={<AdminAppeal />} />
           </Route>
 
@@ -77,7 +78,7 @@ function App() {
           <Route path="/company/dashboard" element={<CompanyDashboard />} />
           <Route path="/company/shares" element={<CompanyShares />} />
           <Route path="/company/investments" element={<CompanyInvestments />} />
-          <Route path="/company/wallet" element={<Wallet />} />
+          <Route path="/company/wallet" element={<CompanyWallet />} />
           <Route
             path="/company/interest-payouts"
             element={<InterestPayout />}
@@ -88,8 +89,7 @@ function App() {
           <Route path="/user" element={<UserLayout />}>
             <Route path="dashboard" element={<UserDashboard />} />
             <Route path="shares" element={<UserShares />} />
-            <Route path="withdrawals" element={<Withdrawals />} />
-            <Route path="deposit" element={<Deposit />} />
+            <Route path="wallet" element={<UserWallet />} />
             <Route path="transfer" element={<Transfer />} />
             <Route path="appeal" element={<UserAppeal />} />
             <Route path="vip-room" element={<VipRoom />} />

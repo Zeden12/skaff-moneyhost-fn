@@ -1,6 +1,6 @@
 import React from "react";
 import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
-import UserProfileModal from "../admin-users/UserProfileModal";
+import UserProfileModal from "./UserProfileModal";
 import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";

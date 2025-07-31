@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import OtpModal from "../admin-common/OtpModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type Investment = {
   id: string;
@@ -20,6 +21,7 @@ const EnableInvestmentModal: React.FC<EnableInvestmentModalProps> = ({
   investment,
   onClose,
 }) => {
+  const { isMobile } = useResponsive();
   const [submitted, setSubmitted] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
 
@@ -53,13 +55,14 @@ const EnableInvestmentModal: React.FC<EnableInvestmentModalProps> = ({
       <div
         style={{
           background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 340,
+          borderRadius: isMobile ? 0 : 12,
+          padding: isMobile ? 12 : 32,
+          minWidth: isMobile ? undefined : 340,
           color: "#fff",
-          maxWidth: 400,
+          maxWidth: isMobile ? "100vw" : 400,
           boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
           position: "relative",
+          width: isMobile ? "100vw" : undefined,
         }}
       >
         <button

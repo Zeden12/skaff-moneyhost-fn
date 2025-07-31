@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type InvestmentsFiltersProps = {
   onFilter: (filters: {
@@ -11,6 +12,7 @@ type InvestmentsFiltersProps = {
 const InvestmentsFilters: React.FC<InvestmentsFiltersProps> = ({
   onFilter,
 }) => {
+  const { isMobile } = useResponsive();
   const [name, setName] = useState("");
   const [investor, setInvestor] = useState("");
   const [status, setStatus] = useState("");
@@ -20,7 +22,13 @@ const InvestmentsFilters: React.FC<InvestmentsFiltersProps> = ({
   };
 
   return (
-    <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+    <div
+      style={{
+        display: isMobile ? "block" : "flex",
+        gap: isMobile ? 8 : 16,
+        marginBottom: isMobile ? 8 : 16,
+      }}
+    >
       <input
         type="text"
         placeholder="Search by name"
@@ -30,12 +38,13 @@ const InvestmentsFilters: React.FC<InvestmentsFiltersProps> = ({
           setTimeout(handleChange, 0);
         }}
         style={{
-          padding: 8,
+          padding: isMobile ? 6 : 8,
           borderRadius: 6,
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 140,
+          minWidth: isMobile ? 0 : 140,
+          fontSize: isMobile ? 12 : 14,
         }}
       />
       <input
@@ -47,12 +56,13 @@ const InvestmentsFilters: React.FC<InvestmentsFiltersProps> = ({
           setTimeout(handleChange, 0);
         }}
         style={{
-          padding: 8,
+          padding: isMobile ? 6 : 8,
           borderRadius: 6,
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 160,
+          minWidth: isMobile ? 0 : 160,
+          fontSize: isMobile ? 12 : 14,
         }}
       />
       <select
@@ -62,12 +72,13 @@ const InvestmentsFilters: React.FC<InvestmentsFiltersProps> = ({
           setTimeout(handleChange, 0);
         }}
         style={{
-          padding: 8,
+          padding: isMobile ? 6 : 8,
           borderRadius: 6,
           border: "1px solid #334155",
           background: "#23263a",
           color: "#fff",
-          minWidth: 120,
+          minWidth: isMobile ? 0 : 120,
+          fontSize: isMobile ? 12 : 14,
         }}
       >
         <option value="">All Statuses</option>
