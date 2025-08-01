@@ -140,7 +140,7 @@ const WithdrawForm: React.FC = () => {
             marginTop: 8,
           }}
         >
-          Continue
+          Withdraw
         </button>
       </form>
       {showOtp && (

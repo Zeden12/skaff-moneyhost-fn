@@ -1,225 +1,179 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
+import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
+import CompanyLayout from "../../layouts/CompanyLayout";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
-import CompanyLayout from "../../layouts/CompanyLayout";
-import dayjs from "dayjs";
-import TransactionHistoryTable, {
-  Transaction,
-  TransactionFilters,
-} from "../../components/company-wallet/TransactionHistoryTable";
-import DepositFundsForm from "../../components/company-wallet/DepositFundsForm";
-import WithdrawFundsForm from "../../components/company-wallet/WithdrawFundsForm";
+import CompanyDepositForm from "../../components/company-wallet/CompanyDepositForm";
+import CompanyWithdrawForm from "../../components/company-wallet/CompanyWithdrawForm";
+import CompanySaveForm from "../../components/company-wallet/CompanySaveForm";
+import CompanyWalletHistoryTable from "../../components/company-wallet/CompanyWalletHistoryTable";
+import { useResponsive } from "../../hooks/useResponsive";
 
-const mockBalances = {
-  available: 1200000,
-  savings: 350000,
-  deposits: 5000000,
-  withdrawals: 1200000,
-  updatedAt: "2024-06-20T14:30:00Z",
-};
+const CompanyWallet: React.FC = () => {
+  const { isMobile, isTablet } = useResponsive();
+  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw" | "save">(
+    "deposit"
+  );
 
-const mockAgents = [
-  { id: "a1", name: "Agent Alpha" },
-  { id: "a2", name: "Agent Beta" },
-  { id: "a3", name: "Agent Gamma" },
-];
-
-const mockTransactions: Transaction[] = [
-  {
-    id: "t1",
-    date: "2024-06-20T13:00:00Z",
-    type: "Deposit",
-    amount: 500000,
-    status: "Completed",
-    via: "Agent Alpha",
-    notes: "Initial deposit",
-  },
-  {
-    id: "t2",
-    date: "2024-06-19T10:30:00Z",
-    type: "Withdrawal",
-    amount: 200000,
-    status: "Completed",
-    via: "Agent Beta",
-    notes: "Payout to agent",
-  },
-  {
-    id: "t3",
-    date: "2024-06-18T09:00:00Z",
-    type: "Interest Payout",
-    amount: 15000,
-    status: "Completed",
-    via: "System",
-    notes: "Monthly interest",
-  },
-  {
-    id: "t4",
-    date: "2024-06-17T15:45:00Z",
-    type: "Transfer",
-    amount: 100000,
-    status: "Pending",
-    via: "Admin",
-    notes: "Transfer to savings",
-  },
-  {
-    id: "t5",
-    date: "2024-06-16T11:20:00Z",
-    type: "Deposit",
-    amount: 300000,
-    status: "Failed",
-    via: "Agent Gamma",
-    notes: "Deposit failed",
-  },
-];
-
-const typeOptions = ["Deposit", "Withdrawal", "Transfer", "Interest Payout"];
-const statusOptions = ["Completed", "Pending", "Failed"];
-
-const TABS = [
-  { key: "history", label: "Transaction History" },
-  { key: "deposit", label: "Deposit Funds" },
-  { key: "withdraw", label: "Withdraw Funds" },
-];
-
-const Wallet: React.FC = () => {
-  const [tab, setTab] = useState("history");
-  // Transaction filters
-  const [filters, setFilters] = useState<TransactionFilters>({
-    dateRange: { start: "", end: "" },
-    type: "",
-    status: "",
-  });
-  // Filtered transactions
-  const filteredTransactions = useMemo(() => {
-    return mockTransactions.filter((tx) => {
-      const afterStart =
-        !filters.dateRange.start ||
-        dayjs(tx.date).isSameOrAfter(dayjs(filters.dateRange.start), "day");
-      const beforeEnd =
-        !filters.dateRange.end ||
-        dayjs(tx.date).isSameOrBefore(dayjs(filters.dateRange.end), "day");
-      const typeMatch = !filters.type || tx.type === filters.type;
-      const statusMatch = !filters.status || tx.status === filters.status;
-      return afterStart && beforeEnd && typeMatch && statusMatch;
-    });
-  }, [filters]);
-
-  // Deposit/Withdraw handlers
-  const handleDeposit = (agentId: string, amount: number, otp: string) => {
-    alert(
-      `Deposit submitted!\nAgent: ${agentId}\nAmount: ${amount}\nOTP: ${otp}`
-    );
-    // Here you would trigger API call and update state
-  };
-  const handleWithdraw = (
-    agentId: string,
-    amount: number,
-    source: string,
-    otp: string
-  ) => {
-    alert(
-      `Withdraw submitted!\nAgent: ${agentId}\nAmount: ${amount}\nSource: ${source}\nOTP: ${otp}`
-    );
-    // Here you would trigger API call and update state
-  };
+  const tabs = [
+    {
+      id: "deposit" as const,
+      label: "Deposit",
+      icon: TrendingUp,
+      color: "#2563eb",
+    },
+    {
+      id: "withdraw" as const,
+      label: "Withdraw",
+      icon: TrendingDown,
+      color: "#2563eb",
+    },
+    {
+      id: "save" as const,
+      label: "Save",
+      icon: PiggyBank,
+      color: "#2563eb",
+    },
+  ];
 
   const walletCards: StatCardData[] = [
     {
       title: "Available Balance",
-      value: `RWF ${mockBalances.available.toLocaleString()}`,
-      change: "+3.2%",
+      value: "$2,500,000",
+      change: "+12.5%",
       isPositive: true,
       chartColor: "#2563eb",
     },
     {
-      title: "Savings",
-      value: `RWF ${mockBalances.savings.toLocaleString()}`,
-      change: "+1.1%",
+      title: "Savings Balance",
+      value: "$800,000",
+      change: "+8.2%",
       isPositive: true,
-      chartColor: "#a78bfa",
+      chartColor: "#2563eb",
     },
     {
-      title: "Deposits",
-      value: `RWF ${mockBalances.deposits.toLocaleString()}`,
-      change: "+2.4%",
+      title: "Total Deposited",
+      value: "$5,000,000",
+      change: "+15.3%",
       isPositive: true,
-      chartColor: "#10b981",
+      chartColor: "#2563eb",
     },
     {
-      title: "Withdrawals",
-      value: `RWF ${mockBalances.withdrawals.toLocaleString()}`,
-      change: "-0.8%",
+      title: "Total Withdrawn",
+      value: "$1,700,000",
+      change: "+5.7%",
       isPositive: false,
-      chartColor: "#fbbf24",
+      chartColor: "#2563eb",
     },
   ];
 
   return (
     <CompanyLayout>
-      <div style={{ padding: 32 }}>
-        <h1
-          style={{
-            color: "#fff",
-            fontSize: 28,
-            fontWeight: 700,
-            marginBottom: 28,
-          }}
-        >
-          Wallet
-        </h1>
-        <StatCards cards={walletCards} />
-        {/* Tab Switch Buttons */}
-        <div style={{ display: "flex", gap: 12, marginBottom: 28 }}>
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              style={{
-                padding: "8px 24px",
-                borderRadius: 8,
-                border: "none",
-                background: tab === t.key ? "#2563eb" : "#23263a",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 15,
-                cursor: "pointer",
-                boxShadow: tab === t.key ? "0 2px 8px #2563eb33" : undefined,
-                transition: "background 0.2s",
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
+      <div
+        className="container"
+        style={{
+          padding: isMobile ? 16 : isTablet ? 24 : 32,
+          width: "100%",
+          maxWidth: "100%",
+          overflowX: "hidden",
+        }}
+      >
+        {/* Header */}
+        <div style={{ marginBottom: isMobile ? 24 : 32 }}>
+          <h1
+            style={{
+              fontSize: isMobile ? 24 : isTablet ? 26 : 28,
+              fontWeight: 700,
+              color: "#fff",
+              margin: "0 0 8px 0",
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+            }}
+          >
+            <Wallet size={isMobile ? 24 : isTablet ? 26 : 28} color="#60a5fa" />
+            Company Wallet
+          </h1>
         </div>
-        {/* Section Content */}
+
+        {/* Stat Cards */}
+        <StatCards cards={walletCards} />
+
+        {/* Tabs */}
         <div
           style={{
             background: "#23263a",
-            borderRadius: 14,
-            padding: 24,
-            minHeight: 320,
+            borderRadius: 12,
+            padding: isMobile ? 16 : isTablet ? 20 : 24,
+            border: "1px solid #334155",
+            marginTop: isMobile ? 16 : 24,
+            width: "100%",
+            maxWidth: "100%",
           }}
         >
-          {tab === "history" && (
-            <TransactionHistoryTable
-              transactions={filteredTransactions}
-              filters={filters}
-              onFilterChange={setFilters}
-              typeOptions={typeOptions}
-              statusOptions={statusOptions}
-            />
-          )}
-          {tab === "deposit" && (
-            <DepositFundsForm agents={mockAgents} onSubmit={handleDeposit} />
-          )}
-          {tab === "withdraw" && (
-            <WithdrawFundsForm agents={mockAgents} onSubmit={handleWithdraw} />
-          )}
+          <div
+            style={{
+              display: "flex",
+              gap: isMobile ? 4 : 8,
+              marginBottom: isMobile ? 24 : 32,
+              borderBottom: "1px solid #334155",
+              paddingBottom: isMobile ? 12 : 16,
+              flexWrap: isMobile ? "wrap" : "nowrap",
+            }}
+          >
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                style={{
+                  background: activeTab === tab.id ? tab.color : "transparent",
+                  color: activeTab === tab.id ? "#fff" : "#94a3b8",
+                  border: "none",
+                  borderRadius: 8,
+                  padding: isMobile ? "8px 12px" : "12px 20px",
+                  fontSize: isMobile ? 12 : 14,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: isMobile ? 4 : 8,
+                  transition: "all 0.2s",
+                  flex: isMobile ? 1 : "auto",
+                  minWidth: isMobile ? "auto" : "fit-content",
+                }}
+              >
+                <tab.icon size={isMobile ? 16 : 18} />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div>
+            {activeTab === "deposit" && (
+              <>
+                <CompanyDepositForm />
+                <CompanyWalletHistoryTable type="deposit" />
+              </>
+            )}
+            {activeTab === "withdraw" && (
+              <>
+                <CompanyWithdrawForm />
+                <CompanyWalletHistoryTable type="withdraw" />
+              </>
+            )}
+            {activeTab === "save" && (
+              <>
+                <CompanySaveForm />
+                <CompanyWalletHistoryTable type="save" />
+              </>
+            )}
+          </div>
         </div>
       </div>
     </CompanyLayout>
   );
 };
 
-export default Wallet;
+export default CompanyWallet;

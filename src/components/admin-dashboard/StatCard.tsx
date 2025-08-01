@@ -1,5 +1,6 @@
 import React from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 interface StatCardProps {
   title: string;
@@ -16,12 +17,22 @@ const StatCard: React.FC<StatCardProps> = ({
   isPositive,
   chartColor,
 }) => {
+  const { isMobile, isTablet } = useResponsive();
+  // Responsive values
+  const padding = isMobile ? 12 : isTablet ? 18 : 24;
+  const titleFontSize = isMobile ? 12 : 14;
+  const valueFontSize = isMobile ? 18 : 24;
+  const changeFontSize = isMobile ? 12 : 14;
+  const iconSize = isMobile ? 16 : 18;
+  const gap = isMobile ? 8 : 16;
+  const accentBarHeight = isMobile ? 6 : 8;
+
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
         display: "flex",
         flexDirection: "column",
@@ -37,11 +48,16 @@ const StatCard: React.FC<StatCardProps> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 16,
+          marginBottom: gap,
         }}
       >
         <h3
-          style={{ color: "#94a3b8", fontSize: 14, fontWeight: 500, margin: 0 }}
+          style={{
+            color: "#94a3b8",
+            fontSize: titleFontSize,
+            fontWeight: 500,
+            margin: 0,
+          }}
         >
           {title}
         </h3>
@@ -56,17 +72,22 @@ const StatCard: React.FC<StatCardProps> = ({
             cursor: "pointer",
             borderRadius: 6,
             transition: "color 0.2s",
+            width: iconSize + 4,
+            height: iconSize + 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
           onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
-          <MoreHorizontal style={{ width: 18, height: 18 }} />
+          <MoreHorizontal style={{ width: iconSize, height: iconSize }} />
         </button>
       </div>
-      <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: gap }}>
         <div
           style={{
-            fontSize: 24,
+            fontSize: valueFontSize,
             fontWeight: 700,
             color: "#fff",
             marginBottom: 4,
@@ -78,7 +99,7 @@ const StatCard: React.FC<StatCardProps> = ({
           style={{
             display: "flex",
             alignItems: "center",
-            fontSize: 14,
+            fontSize: changeFontSize,
             color: isPositive ? "#4ade80" : "#f87171",
           }}
         >
@@ -92,16 +113,16 @@ const StatCard: React.FC<StatCardProps> = ({
       <div
         style={{
           width: "100%",
-          height: 8,
-          borderRadius: 8,
+          height: accentBarHeight,
+          borderRadius: accentBarHeight,
           background: chartColor,
           opacity: 0.3,
         }}
       >
         <div
           style={{
-            height: 8,
-            borderRadius: 8,
+            height: accentBarHeight,
+            borderRadius: accentBarHeight,
             width: "60%",
             background: chartColor,
             opacity: 0.8,

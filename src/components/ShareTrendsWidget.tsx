@@ -11,6 +11,7 @@ import {
   Legend,
 } from "chart.js";
 import { TrendingUp } from "lucide-react";
+import { useResponsive } from "../hooks/useResponsive";
 
 ChartJS.register(
   CategoryScale,
@@ -57,6 +58,7 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
   const status = trendType;
   const statusLabel = STATUS_LABELS[status];
   const statusStyle = STATUS_COLORS[status];
+  const { isMobile, isTablet } = useResponsive();
 
   const chartData = {
     labels: data.chart.dates,
@@ -95,9 +97,9 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         display: true,
         labels: {
           color: "#cbd5e1",
-          boxWidth: 12,
-          boxHeight: 12,
-          font: { size: 13 },
+          boxWidth: isMobile ? 8 : 12,
+          boxHeight: isMobile ? 8 : 12,
+          font: { size: isMobile ? 10 : 13 },
         },
         position: "top" as const,
         align: "end" as const,
@@ -121,6 +123,7 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         },
         ticks: {
           color: "#6b7280",
+          font: { size: isMobile ? 9 : 12 },
         },
       },
       y: {
@@ -129,17 +132,26 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         },
         ticks: {
           color: "#6b7280",
+          font: { size: isMobile ? 9 : 12 },
         },
       },
     },
   };
+
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 24;
+  const chartHeight = isMobile ? 120 : 220;
+  const selectFontSize = isMobile ? 11 : 15;
+  const selectPadding = isMobile ? "4px 10px" : "6px 18px";
+  const selectMinWidth = isMobile ? 70 : 110;
 
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
         width: "100%",
         maxWidth: "100%",
@@ -152,13 +164,28 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 24,
+          marginBottom: headerMargin,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <TrendingUp size={20} color="#60a5fa" style={{ marginRight: 6 }} />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: isMobile ? 6 : 10,
+          }}
+        >
+          <TrendingUp
+            size={isMobile ? 15 : 20}
+            color="#60a5fa"
+            style={{ marginRight: isMobile ? 3 : 6 }}
+          />
           <h3
-            style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}
+            style={{
+              color: "#fff",
+              fontSize: headerFontSize,
+              fontWeight: 600,
+              margin: 0,
+            }}
           >
             Share Trends
           </h3>
@@ -171,12 +198,12 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
             color: "#fff",
             border: "1.5px solid #334155",
             borderRadius: 8,
-            padding: "6px 18px",
-            fontSize: 15,
+            padding: selectPadding,
+            fontSize: selectFontSize,
             fontWeight: 600,
             outline: "none",
             cursor: "pointer",
-            minWidth: 110,
+            minWidth: selectMinWidth,
             boxShadow: "none",
             appearance: "none",
             transition: "border 0.2s, background 0.2s",
@@ -191,15 +218,15 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 24,
-          marginBottom: 18,
+          gap: isMobile ? 10 : 24,
+          marginBottom: isMobile ? 10 : 18,
           flexWrap: "wrap",
         }}
       >
-        <span style={{ color: "#cbd5e1", fontSize: 14 }}>
+        <span style={{ color: "#cbd5e1", fontSize: isMobile ? 10 : 14 }}>
           Ends in: <b>{data.endsIn}</b>
         </span>
-        <span style={{ color: "#94a3b8", fontSize: 13 }}>
+        <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
           Next Payout: <b>{data.nextPayout}</b>
         </span>
       </div>
@@ -207,9 +234,9 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
       <div
         style={{
           width: "100%",
-          minHeight: 220,
-          height: "32vw",
-          maxHeight: 340,
+          minHeight: chartHeight,
+          height: isMobile ? "28vw" : "32vw",
+          maxHeight: isMobile ? 180 : 340,
         }}
       >
         <Line data={chartData} options={options} className="bg-transparent" />

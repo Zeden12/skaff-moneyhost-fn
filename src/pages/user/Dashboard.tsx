@@ -9,37 +9,18 @@ import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWith
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
+import { useResponsive, useResponsiveGrid } from "../../hooks/useResponsive";
 
-const dashboardGridStyle: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "2fr 1fr",
-  gap: 32,
-  padding: "24px 24px 0 24px",
-  minHeight: "100vh",
-  background: "#181c2f",
-};
-const mainColStyle: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 32,
-};
-const rightColStyle: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 32,
-};
-
-const investmentData = [
-  { name: "Company A", value: 3000, previousValue: 2500 },
-  { name: "Company B", value: 2800, previousValue: 3200 },
-  { name: "Company C", value: 3500, previousValue: 2800 },
-  { name: "Company D", value: 3719, previousValue: 3200 },
-  { name: "Company E", value: 3200, previousValue: 2900 },
-  { name: "Company F", value: 3800, previousValue: 3500 },
-  { name: "Company G", value: 3400, previousValue: 3100 },
-  { name: "Company H", value: 3600, previousValue: 3300 },
-  { name: "Company I", value: 3900, previousValue: 3700 },
-  { name: "Company J", value: 4100, previousValue: 3900 },
+const sharePriceData = [
+  { name: "Company A", value: 150, previousValue: 120 },
+  { name: "Company B", value: 180, previousValue: 140 },
+  { name: "Company C", value: 220, previousValue: 180 },
+  { name: "Company D", value: 195, previousValue: 160 },
+  { name: "Company E", value: 165, previousValue: 135 },
+  { name: "Company F", value: 240, previousValue: 200 },
+  { name: "Company G", value: 175, previousValue: 145 },
+  { name: "Company H", value: 200, previousValue: 170 },
+  { name: "Company I", value: 185, previousValue: 155 },
 ];
 
 const shareTrendsData: ShareTrendsWidgetData = {
@@ -54,14 +35,45 @@ const shareTrendsData: ShareTrendsWidgetData = {
 };
 
 const UserDashboard: React.FC = () => {
+  const { isMobile, isTablet, isDesktop } = useResponsive();
+  const rightGridColumns = useResponsiveGrid(1);
+
+  const dashboardGridStyle: React.CSSProperties = {
+    display: "grid",
+    gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
+    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    padding: isMobile ? "12px 12px 0 12px" : "24px 24px 0 24px",
+    minHeight: "100vh",
+    background: "#181c2f",
+    width: "100%",
+    maxWidth: "100%",
+    overflowX: "hidden",
+  };
+
+  const mainColStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    width: "100%",
+    maxWidth: "100%",
+  };
+
+  const rightColStyle: React.CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    width: "100%",
+    maxWidth: "100%",
+  };
+
   return (
-    <div className="dashboard-grid" style={dashboardGridStyle}>
+    <div className="dashboard-grid container" style={dashboardGridStyle}>
       {/* Main Content */}
-      <div className="dashboard-main" style={mainColStyle}>
+      <div className="dashboard-main main-content" style={mainColStyle}>
         <h1
           style={{
             color: "#fff",
-            fontSize: 28,
+            fontSize: isMobile ? 24 : isTablet ? 26 : 28,
             fontWeight: 700,
             marginBottom: 0,
           }}
@@ -70,12 +82,12 @@ const UserDashboard: React.FC = () => {
         </h1>
         <StatCards />
         <QuickActions />
-        <AreaChart title="Investments" data={investmentData} />
+        <AreaChart title="Share Prices" data={sharePriceData} />
         <ShareTrendsWidget data={shareTrendsData} />
         <InterestTrendsChart />
       </div>
       {/* Right Sidebar Panels */}
-      <div className="dashboard-right" style={rightColStyle}>
+      <div className="dashboard-right flex flex-col" style={rightColStyle}>
         <PendingSellRequestsPanel />
         <PendingWithdrawalsPanel />
         <RecentActivityTable />

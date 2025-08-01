@@ -4,6 +4,7 @@ import HeroSection from "../../components/landing/HeroSection";
 import FeaturesSection from "../../components/landing/FeaturesSection";
 import TestimonialsSection from "../../components/landing/TestimonialsSection";
 import Footer from "../../components/landing/Footer";
+import CompaniesWeWorkWith from "../../components/landing/CompaniesWeWorkWith";
 
 const Landing = () => {
   return (
@@ -20,6 +21,7 @@ const Landing = () => {
       <main style={{ flex: 1 }}>
         <HeroSection />
         <FeaturesSection />
+        <CompaniesWeWorkWith />
         <TestimonialsSection />
       </main>
       <Footer />

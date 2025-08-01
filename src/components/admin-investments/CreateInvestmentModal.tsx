@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type CreateInvestmentModalProps = {
   onCreate: (investment: any) => void;
@@ -9,6 +10,7 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
   onCreate,
   onClose,
 }) => {
+  const { isMobile } = useResponsive();
   const [name, setName] = useState("");
   const [investor, setInvestor] = useState("");
   const [value, setValue] = useState(0);
@@ -50,13 +52,14 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
       <div
         style={{
           background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 340,
+          borderRadius: isMobile ? 0 : 12,
+          padding: isMobile ? 12 : 32,
+          minWidth: isMobile ? undefined : 340,
           color: "#fff",
-          maxWidth: 400,
+          maxWidth: isMobile ? "100vw" : 400,
           boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
           position: "relative",
+          width: isMobile ? "100vw" : undefined,
         }}
       >
         <button
@@ -90,12 +93,12 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               required
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 6,
               }}
             />
@@ -109,12 +112,12 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               required
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 6,
               }}
             >
@@ -141,12 +144,12 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               min={0}
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 6,
               }}
             />
@@ -161,12 +164,12 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               required
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 6,
               }}
             />
@@ -184,12 +187,12 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               min={0}
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 6,
               }}
             />
@@ -205,24 +208,30 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               onChange={(e) => setDescription(e.target.value)}
               style={{
                 width: "100%",
-                padding: 10,
+                padding: isMobile ? 8 : 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
                 background: "#181c2f",
                 color: "#fff",
-                fontSize: 16,
+                fontSize: isMobile ? 14 : 16,
                 marginBottom: 10,
                 minHeight: 60,
                 resize: "vertical",
               }}
             />
           </div>
-          <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: isMobile ? 8 : 16,
+              justifyContent: "flex-end",
+            }}
+          >
             <button
               type="button"
               onClick={onClose}
               style={{
-                padding: "8px 18px",
+                padding: isMobile ? "6px 14px" : "8px 18px",
                 background: "#334155",
                 color: "#fff",
                 border: "none",
@@ -235,7 +244,7 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
             <button
               type="submit"
               style={{
-                padding: "8px 18px",
+                padding: isMobile ? "6px 14px" : "8px 18px",
                 background: "#3b82f6",
                 color: "#fff",
                 border: "none",

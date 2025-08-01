@@ -10,6 +10,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import { useResponsive } from "../../hooks/useResponsive";
 
 ChartJS.register(
   CategoryScale,
@@ -36,6 +37,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
   selectedMonth = "April 2021",
   onMonthChange,
 }) => {
+  const { isMobile, isTablet } = useResponsive();
   const labels = data.map((d) => d.name);
   const current = data.map((d) => d.value);
   const previous = data.map((d) => d.previousValue);
@@ -44,7 +46,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
     labels,
     datasets: [
       {
-        label: "Previous month",
+        label: "Buying Price",
         data: previous,
         fill: true,
         backgroundColor: "rgba(37, 99, 235, 0.15)",
@@ -55,7 +57,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
         order: 1,
       },
       {
-        label: "Selected month",
+        label: "Selling Price",
         data: current,
         fill: true,
         backgroundColor: "rgba(30, 64, 175, 0.15)",
@@ -76,9 +78,9 @@ const AreaChart: React.FC<AreaChartProps> = ({
         display: true,
         labels: {
           color: "#cbd5e1",
-          boxWidth: 12,
-          boxHeight: 12,
-          font: { size: 13 },
+          boxWidth: isMobile ? 8 : 12,
+          boxHeight: isMobile ? 8 : 12,
+          font: { size: isMobile ? 10 : 13 },
         },
         position: "top" as const,
         align: "end" as const,
@@ -91,7 +93,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
         borderColor: "#444",
         borderWidth: 1,
         callbacks: {
-          label: (ctx: any) => `$${ctx.parsed.y}`,
+          label: (ctx: any) => `RWF ${ctx.parsed.y}`,
         },
       },
     },
@@ -102,6 +104,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
         },
         ticks: {
           color: "#6b7280",
+          font: { size: isMobile ? 9 : 12 },
         },
       },
       y: {
@@ -110,18 +113,24 @@ const AreaChart: React.FC<AreaChartProps> = ({
         },
         ticks: {
           color: "#6b7280",
-          callback: (value: number) => `$${value}`,
+          font: { size: isMobile ? 9 : 12 },
+          callback: (value: number) => `RWF ${value}`,
         },
       },
     },
   };
+
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 24;
+  const chartHeight = isMobile ? 140 : 256;
 
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
       }}
     >
@@ -130,63 +139,67 @@ const AreaChart: React.FC<AreaChartProps> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 24,
+          marginBottom: headerMargin,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: headerFontSize,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
           {title}
         </h3>
-        <div style={{ display: "flex", alignItems: "center", columnGap: 16 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            columnGap: isMobile ? 8 : 16,
+          }}
+        >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              columnGap: 16,
-              fontSize: 14,
+              columnGap: isMobile ? 4 : 8,
             }}
           >
             <div
-              style={{ display: "flex", alignItems: "center", columnGap: 8 }}
-            >
-              <div
-                style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: "50%",
-                  background: "#2563eb",
-                }}
-              ></div>
-              <span style={{ color: "#94a3b8" }}>Previous month</span>
-            </div>
-            <div
-              style={{ display: "flex", alignItems: "center", columnGap: 8 }}
-            >
-              <div
-                style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: "50%",
-                  background: "#1e40af",
-                }}
-              ></div>
-              <span style={{ color: "#94a3b8" }}>Selected month</span>
-            </div>
+              style={{
+                width: isMobile ? 8 : 12,
+                height: isMobile ? 8 : 12,
+                borderRadius: "50%",
+                background: "#2563eb",
+              }}
+            ></div>
+            <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
+              Previous month
+            </span>
           </div>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              columnGap: 8,
-              color: "#94a3b8",
-              cursor: "pointer",
-              userSelect: "none",
+              columnGap: isMobile ? 4 : 8,
             }}
           >
-            <span style={{ fontSize: 14 }}>{selectedMonth}</span>
+            <div
+              style={{
+                width: isMobile ? 8 : 12,
+                height: isMobile ? 8 : 12,
+                borderRadius: "50%",
+                background: "#1e40af",
+              }}
+            ></div>
+            <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
+              Selected month
+            </span>
           </div>
         </div>
       </div>
-      <div style={{ height: 256 }}>
+      <div style={{ height: chartHeight }}>
         <Line data={chartData} options={options} className="bg-transparent" />
       </div>
     </div>

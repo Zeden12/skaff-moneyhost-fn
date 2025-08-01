@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Clock, CheckCircle, XCircle, User } from "lucide-react";
+import { useResponsive } from "../../hooks/useResponsive";
 
 // Mock VIP requests data
 const initialRequests = [
@@ -29,6 +30,19 @@ function getInitials(name: string) {
 
 const VipRoomRequestsPanel: React.FC = () => {
   const [requests, setRequests] = useState(initialRequests);
+  const { isMobile, isTablet } = useResponsive();
+
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 20;
+  const cardGap = isMobile ? 8 : 16;
+  const cardPadding = isMobile ? 10 : 16;
+  const cardFontSize = isMobile ? 12 : 14;
+  const avatarSize = isMobile ? 24 : 36;
+  const avatarFontSize = isMobile ? 12 : 16;
+  const buttonFontSize = isMobile ? 10 : 12;
+  const buttonPadding = isMobile ? "4px 8px" : "6px 12px";
+  const iconSize = isMobile ? 10 : 12;
 
   const handleApprove = (id: number) => {
     setRequests((prev) =>
@@ -48,7 +62,7 @@ const VipRoomRequestsPanel: React.FC = () => {
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
         height: "fit-content",
       }}
@@ -58,10 +72,17 @@ const VipRoomRequestsPanel: React.FC = () => {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 20,
+          marginBottom: headerMargin,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: headerFontSize,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
           VIP Room Requests
         </h3>
         <div
@@ -70,11 +91,11 @@ const VipRoomRequestsPanel: React.FC = () => {
             alignItems: "center",
             gap: 8,
             color: "#f59e0b",
-            fontSize: 14,
+            fontSize: cardFontSize,
             fontWeight: 600,
           }}
         >
-          <Clock size={16} />
+          <Clock size={iconSize + 2} />
           {pendingRequests.length} Pending
         </div>
       </div>
@@ -83,21 +104,21 @@ const VipRoomRequestsPanel: React.FC = () => {
           style={{
             textAlign: "center",
             color: "#94a3b8",
-            fontSize: 14,
-            padding: "20px 0",
+            fontSize: cardFontSize,
+            padding: isMobile ? "10px 0" : "20px 0",
           }}
         >
           No pending VIP requests
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: cardGap }}>
           {pendingRequests.slice(0, 5).map((req) => (
             <div
               key={req.id}
               style={{
                 background: "#23263a",
                 borderRadius: 8,
-                padding: 16,
+                padding: cardPadding,
                 border: "1px solid #334155",
               }}
             >
@@ -109,11 +130,17 @@ const VipRoomRequestsPanel: React.FC = () => {
                   marginBottom: 8,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: isMobile ? 8 : 12,
+                  }}
+                >
                   <div
                     style={{
-                      width: 36,
-                      height: 36,
+                      width: avatarSize,
+                      height: avatarSize,
                       borderRadius: "50%",
                       background:
                         "linear-gradient(135deg, #2563eb 60%, #1e40af 100%)",
@@ -122,24 +149,24 @@ const VipRoomRequestsPanel: React.FC = () => {
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 700,
-                      fontSize: 16,
+                      fontSize: avatarFontSize,
                       boxShadow: "0 2px 8px #2563eb33",
                     }}
                   >
-                    <User size={18} />
+                    <User size={iconSize + 8} />
                   </div>
                   <div>
                     <div
                       style={{
                         color: "#fff",
-                        fontSize: 15,
+                        fontSize: cardFontSize + 1,
                         fontWeight: 600,
                         marginBottom: 2,
                       }}
                     >
                       {req.userName}
                     </div>
-                    <div style={{ color: "#94a3b8", fontSize: 13 }}>
+                    <div style={{ color: "#94a3b8", fontSize: cardFontSize }}>
                       {req.userEmail}
                     </div>
                   </div>
@@ -148,7 +175,7 @@ const VipRoomRequestsPanel: React.FC = () => {
                   style={{
                     textAlign: "right",
                     color: "#60a5fa",
-                    fontSize: 14,
+                    fontSize: cardFontSize,
                     fontWeight: 600,
                   }}
                 >
@@ -164,7 +191,11 @@ const VipRoomRequestsPanel: React.FC = () => {
                 }}
               >
                 <div
-                  style={{ color: "#60a5fa", fontSize: 13, fontWeight: 500 }}
+                  style={{
+                    color: "#60a5fa",
+                    fontSize: cardFontSize,
+                    fontWeight: 500,
+                  }}
                 >
                   requests VIP access
                 </div>
@@ -172,12 +203,12 @@ const VipRoomRequestsPanel: React.FC = () => {
                   <button
                     onClick={() => handleApprove(req.id)}
                     style={{
-                      padding: "6px 12px",
+                      padding: buttonPadding,
                       borderRadius: 6,
                       border: "none",
                       background: "#10b981",
                       color: "#fff",
-                      fontSize: 12,
+                      fontSize: buttonFontSize,
                       fontWeight: 600,
                       cursor: "pointer",
                       display: "flex",
@@ -185,17 +216,17 @@ const VipRoomRequestsPanel: React.FC = () => {
                       gap: 4,
                     }}
                   >
-                    <CheckCircle size={12} /> Approve
+                    <CheckCircle size={iconSize} /> Approve
                   </button>
                   <button
                     onClick={() => handleDeny(req.id)}
                     style={{
-                      padding: "6px 12px",
+                      padding: buttonPadding,
                       borderRadius: 6,
                       border: "none",
                       background: "#ef4444",
                       color: "#fff",
-                      fontSize: 12,
+                      fontSize: buttonFontSize,
                       fontWeight: 600,
                       cursor: "pointer",
                       display: "flex",
@@ -203,7 +234,7 @@ const VipRoomRequestsPanel: React.FC = () => {
                       gap: 4,
                     }}
                   >
-                    <XCircle size={12} /> Deny
+                    <XCircle size={iconSize} /> Deny
                   </button>
                 </div>
               </div>
@@ -214,10 +245,10 @@ const VipRoomRequestsPanel: React.FC = () => {
               style={{
                 textAlign: "center",
                 color: "#60a5fa",
-                fontSize: 14,
+                fontSize: cardFontSize,
                 fontWeight: 500,
                 cursor: "pointer",
-                padding: "8px 0",
+                padding: isMobile ? "4px 0" : "8px 0",
               }}
             >
               View all {pendingRequests.length} pending requests
@@ -231,7 +262,7 @@ const VipRoomRequestsPanel: React.FC = () => {
           <div
             style={{
               color: "#94a3b8",
-              fontSize: 14,
+              fontSize: cardFontSize,
               marginBottom: 6,
               fontWeight: 600,
             }}
@@ -241,7 +272,7 @@ const VipRoomRequestsPanel: React.FC = () => {
           <ul
             style={{
               color: "#cbd5e1",
-              fontSize: 14,
+              fontSize: cardFontSize,
               margin: 0,
               padding: 0,
               listStyle: "none",
@@ -256,13 +287,13 @@ const VipRoomRequestsPanel: React.FC = () => {
                     marginBottom: 8,
                     display: "flex",
                     alignItems: "center",
-                    gap: 10,
+                    gap: isMobile ? 6 : 10,
                   }}
                 >
                   <div
                     style={{
-                      width: 28,
-                      height: 28,
+                      width: avatarSize + 4,
+                      height: avatarSize + 4,
                       borderRadius: "50%",
                       background: "#23263a",
                       color: "#fff",
@@ -270,17 +301,17 @@ const VipRoomRequestsPanel: React.FC = () => {
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 700,
-                      fontSize: 13,
+                      fontSize: avatarFontSize - 1,
                     }}
                   >
-                    <User size={14} />
+                    <User size={iconSize + 4} />
                   </div>
                   <span style={{ fontWeight: 600 }}>{req.userName}</span>
                   <span
                     style={{
                       color: req.status === "approved" ? "#22c55e" : "#ef4444",
                       fontWeight: 600,
-                      fontSize: 13,
+                      fontSize: cardFontSize - 1,
                       marginLeft: 6,
                     }}
                   >

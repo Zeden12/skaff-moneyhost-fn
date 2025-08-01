@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Clock, CheckCircle, XCircle } from "lucide-react";
 import SellRequestOtpModal from "../admin-common/SellRequestOtpModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 interface SellRequest {
   id: string;
@@ -31,6 +32,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
   onApprove,
   onReject,
 }) => {
+  const { isMobile, isTablet } = useResponsive();
   const pendingRequests = requests.filter((req) => req.status === "pending");
 
   // OTP Modal state
@@ -41,6 +43,17 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
   );
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
+
+  // Responsive values
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 20;
+  const cardGap = isMobile ? 8 : 16;
+  const cardPadding = isMobile ? 10 : 16;
+  const cardFontSize = isMobile ? 12 : 14;
+  const buttonFontSize = isMobile ? 10 : 12;
+  const buttonPadding = isMobile ? "4px 8px" : "6px 12px";
+  const iconSize = isMobile ? 10 : 12;
 
   // Handlers for OTP actions
   const handleApproveClick = (request: SellRequest) => {
@@ -92,7 +105,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding,
         border: "1px solid #334155",
         height: "fit-content",
       }}
@@ -102,10 +115,17 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 20,
+          marginBottom: headerMargin,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: headerFontSize,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
           {title}
         </h3>
         <div
@@ -114,11 +134,11 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
             alignItems: "center",
             gap: 8,
             color: "#f59e0b",
-            fontSize: 14,
+            fontSize: cardFontSize,
             fontWeight: 600,
           }}
         >
-          <Clock size={16} />
+          <Clock size={iconSize + 2} />
           {pendingRequests.length} Pending
         </div>
       </div>
@@ -128,21 +148,21 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
           style={{
             textAlign: "center",
             color: "#94a3b8",
-            fontSize: 14,
-            padding: "20px 0",
+            fontSize: cardFontSize,
+            padding: isMobile ? "10px 0" : "20px 0",
           }}
         >
           No pending sell requests
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: cardGap }}>
           {pendingRequests.slice(0, 5).map((request) => (
             <div
               key={request.id}
               style={{
                 background: "#23263a",
                 borderRadius: 8,
-                padding: 16,
+                padding: cardPadding,
                 border: "1px solid #334155",
               }}
             >
@@ -158,7 +178,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                   <div
                     style={{
                       color: "#fff",
-                      fontSize: 15,
+                      fontSize: cardFontSize + 1,
                       fontWeight: 600,
                       marginBottom: 4,
                     }}
@@ -168,7 +188,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                   <div
                     style={{
                       color: "#94a3b8",
-                      fontSize: 13,
+                      fontSize: cardFontSize,
                       marginBottom: 4,
                     }}
                   >
@@ -177,7 +197,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                   <div
                     style={{
                       color: "#60a5fa",
-                      fontSize: 13,
+                      fontSize: cardFontSize,
                       fontWeight: 500,
                     }}
                   >
@@ -188,7 +208,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                   style={{
                     textAlign: "right",
                     color: "#f59e0b",
-                    fontSize: 15,
+                    fontSize: cardFontSize + 1,
                     fontWeight: 600,
                   }}
                 >
@@ -207,7 +227,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                 <div
                   style={{
                     color: "#94a3b8",
-                    fontSize: 12,
+                    fontSize: cardFontSize - 1,
                   }}
                 >
                   {new Date(request.requestDate).toLocaleDateString()}
@@ -216,12 +236,12 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                   <button
                     onClick={() => handleApproveClick(request)}
                     style={{
-                      padding: "6px 12px",
+                      padding: buttonPadding,
                       borderRadius: 6,
                       border: "none",
                       background: "#10b981",
                       color: "#fff",
-                      fontSize: 12,
+                      fontSize: buttonFontSize,
                       fontWeight: 600,
                       cursor: "pointer",
                       display: "flex",
@@ -229,18 +249,18 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                       gap: 4,
                     }}
                   >
-                    <CheckCircle size={12} />
+                    <CheckCircle size={iconSize} />
                     Approve
                   </button>
                   <button
                     onClick={() => handleRejectClick(request)}
                     style={{
-                      padding: "6px 12px",
+                      padding: buttonPadding,
                       borderRadius: 6,
                       border: "none",
                       background: "#ef4444",
                       color: "#fff",
-                      fontSize: 12,
+                      fontSize: buttonFontSize,
                       fontWeight: 600,
                       cursor: "pointer",
                       display: "flex",
@@ -248,7 +268,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                       gap: 4,
                     }}
                   >
-                    <XCircle size={12} />
+                    <XCircle size={iconSize} />
                     Reject
                   </button>
                 </div>
@@ -261,10 +281,10 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
               style={{
                 textAlign: "center",
                 color: "#60a5fa",
-                fontSize: 14,
+                fontSize: cardFontSize,
                 fontWeight: 500,
                 cursor: "pointer",
-                padding: "8px 0",
+                padding: isMobile ? "4px 0" : "8px 0",
               }}
             >
               View all {pendingRequests.length} pending requests
@@ -292,4 +312,3 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
 };
 
 export default PendingSellRequestsPanel;
- 

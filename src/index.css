@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import responsive styles */
+@import "./styles/responsive.css";
+
 @layer base {
   html {
     font-family: "Inter", system-ui, sans-serif;

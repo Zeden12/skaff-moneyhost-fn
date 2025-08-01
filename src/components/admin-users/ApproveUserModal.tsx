@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import OtpModal from "../admin-common/OtpModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type User = {
   id: string;
@@ -19,6 +20,7 @@ const ApproveUserModal: React.FC<ApproveUserModalProps> = ({
   user,
   onClose,
 }) => {
+  const { isMobile } = useResponsive();
   const [showOtpModal, setShowOtpModal] = useState(false);
 
   const handleApprove = (e: React.FormEvent) => {
@@ -52,9 +54,9 @@ const ApproveUserModal: React.FC<ApproveUserModalProps> = ({
         <div
           style={{
             background: "#23263a",
-            borderRadius: 12,
-            padding: 32,
-            minWidth: 360,
+            borderRadius: isMobile ? 0 : 12,
+            padding: isMobile ? 12 : 32,
+            minWidth: isMobile ? undefined : 360,
             color: "#fff",
             position: "relative",
           }}
@@ -68,13 +70,19 @@ const ApproveUserModal: React.FC<ApproveUserModalProps> = ({
               background: "none",
               border: "none",
               color: "#fff",
-              fontSize: 22,
+              fontSize: isMobile ? 18 : 22,
               cursor: "pointer",
             }}
           >
             &times;
           </button>
-          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>
+          <h2
+            style={{
+              fontSize: isMobile ? 16 : 20,
+              fontWeight: 700,
+              marginBottom: 16,
+            }}
+          >
             Approve User
           </h2>
           <form onSubmit={handleApprove}>

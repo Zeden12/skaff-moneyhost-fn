@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import UserVerificationModal from "../admin-common/UserVerificationModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 interface User {
   id: string;
@@ -29,6 +30,14 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
 }) => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const { isMobile, isTablet } = useResponsive();
+
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 24;
+  const avatarSize = isMobile ? 24 : 32;
+  const userFontSize = isMobile ? 12 : 14;
+  const gap = isMobile ? 8 : 16;
 
   const handleUserClick = (user: User) => {
     setSelectedUser(user);
@@ -56,7 +65,7 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
         style={{
           background: "var(--surface-3, #1e293b)",
           borderRadius: 12,
-          padding: 24,
+          padding,
           border: "1px solid #334155",
           width: "100%",
           maxWidth: "100%",
@@ -68,11 +77,16 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 24,
+            marginBottom: headerMargin,
           }}
         >
           <h3
-            style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}
+            style={{
+              color: "#fff",
+              fontSize: headerFontSize,
+              fontWeight: 600,
+              margin: 0,
+            }}
           >
             {title}
           </h3>
@@ -87,15 +101,22 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
               cursor: "pointer",
               borderRadius: 6,
               transition: "color 0.2s",
+              width: isMobile ? 20 : 24,
+              height: isMobile ? 20 : 24,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
             onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
             onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
           >
-            <MoreHorizontal style={{ width: 18, height: 18 }} />
+            <MoreHorizontal
+              style={{ width: isMobile ? 14 : 18, height: isMobile ? 14 : 18 }}
+            />
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", rowGap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", rowGap: gap }}>
           {users.map((user, index) => (
             <div
               key={index}
@@ -103,7 +124,7 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: 12,
+                padding: isMobile ? 8 : 12,
                 borderRadius: 12,
                 cursor: "pointer",
                 transition: "background 0.2s",
@@ -117,12 +138,16 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
               onClick={() => handleUserClick(user)}
             >
               <div
-                style={{ display: "flex", alignItems: "center", columnGap: 12 }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  columnGap: isMobile ? 8 : 12,
+                }}
               >
                 <div
                   style={{
-                    width: 32,
-                    height: 32,
+                    width: avatarSize,
+                    height: avatarSize,
                     background: "#475569",
                     borderRadius: "50%",
                     display: "flex",
@@ -131,21 +156,29 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
                   }}
                 >
                   <span
-                    style={{ fontSize: 14, fontWeight: 500, color: "#fff" }}
+                    style={{
+                      fontSize: isMobile ? 11 : 14,
+                      fontWeight: 500,
+                      color: "#fff",
+                    }}
                   >
                     {user.name.charAt(0)}
                   </span>
                 </div>
                 <span
-                  style={{ color: "#d1d5db", fontSize: 14, fontWeight: 500 }}
+                  style={{
+                    color: "#d1d5db",
+                    fontSize: userFontSize,
+                    fontWeight: 500,
+                  }}
                 >
                   {user.name}
                 </span>
               </div>
               <div
                 style={{
-                  width: 8,
-                  height: 8,
+                  width: isMobile ? 6 : 8,
+                  height: isMobile ? 6 : 8,
                   background: "#facc15",
                   borderRadius: "50%",
                 }}

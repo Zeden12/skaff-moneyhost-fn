@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import WithdrawalApprovalModal from "../admin-common/WithdrawalApprovalModal";
+import { useResponsive } from "../../hooks/useResponsive";
 
 type WithdrawalRequest = {
   id: string;
@@ -25,6 +26,14 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
   const [selectedWithdrawal, setSelectedWithdrawal] =
     useState<WithdrawalRequest | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const { isMobile, isTablet } = useResponsive();
+
+  const padding = isMobile ? 10 : 24;
+  const headerFontSize = isMobile ? 13 : 18;
+  const headerMargin = isMobile ? 10 : 16;
+  const cardGap = isMobile ? 8 : 12;
+  const cardPadding = isMobile ? 10 : 16;
+  const cardFontSize = isMobile ? 12 : 14;
 
   const handleViewWithdrawal = (withdrawal: WithdrawalRequest) => {
     setSelectedWithdrawal(withdrawal);
@@ -52,7 +61,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
         style={{
           background: "var(--surface-3, #1e293b)",
           borderRadius: 12,
-          padding: 24,
+          padding,
           border: "1px solid #334155",
           width: "100%",
           maxWidth: "100%",
@@ -61,10 +70,10 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
       >
         <h3
           style={{
-            fontSize: 18,
+            fontSize: headerFontSize,
             fontWeight: 700,
             color: "#fff",
-            marginBottom: 16,
+            marginBottom: headerMargin,
           }}
         >
           {title}
@@ -72,19 +81,25 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
 
         {withdrawals.length === 0 ? (
           <div
-            style={{ color: "#94a3b8", textAlign: "center", padding: "20px 0" }}
+            style={{
+              color: "#94a3b8",
+              textAlign: "center",
+              padding: isMobile ? "10px 0" : "20px 0",
+            }}
           >
             No pending withdrawals
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: cardGap }}
+          >
             {withdrawals.slice(0, 5).map((withdrawal) => (
               <div
                 key={withdrawal.id}
                 style={{
                   background: "#23263a",
                   borderRadius: 8,
-                  padding: 16,
+                  padding: cardPadding,
                   border: "1px solid #334155",
                   cursor: "pointer",
                   transition: "background 0.2s",
@@ -105,21 +120,35 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
                     marginBottom: 8,
                   }}
                 >
-                  <div style={{ fontWeight: 600, color: "#fff", fontSize: 14 }}>
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      color: "#fff",
+                      fontSize: cardFontSize,
+                    }}
+                  >
                     {withdrawal.userName}
                   </div>
                   <div
-                    style={{ color: "#f59e0b", fontWeight: 600, fontSize: 14 }}
+                    style={{
+                      color: "#f59e0b",
+                      fontWeight: 600,
+                      fontSize: cardFontSize,
+                    }}
                   >
                     ${withdrawal.amount.toLocaleString()}
                   </div>
                 </div>
                 <div
-                  style={{ color: "#94a3b8", fontSize: 12, marginBottom: 4 }}
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: isMobile ? 10 : 12,
+                    marginBottom: 4,
+                  }}
                 >
                   Agent: {withdrawal.agentName}
                 </div>
-                <div style={{ color: "#94a3b8", fontSize: 12 }}>
+                <div style={{ color: "#94a3b8", fontSize: isMobile ? 10 : 12 }}>
                   {new Date(withdrawal.createdAt).toLocaleDateString()}
                 </div>
               </div>
@@ -128,7 +157,11 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
             {withdrawals.length > 5 && (
               <div style={{ textAlign: "center", marginTop: 8 }}>
                 <span
-                  style={{ color: "#60a5fa", fontSize: 14, cursor: "pointer" }}
+                  style={{
+                    color: "#60a5fa",
+                    fontSize: cardFontSize,
+                    cursor: "pointer",
+                  }}
                 >
                   View all {withdrawals.length} withdrawals
                 </span>
