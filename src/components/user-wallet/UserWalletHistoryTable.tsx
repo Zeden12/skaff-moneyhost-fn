@@ -3,7 +3,7 @@ import { Eye, Download, Calendar, DollarSign, User, Clock } from "lucide-react";
 
 interface Transaction {
   id: string;
-  type: "deposit" | "withdraw" | "save";
+  type: "deposit" | "withdraw";
   amount: string;
   agent: string;
   date: string;
@@ -13,7 +13,7 @@ interface Transaction {
 }
 
 interface UserWalletHistoryTableProps {
-  type: "deposit" | "withdraw" | "save";
+  type: "deposit" | "withdraw";
 }
 
 const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
@@ -48,13 +48,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       },
       {
         id: "3",
-        type: "save" as const,
-        amount: "$1,500",
-        agent: "System",
-        date: "2024-01-13",
-        status: "completed" as const,
-        reference: "SAV-2024-001",
-        notes: "Monthly savings deposit",
+
       },
       {
         id: "4",
@@ -102,8 +96,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
         return <DollarSign size={16} color="#10b981" />;
       case "withdraw":
         return <DollarSign size={16} color="#ef4444" />;
-      case "save":
-        return <DollarSign size={16} color="#3b82f6" />;
+
       default:
         return <DollarSign size={16} />;
     }

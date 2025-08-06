@@ -6,6 +6,7 @@ import StatCards, {
 } from "../../components/company-dashboard/StatCards";
 import CompanyDepositForm from "../../components/company-wallet/CompanyDepositForm";
 import CompanyWithdrawForm from "../../components/company-wallet/CompanyWithdrawForm";
+
 import CompanySaveForm from "../../components/company-wallet/CompanySaveForm";
 import CompanyWalletHistoryTable from "../../components/company-wallet/CompanyWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
@@ -169,6 +170,7 @@ const CompanyWallet: React.FC = () => {
                 <CompanyWalletHistoryTable type="save" />
               </>
             )}
+
           </div>
         </div>
       </div>

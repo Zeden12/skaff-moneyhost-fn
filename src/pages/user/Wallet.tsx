@@ -5,13 +5,13 @@ import StatCards, {
 } from "../../components/user-dashboard/StatCards";
 import UserDepositForm from "../../components/user-deposit/UserDepositForm";
 import UserWithdrawForm from "../../components/user-withdrawals/WithdrawForm";
-import UserSaveForm from "../../components/user-wallet/UserSaveForm";
+
 import UserWalletHistoryTable from "../../components/user-wallet/UserWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
 
 const UserWallet: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
-  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw" | "save">(
+  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">(
     "deposit"
   );
 
@@ -28,12 +28,7 @@ const UserWallet: React.FC = () => {
       icon: TrendingDown,
       color: "#2563eb",
     },
-    {
-      id: "save" as const,
-      label: "Save",
-      icon: PiggyBank,
-      color: "#2563eb",
-    },
+
   ];
 
   const walletCards: StatCardData[] = [
@@ -161,12 +156,7 @@ const UserWallet: React.FC = () => {
               <UserWalletHistoryTable type="withdraw" />
             </>
           )}
-          {activeTab === "save" && (
-            <>
-              <UserSaveForm />
-              <UserWalletHistoryTable type="save" />
-            </>
-          )}
+
         </div>
       </div>
     </div>

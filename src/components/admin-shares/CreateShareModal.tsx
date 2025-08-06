@@ -17,17 +17,22 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
   const [description, setDescription] = useState("");
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [shareData, setShareData] = useState<any>(null);
+  const [plans, setPlans] = useState([
+    { duration: '', rate: '' }
+  ]);
   const selectedCompany = companies.find((c) => c.id === companyId);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyId) return;
+    if (!plans.length || plans.some(p => !p.duration || !p.rate)) return;
 
     const newShare = {
       id: Date.now().toString(),
       companyId,
       sharesToAdd,
       description,
+      plans,
     };
 
     setShareData(newShare);
@@ -169,6 +174,108 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
                   resize: "vertical",
                 }}
               />
+
+              {/* Investment Plans Section */}
+              <div style={{ margin: '18px 0 10px 0' }}>
+                <div style={{ fontWeight: 600, color: '#fff', marginBottom: 6 }}>Investment Plans</div>
+                <table style={{ width: '100%', background: '#181c2f', borderRadius: 6, marginBottom: 10 }}>
+                  <thead>
+                    <tr style={{ color: '#94a3b8', fontSize: 14 }}>
+                      <th style={{ padding: 6, textAlign: 'left' }}>Duration</th>
+                      <th style={{ padding: 6, textAlign: 'left' }}>Interest Rate (%)</th>
+                      <th style={{ padding: 6, textAlign: 'center' }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {plans.map((plan, idx) => (
+                      <tr key={idx}>
+                        <td style={{ padding: 6 }}>
+                          <select
+                            value={plan.duration}
+                            onChange={e => {
+                              const newPlans = [...plans];
+                              newPlans[idx].duration = e.target.value;
+                              setPlans(newPlans);
+                            }}
+                            required
+                            style={{
+                              width: '100%',
+                              padding: 6,
+                              borderRadius: 4,
+                              border: '1px solid #334155',
+                              background: '#23263a',
+                              color: '#fff',
+                              fontSize: 15,
+                            }}
+                          >
+                            <option value="">Select</option>
+                            <option value="3m">3 Months</option>
+                            <option value="6m">6 Months</option>
+                            <option value="1y">1 Year</option>
+                            <option value="2y">2 Years</option>
+                          </select>
+                        </td>
+                        <td style={{ padding: 6 }}>
+                          <input
+                            type="number"
+                            min={0}
+                            step={0.01}
+                            value={plan.rate}
+                            onChange={e => {
+                              const newPlans = [...plans];
+                              newPlans[idx].rate = e.target.value;
+                              setPlans(newPlans);
+                            }}
+                            placeholder="e.g. 5.5"
+                            style={{
+                              width: '100%',
+                              padding: 6,
+                              borderRadius: 4,
+                              border: '1px solid #334155',
+                              background: '#23263a',
+                              color: '#fff',
+                              fontSize: 15,
+                            }}
+                          />
+                        </td>
+                        <td style={{ padding: 6, textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => setPlans(plans.filter((_, i) => i !== idx))}
+                            disabled={plans.length === 1}
+                            style={{
+                              background: '#ef4444',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: 4,
+                              padding: '4px 10px',
+                              cursor: plans.length === 1 ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <button
+                  type="button"
+                  onClick={() => setPlans([...plans, { duration: '', rate: '' }])}
+                  style={{
+                    background: '#2563eb',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '6px 16px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontSize: 15,
+                  }}
+                >
+                  Add Plan
+                </button>
+              </div>
             </div>
             <div
               style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}

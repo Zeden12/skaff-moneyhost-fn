@@ -16,7 +16,11 @@ const mockShares = [
     availableShares: 100,
     totalShares: 200,
     costPerShare: 50,
-    interestRate: 5,
+    plans: [
+      { duration: "3m", rate: 5 },
+      { duration: "6m", rate: 5.5 },
+      { duration: "1y", rate: 6 },
+    ],
     sellingPrice: 52000, // Added selling price
   },
   {
@@ -25,7 +29,10 @@ const mockShares = [
     availableShares: 80,
     totalShares: 150,
     costPerShare: 40,
-    interestRate: 4,
+    plans: [
+      { duration: "3m", rate: 4 },
+      { duration: "6m", rate: 4.5 },
+    ],
     sellingPrice: 42000, // Added selling price
   },
   {
@@ -34,7 +41,10 @@ const mockShares = [
     availableShares: 120,
     totalShares: 180,
     costPerShare: 60,
-    interestRate: 6,
+    plans: [
+      { duration: "1y", rate: 6 },
+      { duration: "2y", rate: 7 },
+    ],
     sellingPrice: 63000, // Added selling price
   },
 ];

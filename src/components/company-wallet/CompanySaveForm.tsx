@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { PiggyBank, Lock, AlertCircle, CheckCircle } from "lucide-react";
+import { PiggyBank, Lock, AlertCircle } from "lucide-react";
 import OtpModal from "../admin-common/OtpModal";
 
 const mockWalletData = {
@@ -16,6 +16,26 @@ const CompanySaveForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const calculateInterest = (amount: number, days: number) => {
+    const annualRate = 0.05; // 5% annual interest
+    const dailyRate = annualRate / 365;
+    return amount * dailyRate * days;
+  };
+
+  const estimatedInterest = calculateInterest(
+    Number(formData.amount) || 0,
+    Number(formData.lockPeriod) || 30
+  );
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -39,12 +59,9 @@ const CompanySaveForm: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
-    // Simulate API call
     setTimeout(() => {
       setLoading(false);
       setShowOtpModal(true);
@@ -55,40 +72,18 @@ const CompanySaveForm: React.FC = () => {
     console.log("Save confirmed with OTP:", otp);
     console.log("Save data:", formData);
 
-    // Simulate successful save
     setTimeout(() => {
       setShowOtpModal(false);
       setFormData({ amount: "", lockPeriod: "30", notes: "" });
       alert(
-        `Successfully saved ${formatCurrency(Number(formData.amount))} for ${
-          formData.lockPeriod
-        } days!`
+        `Successfully saved ${formatCurrency(Number(formData.amount))} for ${formData.lockPeriod} days!`
       );
     }, 1500);
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const calculateInterest = (amount: number, days: number) => {
-    const annualRate = 0.05; // 5% annual interest
-    const dailyRate = annualRate / 365;
-    return amount * dailyRate * days;
-  };
-
-  const estimatedInterest = calculateInterest(
-    Number(formData.amount) || 0,
-    Number(formData.lockPeriod) || 30
-  );
-
   return (
     <div>
+      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -112,41 +107,21 @@ const CompanySaveForm: React.FC = () => {
           <PiggyBank size={24} color="#f59e0b" />
         </div>
         <div>
-          <h3
-            style={{
-              color: "#fff",
-              fontSize: 20,
-              fontWeight: 600,
-              margin: "0 0 4px 0",
-            }}
-          >
+          <h3 style={{ color: "#fff", fontSize: 20, fontWeight: 600, margin: "0 0 4px 0" }}>
             Save Funds
           </h3>
-          <p
-            style={{
-              color: "#94a3b8",
-              fontSize: 14,
-              margin: 0,
-            }}
-          >
+          <p style={{ color: "#94a3b8", fontSize: 14, margin: 0 }}>
             Transfer funds to savings account to earn interest
           </p>
         </div>
       </div>
 
+      {/* Form */}
       <form onSubmit={handleSubmit} style={{ maxWidth: 500 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {/* Amount */}
           <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
+            <label style={{ color: "#94a3b8", fontSize: 14, fontWeight: 500, marginBottom: 8, display: "block" }}>
               Amount to Save
             </label>
             <div style={{ position: "relative" }}>
@@ -155,9 +130,7 @@ const CompanySaveForm: React.FC = () => {
                 min="1"
                 max={mockWalletData.availableBalance}
                 value={formData.amount}
-                onChange={(e) =>
-                  setFormData({ ...formData, amount: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                 placeholder="Enter amount"
                 style={{
                   width: "100%",
@@ -187,56 +160,29 @@ const CompanySaveForm: React.FC = () => {
               )}
             </div>
             {errors.amount && (
-              <div
-                style={{
-                  color: "#ef4444",
-                  fontSize: 12,
-                  marginTop: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
+              <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
                 <AlertCircle size={12} />
                 {errors.amount}
               </div>
             )}
-            <div
-              style={{
-                color: "#94a3b8",
-                fontSize: 12,
-                marginTop: 4,
-              }}
-            >
+            <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 4 }}>
               Available: {formatCurrency(mockWalletData.availableBalance)}
             </div>
           </div>
 
           {/* Lock Period */}
           <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
+            <label style={{ color: "#94a3b8", fontSize: 14, fontWeight: 500, marginBottom: 8, display: "block" }}>
               Lock Period (Days)
             </label>
             <select
               value={formData.lockPeriod}
-              onChange={(e) =>
-                setFormData({ ...formData, lockPeriod: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, lockPeriod: e.target.value })}
               style={{
                 width: "100%",
                 padding: "12px 16px",
                 borderRadius: 8,
-                border: `1px solid ${
-                  errors.lockPeriod ? "#ef4444" : "#334155"
-                }`,
+                border: `1px solid ${errors.lockPeriod ? "#ef4444" : "#334155"}`,
                 background: "#0f172a",
                 color: "#fff",
                 fontSize: 16,
@@ -250,23 +196,14 @@ const CompanySaveForm: React.FC = () => {
               <option value="365">365 days</option>
             </select>
             {errors.lockPeriod && (
-              <div
-                style={{
-                  color: "#ef4444",
-                  fontSize: 12,
-                  marginTop: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
+              <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
                 <AlertCircle size={12} />
                 {errors.lockPeriod}
               </div>
             )}
           </div>
 
-          {/* Savings Info */}
+          {/* Interest Info */}
           {formData.amount && (
             <div
               style={{
@@ -276,69 +213,22 @@ const CompanySaveForm: React.FC = () => {
                 padding: "16px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  marginBottom: 12,
-                }}
-              >
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                 <Lock size={16} color="#f59e0b" />
-                <span
-                  style={{
-                    color: "#f59e0b",
-                    fontSize: 14,
-                    fontWeight: 600,
-                  }}
-                >
+                <span style={{ color: "#f59e0b", fontSize: 14, fontWeight: 600 }}>
                   Savings Details
                 </span>
               </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                }}
-              >
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <div
-                    style={{
-                      color: "#94a3b8",
-                      fontSize: 12,
-                      marginBottom: 2,
-                    }}
-                  >
-                    Lock Period
-                  </div>
-                  <div
-                    style={{
-                      color: "#fff",
-                      fontSize: 14,
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div style={{ color: "#94a3b8", fontSize: 12, marginBottom: 2 }}>Lock Period</div>
+                  <div style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>
                     {formData.lockPeriod} days
                   </div>
                 </div>
                 <div>
-                  <div
-                    style={{
-                      color: "#94a3b8",
-                      fontSize: 12,
-                      marginBottom: 2,
-                    }}
-                  >
-                    Estimated Interest
-                  </div>
-                  <div
-                    style={{
-                      color: "#10b981",
-                      fontSize: 14,
-                      fontWeight: 600,
-                    }}
-                  >
+                  <div style={{ color: "#94a3b8", fontSize: 12, marginBottom: 2 }}>Estimated Interest</div>
+                  <div style={{ color: "#10b981", fontSize: 14, fontWeight: 600 }}>
                     +{formatCurrency(estimatedInterest)}
                   </div>
                 </div>
@@ -352,15 +242,8 @@ const CompanySaveForm: React.FC = () => {
                   border: "1px solid #f59e0b30",
                 }}
               >
-                <div
-                  style={{
-                    color: "#f59e0b",
-                    fontSize: 12,
-                    fontWeight: 500,
-                  }}
-                >
-                  ⚠️ Funds will be locked for {formData.lockPeriod} days and
-                  cannot be withdrawn early
+                <div style={{ color: "#f59e0b", fontSize: 12, fontWeight: 500 }}>
+                  ⚠️ Funds will be locked for {formData.lockPeriod} days and cannot be withdrawn early
                 </div>
               </div>
             </div>
@@ -368,22 +251,12 @@ const CompanySaveForm: React.FC = () => {
 
           {/* Notes */}
           <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
+            <label style={{ color: "#94a3b8", fontSize: 14, fontWeight: 500, marginBottom: 8, display: "block" }}>
               Notes (Optional)
             </label>
             <textarea
               value={formData.notes}
-              onChange={(e) =>
-                setFormData({ ...formData, notes: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               placeholder="Add any notes about this savings..."
               rows={3}
               style={{
@@ -451,12 +324,11 @@ const CompanySaveForm: React.FC = () => {
           onConfirm={handleOtpConfirm}
           onClose={() => setShowOtpModal(false)}
           title="Confirm Savings"
-          message={`Enter OTP to confirm saving ${formatCurrency(
-            Number(formData.amount)
-          )} for ${formData.lockPeriod} days`}
+          message={`Enter OTP to confirm saving ${formatCurrency(Number(formData.amount))} for ${formData.lockPeriod} days`}
         />
       )}
 
+      {/* Spinner Animation */}
       <style>
         {`
           @keyframes spin {
