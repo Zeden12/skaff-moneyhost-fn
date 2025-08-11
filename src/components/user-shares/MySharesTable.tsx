@@ -1,27 +1,14 @@
 import React from "react";
 
-const mockMyShares = [
-  {
-    id: "ms1",
-    company: "Company A",
-    owned: 40,
-    invested: 2080000,
-    interest: 5,
-  },
-  {
-    id: "ms2",
-    company: "Company B",
-    owned: 25,
-    invested: 1050000,
-    interest: 4,
-  },
-  { id: "ms3", company: "Company C", owned: 15, invested: 945000, interest: 6 },
-];
+// Accepts shares with plan property (duration, rate), not interest
+
+type MyShare = { id: string; company: string; owned: number; invested: number; plan: { duration: string; rate: number } };
 
 const MySharesTable: React.FC<{
-  onSell?: (share: any) => void;
-  onView?: (share: any) => void;
-}> = ({ onSell, onView }) => (
+  shares: MyShare[];
+  onSell?: (share: MyShare) => void;
+  onView?: (share: MyShare) => void;
+}> = ({ shares = [], onSell, onView }) => (
   <div
     style={{
       background: "#23263a",
@@ -43,19 +30,19 @@ const MySharesTable: React.FC<{
           <th style={{ textAlign: "left", padding: 8 }}>Company</th>
           <th style={{ textAlign: "left", padding: 8 }}>Shares Owned</th>
           <th style={{ textAlign: "left", padding: 8 }}>Invested Amount</th>
-          <th style={{ textAlign: "left", padding: 8 }}>Interest %</th>
+          <th style={{ textAlign: "left", padding: 8 }}>Plan</th>
           <th style={{ textAlign: "left", padding: 8 }}></th>
         </tr>
       </thead>
       <tbody>
-        {mockMyShares.map((share) => (
+        {(typeof shares !== 'undefined' ? shares : []).map((share) => (
           <tr key={share.id} style={{ borderTop: "1px solid #334155" }}>
             <td style={{ padding: 8 }}>{share.company}</td>
             <td style={{ padding: 8 }}>{share.owned}</td>
             <td style={{ padding: 8 }}>
               {share.invested.toLocaleString()} RWF
             </td>
-            <td style={{ padding: 8 }}>{share.interest}%</td>
+            <td style={{ padding: 8 }}>{share.plan.duration} @ {share.plan.rate}%</td>
             <td style={{ padding: 8, display: "flex", gap: 8 }}>
               <button
                 style={{

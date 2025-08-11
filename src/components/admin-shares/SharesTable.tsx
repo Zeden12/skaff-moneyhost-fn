@@ -1,5 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { DeleteConfirmationOtpModal } from "../admin-common/OtpModal";
+
+type Plan = {
+  duration: string;
+  rate: number;
+};
 
 type Share = {
   id: string;
@@ -7,7 +12,7 @@ type Share = {
   availableShares: number;
   totalShares: number;
   costPerShare: number;
-  interestRate: number;
+  plans: Plan[];
   sellingPrice?: number;
 };
 
@@ -47,6 +52,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
   const isMobile = useIsMobile();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
   const [shareToDelete, setShareToDelete] = React.useState<Share | null>(null);
+  const [plansModalShare, setPlansModalShare] = React.useState<Share | null>(null);
 
   const buttonBase = {
     height: 32,
@@ -57,7 +63,6 @@ const SharesTable: React.FC<SharesTableProps> = ({
     border: "none",
     cursor: "pointer",
     transition: "background 0.2s",
-    // Remove minHeight, minWidth, width, marginTop
   };
 
   const content = isMobile ? (
@@ -87,9 +92,6 @@ const SharesTable: React.FC<SharesTableProps> = ({
           </div>
           <div style={{ color: "#fff", fontSize: 15 }}>
             Cost Per Share: ${share.costPerShare.toLocaleString()}
-          </div>
-          <div style={{ color: "#fff", fontSize: 15 }}>
-            Interest Rate: {share.interestRate}%
           </div>
           {share.sellingPrice && (
             <div style={{ color: "#f59e0b", fontSize: 15 }}>
@@ -148,7 +150,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
             <th style={{ textAlign: "right", padding: 12 }}>Total Shares</th>
             <th style={{ textAlign: "right", padding: 12 }}>Cost Per Share</th>
             <th style={{ textAlign: "right", padding: 12 }}>
-              Interest Rate (%)
+              Plans
             </th>
             <th style={{ textAlign: "right", padding: 12 }}>Selling Price</th>
             <th style={{ textAlign: "center", padding: 12 }}>Actions</th>
@@ -171,7 +173,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
                 ${share.costPerShare.toLocaleString()}
               </td>
               <td style={{ padding: 12, textAlign: "right" }}>
-                {share.interestRate}%
+                {share.plans?.length || 0} plan{share.plans && share.plans.length === 1 ? '' : 's'}
               </td>
               <td style={{ padding: 12, textAlign: "right" }}>
                 {share.sellingPrice
@@ -191,6 +193,16 @@ const SharesTable: React.FC<SharesTableProps> = ({
                     onClick={() => onViewProfile(share)}
                   >
                     View
+                  </button>
+                  <button
+                    style={{
+                      ...buttonBase,
+                      background: "#2563eb",
+                      color: "#fff",
+                    }}
+                    onClick={() => setPlansModalShare(share)}
+                  >
+                    View Plans
                   </button>
                   <button
                     style={{
@@ -241,6 +253,91 @@ const SharesTable: React.FC<SharesTableProps> = ({
             setShareToDelete(null);
           }}
         />
+      )}
+      {/* Plans Modal */}
+      {plansModalShare && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 2100,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          onClick={() => setPlansModalShare(null)}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              borderRadius: 12,
+              padding: 32,
+              minWidth: 340,
+              color: "#fff",
+              maxWidth: 440,
+              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setPlansModalShare(null)}
+              style={{
+                position: "absolute",
+                top: 16,
+                right: 16,
+                background: "none",
+                border: "none",
+                color: "#fff",
+                fontSize: 22,
+                cursor: "pointer",
+              }}
+            >
+              &times;
+            </button>
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+              Investment Plans
+            </h2>
+            <table
+              style={{
+                width: "100%",
+                color: "#d1d5db",
+                borderCollapse: "collapse",
+                marginBottom: 8,
+              }}
+            >
+              <thead>
+                <tr
+                  style={{
+                    color: "#94a3b8",
+                    fontWeight: 500,
+                    fontSize: 15,
+                  }}
+                >
+                  <th style={{ textAlign: "left", padding: 8 }}>Duration</th>
+                  <th style={{ textAlign: "left", padding: 8 }}>
+                    Interest Rate
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {plansModalShare.plans.map((plan: any, idx: number) => (
+                  <tr key={idx} style={{ borderTop: "1px solid #334155" }}>
+                    <td style={{ padding: 8 }}>{plan.duration}</td>
+                    <td style={{ padding: 8 }}>{plan.rate}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </>
   );

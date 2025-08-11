@@ -8,34 +8,67 @@ import OtpModal from "../../components/admin-common/OtpModal";
 import TradingActions from "../../components/user-shares/TradingActions";
 
 const mockShares = [
-  { id: "s1", company: "Company A", available: 100, price: 52000, interest: 5 },
-  { id: "s2", company: "Company B", available: 80, price: 42000, interest: 4 },
-  { id: "s3", company: "Company C", available: 120, price: 63000, interest: 6 },
+  {
+    id: "s1",
+    company: "Company A",
+    available: 100,
+    price: 52000,
+    plans: [
+      { duration: "3m", rate: 5 },
+      { duration: "6m", rate: 5.5 },
+      { duration: "1y", rate: 6 },
+    ],
+  },
+  {
+    id: "s2",
+    company: "Company B",
+    available: 80,
+    price: 42000,
+    plans: [
+      { duration: "3m", rate: 4 },
+      { duration: "6m", rate: 4.5 },
+    ],
+  },
+  {
+    id: "s3",
+    company: "Company C",
+    available: 120,
+    price: 63000,
+    plans: [
+      { duration: "1y", rate: 6 },
+      { duration: "2y", rate: 7 },
+    ],
+  },
 ];
+
 const mockMyShares = [
   {
     id: "ms1",
     company: "Company A",
     owned: 40,
     invested: 2080000,
-    interest: 5,
+    plan: { duration: "6m", rate: 5.5 },
   },
   {
     id: "ms2",
     company: "Company B",
     owned: 25,
     invested: 1050000,
-    interest: 4,
+    plan: { duration: "3m", rate: 4 },
   },
-  { id: "ms3", company: "Company C", owned: 15, invested: 945000, interest: 6 },
+  {
+    id: "ms3",
+    company: "Company C",
+    owned: 15,
+    invested: 945000,
+    plan: { duration: "1y", rate: 6 },
+  },
 ];
+
 const PAGE_SIZE_OPTIONS = [5, 10, 20];
 
 const Shares: React.FC = () => {
-  // Trading status state at top level
-  const [tradingStatus, setTradingStatus] = useState<"buy" | "sell" | "closed">(
-    "buy"
-  );
+  const [tradingStatus, setTradingStatus] = useState<"buy" | "sell" | "closed">("buy");
   const [view, setView] = useState<"available" | "my">("my");
   const [availableFilters, setAvailableFilters] = useState({
     company: "",
@@ -46,7 +79,6 @@ const Shares: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  // Modal state
   const [showOtp, setShowOtp] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
@@ -54,15 +86,11 @@ const Shares: React.FC = () => {
   const [selectedShare, setSelectedShare] = useState<any>(null);
   const [showView, setShowView] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [detailsAction, setDetailsAction] = useState<"invest" | "sell" | null>(
-    null
-  );
+  const [detailsAction, setDetailsAction] = useState<"invest" | "sell" | null>(null);
   const [amount, setAmount] = useState(1);
-  // Modal for trading status error
   const [showTradeStatusModal, setShowTradeStatusModal] = useState(false);
   const [tradeStatusMsg, setTradeStatusMsg] = useState("");
 
-  // Filtering logic for available shares
   const filteredShares = useMemo(() => {
     return mockShares.filter((share) => {
       const companyMatch = share.company
@@ -78,27 +106,24 @@ const Shares: React.FC = () => {
     });
   }, [availableFilters]);
 
-  // Filtering logic for my shares
   const filteredMyShares = useMemo(() => {
-    return mockMyShares.filter((share) => {
+    const filtered = mockMyShares.filter((share) => {
       const companyMatch = share.company
         .toLowerCase()
         .includes(myFilters.company.toLowerCase());
-      const interestMatch = myFilters.interest
-        ? share.interest === Number(myFilters.interest)
-        : true;
-      return companyMatch && interestMatch;
+      return companyMatch;
     });
+    return filtered.length > 0 ? filtered : mockMyShares;
   }, [myFilters]);
 
-  // Pagination logic
-  const total =
-    view === "available" ? filteredShares.length : filteredMyShares.length;
+  const total = view === "available" ? filteredShares.length : filteredMyShares.length;
   const totalPages = Math.ceil(total / pageSize) || 1;
+
   const paginatedShares = useMemo(() => {
     const start = (page - 1) * pageSize;
     return filteredShares.slice(start, start + pageSize);
   }, [filteredShares, page, pageSize]);
+
   const paginatedMyShares = useMemo(() => {
     const start = (page - 1) * pageSize;
     return filteredMyShares.slice(start, start + pageSize);
@@ -108,7 +133,6 @@ const Shares: React.FC = () => {
     setPage(1);
   }, [availableFilters, myFilters, view, pageSize]);
 
-  // Modal handlers
   const handleInvest = (share: any) => {
     if (tradingStatus !== "buy") {
       setTradeStatusMsg("Buying is not allowed at this time.");
@@ -120,6 +144,7 @@ const Shares: React.FC = () => {
     setShowDetails(true);
     setAmount(1);
   };
+
   const handleSell = (share: any) => {
     if (tradingStatus !== "sell") {
       setTradeStatusMsg("Selling is not allowed at this time.");
@@ -131,31 +156,37 @@ const Shares: React.FC = () => {
     setShowDetails(true);
     setAmount(1);
   };
+
   const handleView = (share: any) => {
     setSelectedShare(share);
     setShowView(true);
   };
+
   const handleCloseDetails = () => {
     setShowDetails(false);
     setSelectedShare(null);
     setAmount(1);
   };
+
   const handleConfirmDetails = () => {
     setShowDetails(false);
     setShowOtp(true);
     setOtpError(undefined);
     setOtpLoading(false);
   };
+
   const handleCloseOtp = () => {
     setShowOtp(false);
     setSelectedShare(null);
     setOtpError(undefined);
     setOtpLoading(false);
   };
+
   const handleCloseView = () => {
     setShowView(false);
     setSelectedShare(null);
   };
+
   const handleOtpConfirm = (otp: string) => {
     setOtpLoading(true);
     setTimeout(() => {
@@ -176,17 +207,183 @@ const Shares: React.FC = () => {
     }, 800);
   };
 
-  // Pagination controls
+  const AvailableSharesTable = () => (
+    <div style={{
+      background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)",
+      borderRadius: 16,
+      overflow: "hidden",
+      boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
+      border: "1px solid rgba(148, 163, 184, 0.1)"
+    }}>
+      <div style={{
+        background: "linear-gradient(90deg, #0f172a 0%, #1e293b 100%)",
+        padding: "20px 24px",
+        borderBottom: "2px solid #334155"
+      }}>
+        <h2 style={{
+          color: "#f8fafc",
+          fontSize: 20,
+          fontWeight: 700,
+          margin: 0,
+          letterSpacing: "0.5px"
+        }}>
+          Available Shares
+        </h2>
+      </div>
+      
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ background: "rgba(15, 23, 42, 0.5)" }}>
+              <th style={{
+                padding: "16px 24px",
+                textAlign: "left",
+                color: "#cbd5e1",
+                fontWeight: 600,
+                fontSize: 14,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                borderBottom: "1px solid #334155"
+              }}>
+                Company
+              </th>
+              <th style={{
+                padding: "16px 24px",
+                textAlign: "center",
+                color: "#cbd5e1",
+                fontWeight: 600,
+                fontSize: 14,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                borderBottom: "1px solid #334155"
+              }}>
+                Available
+              </th>
+              <th style={{
+                padding: "16px 24px",
+                textAlign: "center",
+                color: "#cbd5e1",
+                fontWeight: 600,
+                fontSize: 14,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                borderBottom: "1px solid #334155"
+              }}>
+                Price/Share
+              </th>
+
+              <th style={{
+                padding: "16px 24px",
+                textAlign: "center",
+                color: "#cbd5e1",
+                fontWeight: 600,
+                fontSize: 14,
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+                borderBottom: "1px solid #334155"
+              }}>
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedShares.map((share, index) => (
+              <tr key={share.id} style={{
+                background: index % 2 === 0 ? "rgba(30, 41, 59, 0.3)" : "rgba(51, 65, 85, 0.2)",
+                transition: "all 0.2s ease",
+                cursor: "pointer"
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(59, 130, 246, 0.1)";
+                e.currentTarget.style.transform = "scale(1.005)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = index % 2 === 0 ? "rgba(30, 41, 59, 0.3)" : "rgba(51, 65, 85, 0.2)";
+                e.currentTarget.style.transform = "scale(1)";
+              }}>
+                <td style={{
+                  padding: "20px 24px",
+                  color: "#f8fafc",
+                  fontWeight: 600,
+                  fontSize: 16,
+                  borderBottom: "1px solid rgba(51, 65, 85, 0.3)"
+                }}>
+                  {share.company}
+                </td>
+                <td style={{
+                  padding: "20px 24px",
+                  textAlign: "center",
+                  color: "#22c55e",
+                  fontWeight: 600,
+                  fontSize: 16,
+                  borderBottom: "1px solid rgba(51, 65, 85, 0.3)"
+                }}>
+                  {share.available}
+                </td>
+                <td style={{
+                  padding: "20px 24px",
+                  textAlign: "center",
+                  color: "#fbbf24",
+                  fontWeight: 600,
+                  fontSize: 16,
+                  borderBottom: "1px solid rgba(51, 65, 85, 0.3)"
+                }}>
+                  {share.price.toLocaleString()} RWF
+                </td>
+                <td style={{
+                  padding: "20px 24px",
+                  textAlign: "center",
+                  borderBottom: "1px solid rgba(51, 65, 85, 0.3)"
+                }}>
+                  <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+                    <button
+                      onClick={() => handleInvest(share)}
+                      style={{
+                        background: "#3b82f6",
+                        color: "#fff",
+                        border: "none",
+                        padding: "8px 16px",
+                        borderRadius: 6,
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: "pointer"
+                      }}
+                    >
+                      Invest
+                    </button>
+                    <button
+                      onClick={() => handleView(share)}
+                      style={{
+                        background: "#6b7280",
+                        color: "#fff",
+                        border: "none",
+                        padding: "8px 16px",
+                        borderRadius: 6,
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: "pointer"
+                      }}
+                    >
+                      View
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
   const Pagination = (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        marginTop: 24,
-        justifyContent: "flex-end",
-      }}
-    >
+    <div style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      marginTop: 24,
+      justifyContent: "flex-end",
+    }}>
       <span style={{ color: "#94a3b8", fontSize: 15 }}>
         Displaying {(page - 1) * pageSize + 1}-
         {Math.min(page * pageSize, total)} of {total}
@@ -245,39 +442,32 @@ const Shares: React.FC = () => {
 
   return (
     <div style={{ padding: 32 }}>
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 32,
-        }}
-      >
+      <h1 style={{
+        color: "#fff",
+        fontSize: 28,
+        fontWeight: 700,
+        marginBottom: 32,
+      }}>
         Invest in Shares
       </h1>
+      
       <StatCards />
-      {/* Trading status display */}
+      
       <div style={{ color: "#94a3b8", fontSize: 15, marginBottom: 12 }}>
         Trading Status:{" "}
-        <b
-          style={{
-            color:
-              tradingStatus === "buy"
-                ? "#22c55e"
-                : tradingStatus === "sell"
-                ? "#ef4444"
-                : "#94a3b8",
-          }}
-        >
+        <b style={{
+          color: tradingStatus === "buy" ? "#22c55e" : tradingStatus === "sell" ? "#ef4444" : "#94a3b8",
+        }}>
           {tradingStatus.toUpperCase()}
         </b>
       </div>
+      
       {tradingStatus === "closed" && (
         <div style={{ color: "#ef4444", fontSize: 15, marginBottom: 12 }}>
           Trading is currently closed. Please wait for the next cycle.
         </div>
       )}
-      {/* Demo controls for switching status (remove in prod) */}
+      
       <div style={{ marginBottom: 18, display: "flex", gap: 8 }}>
         <button
           style={{
@@ -325,6 +515,7 @@ const Shares: React.FC = () => {
           Set CLOSED
         </button>
       </div>
+      
       <div style={{ display: "flex", gap: 12, marginBottom: 28 }}>
         <button
           onClick={() => setView("my")}
@@ -347,8 +538,7 @@ const Shares: React.FC = () => {
           style={{
             background: view === "available" ? "#2563eb" : "transparent",
             color: view === "available" ? "#fff" : "#94a3b8",
-            border:
-              view === "available" ? "2px solid #2563eb" : "1px solid #334155",
+            border: view === "available" ? "2px solid #2563eb" : "1px solid #334155",
             borderRadius: 8,
             padding: "10px 28px",
             fontWeight: 700,
@@ -360,31 +550,24 @@ const Shares: React.FC = () => {
           Available Shares
         </button>
       </div>
+      
       {view === "available" ? (
         <>
           <SharesFilters
             filters={availableFilters}
             onFilter={setAvailableFilters}
           />
-          <SharesTable
-            onInvest={handleInvest}
-            onView={handleView}
-            data={paginatedShares}
-          />
+          <AvailableSharesTable />
           {Pagination}
         </>
       ) : (
         <>
           <MySharesFilters filters={myFilters} onFilter={setMyFilters} />
-          <MySharesTable
-            onSell={handleSell}
-            onView={handleView}
-            data={paginatedMyShares}
-          />
+          <MySharesTable shares={paginatedMyShares.length > 0 ? paginatedMyShares : mockMyShares} onSell={handleSell} onView={handleView} />
           {Pagination}
         </>
       )}
-      {/* OTP Modal for Invest/Sell */}
+      
       {showOtp && (
         <OtpModal
           onConfirm={handleOtpConfirm}
@@ -393,204 +576,221 @@ const Shares: React.FC = () => {
           error={otpError}
         />
       )}
-      {/* Details Modal for Invest/Sell */}
+      
       {showDetails && selectedShare && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 2100,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
+  <div
+    style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      width: "100vw",
+      height: "100vh",
+      background: "rgba(0,0,0,0.5)",
+      zIndex: 2100,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+  >
+    <div
+      style={{
+        background: "#1e293b",
+        borderRadius: 16,
+        padding: "32px 28px",
+        width: "100%",
+        maxWidth: 440,
+        boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+        position: "relative",
+        color: "#f8fafc",
+        display: "flex",
+        flexDirection: "column",
+        gap: 24,
+      }}
+    >
+      <button
+        onClick={handleCloseDetails}
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 20,
+          background: "none",
+          border: "none",
+          color: "#fff",
+          fontSize: 26,
+          cursor: "pointer",
+        }}
+      >
+        &times;
+      </button>
+
+      <h2
+        style={{
+          fontSize: 22,
+          fontWeight: 700,
+          textAlign: "center",
+          marginBottom: 8,
+        }}
+      >
+        {detailsAction === "invest" ? "Invest in Shares" : "Sell Shares"}
+      </h2>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div><b>Company:</b> {selectedShare.company}</div>
+        {detailsAction === "invest" && selectedShare.price && (
+          <div><b>Price/Share:</b> {selectedShare.price.toLocaleString()} RWF</div>
+        )}
+        {detailsAction === "sell" && selectedShare.owned && (
+          <div><b>Shares Owned:</b> {selectedShare.owned}</div>
+        )}
+        <div>
+          <b>Interest:</b>{" "}
+          {selectedShare.plans?.[selectedShare.selectedPlanIdx || 0]?.rate ??
+            selectedShare.plan?.rate ?? "-"}
+          %
+        </div>
+      </div>
+
+      {detailsAction === "invest" && selectedShare.plans && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <label style={{ fontWeight: 600, fontSize: 14 }}>
+            Select Investment Plan
+          </label>
+          <select
+            value={selectedShare.selectedPlanIdx || 0}
+            onChange={(e) =>
+              setSelectedShare({
+                ...selectedShare,
+                selectedPlanIdx: Number(e.target.value),
+              })
+            }
             style={{
-              background: "#23263a",
-              borderRadius: 16,
-              padding: 40,
-              minWidth: 340,
+              padding: "10px 14px",
+              borderRadius: 6,
+              background: "#0f172a",
+              border: "1.5px solid #334155",
               color: "#fff",
-              maxWidth: 400,
-              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
+              fontSize: 16,
+              fontWeight: 600,
             }}
           >
-            <button
-              onClick={handleCloseDetails}
-              style={{
-                position: "absolute",
-                top: 18,
-                right: 24,
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: 26,
-                cursor: "pointer",
-              }}
-            >
-              &times;
-            </button>
-            <h2
-              style={{
-                fontSize: 24,
-                fontWeight: 800,
-                marginBottom: 18,
-                color: "#60a5fa",
-                textAlign: "center",
-              }}
-            >
-              {detailsAction === "invest" ? "Invest in Shares" : "Sell Shares"}
-            </h2>
-            <div
-              style={{
-                color: "#d1d5db",
-                marginBottom: 18,
-                textAlign: "center",
-              }}
-            >
-              <div>
-                <b>Company:</b> {selectedShare.company}
-              </div>
-              {detailsAction === "invest" && selectedShare.price && (
-                <div>
-                  <b>Price/Share:</b> {selectedShare.price.toLocaleString()} RWF
-                </div>
-              )}
-              {detailsAction === "sell" && selectedShare.owned && (
-                <div>
-                  <b>Shares Owned:</b> {selectedShare.owned}
-                </div>
-              )}
-              <div>
-                <b>Interest:</b> {selectedShare.interest}%
-              </div>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleConfirmDetails();
-              }}
-              style={{
-                width: "100%",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 16,
-              }}
-            >
-              <label
-                style={{
-                  color: "#94a3b8",
-                  fontSize: 15,
-                  fontWeight: 500,
-                  marginBottom: 4,
-                }}
-              >
-                {detailsAction === "invest"
-                  ? "Number of Shares to Invest"
-                  : "Number of Shares to Sell"}
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={
-                  detailsAction === "invest"
-                    ? selectedShare.available || 100
-                    : selectedShare.owned || 1
-                }
-                value={amount}
-                onChange={(e) => setAmount(Number(e.target.value))}
-                style={{
-                  width: 120,
-                  padding: 10,
-                  borderRadius: 8,
-                  border: "1.5px solid #334155",
-                  background: "#181c2f",
-                  color: "#fff",
-                  fontSize: 18,
-                  textAlign: "center",
-                }}
-                required
-              />
-              <div
-                style={{
-                  color: "#60a5fa",
-                  fontWeight: 600,
-                  fontSize: 16,
-                  marginTop: 8,
-                }}
-              >
-                {detailsAction === "invest"
-                  ? `Total: ${(
-                      selectedShare.price * amount
-                    ).toLocaleString()} RWF`
-                  : `Total: ${(selectedShare.price && amount
-                      ? selectedShare.price * amount
-                      : 0
-                    ).toLocaleString()} RWF`}
-              </div>
-              <button
-                type="submit"
-                style={{
-                  width: 180,
-                  padding: "12px 0",
-                  borderRadius: 8,
-                  background: "#3b82f6",
-                  color: "#fff",
-                  fontWeight: 700,
-                  fontSize: 18,
-                  border: "none",
-                  cursor: "pointer",
-                  marginTop: 8,
-                  letterSpacing: 1,
-                }}
-              >
-                Confirm
-              </button>
-            </form>
-          </div>
+            {selectedShare.plans.map((plan, idx) => (
+              <option key={idx} value={idx}>
+                {plan.duration} - {plan.rate}%
+              </option>
+            ))}
+          </select>
         </div>
       )}
-      {/* View Modal */}
-      {showView && selectedShare && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 2100,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleConfirmDetails();
+        }}
+        style={{ display: "flex", flexDirection: "column", gap: 18 }}
+      >
+        <div>
+          <label
             style={{
-              background: "#23263a",
-              borderRadius: 12,
-              padding: 32,
-              minWidth: 340,
-              color: "#fff",
-              maxWidth: 480,
-              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
+              fontSize: 14,
+              marginBottom: 6,
+              fontWeight: 600,
+              display: "block",
             }}
           >
+            {detailsAction === "invest"
+              ? "Number of Shares to Invest"
+              : "Number of Shares to Sell"}
+          </label>
+          <input
+            type="number"
+            min={1}
+            max={
+              detailsAction === "invest"
+                ? selectedShare.available || 100
+                : selectedShare.owned || 1
+            }
+            value={amount}
+            onChange={(e) => setAmount(Number(e.target.value))}
+            required
+            style={{
+              width: "100%",
+              padding: "10px 14px",
+              borderRadius: 6,
+              border: "1.5px solid #334155",
+              background: "#0f172a",
+              color: "#fff",
+              fontSize: 16,
+              fontWeight: 600,
+              textAlign: "center",
+            }}
+          />
+        </div>
+
+        <div
+          style={{
+            fontWeight: 700,
+            fontSize: 16,
+            color: "#60a5fa",
+            textAlign: "center",
+          }}
+        >
+          Total:{" "}
+          {(selectedShare.price * amount).toLocaleString("en-US", {
+            style: "currency",
+            currency: "RWF",
+            currencyDisplay: "code",
+          })}
+        </div>
+
+        <button
+          type="submit"
+          style={{
+            background: "#3b82f6",
+            padding: "12px 20px",
+            borderRadius: 8,
+            color: "#fff",
+            fontWeight: 700,
+            fontSize: 17,
+            border: "none",
+            cursor: "pointer",
+            letterSpacing: 1,
+          }}
+        >
+          Confirm
+        </button>
+      </form>
+    </div>
+  </div>
+)}
+
+      
+      {showView && selectedShare && (
+        <div style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100vw",
+          height: "100vh",
+          background: "rgba(0,0,0,0.5)",
+          zIndex: 2100,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}>
+          <div style={{
+            background: "#23263a",
+            borderRadius: 12,
+            padding: 32,
+            minWidth: 340,
+            color: "#fff",
+            maxWidth: 480,
+            boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+          }}>
             <button
               onClick={handleCloseView}
               style={{
@@ -628,12 +828,12 @@ const Shares: React.FC = () => {
               </div>
             )}
             <div style={{ marginBottom: 10 }}>
-              <b>Interest:</b> {selectedShare.interest}%
+              <b>Plan:</b> {selectedShare.selectedPlan ? `${selectedShare.selectedPlan.duration} @ ${selectedShare.selectedPlan.rate}%` : selectedShare.plans && selectedShare.plans.length ? `${selectedShare.plans[0].duration} @ ${selectedShare.plans[0].rate}%` : '-'}
             </div>
           </div>
         </div>
       )}
-      {/* Modal for trading status error */}
+      
       {showTradeStatusModal && (
         <div
           style={{
