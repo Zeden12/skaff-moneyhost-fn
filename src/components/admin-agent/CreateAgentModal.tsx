@@ -1,7 +1,16 @@
 import React, { useState } from "react";
 
+type Agent = {
+  id: string;
+  name: string;
+  email: string;
+  location: string;
+  phone: string;
+  status: "enabled" | "disabled";
+};
+
 type CreateAgentModalProps = {
-  onCreate: (agent: any) => void;
+  onCreate: (agent: Agent) => void;
   onClose: () => void;
 };
 
@@ -46,7 +55,7 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         style={{
           background: "#23263a",
           borderRadius: 12,
-          padding: 32,
+          padding: 24,
           minWidth: 340,
           color: "#fff",
           maxWidth: 400,
@@ -63,13 +72,13 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
             background: "none",
             border: "none",
             color: "#fff",
-            fontSize: 22,
+            fontSize: 18,
             cursor: "pointer",
           }}
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>
           Create Agent
         </h2>
         <form onSubmit={handleSubmit}>

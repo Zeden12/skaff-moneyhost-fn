@@ -19,14 +19,14 @@ const CompaniesWeWorkWith = () => {
     <section
       style={{
         width: "100%",
-        maxWidth: 1200,
+        maxWidth: 1000,
         margin: "0 auto",
         boxSizing: "border-box",
         padding: isMobile
-          ? "24px 12px 24px 12px"
+          ? "20px 12px 20px 12px"
           : isTablet
-          ? "32px 20px 32px 20px"
-          : "48px 32px 48px 32px",
+          ? "24px 20px 24px 20px"
+          : "32px 24px 32px 24px",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -35,11 +35,11 @@ const CompaniesWeWorkWith = () => {
     >
       <h2
         style={{
-          fontSize: isMobile ? 14 : isTablet ? 18 : 20,
+          fontSize: isMobile ? 12 : isTablet ? 16 : 18,
           fontWeight: 600,
           color: "#94a3b8",
           textAlign: "center",
-          marginBottom: isMobile ? 10 : 16,
+          marginBottom: isMobile ? 8 : 12,
           textTransform: "uppercase",
           letterSpacing: 1,
         }}
@@ -50,11 +50,11 @@ const CompaniesWeWorkWith = () => {
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${columns}, 1fr)`,
-          gap: isMobile ? 8 : isTablet ? 16 : 24,
+          gap: isMobile ? 6 : isTablet ? 12 : 16,
           justifyContent: "center",
           alignItems: "center",
           width: "100%",
-          maxWidth: 800,
+          maxWidth: 600,
         }}
       >
         {companies.map((company, index) => (
@@ -62,12 +62,12 @@ const CompaniesWeWorkWith = () => {
             key={company.name}
             style={{
               background: "transparent",
-              borderRadius: 8,
+              borderRadius: 6,
               padding: isMobile
-                ? "10px 6px"
+                ? "8px 4px"
                 : isTablet
-                ? "14px 10px"
-                : "16px 12px",
+                ? "10px 6px"
+                : "12px 8px",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -91,13 +91,13 @@ const CompaniesWeWorkWith = () => {
               e.currentTarget.style.boxShadow = "none";
             }}
           >
-            <div style={{ marginBottom: 8, transition: "transform 0.3s ease" }}>
-              {React.cloneElement(company.icon, { size: isMobile ? 18 : 24 })}
+            <div style={{ marginBottom: 6, transition: "transform 0.3s ease" }}>
+              {React.cloneElement(company.icon, { size: isMobile ? 16 : 20 })}
             </div>
             <span
               style={{
                 color: "#64748b",
-                fontSize: isMobile ? 10 : isTablet ? 11 : 12,
+                fontSize: isMobile ? 9 : isTablet ? 10 : 11,
                 fontWeight: 500,
                 textAlign: "center",
                 lineHeight: 1.2,

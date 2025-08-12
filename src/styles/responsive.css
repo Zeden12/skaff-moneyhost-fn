@@ -1,0 +1,35 @@
+/* Responsive styles for the application */
+
+/* Mobile First Approach */
+@media (min-width: 640px) {
+  /* Small devices and up */
+}
+
+@media (min-width: 768px) {
+  /* Medium devices and up */
+}
+
+@media (min-width: 1024px) {
+  /* Large devices and up */
+}
+
+@media (min-width: 1280px) {
+  /* Extra large devices and up */
+}
+
+/* Mobile specific adjustments */
+@media (max-width: 639px) {
+  .table-mobile {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .mobile-card {
+    background: #1e293b;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid #334155;
+  }
+}

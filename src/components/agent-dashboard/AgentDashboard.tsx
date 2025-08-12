@@ -51,30 +51,30 @@ const AgentDashboard: React.FC = () => {
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: "2fr 1fr",
-    gap: 32,
-    padding: "24px 24px 0 24px",
+    gap: 20,
+    padding: "16px 16px 0 16px",
     minHeight: "100vh",
     background: "#0f172a",
   };
   const mainColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: 32,
+    gap: 20,
   };
   const statRowStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: "repeat(4, 1fr)",
-    gap: 32,
+    gap: 20,
   };
   const bottomRowStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
-    gap: 32,
+    gap: 20,
   };
   const rightColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: 32,
+    gap: 20,
   };
 
   return (

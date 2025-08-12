@@ -1,5 +1,5 @@
 import React from "react";
-import { MoreHorizontal, Calendar, TrendingUp } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
 interface PayoutData {
   shareName: string;
@@ -39,7 +39,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
       style={{
         background: "var(--surface-3, #1e293b)",
         borderRadius: 12,
-        padding: 24,
+        padding: 16,
         border: "1px solid #334155",
         width: "100%",
         maxWidth: "100%",
@@ -54,7 +54,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
           marginBottom: 24,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+        <h3 style={{ color: "#fff", fontSize: 16, fontWeight: 600, margin: 0 }}>
           {title}
         </h3>
         <button
@@ -78,7 +78,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
 
       {payouts.length === 0 ? (
         <div
-          style={{ color: "#94a3b8", textAlign: "center", padding: "20px 0" }}
+          style={{ color: "#94a3b8", textAlign: "center", padding: "16px 0" }}
         >
           No upcoming payouts
         </div>
@@ -88,7 +88,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
             style={{
               width: "100%",
               borderCollapse: "collapse",
-              fontSize: 14,
+              fontSize: 12,
             }}
           >
             <thead>
@@ -158,8 +158,12 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                     borderBottom: "1px solid #334155",
                     transition: "background 0.2s",
                   }}
-                  onMouseOver={(e) => (e.currentTarget.style.background = "#334155")}
-                  onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+                  onMouseOver={(e) =>
+                    (e.currentTarget.style.background = "#334155")
+                  }
+                  onMouseOut={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
                 >
                   <td
                     style={{
@@ -211,7 +215,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
           </table>
         </div>
       )}
-      
+
       {payouts.length > 0 && (
         <div
           style={{
@@ -239,7 +243,9 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
               transition: "background 0.2s",
             }}
             onMouseOver={(e) => (e.currentTarget.style.background = "#1e3a8a")}
-            onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+            onMouseOut={(e) =>
+              (e.currentTarget.style.background = "transparent")
+            }
           >
             View All Payouts
           </button>
@@ -249,4 +255,4 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
   );
 };
 
-export default UpcomingPayoutsPanel; 
+export default UpcomingPayoutsPanel;

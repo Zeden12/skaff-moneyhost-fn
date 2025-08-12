@@ -1,12 +1,12 @@
 import React from "react";
-import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import {  Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import AdminProfileModal from "./AdminProfileModal";
 import NotificationBell from "./NotificationBell";
 import NotificationDropdown from "./NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";
 
 const iconButtonStyle = {
-  padding: 10,
+  padding: 8,
   borderRadius: 10,
   background: "none",
   border: "none",
@@ -63,7 +63,7 @@ const Header: React.FC = () => {
       style={{
         background: "#181c2f",
         borderBottom: "1.5px solid #23263a",
-        padding: "0 40px",
+        padding: "0 32px",
         height: 72,
         display: "flex",
         alignItems: "center",
@@ -83,7 +83,7 @@ const Header: React.FC = () => {
         <div style={{ display: "flex", alignItems: "center" }}>
           <h1
             style={{
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: 500,
               color: "#d1d5db",
               margin: 0,
@@ -164,7 +164,7 @@ const Header: React.FC = () => {
             >
               <UserCircle size={22} color="#fff" />
             </div>
-            <span style={{ fontSize: 15, color: "#d1d5db" }}>{user.name}</span>
+            <span style={{ fontSize: 14, color: "#d1d5db" }}>{user.name}</span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
             {/* Profile Modal */}
             <AdminProfileModal

@@ -320,8 +320,8 @@ const AdminDashboard: React.FC = () => {
     ? {
         display: "flex",
         flexDirection: "column",
-        gap: 16,
-        padding: "12px 8px 0 8px",
+        gap: 8,
+        padding: "8px 6px 0 6px",
         minHeight: "100vh",
         background: "#181c2f",
         width: "100%",
@@ -331,8 +331,8 @@ const AdminDashboard: React.FC = () => {
     : {
         display: "grid",
         gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
-        gap: isTablet ? 24 : 32,
-        padding: isTablet ? "24px 16px 0 16px" : "24px 24px 0 24px",
+        gap: isTablet ? 12 : 16,
+        padding: isTablet ? "16px 12px 0 12px" : "16px 16px 0 16px",
         minHeight: "100vh",
         background: "#181c2f",
         width: "100%",
@@ -343,7 +343,7 @@ const AdminDashboard: React.FC = () => {
   const mainColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    gap: isMobile ? 8 : isTablet ? 12 : 16,
     width: "100%",
     maxWidth: "100%",
   };
@@ -351,7 +351,7 @@ const AdminDashboard: React.FC = () => {
   const statRowStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: `repeat(${statGridColumns}, 1fr)`,
-    gap: isMobile ? 12 : isTablet ? 20 : 32,
+    gap: isMobile ? 6 : isTablet ? 10 : 16,
     width: "100%",
     maxWidth: "100%",
   };
@@ -362,7 +362,7 @@ const AdminDashboard: React.FC = () => {
     : {
         display: "flex",
         flexDirection: rightColStack ? "column" : "column",
-        gap: isTablet ? 20 : 32,
+        gap: isTablet ? 12 : 16,
         width: "100%",
         maxWidth: "100%",
       };

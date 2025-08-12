@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  Clock,
-  MoreHorizontal,
-} from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
 interface WalletOverviewProps {
   totalBalance: number;
@@ -66,10 +60,10 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
     <div
       style={{
         background: "#1e293b",
-        borderRadius: 12,
-        padding: 24,
+        borderRadius: 8,
+        padding: 16,
         border: "1px solid #334155",
-        marginBottom: 24,
+        marginBottom: 16,
       }}
     >
       <div
@@ -77,12 +71,12 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: 24,
+          marginBottom: 16,
         }}
       >
         <h2
           style={{
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: 600,
             color: "#fff",
             margin: 0,
@@ -93,20 +87,20 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
         <div
           style={{
             background: "#0f172a",
-            padding: "8px 16px",
-            borderRadius: 8,
+            padding: "6px 12px",
+            borderRadius: 6,
             border: "1px solid #334155",
           }}
         >
-          <span style={{ color: "#94a3b8", fontSize: 14, fontWeight: 500 }}>
+          <span style={{ color: "#94a3b8", fontSize: 12, fontWeight: 500 }}>
             Total Balance
           </span>
           <div
             style={{
               color: "#fff",
-              fontSize: 24,
+              fontSize: 18,
               fontWeight: 700,
-              marginTop: 4,
+              marginTop: 2,
             }}
           >
             {formatCurrency(totalBalance)}
@@ -117,8 +111,8 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: 16,
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 12,
         }}
       >
         {statCards.map((card, index) => (
@@ -126,8 +120,8 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
             key={index}
             style={{
               background: "var(--surface-3, #1e293b)",
-              borderRadius: 12,
-              padding: 24,
+              borderRadius: 8,
+              padding: 16,
               border: "1px solid #334155",
               display: "flex",
               flexDirection: "column",
@@ -143,13 +137,13 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                marginBottom: 16,
+                marginBottom: 12,
               }}
             >
               <h3
                 style={{
                   color: "#94a3b8",
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: 500,
                   margin: 0,
                 }}
@@ -165,19 +159,19 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
                   padding: 0,
                   margin: 0,
                   cursor: "pointer",
-                  borderRadius: 6,
+                  borderRadius: 4,
                   transition: "color 0.2s",
                 }}
                 onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
                 onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
               >
-                <MoreHorizontal style={{ width: 18, height: 18 }} />
+                <MoreHorizontal style={{ width: 16, height: 16 }} />
               </button>
             </div>
-            <div style={{ marginBottom: 16 }}>
+            <div style={{ marginBottom: 12 }}>
               <div
                 style={{
-                  fontSize: 24,
+                  fontSize: 20,
                   fontWeight: 700,
                   color: "#fff",
                   marginBottom: 4,
@@ -189,7 +183,7 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  fontSize: 14,
+                  fontSize: 12,
                   color: card.isPositive ? "#4ade80" : "#f87171",
                 }}
               >
@@ -203,16 +197,16 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
             <div
               style={{
                 width: "100%",
-                height: 8,
-                borderRadius: 8,
+                height: 6,
+                borderRadius: 6,
                 background: card.chartColor,
                 opacity: 0.3,
               }}
             >
               <div
                 style={{
-                  height: 8,
-                  borderRadius: 8,
+                  height: 6,
+                  borderRadius: 6,
                   width: "60%",
                   background: card.chartColor,
                   opacity: 0.8,

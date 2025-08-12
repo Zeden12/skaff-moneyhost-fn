@@ -1,6 +1,10 @@
 import React, { useState } from "react";
-import { Check, X, Clock, User, DollarSign, Calendar } from "lucide-react";
+import { Check, X, Clock, Calendar } from "lucide-react";
 import { OtpModal } from "../admin-common/OtpModal";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
 
 interface SellRequest {
   id: string;
@@ -81,6 +85,10 @@ const SellRequestsTable: React.FC<SellRequestsTableProps> = ({
     setOtpLoading(false);
   };
 
+  const isEligibleForSelling = (holdingPeriod: number) => {
+    return holdingPeriod >= 3; // 3 months minimum
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pending":
@@ -107,237 +115,142 @@ const SellRequestsTable: React.FC<SellRequestsTableProps> = ({
     }
   };
 
-  const isEligibleForSelling = (holdingPeriod: number) => {
-    return holdingPeriod >= 3; // 3 months minimum
+  const columns: TableColumn[] = [
+    {
+      key: "userName",
+      label: "User",
+      align: "left",
+      render: (userName: string, request: SellRequest) => (
+        <div>
+          <div style={{ color: "#fff", fontWeight: 600, marginBottom: 4 }}>
+            {userName}
+          </div>
+          <div style={{ color: "#94a3b8", fontSize: 14 }}>
+            {request.userEmail}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "shareName",
+      label: "Share",
+      align: "left",
+      render: (shareName: string) => (
+        <div style={{ color: "#fff", fontWeight: 600 }}>{shareName}</div>
+      ),
+    },
+    {
+      key: "sharesToSell",
+      label: "Shares to Sell",
+      align: "left",
+      render: (sharesToSell: number) => (
+        <div style={{ color: "#fff", fontWeight: 600 }}>
+          {sharesToSell.toLocaleString()}
+        </div>
+      ),
+    },
+    {
+      key: "sellingPrice",
+      label: "Selling Price",
+      align: "left",
+      render: (sellingPrice: number, request: SellRequest) => (
+        <div>
+          <div style={{ color: "#fff", fontWeight: 600 }}>
+            {sellingPrice.toLocaleString()} Rwf
+          </div>
+          <div style={{ color: "#94a3b8", fontSize: 12 }}>
+            Current: {request.currentPrice.toLocaleString()} Rwf
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "totalValue",
+      label: "Total Value",
+      align: "left",
+      render: (totalValue: number) => (
+        <div style={{ color: "#10b981", fontWeight: 600, fontSize: 16 }}>
+          {totalValue.toLocaleString()} Rwf
+        </div>
+      ),
+    },
+    {
+      key: "holdingPeriod",
+      label: "Holding Period",
+      align: "left",
+      render: (holdingPeriod: number) => (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Calendar size={16} color="#94a3b8" />
+            <span style={{ color: "#fff", fontWeight: 600 }}>
+              {holdingPeriod} months
+            </span>
+          </div>
+          {!isEligibleForSelling(holdingPeriod) && (
+            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+              Minimum 3 months required
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (status: string) => (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            color: getStatusColor(status),
+            fontWeight: 600,
+          }}
+        >
+          {getStatusIcon(status)}
+          {status.charAt(0).toUpperCase() + status.slice(1)}
+        </div>
+      ),
+    },
+  ];
+
+  const tableActions = (request: SellRequest): TableAction[] => {
+    const actions: TableAction[] = [];
+
+    if (request.status === "pending") {
+      if (isEligibleForSelling(request.holdingPeriod)) {
+        actions.push({
+          label: "Approve",
+          onClick: () => handleAction(request, "approve"),
+          backgroundColor: "#10b981",
+          icon: <Check size={10} />,
+        });
+      }
+
+      actions.push({
+        label: "Reject",
+        onClick: () => handleAction(request, "reject"),
+        backgroundColor: "#ef4444",
+        icon: <X size={10} />,
+      });
+    }
+
+    return actions;
   };
 
   return (
     <>
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ borderBottom: "1px solid #334155" }}>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                User
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Share
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Shares to Sell
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Selling Price
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Total Value
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Holding Period
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Status
-              </th>
-              <th
-                style={{
-                  textAlign: "center",
-                  padding: "16px 12px",
-                  color: "#94a3b8",
-                  fontWeight: 600,
-                }}
-              >
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {requests.map((request) => (
-              <tr
-                key={request.id}
-                style={{ borderBottom: "1px solid #334155" }}
-              >
-                <td style={{ padding: "16px 12px" }}>
-                  <div>
-                    <div
-                      style={{
-                        color: "#fff",
-                        fontWeight: 600,
-                        marginBottom: 4,
-                      }}
-                    >
-                      {request.userName}
-                    </div>
-                    <div style={{ color: "#94a3b8", fontSize: 14 }}>
-                      {request.userEmail}
-                    </div>
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div style={{ color: "#fff", fontWeight: 600 }}>
-                    {request.shareName}
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div style={{ color: "#fff", fontWeight: 600 }}>
-                    {request.sharesToSell.toLocaleString()}
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div style={{ color: "#fff", fontWeight: 600 }}>
-                    {request.sellingPrice.toLocaleString()} Rwf
-                  </div>
-                  <div style={{ color: "#94a3b8", fontSize: 12 }}>
-                    Current: {request.currentPrice.toLocaleString()} Rwf
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div
-                    style={{ color: "#10b981", fontWeight: 600, fontSize: 16 }}
-                  >
-                    {request.totalValue.toLocaleString()} Rwf
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
-                  >
-                    <Calendar size={16} color="#94a3b8" />
-                    <span style={{ color: "#fff", fontWeight: 600 }}>
-                      {request.holdingPeriod} months
-                    </span>
-                  </div>
-                  {!isEligibleForSelling(request.holdingPeriod) && (
-                    <div
-                      style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}
-                    >
-                      Minimum 3 months required
-                    </div>
-                  )}
-                </td>
-                <td style={{ padding: "16px 12px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      color: getStatusColor(request.status),
-                      fontWeight: 600,
-                    }}
-                  >
-                    {getStatusIcon(request.status)}
-                    {request.status.charAt(0).toUpperCase() +
-                      request.status.slice(1)}
-                  </div>
-                </td>
-                <td style={{ padding: "16px 12px", textAlign: "center" }}>
-                  {request.status === "pending" && (
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        justifyContent: "center",
-                      }}
-                    >
-                      <button
-                        onClick={() => handleAction(request, "approve")}
-                        disabled={!isEligibleForSelling(request.holdingPeriod)}
-                        style={{
-                          padding: "8px 12px",
-                          borderRadius: 6,
-                          background: isEligibleForSelling(
-                            request.holdingPeriod
-                          )
-                            ? "#10b981"
-                            : "#334155",
-                          border: "none",
-                          color: "#fff",
-                          fontWeight: 600,
-                          cursor: isEligibleForSelling(request.holdingPeriod)
-                            ? "pointer"
-                            : "not-allowed",
-                          fontSize: 14,
-                        }}
-                        title={
-                          !isEligibleForSelling(request.holdingPeriod)
-                            ? "Minimum 3 months holding required"
-                            : "Approve sale"
-                        }
-                      >
-                        <Check size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleAction(request, "reject")}
-                        style={{
-                          padding: "8px 12px",
-                          borderRadius: 6,
-                          background: "#ef4444",
-                          border: "none",
-                          color: "#fff",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          fontSize: 14,
-                        }}
-                        title="Reject sale"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ReusableTable
+        title="Sell Requests"
+        columns={columns}
+        data={requests}
+        actions={tableActions}
+        emptyMessage="No sell requests found"
+        showSearch={true}
+        searchPlaceholder="Search sell requests..."
+        compact={true}
+      />
 
       {/* OTP Modal */}
       {showOtpModal && selectedRequest && (
@@ -346,12 +259,6 @@ const SellRequestsTable: React.FC<SellRequestsTableProps> = ({
           onClose={handleOtpClose}
           error={otpError}
           loading={otpLoading}
-          title={`Confirm ${action === "approve" ? "Approval" : "Rejection"}`}
-          message={`Enter OTP to ${
-            action === "approve" ? "approve" : "reject"
-          } the sale request from ${selectedRequest.userName} for ${
-            selectedRequest.sharesToSell
-          } shares of ${selectedRequest.shareName}.`}
         />
       )}
     </>

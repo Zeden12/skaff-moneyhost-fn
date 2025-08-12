@@ -11,20 +11,20 @@ import CompanyLayout from "../../layouts/CompanyLayout";
 const dashboardGridStyle: React.CSSProperties = {
   display: "grid",
   gridTemplateColumns: "2fr 1fr",
-  gap: 32,
-  padding: "24px 24px 0 24px",
+  gap: 20,
+  padding: "16px 16px 0 16px",
   minHeight: "100vh",
   background: "#0f172a",
 };
 const mainColStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: 32,
+  gap: 20,
 };
 const rightColStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: 32,
+  gap: 20,
 };
 
 const investmentData = [
@@ -204,7 +204,7 @@ const Dashboard: React.FC = () => {
           <h1
             style={{
               color: "#fff",
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: 700,
               marginBottom: 0,
             }}

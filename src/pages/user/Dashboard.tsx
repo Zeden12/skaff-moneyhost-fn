@@ -41,8 +41,8 @@ const UserDashboard: React.FC = () => {
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
-    padding: isMobile ? "12px 12px 0 12px" : "24px 24px 0 24px",
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
+    padding: isMobile ? "8px 8px 0 8px" : "16px 16px 0 16px",
     minHeight: "100vh",
     background: "#181c2f",
     width: "100%",
@@ -53,7 +53,7 @@ const UserDashboard: React.FC = () => {
   const mainColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
     width: "100%",
     maxWidth: "100%",
   };
@@ -61,7 +61,7 @@ const UserDashboard: React.FC = () => {
   const rightColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
     width: "100%",
     maxWidth: "100%",
   };
@@ -73,7 +73,7 @@ const UserDashboard: React.FC = () => {
         <h1
           style={{
             color: "#fff",
-            fontSize: isMobile ? 24 : isTablet ? 26 : 28,
+            fontSize: isMobile ? 20 : isTablet ? 22 : 24,
             fontWeight: 700,
             marginBottom: 0,
           }}

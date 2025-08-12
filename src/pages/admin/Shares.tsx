@@ -1,13 +1,25 @@
 import React, { useState, useMemo } from "react";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import SharesTable from "../../components/admin-shares/SharesTable";
-import SharesFilters from "../../components/admin-shares/SharesFilters";
 import ShareProfileModal from "../../components/admin-shares/ShareProfileModal";
 import CreateShareModal from "../../components/admin-shares/CreateShareModal";
 import EnableShareModal from "../../components/admin-shares/EnableShareModal";
 import DisableShareModal from "../../components/admin-shares/DisableShareModal";
 import SpecifyShareValueModal from "../../components/admin-shares/SpecifyShareValueModal";
 import SetSellingPriceModal from "../../components/admin-shares/SetSellingPriceModal";
+import ViewPlansModal from "../../components/admin-shares/ViewPlansModal";
+
+type Share = {
+  id: string;
+  company: string;
+  availableShares: number;
+  totalShares: number;
+  costPerShare: number;
+  plans: { duration: string; rate: number }[];
+  sellingPrice?: number;
+  status: "enabled" | "disabled";
+  interestRate: number;
+};
 
 const mockShares = [
   {
@@ -21,7 +33,9 @@ const mockShares = [
       { duration: "6m", rate: 5.5 },
       { duration: "1y", rate: 6 },
     ],
-    sellingPrice: 52000, // Added selling price
+    sellingPrice: 52000,
+    status: "enabled" as const,
+    interestRate: 5.5,
   },
   {
     id: "s2",
@@ -33,7 +47,9 @@ const mockShares = [
       { duration: "3m", rate: 4 },
       { duration: "6m", rate: 4.5 },
     ],
-    sellingPrice: 42000, // Added selling price
+    sellingPrice: 42000,
+    status: "enabled" as const,
+    interestRate: 4.2,
   },
   {
     id: "s3",
@@ -45,7 +61,9 @@ const mockShares = [
       { duration: "1y", rate: 6 },
       { duration: "2y", rate: 7 },
     ],
-    sellingPrice: 63000, // Added selling price
+    sellingPrice: 63000,
+    status: "disabled" as const,
+    interestRate: 6.5,
   },
 ];
 
@@ -65,9 +83,16 @@ const companies = [
 ];
 
 const Shares: React.FC = () => {
-  const [shares, setShares] = useState(mockShares);
-  const [filters, setFilters] = useState({ name: "", company: "", status: "" });
-  const [selectedShare, setSelectedShare] = useState(null);
+  const [shares, setShares] = useState<Share[]>(mockShares);
+  const [filters] = useState({ name: "", company: "", status: "" });
+  const [selectedShare, setSelectedShare] = useState<{
+    id: string;
+    name: string;
+    company: string;
+    value: number;
+    status: "enabled" | "disabled";
+    transactions: number;
+  } | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
@@ -75,7 +100,11 @@ const Shares: React.FC = () => {
   const [showSpecifyValue, setShowSpecifyValue] = useState(false);
   const [showSetSellingPriceModal, setShowSetSellingPriceModal] =
     useState(false);
-  const [selectedShareForSelling, setSelectedShareForSelling] = useState(null);
+  const [showViewPlans, setShowViewPlans] = useState(false);
+  const [selectedShareForPlans, setSelectedShareForPlans] =
+    useState<Share | null>(null);
+  const [selectedShareForSelling, setSelectedShareForSelling] =
+    useState<Share | null>(null);
   const [showSelectShareModal, setShowSelectShareModal] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
@@ -104,39 +133,62 @@ const Shares: React.FC = () => {
   // Stat calculations
   const totalShares = shares.length;
   const totalValue = shares.reduce(
-    (sum, s) => sum + (typeof s.value === "number" ? s.value : 0),
+    (sum, s) => sum + s.totalShares * s.costPerShare,
     0
   );
-  const totalTransactions = shares.reduce(
-    (sum, s) => sum + (typeof s.transactions === "number" ? s.transactions : 0),
+  const totalAvailableShares = shares.reduce(
+    (sum, s) => sum + s.availableShares,
     0
   );
 
   // Handlers
-  const handleViewProfile = (share: any) => {
+  const handleViewProfile = (share: Share) => {
     // Map the share to the expected fields for ShareProfileModal
-    setSelectedShare({
+    const mappedShare = {
       id: share.id,
-      name: share.company, // No name field, use company as name
+      name: share.company,
       company: share.company,
-      value: share.availableShares ?? 0, // Use availableShares as value
-      status: share.status ?? "enabled", // Default to enabled if not present
-      transactions: share.transactions ?? 0, // Default to 0 if not present
-    });
+      value: share.totalShares * share.costPerShare,
+      status: share.status,
+      transactions: 0, // Default value since this field isn't in our Share type
+    };
+    setSelectedShare(mappedShare);
     setShowProfile(true);
   };
-  const handleEnable = (share: any) => {
-    setSelectedShare(share);
+  const handleEnable = (share: Share) => {
+    // Map the share to the expected fields for EnableShareModal
+    const mappedShare = {
+      id: share.id,
+      name: share.company,
+      company: share.company,
+      value: share.totalShares * share.costPerShare,
+      status: share.status,
+      transactions: 0,
+    };
+    setSelectedShare(mappedShare);
     setShowEnable(true);
   };
-  const handleDisable = (share: any) => {
-    setSelectedShare(share);
+  const handleDisable = (share: Share) => {
+    // Map the share to the expected fields for DisableShareModal
+    const mappedShare = {
+      id: share.id,
+      name: share.company,
+      company: share.company,
+      value: share.totalShares * share.costPerShare,
+      status: share.status,
+      transactions: 0,
+    };
+    setSelectedShare(mappedShare);
     setShowDisable(true);
   };
-  const handleDelete = (share: any) => {
+  const handleViewPlans = (share: Share) => {
+    setSelectedShareForPlans(share);
+    setShowViewPlans(true);
+  };
+  const handleDelete = (share: Share) => {
     setShares((prev) => prev.filter((s) => s.id !== share.id));
   };
-  const handleCreate = (share: any) => {
+  const handleCreate = (share: Share) => {
     setShares((prev) => [...prev, share]);
     setShowCreate(false);
   };
@@ -144,7 +196,9 @@ const Shares: React.FC = () => {
     setShowProfile(false);
     setShowEnable(false);
     setShowDisable(false);
+    setShowViewPlans(false);
     setSelectedShare(null);
+    setSelectedShareForPlans(null);
   };
 
   const handleSetSellingPrice = (shareId: string, sellingPrice: number) => {
@@ -294,7 +348,7 @@ const Shares: React.FC = () => {
         }}
       >
         <StatCard
-          title="Total Shares"
+          title="Total Companies"
           value={totalShares.toString()}
           change=""
           isPositive={true}
@@ -308,8 +362,8 @@ const Shares: React.FC = () => {
           chartColor="#1e40af"
         />
         <StatCard
-          title="Total Transactions"
-          value={totalTransactions.toString()}
+          title="Available Shares"
+          value={totalAvailableShares.toString()}
           change=""
           isPositive={true}
           chartColor="#3b82f6"
@@ -367,6 +421,7 @@ const Shares: React.FC = () => {
         <SharesTable
           shares={paginatedShares}
           onViewProfile={handleViewProfile}
+          onViewPlans={handleViewPlans}
           onEnable={handleEnable}
           onDisable={handleDisable}
           onDelete={handleDelete}
@@ -389,6 +444,12 @@ const Shares: React.FC = () => {
       )}
       {showDisable && selectedShare && (
         <DisableShareModal share={selectedShare} onClose={handleCloseModal} />
+      )}
+      {showViewPlans && selectedShareForPlans && (
+        <ViewPlansModal
+          share={selectedShareForPlans}
+          onClose={handleCloseModal}
+        />
       )}
       {showSpecifyValue && (
         <SpecifyShareValueModal
@@ -446,7 +507,7 @@ const Shares: React.FC = () => {
               value={selectedShareForSelling ? selectedShareForSelling.id : ""}
               onChange={(e) => {
                 const found = shares.find((s) => s.id === e.target.value);
-                setSelectedShareForSelling(found);
+                setSelectedShareForSelling(found || null);
               }}
               style={{
                 width: "100%",
