@@ -9,29 +9,29 @@ const HeroSection = () => {
     <section
       style={{
         width: "100%",
-        maxWidth: 1200,
+        maxWidth: 1000,
         margin: "0 auto",
         display: "flex",
         flexDirection: isMobile || isTablet ? "column" : "row",
         alignItems: "center",
         justifyContent: "space-between",
         padding: isMobile
-          ? "32px 12px 24px 12px"
+          ? "24px 12px 20px 12px"
           : isTablet
-          ? "48px 20px 32px 20px"
-          : "64px 32px 64px 32px",
+          ? "32px 20px 24px 20px"
+          : "40px 24px 40px 24px",
         boxSizing: "border-box",
-        gap: isMobile ? 24 : isTablet ? 40 : 64,
+        gap: isMobile ? 20 : isTablet ? 32 : 48,
         overflowX: "hidden",
       }}
     >
       <div style={{ flex: 1, marginBottom: isMobile || isTablet ? 32 : 0 }}>
         <h1
           style={{
-            fontSize: isMobile ? 28 : isTablet ? 36 : 44,
+            fontSize: isMobile ? 24 : isTablet ? 30 : 36,
             fontWeight: 700,
             color: "#fff",
-            marginBottom: isMobile ? 16 : 24,
+            marginBottom: isMobile ? 12 : 18,
             lineHeight: 1.15,
             textAlign: isMobile ? "center" : "left",
           }}
@@ -45,9 +45,9 @@ const HeroSection = () => {
         <p
           style={{
             color: "#d1d5db",
-            marginBottom: isMobile ? 20 : 32,
-            maxWidth: 400,
-            fontSize: isMobile ? 15 : 18,
+            marginBottom: isMobile ? 16 : 24,
+            maxWidth: 350,
+            fontSize: isMobile ? 14 : 16,
             lineHeight: 1.5,
             textAlign: isMobile ? "center" : "left",
             marginLeft: isMobile ? "auto" : 0,
@@ -69,12 +69,12 @@ const HeroSection = () => {
           <Link
             to="/auth/signup"
             style={{
-              padding: isMobile ? "10px 20px" : "12px 32px",
-              borderRadius: 12,
+              padding: isMobile ? "8px 16px" : "10px 24px",
+              borderRadius: 8,
               background: "#fff",
               color: "#0f172a",
               fontWeight: 600,
-              fontSize: isMobile ? 15 : 16,
+              fontSize: isMobile ? 14 : 15,
               border: "none",
               outline: "none",
               cursor: "pointer",
@@ -91,12 +91,12 @@ const HeroSection = () => {
           <Link
             to="/auth/login"
             style={{
-              padding: isMobile ? "10px 20px" : "12px 32px",
-              borderRadius: 12,
+              padding: isMobile ? "8px 16px" : "10px 24px",
+              borderRadius: 8,
               background: "#1e293b",
               color: "#fff",
               fontWeight: 500,
-              fontSize: isMobile ? 15 : 16,
+              fontSize: isMobile ? 14 : 15,
               border: "none",
               outline: "none",
               cursor: "pointer",
@@ -124,11 +124,11 @@ const HeroSection = () => {
           src={phoneImage}
           alt="Skaff Money Host App Screenshot"
           style={{
-            width: isMobile ? 180 : isTablet ? 220 : 260,
-            height: isMobile ? 260 : isTablet ? 320 : 384,
+            width: isMobile ? 200 : isTablet ? 260 : 320,
+            height: isMobile ? 280 : isTablet ? 360 : 400,
             objectFit: "cover",
-            borderRadius: 32,
-            boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+            borderRadius: 24,
+            // boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
           }}
         />
       </div>
