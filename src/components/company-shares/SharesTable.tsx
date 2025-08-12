@@ -1,4 +1,9 @@
 import React from "react";
+import { Eye, Trash2 } from "lucide-react";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
 
 type Share = {
   id: string;
@@ -17,101 +22,80 @@ type SharesTableProps = {
   onDelete: (share: Share) => void;
 };
 
-const buttonBase = {
-  padding: "8px 16px",
-  borderRadius: 6,
-  border: "none",
-  fontSize: 14,
-  fontWeight: 500,
-  cursor: "pointer",
-  transition: "background 0.2s",
-  marginRight: 8,
-};
-
 const SharesTable: React.FC<SharesTableProps> = ({
   shares,
   onView,
   onDelete,
 }) => {
+  const columns: TableColumn[] = [
+    {
+      key: "name",
+      label: "Share Name",
+      align: "left",
+    },
+    {
+      key: "pricePerShare",
+      label: "Price Per Share",
+      align: "right",
+      render: (value: number) => `${value.toLocaleString()} RWF`,
+    },
+    {
+      key: "interestRate",
+      label: "Interest Rate",
+      align: "center",
+      render: (value: number) => `${value}%`,
+    },
+    {
+      key: "totalShares",
+      label: "Total Shares",
+      align: "right",
+      render: (value: number) => value.toLocaleString(),
+    },
+    {
+      key: "availableShares",
+      label: "Available",
+      align: "right",
+      render: (value: number) => value.toLocaleString(),
+    },
+    {
+      key: "investors",
+      label: "Investors",
+      align: "center",
+    },
+    {
+      key: "createdAt",
+      label: "Created",
+      align: "left",
+      render: (value: string) => new Date(value).toLocaleDateString(),
+    },
+  ];
+
+  const tableActions: TableAction[] = [
+    {
+      label: "View",
+      onClick: (share: Share) => onView(share),
+      backgroundColor: "#3b82f6",
+      icon: <Eye size={10} />,
+    },
+    {
+      label: "Delete",
+      onClick: (share: Share) => onDelete(share),
+      backgroundColor: "#ef4444",
+      icon: <Trash2 size={10} />,
+    },
+  ];
+
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <table
-        style={{ minWidth: 700, width: "100%", borderCollapse: "collapse" }}
-      >
-        <thead>
-          <tr style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-            <th style={{ textAlign: "left", padding: 10, fontSize: 13 }}>
-              Share Name
-            </th>
-            <th style={{ textAlign: "left", padding: 12 }}>Price Per Share</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Interest Rate</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Total Shares</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Available Shares</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Investors</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Created At</th>
-            <th style={{ textAlign: "center", padding: 12 }}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shares.map((share) => (
-            <tr
-              key={share.id}
-              style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}
-            >
-              <td style={{ padding: 10, fontSize: 13 }}>{share.name}</td>
-              <td style={{ padding: 12 }}>
-                RWF {share.pricePerShare.toLocaleString()}
-              </td>
-              <td style={{ padding: 12 }}>
-                {(share.interestRate * 100).toFixed(0)}%
-              </td>
-              <td style={{ padding: 12 }}>{share.totalShares}</td>
-              <td style={{ padding: 12 }}>{share.availableShares}</td>
-              <td style={{ padding: 12 }}>{share.investors}</td>
-              <td style={{ padding: 12 }}>
-                {new Date(share.createdAt).toLocaleDateString()}
-              </td>
-              <td style={{ padding: 12, textAlign: "center" }}>
-                <div
-                  style={{ display: "flex", gap: 8, justifyContent: "center" }}
-                >
-                  <button
-                    style={{
-                      ...buttonBase,
-                      background: "#3b82f6",
-                      color: "#fff",
-                    }}
-                    onClick={() => onView(share)}
-                  >
-                    View
-                  </button>
-                  <button
-                    style={{
-                      ...buttonBase,
-                      background: "#334155",
-                      color: "#fff",
-                    }}
-                    onClick={() => onDelete(share)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
-          {shares.length === 0 && (
-            <tr>
-              <td
-                colSpan={8}
-                style={{ textAlign: "center", color: "#cbd5e1", padding: 24 }}
-              >
-                No shares found.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+    <ReusableTable
+      title="Company Shares"
+      columns={columns}
+      data={shares}
+      actions={tableActions}
+      emptyMessage="No shares created yet"
+      showSearch={true}
+      searchPlaceholder="Search shares..."
+      compact={true}
+    />
   );
 };
 

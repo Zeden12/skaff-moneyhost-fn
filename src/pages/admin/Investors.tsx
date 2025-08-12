@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from "react";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import InvestorDetailModal from "../../components/admin-investments/InvestorDetailModal";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../../components/common/ReusableTable";
 
 const mockInvestments = [
   {
@@ -99,8 +103,6 @@ const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Investors: React.FC = () => {
   const [investments] = useState(mockInvestments);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const [selectedInvestor, setSelectedInvestor] = useState(null);
   const [showInvestorDetail, setShowInvestorDetail] = useState(false);
 
@@ -138,117 +140,42 @@ const Investors: React.FC = () => {
     0
   );
 
-  const totalPages = Math.ceil(investors.length / pageSize) || 1;
-  const paginatedInvestors = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return investors.slice(start, start + pageSize);
-  }, [investors, page, pageSize]);
+  // Define table columns
+  const columns: TableColumn[] = [
+    {
+      key: "name",
+      label: "Investor Name",
+      align: "left",
+    },
+    {
+      key: "email",
+      label: "Email",
+      align: "left",
+    },
+    {
+      key: "totalShares",
+      label: "Shares Bought",
+      align: "right",
+    },
+    {
+      key: "companies",
+      label: "Companies Invested In",
+      align: "right",
+    },
+  ];
 
-  // Page size selector
-  const pageSizeSelector = (
-    <div
-      className="admin-page-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 0 16px 0",
-        justifyContent: "flex-end",
-      }}
-    >
-      <label
-        className="admin-page-size-label"
-        htmlFor="page-size"
-        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
-      >
-        Rows per page:
-      </label>
-      <select
-        id="page-size"
-        value={pageSize}
-        onChange={(e) => setPageSize(Number(e.target.value))}
-        style={{
-          padding: "8px 12px",
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 15,
-          marginLeft: 8,
-          minWidth: 80,
-        }}
-      >
-        {PAGE_SIZE_OPTIONS.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-
-  // Pagination controls
-  const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
-      <button
-        onClick={() => setPage((p) => Math.max(1, p - 1))}
-        disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
-      >
-        Prev
-      </button>
-      {Array.from({ length: totalPages }, (_, i) => (
-        <button
-          key={i}
-          onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
-        >
-          {i + 1}
-        </button>
-      ))}
-      <button
-        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-        disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
-      >
-        Next
-      </button>
-    </div>
-  );
+  // Define table actions
+  const actions: TableAction[] = [
+    {
+      label: "View Details",
+      onClick: (investor) => {
+        setSelectedInvestor(investor);
+        setShowInvestorDetail(true);
+      },
+      color: "#fff",
+      backgroundColor: "#2563eb",
+    },
+  ];
 
   return (
     <div
@@ -313,78 +240,16 @@ const Investors: React.FC = () => {
           chartColor="#f59e42"
         />
       </div>
-      {pageSizeSelector}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "#1e293b",
-            borderRadius: 12,
-            padding: 24,
-            minWidth: 900,
-          }}
-        >
-          <thead>
-            <tr style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-              <th style={{ textAlign: "left", padding: 12 }}>Investor Name</th>
-              <th style={{ textAlign: "left", padding: 12 }}>Email</th>
-              <th style={{ textAlign: "right", padding: 12 }}>Shares Bought</th>
-              <th style={{ textAlign: "right", padding: 12 }}>
-                Companies Invested In
-              </th>
-              <th style={{ textAlign: "center", padding: 12 }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedInvestors.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  style={{ textAlign: "center", color: "#fff", padding: 24 }}
-                >
-                  No investors found.
-                </td>
-              </tr>
-            ) : (
-              paginatedInvestors.map((inv, idx) => (
-                <tr
-                  key={idx}
-                  style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}
-                >
-                  <td style={{ padding: 12 }}>{inv.name}</td>
-                  <td style={{ padding: 12 }}>{inv.email}</td>
-                  <td style={{ padding: 12, textAlign: "right" }}>
-                    {inv.totalShares}
-                  </td>
-                  <td style={{ padding: 12, textAlign: "right" }}>
-                    {inv.companies}
-                  </td>
-                  <td style={{ padding: 12, textAlign: "center" }}>
-                    <button
-                      style={{
-                        padding: "6px 12px",
-                        background: "#2563eb",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 6,
-                        cursor: "pointer",
-                      }}
-                      onClick={() => {
-                        setSelectedInvestor(inv);
-                        setShowInvestorDetail(true);
-                      }}
-                    >
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-      {pagination}
+
+      <ReusableTable
+        columns={columns}
+        data={investors}
+        actions={actions}
+        emptyMessage="No investors found."
+        showSearch={true}
+        searchPlaceholder="Search investors..."
+      />
+
       {showInvestorDetail && selectedInvestor && (
         <InvestorDetailModal
           investor={selectedInvestor}

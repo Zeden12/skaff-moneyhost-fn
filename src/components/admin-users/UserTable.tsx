@@ -1,6 +1,10 @@
 import React from "react";
-import { DeleteConfirmationOtpModal, OtpModal } from "../admin-common/OtpModal";
-import { useResponsive } from "../../hooks/useResponsive";
+import { Eye, UserCheck, Power, Trash2 } from "lucide-react";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
+import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type User = {
   id: string;
@@ -28,18 +32,6 @@ const statusColors: Record<string, string> = {
   disabled: "#ef4444",
 };
 
-// Base button styles
-const buttonBase = {
-  padding: "8px 16px",
-  borderRadius: 6,
-  border: "none",
-  fontSize: 14,
-  fontWeight: 500,
-  cursor: "pointer",
-  transition: "background 0.2s",
-  marginRight: 8,
-};
-
 const UserTable: React.FC<UserTableProps> = ({
   users,
   onViewProfile,
@@ -48,222 +40,143 @@ const UserTable: React.FC<UserTableProps> = ({
   onEnable,
   onDelete,
 }) => {
-  const { isMobile } = useResponsive();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
-  const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
-  const [showOtpModal, setShowOtpModal] = React.useState(false);
-  const [userToEnable, setUserToEnable] = React.useState<User | null>(null);
-  const [otpError, setOtpError] = React.useState<string | undefined>(undefined);
-  const [otpLoading, setOtpLoading] = React.useState(false);
+  const [selectedUser, setSelectedUser] = React.useState<User | null>(null);
 
-  const handleEnableClick = (user: User) => {
-    setUserToEnable(user);
-    setShowOtpModal(true);
-    setOtpError(undefined);
-  };
-  const handleOtpConfirm = (otp: string) => {
-    setOtpLoading(true);
-    // Simulate OTP check (replace with real API call)
-    setTimeout(() => {
-      if (otp === "123456") {
-        setShowOtpModal(false);
-        setOtpLoading(false);
-        setOtpError(undefined);
-        if (userToEnable) onEnable(userToEnable);
-        setUserToEnable(null);
-      } else {
-        setOtpError("Invalid OTP. Try 123456 for demo.");
-        setOtpLoading(false);
-      }
-    }, 800);
-  };
-  const handleOtpClose = () => {
-    setShowOtpModal(false);
-    setUserToEnable(null);
-    setOtpError(undefined);
-    setOtpLoading(false);
+  const columns: TableColumn[] = [
+    {
+      key: "firstName",
+      label: "Name",
+      align: "left",
+      render: (firstName: string, user: User) =>
+        `${firstName} ${user.lastName}`,
+    },
+    {
+      key: "email",
+      label: "Email",
+      align: "left",
+    },
+    {
+      key: "balance",
+      label: "Balance",
+      align: "left",
+      render: (balance: number) => `$${balance.toFixed(2)}`,
+    },
+    {
+      key: "sellRequests",
+      label: "Sell Requests",
+      align: "left",
+      render: (value: number | undefined) => value || 0,
+    },
+    {
+      key: "soldShares",
+      label: "Sold Shares",
+      align: "left",
+      render: (value: number | undefined) => value || 0,
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (status: string) => (
+        <span
+          style={{
+            color: statusColors[status],
+            fontWeight: 600,
+            fontSize: 12,
+          }}
+        >
+          {status.charAt(0).toUpperCase() + status.slice(1)}
+        </span>
+      ),
+    },
+  ];
+
+  const getTableActions = (user: User): TableAction[] => {
+    const actions: TableAction[] = [
+      {
+        label: "View",
+        onClick: () => onViewProfile(user),
+        backgroundColor: "#3b82f6",
+        icon: <Eye size={10} />,
+      },
+    ];
+
+    // Add Approve action for pending users
+    if (user.status === "pending") {
+      actions.push({
+        label: "Approve",
+        onClick: () => onApprove(user),
+        backgroundColor: "#10b981",
+        icon: <UserCheck size={10} />,
+      });
+    }
+
+    // Add Enable/Disable action for approved/disabled users
+    if (user.status === "approved" || user.status === "disabled") {
+      actions.push({
+        label: user.status === "approved" ? "Disable" : "Enable",
+        onClick: () =>
+          user.status === "approved" ? onDisable(user) : onEnable(user),
+        backgroundColor: user.status === "approved" ? "#ef4444" : "#10b981",
+        icon: <Power size={10} />,
+      });
+    }
+
+    // Add Delete action
+    actions.push({
+      label: "Delete",
+      onClick: () => {
+        setSelectedUser(user);
+        setShowDeleteModal(true);
+      },
+      backgroundColor: "#dc2626",
+      icon: <Trash2 size={10} />,
+    });
+
+    return actions;
   };
 
-  // Only render the card/list view on mobile, never the table
-  if (isMobile) {
-    return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {users.map((user) => (
-          <div
-            key={user.id}
-            style={{
-              background: "#1e293b",
-              borderRadius: 12,
-              padding: 12,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
-              border: "1px solid #334155",
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-            }}
-          >
-            <div style={{ fontWeight: 600, color: "#fff", fontSize: 15 }}>
-              {user.firstName} {user.lastName}
-            </div>
-            <div style={{ color: "#60a5fa", fontSize: 13 }}>{user.email}</div>
-            <div style={{ color: statusColors[user.status], fontWeight: 600, fontSize: 13 }}>
-              {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-            </div>
-            <div style={{ color: "#fff", fontSize: 13 }}>
-              Balance: <span style={{ color: "#a78bfa" }}>${user.balance.toLocaleString()}</span>
-            </div>
-            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-              <button style={{ ...buttonBase, fontSize: 11, padding: "6px 10px", background: "#3b82f6", color: "#fff" }} onClick={() => onViewProfile(user)}>View</button>
-              {user.status === "pending" && (
-                <button style={{ ...buttonBase, fontSize: 11, padding: "6px 10px", background: "#10b981", color: "#fff" }} onClick={() => onApprove(user)}>Approve</button>
-              )}
-              {user.status === "approved" && (
-                <button style={{ ...buttonBase, fontSize: 11, padding: "6px 10px", background: "#ef4444", color: "#fff" }} onClick={() => onDisable(user)}>Disable</button>
-              )}
-              {user.status === "disabled" && (
-                <button style={{ ...buttonBase, fontSize: 11, padding: "6px 10px", background: "#10b981", color: "#fff" }} onClick={() => onEnable(user)}>Enable</button>
-              )}
-              <button style={{ ...buttonBase, fontSize: 11, padding: "6px 10px", background: "#334155", color: "#fff" }} onClick={() => { setUserToDelete(user); setShowDeleteModal(true); }}>Delete</button>
-            </div>
-          </div>
-        ))}
-        {/* OTP Delete Modal */}
-        {showDeleteModal && userToDelete && (
-          <DeleteConfirmationOtpModal
-            entityName={`user ${userToDelete.firstName} ${userToDelete.lastName}`}
-            onConfirm={() => {
-              onDelete(userToDelete);
-              setShowDeleteModal(false);
-              setUserToDelete(null);
-            }}
-            onClose={() => {
-              setShowDeleteModal(false);
-              setUserToDelete(null);
-            }}
-          />
-        )}
-        {/* OTP Modal for Enable */}
-        {showOtpModal && (
-          <OtpModal
-            onConfirm={handleOtpConfirm}
-            onClose={handleOtpClose}
-            loading={otpLoading}
-            error={otpError}
-          />
-        )}
-      </div>
-    );
-  }
-  // ... (keep the table for desktop/tablet)
+  const handleConfirmDelete = (reason: string, otp: string) => {
+    if (selectedUser) {
+      console.log(
+        "Deleting user:",
+        selectedUser.email,
+        "Reason:",
+        reason,
+        "OTP:",
+        otp
+      );
+      onDelete(selectedUser);
+      setShowDeleteModal(false);
+      setSelectedUser(null);
+    }
+  };
 
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <table
-        style={{ minWidth: 700, width: "100%", borderCollapse: "collapse" }}
-      >
-        <thead>
-          <tr style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-            <th style={{ textAlign: "left", padding: 12 }}>Name</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Email</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Status</th>
-            <th style={{ textAlign: "right", padding: 12 }}>Balance</th>
-            <th style={{ textAlign: "center", padding: 12 }}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <tr
-              key={user.id}
-              style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}
-            >
-              <td style={{ padding: 12 }}>
-                {user.firstName} {user.lastName}
-              </td>
-              <td style={{ padding: 12 }}>{user.email}</td>
-              <td style={{ padding: 12 }}>
-                <span
-                  style={{
-                    color: statusColors[user.status],
-                    fontWeight: 600,
-                    textTransform: "capitalize",
-                  }}
-                >
-                  {user.status}
-                </span>
-              </td>
-              <td style={{ padding: 12, textAlign: "right" }}>
-                ${user.balance.toLocaleString()}
-              </td>
-              <td style={{ padding: 12, textAlign: "center" }}>
-                <div
-                  style={{ display: "flex", gap: 8, justifyContent: "center" }}
-                >
-                  <button
-                    style={{
-                      ...buttonBase,
-                      background: "#3b82f6",
-                      color: "#fff",
-                    }}
-                    onClick={() => onViewProfile(user)}
-                  >
-                    View
-                  </button>
-                  {user.status === "pending" && (
-                    <button
-                      style={{
-                        ...buttonBase,
-                        background: "#10b981",
-                        color: "#fff",
-                      }}
-                      onClick={() => onApprove(user)}
-                    >
-                      Approve
-                    </button>
-                  )}
-                  {user.status === "approved" && (
-                    <button
-                      style={{
-                        ...buttonBase,
-                        background: "#ef4444",
-                        color: "#fff",
-                      }}
-                      onClick={() => onDisable(user)}
-                    >
-                      Disable
-                    </button>
-                  )}
-                  {user.status === "disabled" && (
-                    <button
-                      style={{
-                        ...buttonBase,
-                        background: "#10b981",
-                        color: "#fff",
-                      }}
-                      onClick={() => handleEnableClick(user)}
-                    >
-                      Enable
-                    </button>
-                  )}
-                  <button
-                    style={{
-                      ...buttonBase,
-                      background: "#334155",
-                      color: "#fff",
-                    }}
-                    onClick={() => {
-                      setUserToDelete(user);
-                      setShowDeleteModal(true);
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <ReusableTable
+        title="Users"
+        columns={columns}
+        data={users}
+        actions={(user: User) => getTableActions(user)}
+        emptyMessage="No users found"
+        showSearch={true}
+        searchPlaceholder="Search users..."
+        compact={true}
+      />
+
+      {showDeleteModal && selectedUser && (
+        <DeleteWithReasonOtpModal
+          entityName={`${selectedUser.firstName} ${selectedUser.lastName}`}
+          onConfirm={handleConfirmDelete}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setSelectedUser(null);
+          }}
+        />
+      )}
+    </>
   );
 };
 

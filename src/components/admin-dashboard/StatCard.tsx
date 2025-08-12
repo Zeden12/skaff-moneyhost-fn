@@ -19,19 +19,19 @@ const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const { isMobile, isTablet } = useResponsive();
   // Responsive values
-  const padding = isMobile ? 12 : isTablet ? 18 : 24;
-  const titleFontSize = isMobile ? 12 : 14;
-  const valueFontSize = isMobile ? 18 : 24;
-  const changeFontSize = isMobile ? 12 : 14;
-  const iconSize = isMobile ? 16 : 18;
-  const gap = isMobile ? 8 : 16;
-  const accentBarHeight = isMobile ? 6 : 8;
+  const padding = isMobile ? 6 : isTablet ? 10 : 12;
+  const titleFontSize = isMobile ? 10 : 11;
+  const valueFontSize = isMobile ? 14 : 16;
+  const changeFontSize = isMobile ? 10 : 11;
+  const iconSize = isMobile ? 12 : 14;
+  const gap = isMobile ? 4 : 8;
+  const accentBarHeight = isMobile ? 3 : 4;
 
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
-        borderRadius: 12,
+        borderRadius: 8,
         padding,
         border: "1px solid #334155",
         display: "flex",

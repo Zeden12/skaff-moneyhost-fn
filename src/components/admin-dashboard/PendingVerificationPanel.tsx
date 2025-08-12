@@ -32,12 +32,12 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
 
-  const padding = isMobile ? 10 : 24;
-  const headerFontSize = isMobile ? 13 : 18;
-  const headerMargin = isMobile ? 10 : 24;
-  const avatarSize = isMobile ? 24 : 32;
-  const userFontSize = isMobile ? 12 : 14;
-  const gap = isMobile ? 8 : 16;
+  const padding = isMobile ? 6 : isTablet ? 10 : 12;
+  const headerFontSize = isMobile ? 11 : isTablet ? 13 : 14;
+  const headerMargin = isMobile ? 6 : isTablet ? 10 : 12;
+  const avatarSize = isMobile ? 18 : isTablet ? 22 : 24;
+  const userFontSize = isMobile ? 10 : isTablet ? 11 : 12;
+  const gap = isMobile ? 4 : isTablet ? 6 : 8;
 
   const handleUserClick = (user: User) => {
     setSelectedUser(user);
@@ -64,7 +64,7 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
       <div
         style={{
           background: "var(--surface-3, #1e293b)",
-          borderRadius: 12,
+          borderRadius: 8,
           padding,
           border: "1px solid #334155",
           width: "100%",
