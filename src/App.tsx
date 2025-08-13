@@ -1,10 +1,11 @@
 import React from "react";
+import { AuthProvider } from './contexts/AuthContext';
 import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate,
 } from "react-router-dom";
+import { Toaster } from 'sonner';
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
 import Landing from "./pages/landing/Landing";
@@ -47,8 +48,10 @@ import "./App.css";
 
 function App() {
   return (
-    <Router>
-      <div className="App">
+    <AuthProvider>
+      <Router>
+        <div className="App">
+        <Toaster position="top-right" />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/auth/login" element={<Login />} />
@@ -96,8 +99,9 @@ function App() {
             <Route index element={<UserDashboard />} />
           </Route>
         </Routes>
-      </div>
-    </Router>
+        </div>
+      </Router>
+    </AuthProvider>
   );
 }
 
