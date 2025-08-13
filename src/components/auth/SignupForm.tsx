@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { signUp } from "@/api/auth";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const inputStyle = {
   width: "100%",
@@ -33,29 +36,9 @@ const buttonHoverStyle = {
   ...buttonStyle,
   background: "#1d4ed8",
 };
-const googleButtonStyle = {
-  width: "100%",
-  padding: "12px 0",
-  borderRadius: 12,
-  background: "#fff",
-  color: "#0f172a",
-  fontWeight: 600,
-  fontSize: 16,
-  border: "1px solid #e5e7eb",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 8,
-  marginBottom: 16,
-  cursor: "pointer",
-  transition: "background 0.2s",
-};
-const googleButtonHoverStyle = {
-  ...googleButtonStyle,
-  background: "#f1f5f9",
-};
 
 const SignupForm: React.FC = () => {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -65,14 +48,30 @@ const SignupForm: React.FC = () => {
   });
   const [inputFocus, setInputFocus] = useState<string | null>(null);
   const [buttonHover, setButtonHover] = useState(false);
-  const [googleHover, setGoogleHover] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+  await signUp(form);
+  navigate("/auth/login");
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <form style={{ width: "100%", maxWidth: 400, margin: "0 auto" }}>
+    <form
+      onSubmit={handleSubmit}
+      style={{ width: "100%", maxWidth: 400, margin: "0 auto" }}
+    >
       <h2
         style={{
           fontSize: 24,
@@ -137,11 +136,12 @@ const SignupForm: React.FC = () => {
       </div>
       <button
         type="submit"
+        disabled={loading}
         style={buttonHover ? buttonHoverStyle : buttonStyle}
         onMouseOver={() => setButtonHover(true)}
         onMouseOut={() => setButtonHover(false)}
       >
-        Sign up
+        {loading ? "Signing up..." : "Sign up"}
       </button>
       <div style={{ textAlign: "center", color: "#94a3b8", fontSize: 14 }}>
         Already have an account?{" "}
