@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import CompanyLayout from "../../layouts/CompanyLayout";
 import InterestPayoutStatCards from "../../components/company-interest-payout/InterestPayoutStatCards";
 import InterestPayoutTable from "../../components/company-interest-payout/InterestPayoutTable";
 import InterestPayoutDetailModal from "../../components/company-interest-payout/InterestPayoutDetailModal";
@@ -181,85 +180,83 @@ const InterestPayout: React.FC = () => {
   };
 
   return (
-    <CompanyLayout>
-      <div style={{ padding: 32 }}>
-        <h1
-          style={{
-            color: "#fff",
-            fontSize: 28,
-            fontWeight: 700,
-            marginBottom: 28,
-          }}
-        >
-          Interest Payouts
-        </h1>
-        <StatCards cards={payoutCards} />
-        {/* Table & Filters */}
-        <div
-          style={{
-            background: "#23263a",
-            borderRadius: 14,
-            padding: 24,
-            minHeight: 320,
-            marginBottom: 32,
-          }}
-        >
-          <InterestPayoutTable
-            cycles={filteredCycles}
-            filters={filters}
-            onFilterChange={setFilters}
-            shareOptions={shareOptions}
-            statusOptions={statusOptions}
-            onView={handleView}
-            onRetry={handleRetry}
-          />
-        </div>
-        {/* Recent Transactions Panel */}
-        <RecentTransactionsPanel
-          transactions={[
-            {
-              user: "Alex M.",
-              amount: 50000,
-              share: "Inzozi Motors",
-              date: "2025-07-10",
-            },
-            {
-              user: "Diane K.",
-              amount: 75000,
-              share: "GreenEnergy",
-              date: "2025-07-08",
-            },
-            {
-              user: "John S.",
-              amount: 100000,
-              share: "Saka Microtech",
-              date: "2025-07-05",
-            },
-            {
-              user: "Sarah L.",
-              amount: 60000,
-              share: "Inzozi Motors",
-              date: "2025-07-03",
-            },
-            {
-              user: "Mike R.",
-              amount: 45000,
-              share: "GreenEnergy",
-              date: "2025-07-01",
-            },
-          ]}
+    <div style={{ padding: 32 }}>
+      <h1
+        style={{
+          color: "#fff",
+          fontSize: 28,
+          fontWeight: 700,
+          marginBottom: 28,
+        }}
+      >
+        Interest Payouts
+      </h1>
+      <StatCards cards={payoutCards} />
+      {/* Table & Filters */}
+      <div
+        style={{
+          background: "#23263a",
+          borderRadius: 14,
+          padding: 24,
+          minHeight: 320,
+          marginBottom: 32,
+        }}
+      >
+        <InterestPayoutTable
+          cycles={filteredCycles}
+          filters={filters}
+          onFilterChange={setFilters}
+          shareOptions={shareOptions}
+          statusOptions={statusOptions}
+          onView={handleView}
+          onRetry={handleRetry}
         />
-        {/* Detail Modal */}
-        {showDetail && selectedCycle && (
-          <InterestPayoutDetailModal
-            cyclePeriod={selectedCycle.period}
-            shareName={selectedCycle.shareName}
-            investors={selectedCycle.investors}
-            onClose={handleCloseDetail}
-          />
-        )}
       </div>
-    </CompanyLayout>
+      {/* Recent Transactions Panel */}
+      <RecentTransactionsPanel
+        transactions={[
+          {
+            user: "Alex M.",
+            amount: 50000,
+            share: "Inzozi Motors",
+            date: "2025-07-10",
+          },
+          {
+            user: "Diane K.",
+            amount: 75000,
+            share: "GreenEnergy",
+            date: "2025-07-08",
+          },
+          {
+            user: "John S.",
+            amount: 100000,
+            share: "Saka Microtech",
+            date: "2025-07-05",
+          },
+          {
+            user: "Sarah L.",
+            amount: 60000,
+            share: "Inzozi Motors",
+            date: "2025-07-03",
+          },
+          {
+            user: "Mike R.",
+            amount: 45000,
+            share: "GreenEnergy",
+            date: "2025-07-01",
+          },
+        ]}
+      />
+      {/* Detail Modal */}
+      {showDetail && selectedCycle && (
+        <InterestPayoutDetailModal
+          cyclePeriod={selectedCycle.period}
+          shareName={selectedCycle.shareName}
+          investors={selectedCycle.investors}
+          onClose={handleCloseDetail}
+        />
+      )}
+    </div>
   );
 };
 

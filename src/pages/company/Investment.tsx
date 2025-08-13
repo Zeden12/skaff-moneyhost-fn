@@ -3,8 +3,9 @@ import InvestmentsTable from "../../components/company-investments/InvestmentsTa
 import InvestmentsFilters from "../../components/company-investments/InvestmentsFilters";
 import StatCard from "../../components/company-common/StatCard";
 import InvestmentDetailModal from "../../components/company-investments/InvestmentDetailModal";
-import CompanyLayout from "../../layouts/CompanyLayout";
-import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 
 // Mock data for investments and shares
 const mockInvestments = [
@@ -170,94 +171,92 @@ const Investment: React.FC = () => {
   };
 
   return (
-    <CompanyLayout>
-      <div style={containerStyle}>
-        <h1 style={headerStyle}>Investments</h1>
-        <StatCards cards={investmentCards} />
+    <div style={containerStyle}>
+      <h1 style={headerStyle}>Investments</h1>
+      <StatCards cards={investmentCards} />
+      <div
+        style={{
+          background: "#23263a",
+          border: "1.5px solid #334155",
+          borderRadius: 14,
+          padding: 24,
+          marginBottom: 32,
+        }}
+      >
+        <InvestmentsFilters
+          onFilter={setFilters}
+          shares={mockShares}
+          statusOptions={["active", "completed"]}
+        />
+        <div style={{ width: "100%", overflowX: "auto" }}>
+          <InvestmentsTable
+            investments={paginatedInvestments}
+            onView={handleView}
+          />
+        </div>
         <div
           style={{
-            background: "#23263a",
-            border: "1.5px solid #334155",
-            borderRadius: 14,
-            padding: 24,
-            marginBottom: 32,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 8,
+            marginTop: 24,
           }}
         >
-          <InvestmentsFilters
-            onFilter={setFilters}
-            shares={mockShares}
-            statusOptions={["active", "completed"]}
-          />
-          <div style={{ width: "100%", overflowX: "auto" }}>
-            <InvestmentsTable
-              investments={paginatedInvestments}
-              onView={handleView}
-            />
-          </div>
-          <div
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
             style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 24,
+              padding: "6px 16px",
+              borderRadius: 6,
+              border: "none",
+              background: page === 1 ? "#334155" : "#2563eb",
+              color: "#fff",
+              cursor: page === 1 ? "not-allowed" : "pointer",
+              fontWeight: 600,
+              minWidth: 48,
+              transition: "background 0.2s",
             }}
           >
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              style={{
-                padding: "6px 16px",
-                borderRadius: 6,
-                border: "none",
-                background: page === 1 ? "#334155" : "#2563eb",
-                color: "#fff",
-                cursor: page === 1 ? "not-allowed" : "pointer",
-                fontWeight: 600,
-                minWidth: 48,
-                transition: "background 0.2s",
-              }}
-            >
-              Prev
-            </button>
-            <span
-              style={{
-                color: "#cbd5e1",
-                fontWeight: 600,
-                fontSize: 15,
-                minWidth: 80,
-                textAlign: "center",
-              }}
-            >
-              Page {page} of {totalPages}
-            </span>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              style={{
-                padding: "6px 16px",
-                borderRadius: 6,
-                border: "none",
-                background: page === totalPages ? "#334155" : "#2563eb",
-                color: "#fff",
-                cursor: page === totalPages ? "not-allowed" : "pointer",
-                fontWeight: 600,
-                minWidth: 48,
-                transition: "background 0.2s",
-              }}
-            >
-              Next
-            </button>
-          </div>
+            Prev
+          </button>
+          <span
+            style={{
+              color: "#cbd5e1",
+              fontWeight: 600,
+              fontSize: 15,
+              minWidth: 80,
+              textAlign: "center",
+            }}
+          >
+            Page {page} of {totalPages}
+          </span>
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            style={{
+              padding: "6px 16px",
+              borderRadius: 6,
+              border: "none",
+              background: page === totalPages ? "#334155" : "#2563eb",
+              color: "#fff",
+              cursor: page === totalPages ? "not-allowed" : "pointer",
+              fontWeight: 600,
+              minWidth: 48,
+              transition: "background 0.2s",
+            }}
+          >
+            Next
+          </button>
         </div>
-        {showDetail && selectedInvestment && (
-          <InvestmentDetailModal
-            investment={selectedInvestment}
-            onClose={() => setShowDetail(false)}
-          />
-        )}
       </div>
-    </CompanyLayout>
+      {showDetail && selectedInvestment && (
+        <InvestmentDetailModal
+          investment={selectedInvestment}
+          onClose={() => setShowDetail(false)}
+        />
+      )}
+    </div>
   );
 };
 

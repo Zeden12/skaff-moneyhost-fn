@@ -1,5 +1,10 @@
 import React from "react";
 import dayjs from "dayjs";
+import { Eye, RotateCcw } from "lucide-react";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
 
 type Cycle = {
   id: string;
@@ -36,6 +41,65 @@ const InterestPayoutTable: React.FC<Props> = ({
   onView,
   onRetry,
 }) => {
+  const columns: TableColumn[] = [
+    {
+      key: "period",
+      label: "Cycle Period",
+      align: "left",
+    },
+    {
+      key: "shareName",
+      label: "Share Name",
+      align: "left",
+    },
+    {
+      key: "investorsCount",
+      label: "Investors Count",
+      align: "right",
+    },
+    {
+      key: "totalPaid",
+      label: "Total Paid (RWF)",
+      align: "right",
+      render: (value: number) => `RWF ${value.toLocaleString()}`,
+    },
+    {
+      key: "payoutDate",
+      label: "Payout Date",
+      align: "left",
+      render: (value: string) => dayjs(value).format("YYYY-MM-DD"),
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+    },
+  ];
+
+  const actions = (row: Cycle): TableAction[] => {
+    const baseActions: TableAction[] = [
+      {
+        label: "View Details",
+        onClick: onView,
+        color: "#fff",
+        backgroundColor: "#2563eb",
+        icon: <Eye size={16} />,
+      },
+    ];
+
+    if (row.status === "Failed") {
+      baseActions.push({
+        label: "Retry",
+        onClick: onRetry,
+        color: "#fff",
+        backgroundColor: "#ef4444",
+        icon: <RotateCcw size={16} />,
+      });
+    }
+
+    return baseActions;
+  };
+
   return (
     <div>
       {/* Filters */}
@@ -134,109 +198,12 @@ const InterestPayoutTable: React.FC<Props> = ({
         </div>
       </div>
       {/* Table */}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            minWidth: 900,
-            borderCollapse: "collapse",
-            color: "#fff",
-          }}
-        >
-          <thead>
-            <tr style={{ background: "#1e293b" }}>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Cycle Period
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Share Name
-              </th>
-              <th style={{ padding: 10, textAlign: "right", fontSize: 13 }}>
-                Investors Count
-              </th>
-              <th style={{ padding: 10, textAlign: "right", fontSize: 13 }}>
-                Total Paid (RWF)
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Payout Date
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Status
-              </th>
-              <th style={{ padding: 10, textAlign: "center", fontSize: 13 }}>
-                Action
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {cycles.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  style={{ textAlign: "center", padding: 24, color: "#cbd5e1" }}
-                >
-                  No payout cycles found.
-                </td>
-              </tr>
-            ) : (
-              cycles.map((cycle) => (
-                <tr
-                  key={cycle.id}
-                  style={{ borderBottom: "1px solid #334155" }}
-                >
-                  <td style={{ padding: 10 }}>{cycle.period}</td>
-                  <td style={{ padding: 10 }}>{cycle.shareName}</td>
-                  <td style={{ padding: 10, textAlign: "right" }}>
-                    {cycle.investorsCount}
-                  </td>
-                  <td style={{ padding: 10, textAlign: "right" }}>
-                    RWF {cycle.totalPaid.toLocaleString()}
-                  </td>
-                  <td style={{ padding: 10 }}>
-                    {dayjs(cycle.payoutDate).format("YYYY-MM-DD")}
-                  </td>
-                  <td style={{ padding: 10 }}>{cycle.status}</td>
-                  <td style={{ padding: 10, textAlign: "center" }}>
-                    <button
-                      onClick={() => onView(cycle)}
-                      style={{
-                        padding: "6px 14px",
-                        borderRadius: 6,
-                        border: "none",
-                        background: "#2563eb",
-                        color: "#fff",
-                        fontWeight: 600,
-                        fontSize: 14,
-                        cursor: "pointer",
-                        marginRight: 8,
-                      }}
-                    >
-                      View Details
-                    </button>
-                    {cycle.status === "Failed" && (
-                      <button
-                        onClick={() => onRetry(cycle)}
-                        style={{
-                          padding: "6px 14px",
-                          borderRadius: 6,
-                          border: "none",
-                          background: "#ef4444",
-                          color: "#fff",
-                          fontWeight: 600,
-                          fontSize: 14,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Retry
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <ReusableTable
+        columns={columns}
+        data={cycles}
+        actions={actions}
+        emptyMessage="No payout cycles found."
+      />
     </div>
   );
 };

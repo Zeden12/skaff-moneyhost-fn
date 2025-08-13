@@ -1,9 +1,8 @@
-import React from "react";
+// import React from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
-  Navigate,
 } from "react-router-dom";
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
@@ -36,6 +35,7 @@ import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
 
 import UserLayout from "./layouts/UserLayout";
+import CompanyLayout from "./layouts/CompanyLayout";
 import UserDashboard from "./pages/user/Dashboard";
 import UserShares from "./pages/user/Shares";
 import UserWallet from "./pages/user/Wallet";
@@ -75,16 +75,16 @@ function App() {
           <Route path="/agent/appeal" element={<Appeal />} />
           <Route path="/agent/reports" element={<Reports />} />
 
-          <Route path="/company/dashboard" element={<CompanyDashboard />} />
-          <Route path="/company/shares" element={<CompanyShares />} />
-          <Route path="/company/investments" element={<CompanyInvestments />} />
-          <Route path="/company/wallet" element={<CompanyWallet />} />
-          <Route
-            path="/company/interest-payouts"
-            element={<InterestPayout />}
-          />
-          <Route path="/company/logs" element={<CompanyLogs />} />
-          <Route path="/company/reports" element={<CompanyReports />} />
+          <Route path="/company" element={<CompanyLayout />}>
+            <Route index element={<CompanyDashboard />} />
+            <Route path="dashboard" element={<CompanyDashboard />} />
+            <Route path="shares" element={<CompanyShares />} />
+            <Route path="investments" element={<CompanyInvestments />} />
+            <Route path="wallet" element={<CompanyWallet />} />
+            <Route path="interest-payouts" element={<InterestPayout />} />
+            <Route path="logs" element={<CompanyLogs />} />
+            <Route path="reports" element={<CompanyReports />} />
+          </Route>
 
           <Route path="/user" element={<UserLayout />}>
             <Route path="dashboard" element={<UserDashboard />} />

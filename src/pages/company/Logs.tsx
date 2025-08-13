@@ -1,6 +1,4 @@
 import React, { useState, useMemo } from "react";
-import Sidebar from "../../components/company-common/Sidebar";
-import Header from "../../components/company-common/Header";
 import LogTable from "../../components/company-logs/LogTable";
 import LogFilters from "../../components/company-logs/LogFilters";
 import StatCards, {
@@ -344,41 +342,35 @@ const Logs: React.FC = () => {
   );
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <Sidebar />
-      <div style={{ flex: 1, background: "#181c2f" }}>
-        <Header />
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-          <h1
-            style={{
-              color: "#fff",
-              fontSize: 28,
-              fontWeight: 700,
-              marginBottom: 28,
-            }}
-          >
-            Logs
-          </h1>
-          <StatCards cards={logCards} />
-          <h1
-            style={{
-              color: "#fff",
-              fontSize: 22,
-              fontWeight: 700,
-              marginBottom: 18,
-            }}
-          >
-            Company Logs
-          </h1>
-          <LogFilters
-            onFilter={setFilters}
-            actionTypeOptions={ACTION_TYPE_OPTIONS}
-            roleOptions={[]}
-          />
-          <LogTable data={paginatedLogs} onViewDetails={handleViewDetails} />
-          {pagination}
-        </div>
-      </div>
+    <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
+      <h1
+        style={{
+          color: "#fff",
+          fontSize: 28,
+          fontWeight: 700,
+          marginBottom: 28,
+        }}
+      >
+        Logs
+      </h1>
+      <StatCards cards={logCards} />
+      <h1
+        style={{
+          color: "#fff",
+          fontSize: 22,
+          fontWeight: 700,
+          marginBottom: 18,
+        }}
+      >
+        Company Logs
+      </h1>
+      <LogFilters
+        onFilter={setFilters}
+        actionTypeOptions={ACTION_TYPE_OPTIONS}
+        roleOptions={[]}
+      />
+      <LogTable data={paginatedLogs} onViewDetails={handleViewDetails} />
+      {pagination}
       <LogDetailsModal
         open={showLogDetails}
         onClose={handleCloseModal}

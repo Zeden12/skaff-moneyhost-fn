@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
-import CompanyLayout from "../../layouts/CompanyLayout";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
@@ -70,111 +69,108 @@ const CompanyWallet: React.FC = () => {
   ];
 
   return (
-    <CompanyLayout>
-      <div
-        className="container"
-        style={{
-          padding: isMobile ? 16 : isTablet ? 24 : 32,
-          width: "100%",
-          maxWidth: "100%",
-          overflowX: "hidden",
-        }}
-      >
-        {/* Header */}
-        <div style={{ marginBottom: isMobile ? 24 : 32 }}>
-          <h1
-            style={{
-              fontSize: isMobile ? 24 : isTablet ? 26 : 28,
-              fontWeight: 700,
-              color: "#fff",
-              margin: "0 0 8px 0",
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-            }}
-          >
-            <Wallet size={isMobile ? 24 : isTablet ? 26 : 28} color="#60a5fa" />
-            Company Wallet
-          </h1>
-        </div>
-
-        {/* Stat Cards */}
-        <StatCards cards={walletCards} />
-
-        {/* Tabs */}
-        <div
+    <div
+      className="container"
+      style={{
+        padding: isMobile ? 16 : isTablet ? 24 : 32,
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "hidden",
+      }}
+    >
+      {/* Header */}
+      <div style={{ marginBottom: isMobile ? 24 : 32 }}>
+        <h1
           style={{
-            background: "#23263a",
-            borderRadius: 12,
-            padding: isMobile ? 16 : isTablet ? 20 : 24,
-            border: "1px solid #334155",
-            marginTop: isMobile ? 16 : 24,
-            width: "100%",
-            maxWidth: "100%",
+            fontSize: isMobile ? 24 : isTablet ? 26 : 28,
+            fontWeight: 700,
+            color: "#fff",
+            margin: "0 0 8px 0",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              gap: isMobile ? 4 : 8,
-              marginBottom: isMobile ? 24 : 32,
-              borderBottom: "1px solid #334155",
-              paddingBottom: isMobile ? 12 : 16,
-              flexWrap: isMobile ? "wrap" : "nowrap",
-            }}
-          >
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  background: activeTab === tab.id ? tab.color : "transparent",
-                  color: activeTab === tab.id ? "#fff" : "#94a3b8",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: isMobile ? "8px 12px" : "12px 20px",
-                  fontSize: isMobile ? 12 : 14,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: isMobile ? 4 : 8,
-                  transition: "all 0.2s",
-                  flex: isMobile ? 1 : "auto",
-                  minWidth: isMobile ? "auto" : "fit-content",
-                }}
-              >
-                <tab.icon size={isMobile ? 16 : 18} />
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <Wallet size={isMobile ? 24 : isTablet ? 26 : 28} color="#60a5fa" />
+          Company Wallet
+        </h1>
+      </div>
 
-          {/* Tab Content */}
-          <div>
-            {activeTab === "deposit" && (
-              <>
-                <CompanyDepositForm />
-                <CompanyWalletHistoryTable type="deposit" />
-              </>
-            )}
-            {activeTab === "withdraw" && (
-              <>
-                <CompanyWithdrawForm />
-                <CompanyWalletHistoryTable type="withdraw" />
-              </>
-            )}
-            {activeTab === "save" && (
-              <>
-                <CompanySaveForm />
-                <CompanyWalletHistoryTable type="save" />
-              </>
-            )}
+      {/* Stat Cards */}
+      <StatCards cards={walletCards} />
 
-          </div>
+      {/* Tabs */}
+      <div
+        style={{
+          background: "#23263a",
+          borderRadius: 12,
+          padding: isMobile ? 16 : isTablet ? 20 : 24,
+          border: "1px solid #334155",
+          marginTop: isMobile ? 16 : 24,
+          width: "100%",
+          maxWidth: "100%",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            gap: isMobile ? 4 : 8,
+            marginBottom: isMobile ? 24 : 32,
+            borderBottom: "1px solid #334155",
+            paddingBottom: isMobile ? 12 : 16,
+            flexWrap: isMobile ? "wrap" : "nowrap",
+          }}
+        >
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                background: activeTab === tab.id ? tab.color : "transparent",
+                color: activeTab === tab.id ? "#fff" : "#94a3b8",
+                border: "none",
+                borderRadius: 8,
+                padding: isMobile ? "8px 12px" : "12px 20px",
+                fontSize: isMobile ? 12 : 14,
+                fontWeight: 600,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: isMobile ? 4 : 8,
+                transition: "all 0.2s",
+                flex: isMobile ? 1 : "auto",
+                minWidth: isMobile ? "auto" : "fit-content",
+              }}
+            >
+              <tab.icon size={isMobile ? 16 : 18} />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        <div>
+          {activeTab === "deposit" && (
+            <>
+              <CompanyDepositForm />
+              <CompanyWalletHistoryTable type="deposit" />
+            </>
+          )}
+          {activeTab === "withdraw" && (
+            <>
+              <CompanyWithdrawForm />
+              <CompanyWalletHistoryTable type="withdraw" />
+            </>
+          )}
+          {activeTab === "save" && (
+            <>
+              <CompanySaveForm />
+              <CompanyWalletHistoryTable type="save" />
+            </>
+          )}
         </div>
       </div>
-    </CompanyLayout>
+    </div>
   );
 };
 
