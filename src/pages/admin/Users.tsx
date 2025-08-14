@@ -5,110 +5,21 @@ import UserProfileModal from "../../components/admin-users/UserProfileModal";
 import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
 import DisableUserModal from "../../components/admin-users/DisableUserModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
+import axios from "axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getAllUsers,
+  deleteUserByAdmin,
+  banUser,
+  unbanUser,
+  getAllAgents,
+  getAllBannedUsers,
+} from "../../api/users";
+const API_URL = import.meta.env.VITE_API_URL;
+// ...existing code...
 
 // Mock user data (replace with API integration later)
-const mockUsers = [
-  {
-    id: "1",
-    firstName: "John",
-    lastName: "Doe",
-    email: "john@example.com",
-    balance: 1200.5,
-    status: "pending" as const,
-    sellRequests: 2,
-    soldShares: 5,
-  },
-  {
-    id: "2",
-    firstName: "Alice",
-    lastName: "Smith",
-    email: "alice@example.com",
-    balance: 5000,
-    status: "approved" as const,
-    sellRequests: 1,
-    soldShares: 3,
-  },
-  {
-    id: "3",
-    firstName: "Bob",
-    lastName: "Brown",
-    email: "bob@example.com",
-    balance: 0,
-    status: "disabled" as const,
-    sellRequests: 0,
-    soldShares: 0,
-  },
-  {
-    id: "4",
-    firstName: "Maria",
-    lastName: "Garcia",
-    email: "maria.garcia@example.com",
-    balance: 3200.75,
-    status: "approved" as const,
-    sellRequests: 3,
-    soldShares: 8,
-  },
-  {
-    id: "5",
-    firstName: "David",
-    lastName: "Kim",
-    email: "david.kim@example.com",
-    balance: 150.0,
-    status: "pending" as const,
-    sellRequests: 1,
-    soldShares: 0,
-  },
-  {
-    id: "6",
-    firstName: "Fatima",
-    lastName: "Al-Farsi",
-    email: "fatima.alfarsi@example.com",
-    balance: 780.25,
-    status: "approved" as const,
-    sellRequests: 0,
-    soldShares: 0,
-  },
-  {
-    id: "7",
-    firstName: "Chen",
-    lastName: "Wei",
-    email: "chen.wei@example.com",
-    balance: 0,
-    status: "disabled" as const,
-    sellRequests: 0,
-    soldShares: 0,
-  },
-  {
-    id: "8",
-    firstName: "Olivia",
-    lastName: "Johnson",
-    email: "olivia.johnson@example.com",
-    balance: 2100.5,
-    status: "approved" as const,
-    sellRequests: 2,
-    soldShares: 4,
-  },
-  {
-    id: "9",
-    firstName: "Ahmed",
-    lastName: "Hassan",
-    email: "ahmed.hassan@example.com",
-    balance: 950.0,
-    status: "pending" as const,
-    sellRequests: 0,
-    soldShares: 0,
-  },
-  {
-    id: "10",
-    firstName: "Sophia",
-    lastName: "Lee",
-    email: "sophia.lee@example.com",
-    balance: 4000.0,
-    status: "approved" as const,
-    sellRequests: 1,
-    soldShares: 2,
-  },
-];
+// ...existing code...
 
 // Add mock investments for demo
 const mockInvestments = [
@@ -127,7 +38,52 @@ const mockInvestments = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Users: React.FC = () => {
-  const [users, setUsers] = useState(mockUsers);
+  // Use React Query for users
+  const queryClient = useQueryClient();
+  const {
+    data: users = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["admin-users"],
+    queryFn: getAllUsers,
+  });
+  // Mutations for admin actions
+  const deleteUserMutation = useMutation({
+    mutationFn: async (user: any) => {
+      await deleteUserByAdmin(user.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+  });
+
+  const banUserMutation = useMutation({
+    mutationFn: async (user: any) => {
+      await banUser(user.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+  });
+
+  const unbanUserMutation = useMutation({
+    mutationFn: async (user: any) => {
+      await unbanUser(user.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+  });
+
+  // Handlers
+  const handleDelete = (user: any) => deleteUserMutation.mutate(user);
+  const handleBan = (user: any) => banUserMutation.mutate(user);
+  const handleUnban = (user: any) => unbanUserMutation.mutate(user);
+
+  // For endpoints not provided, keep mock data
+  // ...existing code for mockInvestments, filters, etc...
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedUser, setSelectedUser] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
@@ -138,7 +94,25 @@ const Users: React.FC = () => {
 
   // Filtering logic
   const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
+    // Map API response to UserTable format
+    const mappedUsers = Array.isArray(users)
+      ? users.map((u: any) => ({
+          id: u._id,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          email: u.email,
+          balance: u.balance || 0,
+          status: u.isBanned
+            ? "disabled"
+            : u.isVerified
+            ? "approved"
+            : "pending",
+          sellRequests: u.sellRequests,
+          soldShares: u.soldShares,
+          phone: u.phone,
+        }))
+      : [];
+    return mappedUsers.filter((user: any) => {
       const nameMatch = `${user.firstName} ${user.lastName}`
         .toLowerCase()
         .includes(filters.name.toLowerCase());
@@ -183,13 +157,12 @@ const Users: React.FC = () => {
     setSelectedUser(null);
   };
   const handleEnable = (user: any) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === user.id ? { ...u, status: "approved" } : u))
-    );
+    // You can call unban API here if needed
+    handleUnban(user);
   };
-  const handleDelete = (user: any) => {
-    setUsers((prev) => prev.filter((u) => u.id !== user.id));
-  };
+  // const handleDelete = (user: any) => {
+  // handleDelete(user);
+  // };
 
   // Responsive styles
   const containerStyle: React.CSSProperties = {
@@ -419,7 +392,29 @@ const Users: React.FC = () => {
         className="admin-user-table-scroll"
         style={{ width: "100%", overflowX: "auto" }}
       >
-        {paginatedUsers.length === 0 ? (
+        {isLoading ? (
+          <div
+            style={{
+              color: "#94a3b8",
+              textAlign: "center",
+              padding: 32,
+              fontSize: 18,
+            }}
+          >
+            Loading users...
+          </div>
+        ) : isError ? (
+          <div
+            style={{
+              color: "#ef4444",
+              textAlign: "center",
+              padding: 32,
+              fontSize: 18,
+            }}
+          >
+            Failed to load users.
+          </div>
+        ) : paginatedUsers.length === 0 ? (
           <div
             style={{
               color: "#94a3b8",
@@ -438,6 +433,8 @@ const Users: React.FC = () => {
             onDisable={handleDisable}
             onEnable={handleEnable}
             onDelete={handleDelete}
+            onBan={handleBan}
+            onUnban={handleUnban}
           />
         )}
       </div>

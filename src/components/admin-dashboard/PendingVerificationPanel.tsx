@@ -1,34 +1,32 @@
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  fetchPendingVerificationUsers,
+  PendingUser,
+} from "../../api/pendingVerification";
 import { MoreHorizontal } from "lucide-react";
 import UserVerificationModal from "../admin-common/UserVerificationModal";
 import { useResponsive } from "../../hooks/useResponsive";
 
-interface User {
-  id: string;
-  name: string;
-  avatar: string;
-  email: string;
-  phoneNumber: string;
-  verificationStatus: "pending" | "verified" | "rejected";
-  documents: {
-    id: string;
-    type: string;
-    status: "pending" | "approved" | "rejected";
-    url: string;
-  }[];
-  createdAt: string;
-}
+// Use PendingUser from API
 
 interface PendingVerificationPanelProps {
   title: string;
-  users: User[];
 }
 
 const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
   title,
-  users,
 }) => {
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<PendingUser | null>(null);
+  const {
+    data: users = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["pending-verification-users"],
+    queryFn: fetchPendingVerificationUsers,
+  });
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
 
@@ -38,6 +36,8 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
   const avatarSize = isMobile ? 18 : isTablet ? 22 : 24;
   const userFontSize = isMobile ? 10 : isTablet ? 11 : 12;
   const gap = isMobile ? 4 : isTablet ? 6 : 8;
+
+  // Removed manual fetch, now using TanStack Query
 
   const handleUserClick = (user: User) => {
     setSelectedUser(user);
@@ -117,74 +117,82 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", rowGap: gap }}>
-          {users.map((user, index) => (
-            <div
-              key={index}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: isMobile ? 8 : 12,
-                borderRadius: 12,
-                cursor: "pointer",
-                transition: "background 0.2s",
-              }}
-              onMouseOver={(e) =>
-                (e.currentTarget.style.background = "#334155")
-              }
-              onMouseOut={(e) =>
-                (e.currentTarget.style.background = "transparent")
-              }
-              onClick={() => handleUserClick(user)}
-            >
+          {isLoading ? (
+            <div style={{ color: "#94a3b8" }}>
+              Loading pending verification requests...
+            </div>
+          ) : isError ? (
+            <div style={{ color: "#ef4444" }}>{String(error)}</div>
+          ) : (
+            users.map((user, index) => (
               <div
+                key={index}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  columnGap: isMobile ? 8 : 12,
+                  justifyContent: "space-between",
+                  padding: isMobile ? 8 : 12,
+                  borderRadius: 12,
+                  cursor: "pointer",
+                  transition: "background 0.2s",
                 }}
+                onMouseOver={(e) =>
+                  (e.currentTarget.style.background = "#334155")
+                }
+                onMouseOut={(e) =>
+                  (e.currentTarget.style.background = "transparent")
+                }
+                onClick={() => handleUserClick(user)}
               >
                 <div
                   style={{
-                    width: avatarSize,
-                    height: avatarSize,
-                    background: "#475569",
-                    borderRadius: "50%",
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "center",
+                    columnGap: isMobile ? 8 : 12,
                   }}
                 >
-                  <span
+                  <div
                     style={{
-                      fontSize: isMobile ? 11 : 14,
-                      fontWeight: 500,
-                      color: "#fff",
+                      width: avatarSize,
+                      height: avatarSize,
+                      background: "#475569",
+                      borderRadius: "50%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {user.name.charAt(0)}
+                    <span
+                      style={{
+                        fontSize: isMobile ? 11 : 14,
+                        fontWeight: 500,
+                        color: "#fff",
+                      }}
+                    >
+                      {user.name.charAt(0)}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      color: "#d1d5db",
+                      fontSize: userFontSize,
+                      fontWeight: 500,
+                    }}
+                  >
+                    {user.name}
                   </span>
                 </div>
-                <span
+                <div
                   style={{
-                    color: "#d1d5db",
-                    fontSize: userFontSize,
-                    fontWeight: 500,
+                    width: isMobile ? 6 : 8,
+                    height: isMobile ? 6 : 8,
+                    background: "#facc15",
+                    borderRadius: "50%",
                   }}
-                >
-                  {user.name}
-                </span>
+                ></div>
               </div>
-              <div
-                style={{
-                  width: isMobile ? 6 : 8,
-                  height: isMobile ? 6 : 8,
-                  background: "#facc15",
-                  borderRadius: "50%",
-                }}
-              ></div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 

@@ -23,9 +23,14 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
   const { isMobile } = useResponsive();
   const [submitted, setSubmitted] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
+  const [reason, setReason] = useState("");
 
   const handleDisable = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!reason.trim()) {
+      alert("Please provide a reason for disabling the user.");
+      return;
+    }
     setShowOtpModal(true);
   };
 
@@ -44,7 +49,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
         left: 0,
         width: "100vw",
         height: "100vh",
-        background: "rgba(0,0,0,0.5)",
+        background: "rgba(0,0,0,0.2)",
         zIndex: 1000,
         display: "flex",
         alignItems: "center",
@@ -78,7 +83,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
         </button>
         <h2
           style={{
-            fontSize: isMobile ? 16 : 20,
+            fontSize: isMobile ? 13 : 15,
             fontWeight: 700,
             marginBottom: 16,
           }}
@@ -90,7 +95,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
             style={{
               color: "#ef4444",
               fontWeight: 700,
-              fontSize: isMobile ? 14 : 18,
+              fontSize: isMobile ? 12 : 14,
               textAlign: "center",
               margin: "24px 0",
             }}
@@ -106,6 +111,39 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
               </b>{" "}
               ({user.email})?
             </div>
+            <div style={{ marginBottom: 18 }}>
+              <label
+                htmlFor="disable-reason"
+                style={{
+                  color: "#94a3b8",
+                  fontWeight: 500,
+                  fontSize: 14,
+                  marginBottom: 6,
+                  display: "block",
+                }}
+              >
+                Reason for disabling:
+              </label>
+              <textarea
+                id="disable-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Enter reason..."
+                style={{
+                  width: "100%",
+                  minHeight: 60,
+                  padding: "8px 12px",
+                  borderRadius: 6,
+                  border: "1px solid #334155",
+                  background: "#1e293b",
+                  color: "#fff",
+                  fontSize: 12,
+                  resize: "vertical",
+                  marginTop: 4,
+                }}
+                required
+              />
+            </div>
             <div
               style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
             >
@@ -113,7 +151,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
                 type="button"
                 onClick={onClose}
                 style={{
-                  padding: "8px 18px",
+                  padding: "6px 15px",
                   background: "#334155",
                   color: "#fff",
                   border: "none",
@@ -126,7 +164,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
               <button
                 type="submit"
                 style={{
-                  padding: "8px 18px",
+                  padding: "6px 15px",
                   background: "#ef4444",
                   color: "#fff",
                   border: "none",

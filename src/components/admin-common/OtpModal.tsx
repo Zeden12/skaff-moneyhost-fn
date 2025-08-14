@@ -30,7 +30,7 @@ const OtpModal: React.FC<OtpModalProps> = ({
         left: 0,
         width: "100vw",
         height: "100vh",
-        background: "rgba(0,0,0,0.5)",
+        background: "rgba(0,0,0,0.1)",
         zIndex: 2000,
         display: "flex",
         alignItems: "center",
@@ -69,7 +69,7 @@ const OtpModal: React.FC<OtpModalProps> = ({
         </button>
         <h2
           style={{
-            fontSize: 24,
+            fontSize: 20,
             fontWeight: 800,
             marginBottom: 18,
             color: "#60a5fa",

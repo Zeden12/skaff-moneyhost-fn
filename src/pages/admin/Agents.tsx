@@ -5,94 +5,12 @@ import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
 import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
 import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
 import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
-
-const mockAgents = [
-  {
-    id: "a1",
-    name: "Agent One",
-    email: "agent1@branch.com",
-    location: "Kigali",
-    status: "enabled" as const,
-    balance: 1200,
-  },
-  {
-    id: "a2",
-    name: "Agent Two",
-    email: "agent2@branch.com",
-    location: "Huye",
-    status: "disabled" as const,
-    balance: 800,
-  },
-  {
-    id: "a3",
-    name: "Agent Three",
-    email: "agent3@branch.com",
-    location: "Musanze",
-    status: "enabled" as const,
-    balance: 1500,
-  },
-  {
-    id: "a4",
-    name: "Agent Four",
-    email: "agent4@branch.com",
-    location: "Rubavu",
-    status: "enabled" as const,
-    balance: 950,
-  },
-  {
-    id: "a5",
-    name: "Agent Five",
-    email: "agent5@branch.com",
-    location: "Rusizi",
-    status: "disabled" as const,
-    balance: 400,
-  },
-  {
-    id: "a6",
-    name: "Agent Six",
-    email: "agent6@branch.com",
-    location: "Nyagatare",
-    status: "enabled" as const,
-    balance: 2100,
-  },
-  {
-    id: "a7",
-    name: "Agent Seven",
-    email: "agent7@branch.com",
-    location: "Rwamagana",
-    status: "enabled" as const,
-    balance: 1750,
-  },
-  {
-    id: "a8",
-    name: "Agent Eight",
-    email: "agent8@branch.com",
-    location: "Muhanga",
-    status: "disabled" as const,
-    balance: 600,
-  },
-  {
-    id: "a9",
-    name: "Agent Nine",
-    email: "agent9@branch.com",
-    location: "Gicumbi",
-    status: "enabled" as const,
-    balance: 980,
-  },
-  {
-    id: "a10",
-    name: "Agent Ten",
-    email: "agent10@branch.com",
-    location: "Nyabihu",
-    status: "enabled" as const,
-    balance: 1300,
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import { fetchAgents } from "../../api/agent";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Agents: React.FC = () => {
-  const [agents, setAgents] = useState(mockAgents);
   const [filters, setFilters] = useState({
     name: "",
     email: "",
@@ -101,14 +19,39 @@ const Agents: React.FC = () => {
   });
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
   const [showProfile, setShowProfile] = useState(false);
-
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  // Filtering logic
+  // Fetch agents from API
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-agents", filters, page, pageSize],
+    queryFn: () =>
+      fetchAgents({
+        name: filters.name,
+        email: filters.email,
+        location: filters.location,
+        status: filters.status,
+        page,
+        limit: pageSize,
+      }),
+  });
+
+  // Map API response to table format
+  const agents =
+    data?.agents?.map((agent) => ({
+      id: agent._id,
+      name: `${agent.firstName} ${agent.lastName}`,
+      email: agent.email,
+      location: agent.location || "",
+      status: agent.isBanned ? "disabled" : "enabled",
+      balance: agent.wallet?.balance || 0,
+      phone: agent.phone,
+    })) || [];
+
+  // Filtering logic (client-side for now)
   const filteredAgents = useMemo(() => {
     return agents.filter((agent) => {
       const nameMatch = agent.name
@@ -128,7 +71,7 @@ const Agents: React.FC = () => {
   }, [agents, filters]);
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredAgents.length / pageSize) || 1;
+  const totalPages = data?.totalPages || 1;
   const paginatedAgents = useMemo(() => {
     const start = (page - 1) * pageSize;
     return filteredAgents.slice(start, start + pageSize);
@@ -139,7 +82,7 @@ const Agents: React.FC = () => {
   }, [filters, pageSize]);
 
   // Stat calculations
-  const totalAgents = agents.length;
+  const totalAgents = data?.total || agents.length;
   const enabledAgents = agents.filter((a) => a.status === "enabled").length;
   const totalMoney = agents.reduce(
     (sum, a) => sum + (typeof a.balance === "number" ? a.balance : 0),
@@ -161,11 +104,13 @@ const Agents: React.FC = () => {
     setShowDisable(true);
   };
   const handleDelete = (agent: any) => {
-    setAgents((prev) => prev.filter((a) => a.id !== agent.id));
+    // TODO: Implement delete mutation and refetch
+    refetch();
   };
   const handleCreate = (agent: any) => {
-    setAgents((prev) => [...prev, agent]);
+    // TODO: Implement create mutation and refetch
     setShowCreate(false);
+    refetch();
   };
   const handleCloseModal = () => {
     setShowProfile(false);
