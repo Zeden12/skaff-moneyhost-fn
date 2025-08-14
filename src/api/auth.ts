@@ -1,0 +1,72 @@
+import axios, { AxiosInstance } from 'axios'
+
+export interface User {
+  id: string
+  email: string
+  name?: string
+  role?: string
+}
+
+export interface AuthPayload {
+  user: User
+  token: string
+}
+
+export interface ApiResponse<T> {
+  success: boolean
+  data: T
+  message: string
+}
+
+const API_URL = import.meta.env.VITE_API_URL as string
+
+export const api: AxiosInstance = axios.create({
+  baseURL: API_URL,
+  withCredentials: true,
+})
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+/**
+ * POST /api/auth/register
+ */
+export async function signUp(data: {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  password: string
+}): Promise<AuthPayload> {
+  const res = await api.post<ApiResponse<AuthPayload>>(
+    '/api/auth/register',
+    data
+  )
+  return res.data.data
+}
+
+/**
+ * POST /api/auth/login
+ */
+export async function logIn(data: {
+  email: string
+  password: string
+}): Promise<AuthPayload> {
+  const res = await api.post<ApiResponse<AuthPayload>>( '/api/auth/login', data, {
+    withCredentials: true,
+  })
+  return res.data.data
+}
+
+/**
+ * GET /api/auth/me
+ */
+export async function getCurrentUser(): Promise<User> {
+  const res = await api.get<ApiResponse<User>>('/api/auth/me')
+  return res.data.data
+}
