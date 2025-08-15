@@ -1,10 +1,9 @@
 import React from "react";
+import { Outlet } from "react-router-dom";
 import Sidebar from "../components/company-common/Sidebar";
 import Header from "../components/company-common/Header";
 
-const CompanyLayout: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+const CompanyLayout: React.FC = () => {
   return (
     <div
       style={{
@@ -37,7 +36,7 @@ const CompanyLayout: React.FC<{ children: React.ReactNode }> = ({
               minWidth: 0,
             }}
           >
-            {children}
+            <Outlet />
           </main>
         </div>
       </div>

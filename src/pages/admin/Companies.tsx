@@ -7,6 +7,13 @@ import EnableCompanyModal from "../../components/admin-company/EnableCompanyModa
 import DisableCompanyModal from "../../components/admin-company/DisableCompanyModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 
+import {
+  addFundsToCompany,
+  getCompanyWallet,
+  getCompanyMaturedInvestments,
+  processCompanyPayouts,
+} from "../../api/companyWallet";
+
 // Mock company data (replace with API integration later)
 const mockCompanies = [
   {
@@ -53,6 +60,46 @@ const mockCompanies = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Companies: React.FC = () => {
+  // Example usage of wallet APIs (replace with real UI integration as needed)
+  // Add funds to a company
+  const handleAddFunds = async (companyId: string, amount: number) => {
+    try {
+      const result = await addFundsToCompany(companyId, amount);
+      console.log("Funds added:", result);
+    } catch (err) {
+      console.error("Failed to add funds", err);
+    }
+  };
+
+  // Get wallet info for a company
+  const handleGetWallet = async (companyId: string) => {
+    try {
+      const wallet = await getCompanyWallet(companyId);
+      console.log("Company wallet:", wallet);
+    } catch (err) {
+      console.error("Failed to get wallet info", err);
+    }
+  };
+
+  // Get matured investments for a company
+  const handleGetMaturedInvestments = async (companyId: string) => {
+    try {
+      const matured = await getCompanyMaturedInvestments(companyId);
+      console.log("Matured investments:", matured);
+    } catch (err) {
+      console.error("Failed to get matured investments", err);
+    }
+  };
+
+  // Process payouts for a company
+  const handleProcessPayouts = async (companyId: string) => {
+    try {
+      const result = await processCompanyPayouts(companyId);
+      console.log("Payouts processed:", result);
+    } catch (err) {
+      console.error("Failed to process payouts", err);
+    }
+  };
   const [companies, setCompanies] = useState(mockCompanies);
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedCompany, setSelectedCompany] = useState(null);

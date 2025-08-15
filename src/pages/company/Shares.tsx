@@ -2,7 +2,6 @@ import React, { useState, useMemo } from "react";
 import SharesTable from "../../components/company-shares/SharesTable";
 import SharesFilters from "../../components/company-shares/SharesFilters";
 import StatCard from "../../components/company-common/StatCard";
-import CompanyLayout from "../../layouts/CompanyLayout";
 import { X, Layers } from "lucide-react";
 import StatCards, {
   StatCardData,
@@ -176,96 +175,94 @@ const Shares: React.FC = () => {
 
   // Stat cards
   return (
-    <CompanyLayout>
-      <div style={containerStyle}>
-        <h1 style={headerStyle}>Issued Shares</h1>
-        <div style={{ padding: 32 }}>
-          <h1
-            style={{
-              color: "#fff",
-              fontSize: 28,
-              fontWeight: 700,
-              marginBottom: 28,
-            }}
-          >
-            Shares
-          </h1>
-          <StatCards cards={sharesCards} />
+    <div style={containerStyle}>
+      <h1 style={headerStyle}>Issued Shares</h1>
+      <div style={{ padding: 32 }}>
+        <h1
+          style={{
+            color: "#fff",
+            fontSize: 28,
+            fontWeight: 700,
+            marginBottom: 28,
+          }}
+        >
+          Shares
+        </h1>
+        <StatCards cards={sharesCards} />
+      </div>
+      <div
+        style={{
+          background: "#23263a",
+          border: "1.5px solid #334155",
+          borderRadius: 14,
+          padding: 24,
+          marginBottom: 32,
+        }}
+      >
+        <div className="company-shares-filters" style={filterWrapperStyle}>
+          <SharesFilters onFilter={setFilters} />
+        </div>
+        <div style={{ width: "100%", overflowX: "auto" }}>
+          <SharesTable
+            shares={paginatedShares}
+            onView={handleView}
+            onDelete={handleDelete}
+          />
         </div>
         <div
           style={{
-            background: "#23263a",
-            border: "1.5px solid #334155",
-            borderRadius: 14,
-            padding: 24,
-            marginBottom: 32,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 8,
+            marginTop: 24,
           }}
         >
-          <div className="company-shares-filters" style={filterWrapperStyle}>
-            <SharesFilters onFilter={setFilters} />
-          </div>
-          <div style={{ width: "100%", overflowX: "auto" }}>
-            <SharesTable
-              shares={paginatedShares}
-              onView={handleView}
-              onDelete={handleDelete}
-            />
-          </div>
-          <div
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
             style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 24,
+              padding: "6px 16px",
+              borderRadius: 6,
+              border: "none",
+              background: page === 1 ? "#334155" : "#2563eb",
+              color: "#fff",
+              cursor: page === 1 ? "not-allowed" : "pointer",
+              fontWeight: 600,
+              minWidth: 48,
+              transition: "background 0.2s",
             }}
           >
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              style={{
-                padding: "6px 16px",
-                borderRadius: 6,
-                border: "none",
-                background: page === 1 ? "#334155" : "#2563eb",
-                color: "#fff",
-                cursor: page === 1 ? "not-allowed" : "pointer",
-                fontWeight: 600,
-                minWidth: 48,
-                transition: "background 0.2s",
-              }}
-            >
-              Prev
-            </button>
-            <span
-              style={{
-                color: "#cbd5e1",
-                fontWeight: 600,
-                fontSize: 15,
-                minWidth: 80,
-                textAlign: "center",
-              }}
-            >
-              Page {page} of {totalPages}
-            </span>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              style={{
-                padding: "6px 16px",
-                borderRadius: 6,
-                border: "none",
-                background: page === totalPages ? "#334155" : "#2563eb",
-                color: "#fff",
-                cursor: page === totalPages ? "not-allowed" : "pointer",
-                fontWeight: 600,
-                minWidth: 48,
-                transition: "background 0.2s",
-              }}
-            >
-              Next
-            </button>
-          </div>
+            Prev
+          </button>
+          <span
+            style={{
+              color: "#cbd5e1",
+              fontWeight: 600,
+              fontSize: 15,
+              minWidth: 80,
+              textAlign: "center",
+            }}
+          >
+            Page {page} of {totalPages}
+          </span>
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            style={{
+              padding: "6px 16px",
+              borderRadius: 6,
+              border: "none",
+              background: page === totalPages ? "#334155" : "#2563eb",
+              color: "#fff",
+              cursor: page === totalPages ? "not-allowed" : "pointer",
+              fontWeight: 600,
+              minWidth: 48,
+              transition: "background 0.2s",
+            }}
+          >
+            Next
+          </button>
         </div>
       </div>
       {showDetail && selectedShare && (
@@ -282,6 +279,7 @@ const Shares: React.FC = () => {
             justifyContent: "center",
             zIndex: 1000,
           }}
+          onClick={() => setShowDetail(false)}
         >
           <div
             style={{
@@ -295,6 +293,7 @@ const Shares: React.FC = () => {
               padding: 0,
               width: "100%",
             }}
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div
@@ -448,7 +447,7 @@ const Shares: React.FC = () => {
           </div>
         </div>
       )}
-    </CompanyLayout>
+    </div>
   );
 };
 

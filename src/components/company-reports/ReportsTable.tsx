@@ -1,4 +1,9 @@
 import React from "react";
+import { Download, Trash2 } from "lucide-react";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
 
 export interface Report {
   id: string;
@@ -43,191 +48,75 @@ const getStatusText = (status: string) => {
 };
 
 const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
+  const columns: TableColumn[] = [
+    {
+      key: "type",
+      label: "Type",
+      align: "left",
+    },
+    {
+      key: "title",
+      label: "Title",
+      align: "left",
+    },
+    {
+      key: "description",
+      label: "Description",
+      align: "left",
+    },
+    {
+      key: "dateCreated",
+      label: "Date Created",
+      align: "left",
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (value: string) => (
+        <span
+          style={{
+            color: getStatusColor(value),
+            fontWeight: 600,
+          }}
+        >
+          {getStatusText(value)}
+        </span>
+      ),
+    },
+  ];
+
+  const actions = (row: Report): TableAction[] => {
+    const baseActions: TableAction[] = [
+      {
+        label: "Delete",
+        onClick: () => onDelete(row.id),
+        color: "#fff",
+        backgroundColor: "#ef4444",
+        icon: <Trash2 size={16} />,
+      },
+    ];
+
+    if (row.downloadUrl) {
+      baseActions.unshift({
+        label: "Download",
+        onClick: onDownload,
+        color: "#fff",
+        backgroundColor: "#3b82f6",
+        icon: <Download size={16} />,
+      });
+    }
+
+    return baseActions;
+  };
+
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          background: "#1e293b",
-          borderRadius: 12,
-          overflow: "hidden",
-        }}
-      >
-        <thead>
-          <tr style={{ background: "#23263a" }}>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              Type
-            </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              Title
-            </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              Description
-            </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              Date Created
-            </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              Status
-            </th>
-            <th
-              style={{
-                textAlign: "center",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-                minWidth: "220px"
-              }}
-            >
-              Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {reports.length === 0 ? (
-            <tr>
-              <td
-                colSpan={6}
-                style={{
-                  textAlign: "center",
-                  padding: "40px 16px",
-                  color: "#94a3b8",
-                  fontSize: 16,
-                }}
-              >
-                No reports found.
-              </td>
-            </tr>
-          ) : (
-            reports.map((report) => (
-              <tr
-                key={report.id}
-                style={{
-                  borderTop: "1px solid #334155",
-                  transition: "background 0.2s",
-                }}
-              >
-                <td style={{ padding: "16px" }}>{report.type}</td>
-                <td style={{ padding: "16px" }}>{report.title}</td>
-                <td style={{ padding: "16px" }}>{report.description}</td>
-                <td style={{ padding: "16px" }}>{report.dateCreated}</td>
-                <td style={{ padding: "16px" }}>
-                  <span
-                    style={{
-                      color: getStatusColor(report.status),
-                      fontWeight: 600,
-                    }}
-                  >
-                    {getStatusText(report.status)}
-                  </span>
-                </td>
-                <td style={{ padding: "16px" }}>
-                  <div style={{ 
-                    display: 'flex', 
-                    justifyContent: 'center', 
-                    gap: '8px',
-                    flexWrap: 'nowrap' // Prevent wrapping to new line
-                  }}>
-                    {report.downloadUrl && (
-                      <button
-                        onClick={() => onDownload(report)}
-                        style={{
-                          padding: "6px 12px",
-                          minWidth: "80px",
-                          background: "#3b82f6",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          transition: "background 0.2s",
-                          whiteSpace: 'nowrap',
-                        }}
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.background = "#2563eb")
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.background = "#3b82f6")
-                        }
-                      >
-                        Download
-                      </button>
-                    )}
-                    <button
-                      onClick={() => onDelete(report.id)}
-                      style={{
-                        padding: "6px 12px",
-                        minWidth: "80px",
-                        background: "#ef4444",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 6,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        transition: "background 0.2s",
-                        whiteSpace: 'nowrap',
-                      }}
-                      onMouseOver={(e) =>
-                        (e.currentTarget.style.background = "#dc2626")
-                      }
-                      onMouseOut={(e) =>
-                        (e.currentTarget.style.background = "#ef4444")
-                      }
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <ReusableTable
+      columns={columns}
+      data={reports}
+      actions={actions}
+      emptyMessage="No reports found."
+    />
   );
 };
 

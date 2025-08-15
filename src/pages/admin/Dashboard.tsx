@@ -377,8 +377,8 @@ const AdminDashboard: React.FC = () => {
             <StatCard key={index} {...card} />
           ))}
         </div>
-        <ShareTrendsWidget data={shareTrendsData} />
         <AreaChart title="Share Prices" data={sharePriceData} />
+        <ShareTrendsWidget data={shareTrendsData} />
         <div
           className="dashboard-bottom-row grid"
           style={{

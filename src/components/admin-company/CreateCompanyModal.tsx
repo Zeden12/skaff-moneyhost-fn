@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createCompany } from "../../api/company";
 
 type CreateCompanyModalProps = {
   onCreate: (company: any) => void;
@@ -19,16 +20,22 @@ const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email) return;
-    onCreate({
-      id: Date.now().toString(),
+    // Call backend API to create company
+    createCompany({
       name,
       email,
       phone,
-      status: "enabled",
       shares,
       balance,
       description,
-    });
+    })
+      .then((company) => {
+        onCreate(company); // Pass created company to parent
+      })
+      .catch((err) => {
+        alert("Failed to create company");
+        console.error(err);
+      });
   };
 
   return (

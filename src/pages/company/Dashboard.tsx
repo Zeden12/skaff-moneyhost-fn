@@ -6,7 +6,6 @@ import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
 import { Wallet, PieChart, PackageCheck, Users } from "lucide-react";
-import CompanyLayout from "../../layouts/CompanyLayout";
 
 const dashboardGridStyle: React.CSSProperties = {
   display: "grid",
@@ -197,30 +196,28 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <CompanyLayout>
-      <div className="dashboard-grid" style={dashboardGridStyle}>
-        {/* Main Content */}
-        <div className="dashboard-main" style={mainColStyle}>
-          <h1
-            style={{
-              color: "#fff",
-              fontSize: 24,
-              fontWeight: 700,
-              marginBottom: 0,
-            }}
-          >
-            Dashboard
-          </h1>
-          <StatCards cards={dashboardCards} />
-          <InterestChart />
-        </div>
-        {/* Right Sidebar Panels */}
-        <div className="dashboard-right" style={rightColStyle}>
-          <UpcomingPayoutsPanel payouts={upcomingPayouts} />
-          <RecentTransactionsPanel transactions={recentTransactions} />
-        </div>
+    <div className="dashboard-grid" style={dashboardGridStyle}>
+      {/* Main Content */}
+      <div className="dashboard-main" style={mainColStyle}>
+        <h1
+          style={{
+            color: "#fff",
+            fontSize: 28,
+            fontWeight: 700,
+            marginBottom: 0,
+          }}
+        >
+          Dashboard
+        </h1>
+        <StatCards cards={dashboardCards} />
+        <InterestChart />
       </div>
-    </CompanyLayout>
+      {/* Right Sidebar Panels */}
+      <div className="dashboard-right" style={rightColStyle}>
+        <UpcomingPayoutsPanel payouts={upcomingPayouts} />
+        <RecentTransactionsPanel transactions={recentTransactions} />
+      </div>
+    </div>
   );
 };
 
