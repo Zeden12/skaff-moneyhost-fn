@@ -1,6 +1,8 @@
 import React from "react";
 import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import UserProfileModal from "./UserProfileModal";
+import { useQuery } from "@tanstack/react-query";
+import { getCurrentUser } from "../../api/auth";
 import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";
@@ -26,13 +28,15 @@ const iconButtonHoverStyle = {
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [showProfileModal, setShowProfileModal] = React.useState(false);
-  // Mock user info, replace with backend/user context
-  const user = {
-    id: "user1",
-    name: "User",
-    email: "user@email.com",
-    phone: "+250788000222",
-  };
+  // Fetch current user info from backend
+  const {
+    data: user,
+    isLoading: userLoading,
+    isError: userError,
+  } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+  });
 
   const [notifications, setNotifications] =
     React.useState<Notification[]>(mockNotifications);
@@ -84,7 +88,13 @@ const Header: React.FC = () => {
               margin: 0,
             }}
           >
-            Hello, {user.name}
+            {userLoading
+              ? "Loading..."
+              : userError
+              ? "Failed to load user"
+              : user
+              ? `Hello, ${user.firstName ?? user.name ?? user.email}`
+              : "Hello"}
           </h1>
         </div>
         <div
@@ -159,17 +169,28 @@ const Header: React.FC = () => {
             >
               <UserCircle size={22} color="#fff" />
             </div>
-            <span style={{ fontSize: 15, color: "#d1d5db" }}>{user.name}</span>
+            <span style={{ fontSize: 15, color: "#d1d5db" }}>
+              {user ? user.name ?? user.firstName ?? user.email ?? "" : ""}
+            </span>
+            <span style={{ fontSize: 15, color: "#d1d5db" }}>
+              {userLoading
+                ? ""
+                : userError
+                ? ""
+                : user
+                ? user.firstName ?? user.name ?? user.email
+                : ""}
+            </span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
           </div>
-          {showProfileModal && (
+          {showProfileModal && user && (
             <UserProfileModal
               user={{
                 id: user.id,
-                firstName: user.name.split(" ")[0] || user.name,
-                lastName: user.name.split(" ")[1] || "",
+                firstName: user.firstName ?? user.name ?? "",
+                lastName: user.lastName ?? "",
                 email: user.email,
-                phone: user.phone,
+                phone: user.phone ?? "",
                 balance: 1000000,
                 status: "approved",
               }}

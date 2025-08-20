@@ -5,6 +5,8 @@ export interface User {
   email: string
   name?: string
   role?: string
+  firstName?: string
+  lastName?: string
 }
 
 export interface AuthPayload {
@@ -68,5 +70,6 @@ export async function logIn(data: {
  */
 export async function getCurrentUser(): Promise<User> {
   const res = await api.get<ApiResponse<User>>('/api/auth/me')
+  console.log("Current user data:", res.data.data)
   return res.data.data
 }

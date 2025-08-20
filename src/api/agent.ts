@@ -49,43 +49,23 @@ export async function fetchAgents(params: Record<string, string | number> = {}):
 }
 
 export interface AgentData {
-  firstName: string;
-  lastName: string;
+  branchName: string;
+  location: string;
   email: string;
   phone: string;
-  password?: string;
-  role?: string;
-  isVerified?: boolean;
-  isEmailVerified?: boolean;
-  isBanned?: boolean;
-  profileShareId?: string;
-  wallet?: string;
-  [key: string]: unknown;
 }
 
 export async function createAgent(agentData: AgentData) {
-  const res = await fetch(`${BASE_URL}/api/user/agents`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(agentData),
-  });
-  if (!res.ok) throw new Error("Failed to create agent");
-  return res.json();
+  const res = await axios.post(`${BASE_URL}/api/agent`, agentData, { withCredentials: true });
+  return res.data; // returns { success, data, message }
 }
 
 export async function updateAgent(agentId: string, agentData: AgentData) {
-  const res = await fetch(`${BASE_URL}/api/user/agents/${agentId}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(agentData),
-  });
-  if (!res.ok) throw new Error("Failed to update agent");
-  return res.json();
+  const res = await axios.put(`${BASE_URL}/api/user/agents/${agentId}`, agentData, { withCredentials: true });
+  return res.data;
 }
 
 export async function deleteAgent(agentId: string) {
-  const res = await fetch(`${BASE_URL}/api/user/agents/${agentId}`, {
-    method: "DELETE" });
-  if (!res.ok) throw new Error("Failed to delete agent");
-  return res.json();
+  const res = await axios.delete(`${BASE_URL}/api/user/agents/${agentId}`, { withCredentials: true });
+  return res.data;
 }

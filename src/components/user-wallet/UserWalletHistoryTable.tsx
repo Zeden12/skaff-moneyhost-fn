@@ -1,81 +1,97 @@
-import React, { useState } from "react";
-import { Eye, Download, Calendar, DollarSign, User, Clock } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../common/ReusableTable";
+import { getUserTransactions } from "../../api/userTransactions";
+import { getCurrentUser } from "../../api/auth";
 
 interface Transaction {
-  id: string;
-  type: "deposit" | "withdraw";
-  amount: string;
-  agent: string;
-  date: string;
+  _id: string;
+  senderUserId: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  receiverUserId: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  amount: number;
+  description: string;
   status: "completed" | "pending" | "failed";
-  reference: string;
-  notes?: string;
+  transactionType: string;
+  transactionReference: string;
+  completedAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface UserWalletHistoryTableProps {
-  type: "deposit" | "withdraw";
+  type?: "all" | "sent" | "received";
+  currentUserId?: string; // Pass current user ID to determine sent/received
 }
 
 const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
-  type,
+  type = "all",
+  currentUserId,
 }) => {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [userId, setUserId] = useState<string | undefined>(currentUserId);
 
-  // Mock data based on type
-  const getMockData = (): Transaction[] => {
-    const baseData = [
-      {
-        id: "1",
-        type: "deposit" as const,
-        amount: "$5,000",
-        agent: "Agent Smith",
-        date: "2024-01-15",
-        status: "completed" as const,
-        reference: "DEP-2024-001",
-        notes: "Monthly salary deposit",
-      },
-      {
-        id: "2",
-        type: "withdraw" as const,
-        amount: "$2,000",
-        agent: "Agent Johnson",
-        date: "2024-01-14",
-        status: "completed" as const,
-        reference: "WTH-2024-001",
-        notes: "Emergency withdrawal for bills",
-      },
-      {
-        id: "3",
+  useEffect(() => {
+    const fetchUserAndTransactions = async () => {
+      try {
+        setLoading(true);
+        // Get current user
+        const user = await getCurrentUser();
+        setUserId(user?.id);
+        // Get transactions
+        const data = await getUserTransactions();
+        setTransactions(data);
+      } catch (err) {
+        setError("Failed to fetch transactions or user");
+        console.error("Error fetching transactions or user:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUserAndTransactions();
+  }, []);
 
-      },
-      {
-        id: "4",
-        type: "deposit" as const,
-        amount: "$3,000",
-        agent: "Agent Davis",
-        date: "2024-01-12",
-        status: "pending" as const,
-        reference: "DEP-2024-002",
-        notes: "Bonus deposit",
-      },
-      {
-        id: "5",
-        type: "withdraw" as const,
-        amount: "$1,000",
-        agent: "Agent Wilson",
-        date: "2024-01-11",
-        status: "failed" as const,
-        reference: "WTH-2024-002",
-        notes: "Failed withdrawal attempt",
-      },
-    ];
-
-    return baseData.filter((transaction) => transaction.type === type);
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      const data = await getUserTransactions();
+      setTransactions(data);
+    } catch (err) {
+      setError("Failed to fetch transactions");
+      console.error("Error fetching transactions:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const transactions = getMockData();
+  // Filter transactions based on type
+  const filteredTransactions = transactions.filter((transaction) => {
+    if (type === "all") return true;
+    if (type === "sent" && userId) {
+      return transaction.senderUserId._id === userId;
+    }
+    if (type === "received" && userId) {
+      return transaction.receiverUserId._id === userId;
+    }
+    return true;
+  });
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -90,16 +106,46 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "deposit":
-        return <DollarSign size={16} color="#10b981" />;
-      case "withdraw":
-        return <DollarSign size={16} color="#ef4444" />;
+  const getTransactionType = (transaction: Transaction) => {
+    if (!userId) return "transfer";
+    return transaction.senderUserId._id === userId ? "sent" : "received";
+  };
 
-      default:
-        return <DollarSign size={16} />;
+  const getOtherParty = (transaction: Transaction) => {
+    if (!userId) {
+      return transaction.receiverUserId
+        ? `${transaction.receiverUserId.firstName ?? ""} ${
+            transaction.receiverUserId.lastName ?? ""
+          }`
+        : "";
     }
+    const isOutgoing = transaction.senderUserId._id === userId;
+    const otherParty = isOutgoing
+      ? transaction.receiverUserId
+      : transaction.senderUserId;
+    return otherParty
+      ? `${otherParty.firstName ?? ""} ${otherParty.lastName ?? ""}`
+      : "";
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatAmount = (amount: number, transactionType: string) => {
+    const prefix = transactionType === "sent" ? "-" : "+";
+    const color = transactionType === "sent" ? "#ef4444" : "#10b981";
+    return (
+      <span style={{ color, fontWeight: 600 }}>
+        {prefix}${amount.toLocaleString()}
+      </span>
+    );
   };
 
   const handleView = (transaction: Transaction) => {
@@ -108,14 +154,24 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
   };
 
   const handleDownloadTransaction = (transaction: Transaction) => {
-    // Download individual transaction
-    const csvContent = `${transaction.id},${transaction.type},${transaction.amount},${transaction.agent},${transaction.date},${transaction.status},${transaction.reference}`;
+    const csvContent = [
+      "ID,Type,Amount,Description,Status,Reference,Date,Sender,Receiver",
+      `${transaction._id},${getTransactionType(transaction)},${
+        transaction.amount
+      },"${transaction.description}",${transaction.status},${
+        transaction.transactionReference
+      },${transaction.completedAt},"${transaction.senderUserId.firstName} ${
+        transaction.senderUserId.lastName
+      }","${transaction.receiverUserId.firstName} ${
+        transaction.receiverUserId.lastName
+      }"`,
+    ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `transaction-${transaction.reference}.csv`;
+    a.download = `transaction-${transaction.transactionReference}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
   };
@@ -125,305 +181,199 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     setSelectedTransaction(null);
   };
 
+  const columns: TableColumn[] = [
+    {
+      key: "type",
+      label: "Type",
+      render: (_, transaction) => {
+        const transactionType = getTransactionType(transaction);
+        const icon =
+          transactionType === "sent" ? (
+            <DollarSign size={16} color="#ef4444" />
+          ) : (
+            <DollarSign size={16} color="#10b981" />
+          );
+
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {icon}
+            <span style={{ textTransform: "capitalize" }}>
+              {transactionType}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "amount",
+      label: "Amount",
+      align: "right",
+      render: (_, transaction) => {
+        const transactionType = getTransactionType(transaction);
+        return formatAmount(transaction.amount, transactionType);
+      },
+    },
+    {
+      key: "party",
+      label: userId
+        ? type === "sent"
+          ? "To"
+          : type === "received"
+          ? "From"
+          : "Party"
+        : "Receiver",
+      render: (_, transaction) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <User size={14} color="#94a3b8" />
+          {getOtherParty(transaction)}
+        </div>
+      ),
+    },
+    {
+      key: "description",
+      label: "Description",
+      render: (value) => (
+        <span
+          style={{
+            maxWidth: "200px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            display: "block",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
+    {
+      key: "completedAt",
+      label: "Date",
+      render: (value) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <Calendar size={14} color="#94a3b8" />
+          {formatDate(value)}
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "center",
+      render: (value) => (
+        <span
+          style={{
+            background: getStatusColor(value) + "20",
+            color: getStatusColor(value),
+            padding: "4px 12px",
+            borderRadius: 20,
+            fontSize: 12,
+            fontWeight: 500,
+            textTransform: "capitalize",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
+    {
+      key: "transactionReference",
+      label: "Reference",
+      render: (value) => (
+        <span style={{ color: "#94a3b8", fontSize: 12 }}>{value}</span>
+      ),
+    },
+  ];
+
+  const actions: TableAction[] = [
+    {
+      label: "",
+      onClick: handleView,
+      backgroundColor: "#2563eb",
+      color: "#fff",
+      icon: <Eye size={12} />,
+    },
+    {
+      label: "",
+      onClick: handleDownloadTransaction,
+      backgroundColor: "#10b981",
+      color: "#fff",
+      icon: <Download size={12} />,
+    },
+  ];
+
+  const getTitle = () => {
+    switch (type) {
+      case "sent":
+        return "Sent Transactions";
+      case "received":
+        return "Received Transactions";
+      default:
+        return "Transaction History";
+    }
+  };
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          background: "#1e293b",
+          borderRadius: 12,
+          padding: 24,
+          border: "1px solid #334155",
+          textAlign: "center",
+          color: "#94a3b8",
+        }}
+      >
+        Loading transactions...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        style={{
+          background: "#1e293b",
+          borderRadius: 12,
+          padding: 24,
+          border: "1px solid #334155",
+          textAlign: "center",
+          color: "#ef4444",
+        }}
+      >
+        {error}
+        <button
+          onClick={fetchTransactions}
+          style={{
+            marginLeft: 16,
+            background: "#2563eb",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            padding: "8px 16px",
+            cursor: "pointer",
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
-      <div style={{ marginTop: 32 }}>
-        <div
-          style={{
-            marginBottom: 16,
-          }}
-        >
-          <h3
-            style={{
-              fontSize: 18,
-              fontWeight: 600,
-              color: "#fff",
-              margin: 0,
-            }}
-          >
-            {type.charAt(0).toUpperCase() + type.slice(1)} History
-          </h3>
-        </div>
-
-        <div
-          style={{
-            background: "#1e293b",
-            borderRadius: 12,
-            overflow: "hidden",
-            border: "1px solid #334155",
-          }}
-        >
-          <div
-            style={{
-              overflowX: "auto",
-              maxWidth: "100%",
-            }}
-          >
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: 14,
-              }}
-            >
-              <thead>
-                <tr
-                  style={{
-                    background: "#334155",
-                    borderBottom: "1px solid #475569",
-                  }}
-                >
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Type
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Amount
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Agent
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Date
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Status
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "left",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Reference
-                  </th>
-                  <th
-                    style={{
-                      padding: "16px 12px",
-                      textAlign: "center",
-                      fontWeight: 600,
-                      color: "#e2e8f0",
-                      fontSize: 12,
-                      textTransform: "uppercase",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((transaction, index) => (
-                  <tr
-                    key={transaction.id}
-                    style={{
-                      borderBottom:
-                        index < transactions.length - 1
-                          ? "1px solid #334155"
-                          : "none",
-                      transition: "background 0.2s",
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.background = "#334155";
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.background = "transparent";
-                    }}
-                  >
-                    <td style={{ padding: "16px 12px", color: "#e2e8f0" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                        }}
-                      >
-                        {getTypeIcon(transaction.type)}
-                        <span style={{ textTransform: "capitalize" }}>
-                          {transaction.type}
-                        </span>
-                      </div>
-                    </td>
-                    <td
-                      style={{
-                        padding: "16px 12px",
-                        color: "#e2e8f0",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {transaction.amount}
-                    </td>
-                    <td style={{ padding: "16px 12px", color: "#e2e8f0" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <User size={14} color="#94a3b8" />
-                        {transaction.agent}
-                      </div>
-                    </td>
-                    <td style={{ padding: "16px 12px", color: "#e2e8f0" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <Calendar size={14} color="#94a3b8" />
-                        {transaction.date}
-                      </div>
-                    </td>
-                    <td style={{ padding: "16px 12px" }}>
-                      <span
-                        style={{
-                          background: getStatusColor(transaction.status) + "20",
-                          color: getStatusColor(transaction.status),
-                          padding: "4px 12px",
-                          borderRadius: 20,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          textTransform: "capitalize",
-                        }}
-                      >
-                        {transaction.status}
-                      </span>
-                    </td>
-                    <td
-                      style={{
-                        padding: "16px 12px",
-                        color: "#94a3b8",
-                        fontSize: 13,
-                      }}
-                    >
-                      {transaction.reference}
-                    </td>
-                    <td style={{ padding: "16px 12px", textAlign: "center" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 8,
-                          justifyContent: "center",
-                        }}
-                      >
-                        <button
-                          onClick={() => handleView(transaction)}
-                          style={{
-                            background: "#2563eb",
-                            color: "#fff",
-                            border: "none",
-                            borderRadius: 6,
-                            padding: "6px 12px",
-                            fontSize: 12,
-                            fontWeight: 500,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                            transition: "all 0.2s",
-                          }}
-                          onMouseOver={(e) => {
-                            e.currentTarget.style.background = "#1e40af";
-                          }}
-                          onMouseOut={(e) => {
-                            e.currentTarget.style.background = "#2563eb";
-                          }}
-                        >
-                          <Eye size={14} />
-                          View
-                        </button>
-                        <button
-                          onClick={() => handleDownloadTransaction(transaction)}
-                          style={{
-                            background: "#10b981",
-                            color: "#fff",
-                            border: "none",
-                            borderRadius: 6,
-                            padding: "6px 12px",
-                            fontSize: 12,
-                            fontWeight: 500,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                            transition: "all 0.2s",
-                          }}
-                          onMouseOver={(e) => {
-                            e.currentTarget.style.background = "#059669";
-                          }}
-                          onMouseOut={(e) => {
-                            e.currentTarget.style.background = "#10b981";
-                          }}
-                        >
-                          <Download size={14} />
-                          Download
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      <ReusableTable
+        title={getTitle()}
+        columns={columns}
+        data={filteredTransactions}
+        actions={actions}
+        emptyMessage="No transactions found"
+        showSearch={true}
+        searchPlaceholder="Search transactions..."
+        maxHeight="500px"
+        compact={true}
+      />
 
       {/* Transaction Detail Modal */}
       {showModal && selectedTransaction && (
@@ -500,7 +450,14 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
               >
                 <span style={{ color: "#94a3b8", fontSize: 14 }}>Type</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  {getTypeIcon(selectedTransaction.type)}
+                  <DollarSign
+                    size={16}
+                    color={
+                      getTransactionType(selectedTransaction) === "sent"
+                        ? "#ef4444"
+                        : "#10b981"
+                    }
+                  />
                   <span
                     style={{
                       color: "#fff",
@@ -508,7 +465,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
                       textTransform: "capitalize",
                     }}
                   >
-                    {selectedTransaction.type}
+                    {getTransactionType(selectedTransaction)}
                   </span>
                 </div>
               </div>
@@ -525,7 +482,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
               >
                 <span style={{ color: "#94a3b8", fontSize: 14 }}>Amount</span>
                 <span style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-                  {selectedTransaction.amount}
+                  ${selectedTransaction.amount.toLocaleString()}
                 </span>
               </div>
 
@@ -539,9 +496,27 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
                   borderRadius: 8,
                 }}
               >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>Agent</span>
+                <span style={{ color: "#94a3b8", fontSize: 14 }}>From</span>
                 <span style={{ color: "#fff", fontWeight: 500 }}>
-                  {selectedTransaction.agent}
+                  {selectedTransaction.senderUserId.firstName}{" "}
+                  {selectedTransaction.senderUserId.lastName}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "16px",
+                  background: "#334155",
+                  borderRadius: 8,
+                }}
+              >
+                <span style={{ color: "#94a3b8", fontSize: 14 }}>To</span>
+                <span style={{ color: "#fff", fontWeight: 500 }}>
+                  {selectedTransaction.receiverUserId.firstName}{" "}
+                  {selectedTransaction.receiverUserId.lastName}
                 </span>
               </div>
 
@@ -557,7 +532,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
               >
                 <span style={{ color: "#94a3b8", fontSize: 14 }}>Date</span>
                 <span style={{ color: "#fff", fontWeight: 500 }}>
-                  {selectedTransaction.date}
+                  {formatDate(selectedTransaction.completedAt)}
                 </span>
               </div>
 
@@ -602,33 +577,31 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
                   Reference
                 </span>
                 <span style={{ color: "#fff", fontWeight: 500, fontSize: 13 }}>
-                  {selectedTransaction.reference}
+                  {selectedTransaction.transactionReference}
                 </span>
               </div>
 
-              {selectedTransaction.notes && (
-                <div
+              <div
+                style={{
+                  padding: "16px",
+                  background: "#334155",
+                  borderRadius: 8,
+                }}
+              >
+                <span
                   style={{
-                    padding: "16px",
-                    background: "#334155",
-                    borderRadius: 8,
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 8,
                   }}
                 >
-                  <span
-                    style={{
-                      color: "#94a3b8",
-                      fontSize: 14,
-                      display: "block",
-                      marginBottom: 8,
-                    }}
-                  >
-                    Notes
-                  </span>
-                  <span style={{ color: "#fff", fontSize: 14 }}>
-                    {selectedTransaction.notes}
-                  </span>
-                </div>
-              )}
+                  Description
+                </span>
+                <span style={{ color: "#fff", fontSize: 14 }}>
+                  {selectedTransaction.description}
+                </span>
+              </div>
             </div>
           </div>
         </div>

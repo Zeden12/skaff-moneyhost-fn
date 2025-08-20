@@ -1,19 +1,17 @@
 import React, { useState } from "react";
-import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
-import StatCards, {
-  StatCardData,
-} from "../../components/user-dashboard/StatCards";
+import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
+import StatCards from "../../components/user-dashboard/StatCards";
 import UserDepositForm from "../../components/user-deposit/UserDepositForm";
 import UserWithdrawForm from "../../components/user-withdrawals/WithdrawForm";
-
 import UserWalletHistoryTable from "../../components/user-wallet/UserWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
+import { useQuery } from "@tanstack/react-query";
+import { getUserWallet } from "../../api/userWallet";
 
+const CURRENT_USER_ID = "your-actual-user-id";
 const UserWallet: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
-  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">(
-    "deposit"
-  );
+  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">("deposit");
 
   const tabs = [
     {
@@ -28,39 +26,16 @@ const UserWallet: React.FC = () => {
       icon: TrendingDown,
       color: "#2563eb",
     },
-
   ];
 
-  const walletCards: StatCardData[] = [
-    {
-      title: "Available Balance",
-      value: "$15,000",
-      change: "+8.5%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Savings Balance",
-      value: "$5,200",
-      change: "+12.3%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Total Deposited",
-      value: "$25,000",
-      change: "+15.2%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Total Withdrawn",
-      value: "$4,800",
-      change: "+3.1%",
-      isPositive: false,
-      chartColor: "#2563eb",
-    },
-  ];
+  const {
+    data: walletData,
+    isLoading: walletLoading,
+    isError: walletError,
+  } = useQuery({
+    queryKey: ["userWallet"],
+    queryFn: getUserWallet,
+  });
 
   return (
     <div
@@ -91,7 +66,7 @@ const UserWallet: React.FC = () => {
       </div>
 
       {/* Stat Cards */}
-      <StatCards cards={walletCards} />
+      <StatCards walletBalance={walletData?.balance ?? 0} />
 
       {/* Tabs */}
       <div
@@ -147,16 +122,21 @@ const UserWallet: React.FC = () => {
           {activeTab === "deposit" && (
             <>
               <UserDepositForm />
-              <UserWalletHistoryTable type="deposit" />
+              <UserWalletHistoryTable
+                type="received"
+                currentUserId={CURRENT_USER_ID}
+              />
             </>
           )}
           {activeTab === "withdraw" && (
             <>
               <UserWithdrawForm />
-              <UserWalletHistoryTable type="withdraw" />
+              <UserWalletHistoryTable
+                type="sent"
+                currentUserId={CURRENT_USER_ID}
+              />
             </>
           )}
-
         </div>
       </div>
     </div>
