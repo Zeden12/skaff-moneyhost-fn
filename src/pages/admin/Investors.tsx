@@ -5,166 +5,51 @@ import ReusableTable, {
   TableColumn,
   TableAction,
 } from "../../components/common/ReusableTable";
-
-const mockInvestments = [
-  {
-    id: "i1",
-    company: "Company A",
-    investor: "John Doe",
-    email: "john@example.com",
-    sharesBought: 10,
-    value: 1000,
-    date: "2024-06-01",
-  },
-  {
-    id: "i2",
-    company: "Company B",
-    investor: "Alice Smith",
-    email: "alice@example.com",
-    sharesBought: 5,
-    value: 2000,
-    date: "2024-05-15",
-  },
-  {
-    id: "i3",
-    company: "Company A",
-    investor: "Bob Lee",
-    email: "bob@example.com",
-    sharesBought: 7,
-    value: 1500,
-    date: "2024-05-20",
-  },
-  {
-    id: "i4",
-    company: "Company C",
-    investor: "John Doe",
-    email: "john@example.com",
-    sharesBought: 3,
-    value: 600,
-    date: "2024-04-20",
-  },
-  {
-    id: "i5",
-    company: "Company B",
-    investor: "Diana Prince",
-    email: "diana@example.com",
-    sharesBought: 12,
-    value: 3000,
-    date: "2024-06-10",
-  },
-  {
-    id: "i6",
-    company: "Company D",
-    investor: "Alice Smith",
-    email: "alice@example.com",
-    sharesBought: 8,
-    value: 2500,
-    date: "2024-06-12",
-  },
-  {
-    id: "i7",
-    company: "Company E",
-    investor: "Eve Adams",
-    email: "eve@example.com",
-    sharesBought: 15,
-    value: 5000,
-    date: "2024-06-15",
-  },
-  {
-    id: "i8",
-    company: "Company C",
-    investor: "Frank Miller",
-    email: "frank@example.com",
-    sharesBought: 4,
-    value: 800,
-    date: "2024-06-18",
-  },
-  {
-    id: "i9",
-    company: "Company D",
-    investor: "Diana Prince",
-    email: "diana@example.com",
-    sharesBought: 6,
-    value: 1200,
-    date: "2024-06-20",
-  },
-  {
-    id: "i10",
-    company: "Company E",
-    investor: "John Doe",
-    email: "john@example.com",
-    sharesBought: 2,
-    value: 400,
-    date: "2024-06-22",
-  },
-];
+import { useInvestors } from "../../hooks/useInvestors";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Investors: React.FC = () => {
-  const [investments] = useState(mockInvestments);
   const [selectedInvestor, setSelectedInvestor] = useState(null);
   const [showInvestorDetail, setShowInvestorDetail] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  // Group investments by investor
-  const investorMap: Record<
-    string,
-    { name: string; email: string; investments: any[] }
-  > = {};
-  investments.forEach((inv) => {
-    if (!investorMap[inv.investor]) {
-      investorMap[inv.investor] = {
-        name: inv.investor,
-        email:
-          inv.email ||
-          inv.investor.toLowerCase().replace(/ /g, "") + "@mail.com",
-        investments: [],
-      };
-    }
-    investorMap[inv.investor].investments.push(inv);
-  });
-  const investors = Object.values(investorMap).map((inv) => ({
-    name: inv.name,
-    email: inv.email,
-    totalShares: inv.investments.reduce(
-      (sum, i) => sum + (i.sharesBought || 1),
-      0
-    ),
-    companies: new Set(inv.investments.map((i) => i.company)).size,
-    investments: inv.investments,
-  }));
+  // Fetch investors from API
+  const { data } = useInvestors({ page, limit: pageSize });
+  const investors = useMemo(() => {
+    return (data?.data || []).map((inv: any) => ({
+      id: inv._id,
+      name: inv.name,
+      email: inv.email,
+      phone: inv.phone,
+      totalShares: inv.totalShares,
+      totalInvestments: inv.totalInvestments,
+      joinDate: new Date(inv.joinDate).toLocaleDateString(),
+      investments: inv.investments,
+    }));
+  }, [data]);
 
-  // Total amount invested
-  const totalAmountInvested = investments.reduce(
-    (sum, inv) => sum + (inv.value || 0),
+  // Stat calculations
+  const totalAmountInvested = investors.reduce(
+    (sum, inv) =>
+      sum +
+      (inv.investments?.reduce((s: number, i: any) => s + (i.amount || 0), 0) ||
+        0),
     0
   );
 
-  // Define table columns
+  // Table columns
   const columns: TableColumn[] = [
-    {
-      key: "name",
-      label: "Investor Name",
-      align: "left",
-    },
-    {
-      key: "email",
-      label: "Email",
-      align: "left",
-    },
-    {
-      key: "totalShares",
-      label: "Shares Bought",
-      align: "right",
-    },
-    {
-      key: "companies",
-      label: "Companies Invested In",
-      align: "right",
-    },
+    { key: "name", label: "Investor Name", align: "left" },
+    { key: "email", label: "Email", align: "left" },
+    { key: "phone", label: "Phone", align: "left" },
+    { key: "totalShares", label: "Shares Bought", align: "right" },
+    { key: "totalInvestments", label: "Investments", align: "right" },
+    { key: "joinDate", label: "Join Date", align: "left" },
   ];
 
-  // Define table actions
+  // Table actions
   const actions: TableAction[] = [
     {
       label: "View Details",
@@ -176,6 +61,70 @@ const Investors: React.FC = () => {
       backgroundColor: "#2563eb",
     },
   ];
+
+  // Pagination controls
+  const totalPages = data?.totalPages || 1;
+  const pagination = (
+    <div
+      className="admin-pagination"
+      style={{
+        display: "flex",
+        gap: 12,
+        justifyContent: "center",
+        alignItems: "center",
+        margin: "20px 0",
+      }}
+    >
+      <button
+        onClick={() => setPage((p) => Math.max(1, p - 1))}
+        disabled={page === 1}
+        style={{
+          padding: "6px 14px",
+          borderRadius: 6,
+          border: "none",
+          background: page === 1 ? "#334155" : "#2563eb",
+          color: "#fff",
+          cursor: page === 1 ? "not-allowed" : "pointer",
+          fontWeight: 600,
+        }}
+      >
+        Prev
+      </button>
+      {Array.from({ length: totalPages }, (_, i) => (
+        <button
+          key={i}
+          onClick={() => setPage(i + 1)}
+          style={{
+            padding: "6px 12px",
+            borderRadius: 6,
+            border: "none",
+            background: page === i + 1 ? "#3b82f6" : "#23263a",
+            color: page === i + 1 ? "#fff" : "#94a3b8",
+            fontWeight: page === i + 1 ? 700 : 500,
+            cursor: "pointer",
+            margin: "0 2px",
+          }}
+        >
+          {i + 1}
+        </button>
+      ))}
+      <button
+        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+        disabled={page === totalPages}
+        style={{
+          padding: "6px 14px",
+          borderRadius: 6,
+          border: "none",
+          background: page === totalPages ? "#334155" : "#2563eb",
+          color: "#fff",
+          cursor: page === totalPages ? "not-allowed" : "pointer",
+          fontWeight: 600,
+        }}
+      >
+        Next
+      </button>
+    </div>
+  );
 
   return (
     <div
@@ -206,7 +155,7 @@ const Investors: React.FC = () => {
       >
         <StatCard
           title="Total Investors"
-          value={investors.length.toString()}
+          value={data?.total?.toString() || "0"}
           change=""
           isPositive={true}
           chartColor="#2563eb"
@@ -221,13 +170,10 @@ const Investors: React.FC = () => {
           chartColor="#1e40af"
         />
         <StatCard
-          title="Total Companies Invested In"
+          title="Total Investments"
           value={investors
-            .reduce((set, i) => {
-              i.investments.forEach((inv) => set.add(inv.company));
-              return set;
-            }, new Set())
-            .size.toString()}
+            .reduce((sum, i) => sum + i.totalInvestments, 0)
+            .toString()}
           change=""
           isPositive={true}
           chartColor="#3b82f6"
@@ -240,7 +186,6 @@ const Investors: React.FC = () => {
           chartColor="#f59e42"
         />
       </div>
-
       <ReusableTable
         columns={columns}
         data={investors}
@@ -249,7 +194,7 @@ const Investors: React.FC = () => {
         showSearch={true}
         searchPlaceholder="Search investors..."
       />
-
+      {pagination}
       {showInvestorDetail && selectedInvestor && (
         <InvestorDetailModal
           investor={selectedInvestor}

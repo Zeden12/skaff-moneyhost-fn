@@ -8,8 +8,9 @@ import DisableShareModal from "../../components/admin-shares/DisableShareModal";
 import SpecifyShareValueModal from "../../components/admin-shares/SpecifyShareValueModal";
 import SetSellingPriceModal from "../../components/admin-shares/SetSellingPriceModal";
 import ViewPlansModal from "../../components/admin-shares/ViewPlansModal";
+import { useCompanyShares } from "../../hooks/useCompanyShares";
 
-type Share = {
+type TableShare = {
   id: string;
   company: string;
   availableShares: number;
@@ -21,51 +22,14 @@ type Share = {
   interestRate: number;
 };
 
-const mockShares = [
-  {
-    id: "s1",
-    company: "Company A",
-    availableShares: 100,
-    totalShares: 200,
-    costPerShare: 50,
-    plans: [
-      { duration: "3m", rate: 5 },
-      { duration: "6m", rate: 5.5 },
-      { duration: "1y", rate: 6 },
-    ],
-    sellingPrice: 52000,
-    status: "enabled" as const,
-    interestRate: 5.5,
-  },
-  {
-    id: "s2",
-    company: "Company B",
-    availableShares: 80,
-    totalShares: 150,
-    costPerShare: 40,
-    plans: [
-      { duration: "3m", rate: 4 },
-      { duration: "6m", rate: 4.5 },
-    ],
-    sellingPrice: 42000,
-    status: "enabled" as const,
-    interestRate: 4.2,
-  },
-  {
-    id: "s3",
-    company: "Company C",
-    availableShares: 120,
-    totalShares: 180,
-    costPerShare: 60,
-    plans: [
-      { duration: "1y", rate: 6 },
-      { duration: "2y", rate: 7 },
-    ],
-    sellingPrice: 63000,
-    status: "disabled" as const,
-    interestRate: 6.5,
-  },
-];
+type ModalShare = {
+  id: string;
+  company: string;
+  name: string;
+  value: number;
+  status: "enabled" | "disabled";
+  transactions: number;
+};
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -83,16 +47,8 @@ const companies = [
 ];
 
 const Shares: React.FC = () => {
-  const [shares, setShares] = useState<Share[]>(mockShares);
   const [filters] = useState({ name: "", company: "", status: "" });
-  const [selectedShare, setSelectedShare] = useState<{
-    id: string;
-    name: string;
-    company: string;
-    value: number;
-    status: "enabled" | "disabled";
-    transactions: number;
-  } | null>(null);
+  const [selectedShare, setSelectedShare] = useState<ModalShare | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
@@ -102,12 +58,35 @@ const Shares: React.FC = () => {
     useState(false);
   const [showViewPlans, setShowViewPlans] = useState(false);
   const [selectedShareForPlans, setSelectedShareForPlans] =
-    useState<Share | null>(null);
+    useState<TableShare | null>(null);
   const [selectedShareForSelling, setSelectedShareForSelling] =
-    useState<Share | null>(null);
+    useState<TableShare | null>(null);
   const [showSelectShareModal, setShowSelectShareModal] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+
+  // Fetch shares from API (mock)
+  const { data, isLoading, isError } = useCompanyShares({
+    page,
+    limit: pageSize,
+  });
+  // Map API data to table format expected by SharesTable and modals
+  const shares: TableShare[] = useMemo(() => {
+    return (data?.data || []).map((share: any) => ({
+      id: share._id,
+      company: share.companyId?.name || "Unknown",
+      availableShares: share.availableShares,
+      totalShares: share.totalShares,
+      costPerShare: share.sharePrice,
+      plans: (share.investmentOptions || []).map((opt: any) => ({
+        duration: `${opt.duration}m`,
+        rate: opt.interestRate,
+      })),
+      sellingPrice: undefined,
+      status: share.status === "active" ? "enabled" : "disabled",
+      interestRate: share.investmentOptions?.[0]?.interestRate || 0,
+    }));
+  }, [data]);
 
   // Filtering logic
   const filteredShares = useMemo(() => {
@@ -119,12 +98,13 @@ const Shares: React.FC = () => {
     });
   }, [shares, filters]);
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredShares.length / pageSize) || 1;
-  const paginatedShares = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredShares.slice(start, start + pageSize);
-  }, [filteredShares, page, pageSize]);
+  // Use API pagination fields
+  const currentPage = data?.page || 1;
+  const totalPages = data?.totalPages || 1;
+  const totalItems = data?.total || shares.length;
+
+  // No local slicing needed, API already paginates
+  const paginatedShares = shares;
 
   React.useEffect(() => {
     setPage(1);
@@ -133,34 +113,32 @@ const Shares: React.FC = () => {
   // Stat calculations
   const totalShares = shares.length;
   const totalValue = shares.reduce(
-    (sum, s) => sum + s.totalShares * s.costPerShare,
+    (sum, s) => sum + (s.totalShares || 0) * (s.costPerShare || 0),
     0
   );
   const totalAvailableShares = shares.reduce(
-    (sum, s) => sum + s.availableShares,
+    (sum, s) => sum + (s.availableShares || 0),
     0
   );
 
   // Handlers
-  const handleViewProfile = (share: Share) => {
-    // Map the share to the expected fields for ShareProfileModal
-    const mappedShare = {
+  const handleViewProfile = (share: TableShare) => {
+    const mappedShare: ModalShare = {
       id: share.id,
-      name: share.company,
       company: share.company,
+      name: share.company,
       value: share.totalShares * share.costPerShare,
       status: share.status,
-      transactions: 0, // Default value since this field isn't in our Share type
+      transactions: 0,
     };
     setSelectedShare(mappedShare);
     setShowProfile(true);
   };
-  const handleEnable = (share: Share) => {
-    // Map the share to the expected fields for EnableShareModal
-    const mappedShare = {
+  const handleEnable = (share: TableShare) => {
+    const mappedShare: ModalShare = {
       id: share.id,
-      name: share.company,
       company: share.company,
+      name: share.company,
       value: share.totalShares * share.costPerShare,
       status: share.status,
       transactions: 0,
@@ -168,12 +146,11 @@ const Shares: React.FC = () => {
     setSelectedShare(mappedShare);
     setShowEnable(true);
   };
-  const handleDisable = (share: Share) => {
-    // Map the share to the expected fields for DisableShareModal
-    const mappedShare = {
+  const handleDisable = (share: TableShare) => {
+    const mappedShare: ModalShare = {
       id: share.id,
-      name: share.company,
       company: share.company,
+      name: share.company,
       value: share.totalShares * share.costPerShare,
       status: share.status,
       transactions: 0,
@@ -181,15 +158,16 @@ const Shares: React.FC = () => {
     setSelectedShare(mappedShare);
     setShowDisable(true);
   };
-  const handleViewPlans = (share: Share) => {
+  const handleViewPlans = (share: TableShare) => {
     setSelectedShareForPlans(share);
     setShowViewPlans(true);
   };
-  const handleDelete = (share: Share) => {
-    setShares((prev) => prev.filter((s) => s.id !== share.id));
+  const handleDelete = (_share: TableShare) => {
+    // API call to delete can be added here
+    // For mock, do nothing
   };
-  const handleCreate = (share: Share) => {
-    setShares((prev) => [...prev, share]);
+  const handleCreate = (_share: TableShare) => {
+    // API call to create can be added here
     setShowCreate(false);
   };
   const handleCloseModal = () => {
@@ -201,12 +179,8 @@ const Shares: React.FC = () => {
     setSelectedShareForPlans(null);
   };
 
-  const handleSetSellingPrice = (shareId: string, sellingPrice: number) => {
-    setShares((prev) =>
-      prev.map((share) =>
-        share.id === shareId ? { ...share, sellingPrice } : share
-      )
-    );
+  const handleSetSellingPrice = (_shareId: string, _sellingPrice: number) => {
+    // API call to set selling price can be added here
   };
 
   // Handler for new dynamic modal
@@ -353,13 +327,6 @@ const Shares: React.FC = () => {
           change=""
           isPositive={true}
           chartColor="#2563eb"
-        />
-        <StatCard
-          title="Total Value"
-          value={`$${totalValue.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#1e40af"
         />
         <StatCard
           title="Available Shares"

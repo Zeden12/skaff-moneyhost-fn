@@ -59,9 +59,15 @@ const Companies: React.FC = () => {
   // Filtering logic
   const filteredCompanies = useMemo(() => {
     return companies.filter((company) => {
-      const nameMatch = company.name?.toLowerCase().includes(filters.name.toLowerCase());
-      const emailMatch = company.email?.toLowerCase().includes(filters.email.toLowerCase());
-      const statusMatch = filters.status ? String(company.status) === String(filters.status) : true;
+      const nameMatch = company.name
+        ?.toLowerCase()
+        .includes(filters.name.toLowerCase());
+      const emailMatch = company.email
+        ?.toLowerCase()
+        .includes(filters.email.toLowerCase());
+      const statusMatch = filters.status
+        ? String(company.status) === String(filters.status)
+        : true;
       return nameMatch && emailMatch && statusMatch;
     });
   }, [companies, filters]);
@@ -79,12 +85,35 @@ const Companies: React.FC = () => {
 
   // Stat calculations
   const totalCompanies = filteredCompanies.length;
-  const totalMoney = filteredCompanies.reduce((sum, c) => sum + (typeof c.balance === "number" ? c.balance : 0), 0);
-  const totalMoneyEarned = filteredCompanies.reduce((sum, c) => sum + (typeof c.moneyEarnedFromShares === "number" ? c.moneyEarnedFromShares : 0), 0);
-  const totalSavings = filteredCompanies.reduce((sum, c) => sum + (typeof c.savings === "number" ? c.savings : 0), 0);
-  const totalExpenses = filteredCompanies.reduce((sum, c) => sum + (typeof c.expenses === "number" ? c.expenses : 0), 0);
-  const totalAvailableShares = filteredCompanies.reduce((sum, c) => sum + (typeof c.availableShares === "number" ? c.availableShares : 0), 0);
-  const totalShares = filteredCompanies.reduce((sum, c) => sum + (typeof c.shares === "number" ? c.shares : 0), 0);
+  const totalMoney = filteredCompanies.reduce(
+    (sum, c) => sum + (typeof c.balance === "number" ? c.balance : 0),
+    0
+  );
+  const totalMoneyEarned = filteredCompanies.reduce(
+    (sum, c) =>
+      sum +
+      (typeof c.moneyEarnedFromShares === "number"
+        ? c.moneyEarnedFromShares
+        : 0),
+    0
+  );
+  const totalSavings = filteredCompanies.reduce(
+    (sum, c) => sum + (typeof c.savings === "number" ? c.savings : 0),
+    0
+  );
+  const totalExpenses = filteredCompanies.reduce(
+    (sum, c) => sum + (typeof c.expenses === "number" ? c.expenses : 0),
+    0
+  );
+  const totalAvailableShares = filteredCompanies.reduce(
+    (sum, c) =>
+      sum + (typeof c.availableShares === "number" ? c.availableShares : 0),
+    0
+  );
+  const totalShares = filteredCompanies.reduce(
+    (sum, c) => sum + (typeof c.shares === "number" ? c.shares : 0),
+    0
+  );
 
   // Handlers
   const handleViewProfile = (company: any) => {
@@ -219,8 +248,9 @@ const Companies: React.FC = () => {
     </div>
   );
 
-  if (loading) return <div style={{ color: '#fff', padding: 32 }}>Loading...</div>;
-  if (error) return <div style={{ color: 'red', padding: 32 }}>{error}</div>;
+  if (loading)
+    return <div style={{ color: "#fff", padding: 32 }}>Loading...</div>;
+  if (error) return <div style={{ color: "red", padding: 32 }}>{error}</div>;
 
   return (
     <div
@@ -231,16 +261,81 @@ const Companies: React.FC = () => {
         boxSizing: "border-box",
       }}
     >
-      <h1 style={{ color: "#fff", fontSize: 28, fontWeight: 700, marginBottom: 24 }}>Companies</h1>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
-        <StatCard title="Total Companies" value={totalCompanies.toString()} change="" isPositive={true} chartColor="#2563eb" />
-        <StatCard title="Total Money Held" value={`₣${totalMoney.toLocaleString()}`} change="" isPositive={true} chartColor="#1e40af" />
-        <StatCard title="Money Earned from Shares" value={`₣${totalMoneyEarned.toLocaleString()}`} change="" isPositive={true} chartColor="#3b82f6" />
-        <StatCard title="Total Company Savings" value={`₣${totalSavings.toLocaleString()}`} change="" isPositive={true} chartColor="#2563eb" />
-        <StatCard title="Total Company Expenses" value={`₣${totalExpenses.toLocaleString()}`} change="" isPositive={false} chartColor="#1e40af" />
-        <StatCard title="Total Available Shares" value={totalAvailableShares.toLocaleString()} change="" isPositive={true} chartColor="#3b82f6" />
+      <h1
+        style={{
+          color: "#fff",
+          fontSize: 28,
+          fontWeight: 700,
+          marginBottom: 24,
+        }}
+      >
+        Companies
+      </h1>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, 1fr)",
+          gap: 24,
+          marginBottom: 32,
+        }}
+      >
+        <StatCard
+          title="Total Companies"
+          value={totalCompanies.toString()}
+          change=""
+          isPositive={true}
+          chartColor="#2563eb"
+        />
+        <StatCard
+          title="Total Money Held"
+          value={`₣${totalMoney.toLocaleString()}`}
+          change=""
+          isPositive={true}
+          chartColor="#1e40af"
+        />
+        <StatCard
+          title="Money Earned from Shares"
+          value={`₣${totalMoneyEarned.toLocaleString()}`}
+          change=""
+          isPositive={true}
+          chartColor="#3b82f6"
+        />
+        <StatCard
+          title="Total Company Savings"
+          value={`₣${totalSavings.toLocaleString()}`}
+          change=""
+          isPositive={true}
+          chartColor="#2563eb"
+        />
+        <StatCard
+          title="Total Company Expenses"
+          value={`₣${totalExpenses.toLocaleString()}`}
+          change=""
+          isPositive={false}
+          chartColor="#1e40af"
+        />
+        <StatCard
+          title="Total Available Shares"
+          value={totalAvailableShares.toLocaleString()}
+          change=""
+          isPositive={true}
+          chartColor="#3b82f6"
+        />
       </div>
-      <button style={{ marginBottom: 20, background: "#3b82f6", color: "#fff", padding: "10px 24px", borderRadius: 8, border: "none", fontWeight: 600, fontSize: 16, cursor: "pointer" }} onClick={() => setShowCreate(true)}>
+      <button
+        style={{
+          marginBottom: 20,
+          background: "#3b82f6",
+          color: "#fff",
+          padding: "10px 24px",
+          borderRadius: 8,
+          border: "none",
+          fontWeight: 600,
+          fontSize: 16,
+          cursor: "pointer",
+        }}
+        onClick={() => setShowCreate(true)}
+      >
         + Create Company
       </button>
       <div style={{ marginBottom: 16 }}>
@@ -258,16 +353,28 @@ const Companies: React.FC = () => {
       </div>
       {pagination}
       {showProfile && selectedCompany && (
-        <CompanyProfileModal company={selectedCompany} onClose={handleCloseModal} />
+        <CompanyProfileModal
+          company={selectedCompany}
+          onClose={handleCloseModal}
+        />
       )}
       {showCreate && (
-        <CreateCompanyModal onCreate={handleCreate} onClose={() => setShowCreate(false)} />
+        <CreateCompanyModal
+          onCreate={handleCreate}
+          onClose={() => setShowCreate(false)}
+        />
       )}
       {showEnable && selectedCompany && (
-        <EnableCompanyModal company={selectedCompany} onClose={handleCloseModal} />
+        <EnableCompanyModal
+          company={selectedCompany}
+          onClose={handleCloseModal}
+        />
       )}
       {showDisable && selectedCompany && (
-        <DisableCompanyModal company={selectedCompany} onClose={handleCloseModal} />
+        <DisableCompanyModal
+          company={selectedCompany}
+          onClose={handleCloseModal}
+        />
       )}
     </div>
   );
