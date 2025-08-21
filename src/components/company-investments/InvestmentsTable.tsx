@@ -4,18 +4,19 @@ type Investment = {
   id: string;
   investor: string;
   email: string;
-  shareName: string;
+  sharePrice: number;
   amountInvested: number;
   sharesOwned: number;
   dateInvested: string;
-  interestEarned?: number;
+  totalInterestPaid?: number;
   nextPayout?: string | null;
   status: string;
+  raw: any; // full investment object for modal
 };
 
 type Props = {
   investments: Investment[];
-  onView: (investment: Investment) => void;
+  onView: (investment: any) => void;
 };
 
 const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
@@ -24,12 +25,13 @@ const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
       <thead>
         <tr style={{ background: "#1e293b" }}>
           <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>Investor</th>
-          <th style={{ padding: 12, textAlign: "left" }}>Share Name</th>
+          <th style={{ padding: 12, textAlign: "left" }}>Share Price</th>
           <th style={{ padding: 12, textAlign: "right" }}>Amount Invested</th>
           <th style={{ padding: 12, textAlign: "right" }}>Shares Owned</th>
           <th style={{ padding: 12, textAlign: "left" }}>Date Invested</th>
-          <th style={{ padding: 12, textAlign: "right" }}>Interest Earned</th>
+          <th style={{ padding: 12, textAlign: "right" }}>Total Interest</th>
           <th style={{ padding: 12, textAlign: "left" }}>Next Payout</th>
+          <th style={{ padding: 12, textAlign: "center" }}>Status</th>
           <th style={{ padding: 12, textAlign: "center" }}>Action</th>
         </tr>
       </thead>
@@ -37,7 +39,7 @@ const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
         {investments.length === 0 ? (
           <tr>
             <td
-              colSpan={8}
+              colSpan={9}
               style={{ textAlign: "center", padding: 24, color: "#cbd5e1" }}
             >
               No investments found.
@@ -52,7 +54,9 @@ const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
                   ({inv.email})
                 </span>
               </td>
-              <td style={{ padding: 12 }}>{inv.shareName}</td>
+              <td style={{ padding: 12, textAlign: "right" }}>
+                RWF {inv.sharePrice.toLocaleString()}
+              </td>
               <td style={{ padding: 12, textAlign: "right" }}>
                 RWF {inv.amountInvested.toLocaleString()}
               </td>
@@ -63,8 +67,8 @@ const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
                 {new Date(inv.dateInvested).toLocaleString()}
               </td>
               <td style={{ padding: 12, textAlign: "right" }}>
-                {inv.interestEarned
-                  ? `RWF ${inv.interestEarned.toLocaleString()}`
+                {inv.totalInterestPaid != null
+                  ? `RWF ${inv.totalInterestPaid.toLocaleString()}`
                   : "-"}
               </td>
               <td style={{ padding: 12 }}>
@@ -72,9 +76,10 @@ const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
                   ? new Date(inv.nextPayout).toLocaleDateString()
                   : "-"}
               </td>
+              <td style={{ padding: 12, textAlign: "center" }}>{inv.status}</td>
               <td style={{ padding: 12, textAlign: "center" }}>
                 <button
-                  onClick={() => onView(inv)}
+                  onClick={() => onView(inv.raw || inv)}
                   style={{
                     padding: "6px 18px",
                     borderRadius: 6,

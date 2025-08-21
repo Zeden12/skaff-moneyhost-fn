@@ -51,18 +51,13 @@ const Dashboard: React.FC = () => {
   React.useEffect(() => {
     async function loadData() {
       try {
-        console.log("Loading dashboard data...");
-        
         const statsData = await getCompanyDashboard();
-        console.log("Stats data:", statsData);
         setStats(statsData);
         
         const payouts = await getCompanyUpcomingPayouts();
-        console.log("Payouts data:", payouts);
         setUpcomingPayouts(payouts);
         
         const transactions = await getCompanyRecentTransactions();
-        console.log("Transactions data:", transactions);
         setRecentTransactions(transactions);
       } catch (error) {
         console.error("Error loading company dashboard data:", error);
