@@ -51,13 +51,27 @@ export async function signUp(data: {
 }
 
 /**
- * POST /api/auth/login
+ * POST /api/auth/login - Unified login for users and companies
  */
 export async function logIn(data: {
   email: string
   password: string
+  userType?: 'user' | 'company'
 }): Promise<AuthPayload> {
   const res = await api.post<ApiResponse<AuthPayload>>( '/api/auth/login', data, {
+    withCredentials: true,
+  })
+  return res.data.data
+}
+
+/**
+ * POST /api/auth/login/company - Company-specific login (legacy)
+ */
+export async function logInCompany(data: {
+  email: string
+  password: string
+}): Promise<AuthPayload> {
+  const res = await api.post<ApiResponse<AuthPayload>>( '/api/auth/login', { ...data, userType: 'company' }, {
     withCredentials: true,
   })
   return res.data.data

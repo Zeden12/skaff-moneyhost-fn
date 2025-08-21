@@ -1,12 +1,29 @@
 import React from "react";
-import { MoreHorizontal, Calendar, TrendingUp } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 
 interface PayoutData {
-  shareName: string;
-  investors: number;
-  interestRate: number;
+  investmentId: string;
+  investor: {
+    name: string;
+    email: string;
+    userId: string;
+  };
   nextPayoutDate: string;
-  totalDue: number;
+  interestAmount: number;
+  principalAmount: number;
+  sharesOwned: number;
+  interestRate: number;
+  investmentDuration: number;
+  daysUntilPayout: number;
+  investmentDate: string;
+  lastPayoutDate?: string;
+  roundInfo: {
+    title: string;
+    sharePrice: number;
+  };
+  globalPeriod: {
+    title: string;
+  };
 }
 
 interface UpcomingPayoutsPanelProps {
@@ -102,7 +119,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                     fontSize: 13,
                   }}
                 >
-                  Share Name
+                  Investor
                 </th>
                 <th
                   style={{
@@ -113,7 +130,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                     fontSize: 13,
                   }}
                 >
-                  Investors
+                  Shares
                 </th>
                 <th
                   style={{
@@ -146,14 +163,14 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                     fontSize: 13,
                   }}
                 >
-                  Total Due
+                  Amount Due
                 </th>
               </tr>
             </thead>
             <tbody>
-              {payouts.map((payout, index) => (
+              {payouts.map((payout: PayoutData) => (
                 <tr
-                  key={index}
+                  key={payout.investmentId}
                   style={{
                     borderBottom: "1px solid #334155",
                     transition: "background 0.2s",
@@ -168,7 +185,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                       fontWeight: 500,
                     }}
                   >
-                    {payout.shareName}
+                    {payout.investor.name}
                   </td>
                   <td
                     style={{
@@ -176,7 +193,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                       color: "#94a3b8",
                     }}
                   >
-                    {payout.investors}
+                    {payout.sharesOwned.toLocaleString()}
                   </td>
                   <td
                     style={{
@@ -203,7 +220,7 @@ const UpcomingPayoutsPanel: React.FC<UpcomingPayoutsPanelProps> = ({
                       textAlign: "right",
                     }}
                   >
-                    {formatCurrency(payout.totalDue)}
+                    {formatCurrency(payout.interestAmount)}
                   </td>
                 </tr>
               ))}
