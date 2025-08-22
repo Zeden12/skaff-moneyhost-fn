@@ -6,8 +6,8 @@ export const generateOtp = async (purpose: string) => {
   return api.post('/api/otp/generate', { purpose });
 };
 
-export const verifyOtp = async (otp: string) => {
-  return axios.post('/api/otp/verify', { otp });
+export const verifyOtp = async (otp: string, purpose: string) => {
+  return axios.post('/api/otp/verify', { otp, purpose });
 };
 
 export const resendOtp = async (purpose: string) => {

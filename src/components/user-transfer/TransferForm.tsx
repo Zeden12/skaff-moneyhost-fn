@@ -1,12 +1,7 @@
 import React, { useState } from "react";
-import { Link, User, AlertCircle, CheckCircle } from "lucide-react";
-import {
-  parseProfileLink,
-  getUserSuggestions,
-  ProfileLinkData,
-} from "../../utils/profileLinkUtils";
-import OtpModal from "../admin-common/OtpModal";
-import { generateOtp, verifyOtp, resendOtp } from "../../api/otp";
+import { ProfileLinkData } from "../../utils/profileLinkUtils";
+import { generateOtp, resendOtp } from "../../api/otp";
+import { verifyOtp } from "../../api/transaction";
 import { transferFunds } from "../../api/transaction";
 
 const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
@@ -14,7 +9,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   onClose,
 }) => {
   const [amount, setAmount] = useState("");
-  const [profileLink, setProfileLink] = useState("");
+  const [receiverProfileShareId, setReceiverProfileShareId] = useState("");
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [showVipModal, setShowVipModal] = useState(false);
@@ -33,43 +28,15 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   const [transferResult, setTransferResult] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
 
-  const handleProfileLinkChange = (value: string) => {
-    setProfileLink(value);
-
-    if (value.trim()) {
-      const parsed = parseProfileLink(value);
-      setParsedRecipient(parsed);
-
-      // Show suggestions
-      const userSuggestions = getUserSuggestions(value);
-      setSuggestions(userSuggestions);
-      setShowSuggestions(userSuggestions.length > 0);
-    } else {
-      setParsedRecipient(null);
-      setShowSuggestions(false);
-    }
-  };
-
-  const handleSuggestionClick = (user: {
-    id: string;
-    name: string;
-    email: string;
-  }) => {
-    const fullProfileLink = `https://platform.com/profile/${user.id}`;
-    setProfileLink(fullProfileLink);
-    setParsedRecipient({
-      userId: user.id,
-      userName: user.name,
-      userEmail: user.email,
-      isValid: true,
-    });
-    setShowSuggestions(false);
+  const handleReceiverIdChange = (value: string) => {
+    setReceiverProfileShareId(value);
+    // Optionally, add validation or suggestions logic here if needed
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!parsedRecipient?.isValid) {
-      setTransferResult("Please enter a valid profile link.");
+    if (!receiverProfileShareId) {
+      setTransferResult("Please enter a valid receiver profile share ID.");
       return;
     }
     if (!amount) {
@@ -87,14 +54,15 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
 
   const handleOtpConfirm = (otp: string) => {
     setOtpLoading(true);
-    verifyOtp(otp)
+    verifyOtp({ otp, purpose: "transfer" })
       .then((res) => {
         setOtpLoading(false);
-        if (res.data.success) {
+        if (res.success) {
           setOtpVerified(true);
+          setTransferResult(res.message || "OTP verified successfully");
           // Proceed with transfer
           transferFunds({
-            recipientId: parsedRecipient.userId,
+            receiverProfileShareId,
             amount: Number(amount),
             note,
           })
@@ -102,7 +70,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
               setTransferResult("Transfer successful!");
               setShowOtpModal(false);
               setAmount("");
-              setProfileLink("");
+              setReceiverProfileShareId("");
               setNote("");
               setParsedRecipient(null);
             })
@@ -110,12 +78,16 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
               setTransferResult("Failed to request transfer.");
             });
         } else {
-          setOtpError("Invalid OTP");
+          setOtpError(res.message || "Invalid OTP");
         }
       })
-      .catch(() => {
+      .catch((err) => {
         setOtpLoading(false);
-        setOtpError("OTP verification failed");
+        if (err.response && err.response.data && err.response.data.message) {
+          setOtpError(err.response.data.message);
+        } else {
+          setOtpError("OTP verification failed");
+        }
       });
   };
 
@@ -197,142 +169,23 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                 display: "block",
               }}
             >
-              Recipient Profile Link
+              Receiver Profile Share ID
             </label>
-            <div style={{ position: "relative" }}>
-              <input
-                type="text"
-                value={profileLink}
-                onChange={(e) => handleProfileLinkChange(e.target.value)}
-                placeholder="Enter profile link"
-                style={{
-                  width: "100%",
-                  padding: 10,
-                  borderRadius: 8,
-                  border: `1.5px solid ${
-                    parsedRecipient?.isValid === false && profileLink.trim()
-                      ? "#ef4444"
-                      : parsedRecipient?.isValid === true
-                      ? "#10b981"
-                      : "#334155"
-                  }`,
-                  background: "#181c2f",
-                  color: "#fff",
-                  fontSize: 16,
-                  paddingLeft: 40,
-                }}
-              />
-              <Link
-                size={18}
-                style={{
-                  position: "absolute",
-                  left: 12,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#94a3b8",
-                }}
-              />
-              {parsedRecipient?.isValid === true && (
-                <CheckCircle
-                  size={18}
-                  style={{
-                    position: "absolute",
-                    right: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#10b981",
-                  }}
-                />
-              )}
-              {parsedRecipient?.isValid === false && profileLink.trim() && (
-                <AlertCircle
-                  size={18}
-                  style={{
-                    position: "absolute",
-                    right: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#ef4444",
-                  }}
-                />
-              )}
-            </div>
-
-            {/* Recipient Info Display */}
-            {parsedRecipient?.isValid && (
-              <div
-                style={{
-                  background: "#10b98120",
-                  border: "1px solid #10b98140",
-                  borderRadius: 8,
-                  padding: "12px 16px",
-                  marginTop: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                }}
-              >
-                <User size={16} color="#10b981" />
-                <div>
-                  <div style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}>
-                    {parsedRecipient.userName}
-                  </div>
-                  <div style={{ color: "#94a3b8", fontSize: 12 }}>
-                    {parsedRecipient.userEmail}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Suggestions Dropdown */}
-            {showSuggestions && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  left: 0,
-                  right: 0,
-                  background: "#1e293b",
-                  border: "1px solid #334155",
-                  borderRadius: 8,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                  zIndex: 1000,
-                  marginTop: 4,
-                }}
-              >
-                {suggestions.map((user) => (
-                  <div
-                    key={user.id}
-                    onClick={() => handleSuggestionClick(user)}
-                    style={{
-                      padding: "12px 16px",
-                      cursor: "pointer",
-                      borderBottom: "1px solid #334155",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "#334155";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "transparent";
-                    }}
-                  >
-                    <User size={16} color="#60a5fa" />
-                    <div>
-                      <div style={{ color: "#fff", fontSize: 14 }}>
-                        {user.name}
-                      </div>
-                      <div style={{ color: "#94a3b8", fontSize: 12 }}>
-                        {user.email}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <input
+              type="text"
+              value={receiverProfileShareId}
+              onChange={(e) => handleReceiverIdChange(e.target.value)}
+              placeholder="Enter receiver profile share ID"
+              style={{
+                width: "100%",
+                padding: 10,
+                borderRadius: 8,
+                border: "1.5px solid #334155",
+                background: "#181c2f",
+                color: "#fff",
+                fontSize: 16,
+              }}
+            />
           </div>
           <div>
             <label
