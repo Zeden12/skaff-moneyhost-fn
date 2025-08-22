@@ -1,15 +1,26 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getCurrentUser } from "../../api/auth";
 import EditProfileModal from "./EditProfileModal";
 
 type Admin = {
-  id: string;
-  name: string;
+  _id: string;
+  firstName: string;
+  lastName: string;
+  name?: string;
   email: string;
-  phone?: string;
+  phone: string;
+  role: string;
+  isVerified: boolean;
+  isEmailVerified: boolean;
+  isBanned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  profileShareId?: string;
+  wallet?: string;
 };
 
 type AdminProfileModalProps = {
-  admin: Admin;
+  admin?: Admin;
   onClose: () => void;
   canChangePassword?: boolean;
   open?: boolean;
@@ -17,20 +28,38 @@ type AdminProfileModalProps = {
 };
 
 const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
-  admin,
   onClose,
   canChangePassword = false,
   open = true,
   minimal = false,
 }) => {
-  const [showChangePass, setShowChangePass] = React.useState(false);
-  const [password, setPassword] = React.useState("");
-  const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [error, setError] = React.useState("");
-  const [success, setSuccess] = React.useState(false);
-  const [showEditProfile, setShowEditProfile] = React.useState(false);
+  const [admin, setAdmin] = useState<Admin | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [showChangePass, setShowChangePass] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    async function fetchAdmin() {
+      setLoading(true);
+      setError("");
+      try {
+        const user = await getCurrentUser();
+        setAdmin(user);
+      } catch (e) {
+        setError("Failed to fetch admin profile.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (open) fetchAdmin();
+  }, [open]);
+
+  useEffect(() => {
     if (!open) {
       setShowChangePass(false);
     }
@@ -38,24 +67,31 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
 
   const handleChangePassword = (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setPasswordError("");
     setSuccess(false);
+    
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setPasswordError("Password must be at least 6 characters.");
       return;
     }
+    
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setPasswordError("Passwords do not match.");
       return;
     }
-    // TODO: Integrate with backend
+    
+    // TODO: Implement actual password change API call
     setSuccess(true);
-    setPassword("");
-    setConfirmPassword("");
-    setTimeout(() => setShowChangePass(false), 1200);
+    setTimeout(() => {
+      setShowChangePass(false);
+      setPassword("");
+      setConfirmPassword("");
+      setSuccess(false);
+    }, 2000);
   };
 
   if (!open) return null;
+
   return (
     <div
       style={{
@@ -98,38 +134,16 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             alignItems: "center",
             justifyContent: "space-between",
             padding: "32px 40px 0 40px",
-            borderBottom: "1.5px solid #334155",
-            paddingBottom: 24,
           }}
         >
-          <div>
-            <h2
-              style={{
-                color: "#fff",
-                fontSize: 24,
-                fontWeight: 800,
-                margin: 0,
-                marginBottom: 4,
-                letterSpacing: 0.5,
-              }}
-            >
-              Admin Profile
-            </h2>
-            <p
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                margin: 0,
-                fontWeight: 500,
-              }}
-            >
-              {admin.name} ({admin.email})
-            </p>
-          </div>
+          <h2 style={{ color: "#fff", fontWeight: 700, fontSize: 22 }}>
+            Admin Profile
+          </h2>
           <button
             onClick={onClose}
             style={{
               background: "none",
+              border: "none",
               color: "#94a3b8",
               cursor: "pointer",
               padding: 10,
@@ -156,6 +170,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             </svg>
           </button>
         </div>
+
         <div
           style={{
             padding: "40px 40px 0 40px",
@@ -166,74 +181,57 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             alignItems: "center",
           }}
         >
+          {/* Loading State */}
+          {loading && (
+            <div style={{ color: "#94a3b8", textAlign: "center", padding: "40px" }}>
+              Loading...
+            </div>
+          )}
+
+          {/* Error State */}
+          {error && !loading && (
+            <div style={{ color: "#ef4444", textAlign: "center", padding: "40px" }}>
+              {error}
+            </div>
+          )}
+
           {/* Profile Information */}
-          <div
-            style={{
-              background: "#23263a",
-              borderRadius: 14,
-              padding: 36,
-              marginBottom: 32,
-              border: "1.5px solid #334155",
-              width: "100%",
-              maxWidth: 420,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              boxShadow: "0 2px 12px rgba(0,0,0,0.10)",
-            }}
-          >
-            <h3
-              style={{
-                color: "#fff",
-                fontSize: 18,
-                fontWeight: 700,
-                margin: "0 0 18px 0",
-                letterSpacing: 0.2,
-              }}
-            >
-              Profile Information
-            </h3>
+          {admin && !loading && (
             <div
               style={{
+                background: "#23263a",
+                borderRadius: 14,
+                padding: 36,
+                marginBottom: 32,
+                border: "1.5px solid #334155",
+                width: "100%",
+                maxWidth: 420,
                 display: "flex",
                 flexDirection: "column",
-                gap: 22,
-                width: "100%",
+                alignItems: "center",
+                boxShadow: "0 2px 12px rgba(0,0,0,0.10)",
               }}
             >
-              <div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    marginBottom: 4,
-                  }}
-                >
-                  Name
-                </div>
-                <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
-                  {admin.name}
-                </div>
-              </div>
-              <div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    marginBottom: 4,
-                  }}
-                >
-                  Email
-                </div>
-                <div
-                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
-                >
-                  {admin.email}
-                </div>
-              </div>
-              {admin.phone && (
+              <h3
+                style={{
+                  color: "#fff",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  margin: "0 0 18px 0",
+                  letterSpacing: 0.2,
+                }}
+              >
+                Profile Information
+              </h3>
+              
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 22,
+                  width: "100%",
+                }}
+              >
                 <div>
                   <div
                     style={{
@@ -243,47 +241,97 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                       marginBottom: 4,
                     }}
                   >
-                    Phone
+                    Name
                   </div>
                   <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
-                    {admin.phone}
+                    {admin.name || `${admin.firstName} ${admin.lastName}`}
                   </div>
                 </div>
-              )}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 18,
-                marginTop: 32,
-                width: "100%",
-                alignItems: "center",
-              }}
-            >
-              <button
+                
+                <div>
+                  <div
+                    style={{
+                      color: "#94a3b8",
+                      fontSize: 14,
+                      fontWeight: 500,
+                      marginBottom: 4,
+                    }}
+                  >
+                    Email
+                  </div>
+                  <div
+                    style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
+                  >
+                    {admin.email}
+                  </div>
+                </div>
+                
+                {admin.phone && (
+                  <div>
+                    <div
+                      style={{
+                        color: "#94a3b8",
+                        fontSize: 14,
+                        fontWeight: 500,
+                        marginBottom: 4,
+                      }}
+                    >
+                      Phone
+                    </div>
+                    <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                      {admin.phone}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <div
+                    style={{
+                      color: "#94a3b8",
+                      fontSize: 14,
+                      fontWeight: 500,
+                      marginBottom: 4,
+                    }}
+                  >
+                    Role
+                  </div>
+                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                    {admin.role}
+                  </div>
+                </div>
+
+                <div>
+                  <div
+                    style={{
+                      color: "#94a3b8",
+                      fontSize: 14,
+                      fontWeight: 500,
+                      marginBottom: 4,
+                    }}
+                  >
+                    Status
+                  </div>
+                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                    {admin.isVerified ? "Verified" : "Not Verified"} • {" "}
+                    {admin.isEmailVerified ? "Email Verified" : "Email Not Verified"}
+                    {admin.isBanned && " • Banned"}
+                  </div>
+                </div>
+              </div>
+              
+              <div
                 style={{
-                  background: "#2563eb",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 10,
-                  padding: "14px 32px",
-                  fontWeight: 700,
-                  fontSize: 17,
-                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 18,
+                  marginTop: 32,
                   width: "100%",
-                  maxWidth: 260,
-                  boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
-                  marginBottom: 0,
+                  alignItems: "center",
                 }}
-                onClick={() => setShowEditProfile(true)}
               >
-                Edit Profile
-              </button>
-              {canChangePassword && (
                 <button
                   style={{
-                    background: "#a78bfa",
+                    background: "#2563eb",
                     color: "#fff",
                     border: "none",
                     borderRadius: 10,
@@ -294,150 +342,184 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     width: "100%",
                     maxWidth: 260,
                     boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
+                    marginBottom: 0,
                   }}
-                  onClick={() => setShowChangePass(true)}
+                  onClick={() => setShowEditProfile(true)}
                 >
-                  Change Password
+                  Edit Profile
                 </button>
-              )}
-            </div>
-            {showChangePass && (
-              <div
-                style={{
-                  position: "fixed",
-                  top: 0,
-                  left: 0,
-                  width: "100vw",
-                  height: "100vh",
-                  background: "rgba(0,0,0,0.5)",
-                  zIndex: 3000,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <div
-                  style={{
-                    background: "#23263a",
-                    borderRadius: 16,
-                    padding: 32,
-                    minWidth: 340,
-                    color: "#fff",
-                    maxWidth: 400,
-                    boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-                    position: "relative",
-                  }}
-                >
+                
+                {canChangePassword && (
                   <button
-                    onClick={() => setShowChangePass(false)}
                     style={{
-                      position: "absolute",
-                      top: 16,
-                      right: 16,
-                      background: "none",
-                      border: "none",
+                      background: "#a78bfa",
                       color: "#fff",
-                      fontSize: 22,
+                      border: "none",
+                      borderRadius: 10,
+                      padding: "14px 32px",
+                      fontWeight: 700,
+                      fontSize: 17,
                       cursor: "pointer",
+                      width: "100%",
+                      maxWidth: 260,
+                      boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
                     }}
-                  >
-                    &times;
-                  </button>
-                  <h2
-                    style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}
+                    onClick={() => setShowChangePass(true)}
                   >
                     Change Password
-                  </h2>
-                  <form onSubmit={handleChangePassword}>
-                    <input
-                      type="password"
-                      placeholder="New password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: 12,
-                        borderRadius: 8,
-                        background: "#1e293b",
-                        border: "1px solid #334155",
-                        color: "#fff",
-                        marginBottom: 10,
-                        fontSize: 15,
-                      }}
-                      required
-                    />
-                    <input
-                      type="password"
-                      placeholder="Confirm new password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: 12,
-                        borderRadius: 8,
-                        background: "#1e293b",
-                        border: "1px solid #334155",
-                        color: "#fff",
-                        marginBottom: 10,
-                        fontSize: 15,
-                      }}
-                      required
-                    />
-                    {error && (
-                      <div
-                        style={{
-                          color: "#ef4444",
-                          fontSize: 13,
-                          marginBottom: 8,
-                        }}
-                      >
-                        {error}
-                      </div>
-                    )}
-                    {success && (
-                      <div
-                        style={{
-                          color: "#10b981",
-                          fontWeight: 600,
-                          fontSize: 16,
-                          marginBottom: 8,
-                        }}
-                      >
-                        Password changed successfully!
-                      </div>
-                    )}
-                    <button
-                      type="submit"
-                      style={{
-                        background: "#2563eb",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 8,
-                        padding: "10px 18px",
-                        fontWeight: 600,
-                        fontSize: 15,
-                        cursor: "pointer",
-                        width: "100%",
-                      }}
-                    >
-                      Save Password
-                    </button>
-                  </form>
-                </div>
+                  </button>
+                )}
               </div>
-            )}
-            {showEditProfile && (
-              <EditProfileModal
-                admin={admin}
-                onClose={() => setShowEditProfile(false)}
-                onSave={(updated) => {
-                  // TODO: Save logic (mock for now)
-                  setShowEditProfile(false);
-                }}
-              />
-            )}
-          </div>
+            </div>
+          )}
         </div>
+
+        {/* Change Password Modal */}
+        {showChangePass && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
+              background: "rgba(0,0,0,0.5)",
+              zIndex: 3000,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <div
+              style={{
+                background: "#23263a",
+                borderRadius: 16,
+                padding: 32,
+                minWidth: 340,
+                color: "#fff",
+                maxWidth: 400,
+                boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+                position: "relative",
+              }}
+            >
+              <button
+                onClick={() => setShowChangePass(false)}
+                style={{
+                  position: "absolute",
+                  top: 16,
+                  right: 16,
+                  background: "none",
+                  border: "none",
+                  color: "#fff",
+                  fontSize: 22,
+                  cursor: "pointer",
+                }}
+              >
+                &times;
+              </button>
+              
+              <h2
+                style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}
+              >
+                Change Password
+              </h2>
+              
+              <form onSubmit={handleChangePassword}>
+                <input
+                  type="password"
+                  placeholder="New password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: 12,
+                    borderRadius: 8,
+                    background: "#1e293b",
+                    border: "1px solid #334155",
+                    color: "#fff",
+                    marginBottom: 10,
+                    fontSize: 15,
+                    boxSizing: "border-box",
+                  }}
+                  required
+                />
+                
+                <input
+                  type="password"
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: 12,
+                    borderRadius: 8,
+                    background: "#1e293b",
+                    border: "1px solid #334155",
+                    color: "#fff",
+                    marginBottom: 10,
+                    fontSize: 15,
+                    boxSizing: "border-box",
+                  }}
+                  required
+                />
+                
+                {passwordError && (
+                  <div
+                    style={{
+                      color: "#ef4444",
+                      fontSize: 13,
+                      marginBottom: 8,
+                    }}
+                  >
+                    {passwordError}
+                  </div>
+                )}
+                
+                {success && (
+                  <div
+                    style={{
+                      color: "#10b981",
+                      fontWeight: 600,
+                      fontSize: 16,
+                      marginBottom: 8,
+                    }}
+                  >
+                    Password changed successfully!
+                  </div>
+                )}
+                
+                <button
+                  type="submit"
+                  style={{
+                    background: "#2563eb",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "10px 18px",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    cursor: "pointer",
+                    width: "100%",
+                  }}
+                >
+                  Save Password
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Edit Profile Modal */}
+        {showEditProfile && admin && (
+          <EditProfileModal
+            admin={admin}
+            onClose={() => setShowEditProfile(false)}
+            onSave={(updated) => {
+              setAdmin(updated);
+              setShowEditProfile(false);
+            }}
+          />
+        )}
       </div>
     </div>
   );

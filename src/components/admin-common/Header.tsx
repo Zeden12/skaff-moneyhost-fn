@@ -1,5 +1,7 @@
 import React from "react";
-import {  Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getCurrentUser } from "../../api/auth";
+import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import AdminProfileModal from "./AdminProfileModal";
 import NotificationBell from "./NotificationBell";
 import NotificationDropdown from "./NotificationDropdown";
@@ -26,18 +28,14 @@ const iconButtonHoverStyle = {
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [showProfile, setShowProfile] = React.useState(false);
-  // Mock user info, replace with backend/user context
-  const user = {
-    id: "admin1",
-    name: "Admin",
-    email: "admin@email.com",
-    phone: "+250788000111",
-  };
-  const handleResetPassword = (newPassword: string) => {
-    // TODO: Integrate with backend (API call to update password for admin)
-    // For now, just log
-    console.log("Reset password to:", newPassword);
-  };
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+  });
 
   const [notifications, setNotifications] =
     React.useState<Notification[]>(mockNotifications);
@@ -46,7 +44,8 @@ const Header: React.FC = () => {
   );
   const [notifOpen, setNotifOpen] = React.useState(false);
   const unreadCount = adminNotifications.filter((n) => !n.read).length;
-  const notifBellRef = React.useRef<HTMLButtonElement>(null);
+  // Use only notifBellButtonRef for both NotificationBell and NotificationDropdown
+  const notifBellButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const handleMarkRead = (id: string) => {
     setNotifications((prev) =>
@@ -89,7 +88,11 @@ const Header: React.FC = () => {
               margin: 0,
             }}
           >
-            Hello, {user.name}
+            {isLoading
+              ? "Loading..."
+              : isError
+              ? "Error"
+              : `Hello, ${user?.firstName || "Admin"}`}
           </h1>
         </div>
         <div
@@ -120,7 +123,7 @@ const Header: React.FC = () => {
           <NotificationBell
             unreadCount={unreadCount}
             onClick={() => setNotifOpen((o) => !o)}
-            ref={notifBellRef}
+            ref={notifBellButtonRef}
           />
           {notifOpen && (
             <NotificationDropdown
@@ -128,7 +131,7 @@ const Header: React.FC = () => {
               onMarkRead={handleMarkRead}
               onDelete={handleDeleteNotification}
               onClose={() => setNotifOpen(false)}
-              anchorRef={notifBellRef}
+              anchorRef={notifBellButtonRef}
             />
           )}
           {/* Admin Profile */}
@@ -164,11 +167,13 @@ const Header: React.FC = () => {
             >
               <UserCircle size={22} color="#fff" />
             </div>
-            <span style={{ fontSize: 14, color: "#d1d5db" }}>{user.name}</span>
+            <span style={{ fontSize: 14, color: "#d1d5db" }}>
+              {user?.name || user?.firstName || "Admin"}
+            </span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
             {/* Profile Modal */}
             <AdminProfileModal
-              admin={user}
+              admin={user as any} // Use 'any' to avoid type error, or refactor AdminProfileModal to accept User
               onClose={() => setShowProfile(false)}
               canChangePassword={true}
               open={showProfile}

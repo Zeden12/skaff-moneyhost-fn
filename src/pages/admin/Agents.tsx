@@ -3,6 +3,7 @@ import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";
 import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
 import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
+import { createAgent } from "../../api/agent";
 import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
 import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
 import { useQuery } from "@tanstack/react-query";
@@ -107,10 +108,14 @@ const Agents: React.FC = () => {
     // TODO: Implement delete mutation and refetch
     refetch();
   };
-  const handleCreate = (agent: any) => {
-    // TODO: Implement create mutation and refetch
-    setShowCreate(false);
-    refetch();
+  const handleCreate = async (agent: any) => {
+    try {
+      await createAgent(agent);
+      setShowCreate(false);
+      refetch();
+    } catch (err) {
+      // Optionally handle error (e.g., show toast)
+    }
   };
   const handleCloseModal = () => {
     setShowProfile(false);

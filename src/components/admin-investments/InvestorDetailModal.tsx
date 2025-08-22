@@ -2,16 +2,19 @@ import React from "react";
 import { useResponsive } from "../../hooks/useResponsive";
 
 type Investment = {
-  id: string;
-  company: string;
-  sharesBought: number;
-  value: number;
+  companyName: string;
+  shares: number;
+  amount: number;
   date: string;
 };
 
 type Investor = {
   name: string;
   email: string;
+  phone: string;
+  totalShares: number;
+  totalInvestments: number;
+  joinDate: string;
   investments: Investment[];
 };
 
@@ -83,12 +86,24 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
         <div style={{ marginBottom: 10 }}>
           <b>Email:</b> {investor.email}
         </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Phone:</b> {investor.phone}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Total Shares:</b> {investor.totalShares}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Total Investments:</b> {investor.totalInvestments}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <b>Join Date:</b> {new Date(investor.joinDate).toLocaleDateString()}
+        </div>
         <div style={{ marginBottom: 18, fontWeight: 600 }}>Investments:</div>
         {isMobile ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {investor.investments.map((inv) => (
+            {investor.investments.map((inv, idx) => (
               <div
-                key={inv.id}
+                key={idx}
                 style={{
                   background: "#1e293b",
                   borderRadius: 8,
@@ -98,15 +113,15 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
                 }}
               >
                 <div style={{ color: "#fff", fontWeight: 600 }}>
-                  {inv.company}
+                  {inv.companyName}
+                </div>
+                <div style={{ color: "#cbd5e1" }}>Shares: {inv.shares}</div>
+                <div style={{ color: "#a78bfa" }}>
+                  Amount: ${inv.amount.toLocaleString()}
                 </div>
                 <div style={{ color: "#cbd5e1" }}>
-                  Shares: {inv.sharesBought}
+                  Date: {new Date(inv.date).toLocaleDateString()}
                 </div>
-                <div style={{ color: "#a78bfa" }}>
-                  Amount: ${inv.value.toLocaleString()}
-                </div>
-                <div style={{ color: "#cbd5e1" }}>Date: {inv.date}</div>
               </div>
             ))}
           </div>
@@ -128,19 +143,21 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
               </tr>
             </thead>
             <tbody>
-              {investor.investments.map((inv) => (
+              {investor.investments.map((inv, idx) => (
                 <tr
-                  key={inv.id}
+                  key={idx}
                   style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}
                 >
-                  <td style={{ padding: 8 }}>{inv.company}</td>
+                  <td style={{ padding: 8 }}>{inv.companyName}</td>
                   <td style={{ padding: 8, textAlign: "right" }}>
-                    {inv.sharesBought}
+                    {inv.shares}
                   </td>
                   <td style={{ padding: 8, textAlign: "right" }}>
-                    ${inv.value.toLocaleString()}
+                    ${inv.amount.toLocaleString()}
                   </td>
-                  <td style={{ padding: 8, textAlign: "right" }}>{inv.date}</td>
+                  <td style={{ padding: 8, textAlign: "right" }}>
+                    {new Date(inv.date).toLocaleDateString()}
+                  </td>
                 </tr>
               ))}
             </tbody>

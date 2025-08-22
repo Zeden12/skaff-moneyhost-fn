@@ -1,15 +1,17 @@
 import React from "react";
 import StatCards from "../../components/user-dashboard/StatCards";
+import { getUserWallet } from "../../api/userWallet";
 import QuickActions from "../../components/user-dashboard/QuickActions";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import InterestTrendsChart from "../../components/user-dashboard/InterestTrendsChart";
-import RecentActivityTable from "../../components/user-dashboard/RecentActivityTable";
+import RecentActivityTable from "../../components/user-activity/RecentActivityTable";
 import PendingSellRequestsPanel from "../../components/user-dashboard/PendingSellRequestsPanel";
 import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWithdrawalsPanel";
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
 import { useResponsive, useResponsiveGrid } from "../../hooks/useResponsive";
+import { useQuery } from "@tanstack/react-query";
 
 const sharePriceData = [
   { name: "Company A", value: 150, previousValue: 120 },
@@ -37,6 +39,15 @@ const shareTrendsData: ShareTrendsWidgetData = {
 const UserDashboard: React.FC = () => {
   const { isMobile, isTablet, isDesktop } = useResponsive();
   const rightGridColumns = useResponsiveGrid(1);
+
+  const {
+    data: walletData,
+    isLoading: walletLoading,
+    isError: walletError,
+  } = useQuery({
+    queryKey: ["userWallet"],
+    queryFn: getUserWallet,
+  });
 
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
@@ -80,7 +91,7 @@ const UserDashboard: React.FC = () => {
         >
           Dashboard
         </h1>
-        <StatCards />
+        <StatCards walletBalance={walletData?.balance ?? 0} />
         <QuickActions />
         <AreaChart title="Share Prices" data={sharePriceData} />
         <ShareTrendsWidget data={shareTrendsData} />
