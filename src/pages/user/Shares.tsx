@@ -709,7 +709,7 @@ const Shares: React.FC = () => {
                   }}
                   disabled={otpLoading}
                 >
-                  Generate OTP
+                   {otpLoading ? "Generating..." : "Generate OTP"}
                 </button>
                 <button
                   style={{
@@ -737,7 +737,7 @@ const Shares: React.FC = () => {
                   disabled={otpLoading}
                 >
                   Resend OTP
-                   {otpLoading ? "Generating..." : "Generate OTP"}
+                  
                 </button>
                 {otpError && (
                   <div style={{ color: "#ef4444", marginTop: 12 }}>

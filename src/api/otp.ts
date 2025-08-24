@@ -1,4 +1,4 @@
-import axios from 'axios';
+
 import { api } from './auth';
 
 export const generateOtp = async (purpose: string) => {
@@ -10,5 +10,5 @@ export const verifyOtp = async (otp: string, purpose: string) => {
 };
 
 export const resendOtp = async (purpose: string) => {
-  return axios.post('/api/otp/resend', { purpose });
+  return api.post('/api/otp/resend', { purpose });
 };
