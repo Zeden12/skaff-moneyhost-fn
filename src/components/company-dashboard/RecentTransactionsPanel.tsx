@@ -187,7 +187,7 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
                           <ArrowUpRight size={16} color="#fff" />
                         }
                       </div>
-                      {transaction.otherParty.name}
+                      {transaction.otherParty?.name ?? '-'}
                     </div>
                   </td>
                   <td
@@ -205,7 +205,7 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
                       color: transaction.type === 'interest_payout' ? "#f59e0b" : 
                              transaction.type === 'investment' ? "#10b981" : "#64748b"
                     }}>
-                      {transaction.type.replace('_', ' ')}
+                      {(transaction.type ?? '').replace(/_/g, ' ')}
                     </span>
                   </td>
                   <td
