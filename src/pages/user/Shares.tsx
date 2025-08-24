@@ -1,16 +1,19 @@
+import { purchaseInvestment } from "../../api/purchaseInvestment";
+import { generateOtp, resendOtp, verifyOtp } from "../../api/otp";
 import React, { useState, useMemo } from "react";
 import StatCards from "../../components/user-shares/StatCards";
 import SharesTable from "../../components/user-shares/SharesTable";
 import MySharesTable from "../../components/user-shares/MySharesTable";
 import SharesFilters from "../../components/user-shares/SharesFilters";
 import MySharesFilters from "../../components/user-shares/MySharesFilters";
-import OtpModal from "../../components/admin-common/OtpModal";
 import { useInvestmentOpportunities } from "../../hooks/useInvestmentOpportunities";
 import { useMyInvestments } from "../../hooks/useMyInvestments";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20];
 
 const Shares: React.FC = () => {
+  const [otpStep, setOtpStep] = useState<"info" | "input" | "verified">("info");
+  const [otp, setOtp] = useState("");
   // Removed tradingStatus state
   const [view, setView] = useState<"available" | "my">("my");
   const [availableFilters, setAvailableFilters] = useState({
@@ -165,11 +168,16 @@ const Shares: React.FC = () => {
     setAmount(1);
   };
 
-  const handleConfirmDetails = () => {
-    setShowDetails(false);
-    setShowOtp(true);
-    setOtpError(undefined);
-    setOtpLoading(false);
+  const handleConfirmDetails = async () => {
+    if (detailsAction === "invest" && selectedShare) {
+      setShowDetails(false);
+      setShowOtp(true);
+      setOtpStep("info");
+      setOtpError(undefined);
+      setOtpLoading(false);
+      setOtp("");
+    }
+    // For sell, keep existing logic if any
   };
 
   const handleCloseOtp = () => {
@@ -186,22 +194,59 @@ const Shares: React.FC = () => {
 
   const handleOtpConfirm = (otp: string) => {
     setOtpLoading(true);
-    setTimeout(() => {
-      if (otp === "123456") {
-        setShowOtp(false);
-        setOtpLoading(false);
-        setOtpError(undefined);
-        alert(
-          detailsAction === "invest"
-            ? `Invested in ${selectedShare.company}!`
-            : `Sold shares of ${selectedShare.company}!`
-        );
-        setSelectedShare(null);
-      } else {
-        setOtpError("Invalid OTP. Try 123456 for demo.");
-        setOtpLoading(false);
-      }
-    }, 800);
+    if (detailsAction === "invest" && selectedShare) {
+      verifyOtp(otp, "investment")
+        .then(async (res) => {
+          if (res.data?.success) {
+            // OTP verified, proceed with investment
+            const plan =
+              selectedShare.plans[selectedShare.selectedPlanIdx || 0];
+            try {
+              await purchaseInvestment({
+                companyId:
+                  selectedShare.companyId?._id ||
+                  selectedShare.companyId ||
+                  selectedShare.id,
+                investmentDuration: plan.duration,
+                investmentAmount: amount,
+              });
+              setShowOtp(false);
+              setOtpLoading(false);
+              setOtpError(undefined);
+              alert(`Invested in ${selectedShare.company}!`);
+              setSelectedShare(null);
+            } catch (err) {
+              setOtpError("Investment failed. Please try again.");
+              setOtpLoading(false);
+            }
+          } else {
+            setOtpError("Invalid OTP. Please try again.");
+            setOtpLoading(false);
+          }
+        })
+        .catch(() => {
+          setOtpError("OTP verification failed. Please try again.");
+          setOtpLoading(false);
+        });
+    } else {
+      // Keep existing logic for sell or other actions
+      setTimeout(() => {
+        if (otp === "123456") {
+          setShowOtp(false);
+          setOtpLoading(false);
+          setOtpError(undefined);
+          alert(
+            detailsAction === "invest"
+              ? `Invested in ${selectedShare.company}!`
+              : `Sold shares of ${selectedShare.company}!`
+          );
+          setSelectedShare(null);
+        } else {
+          setOtpError("Invalid OTP. Try 123456 for demo.");
+          setOtpLoading(false);
+        }
+      }, 800);
+    }
   };
 
   const AvailableSharesTable = () => (
@@ -581,13 +626,274 @@ const Shares: React.FC = () => {
         </>
       )}
 
-      {showOtp && (
-        <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={handleCloseOtp}
-          loading={otpLoading}
-          error={otpError}
-        />
+      {showOtp && detailsAction === "invest" && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 2200,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              borderRadius: 12,
+              padding: 32,
+              minWidth: 340,
+              color: "#fff",
+              maxWidth: 400,
+              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <button
+              onClick={handleCloseOtp}
+              style={{
+                position: "absolute",
+                top: 16,
+                right: 16,
+                background: "none",
+                border: "none",
+                color: "#fff",
+                fontSize: 22,
+                cursor: "pointer",
+              }}
+            >
+              &times;
+            </button>
+            {otpStep === "info" && (
+              <>
+                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+                  This action requires OTP
+                </h2>
+                <p
+                  style={{
+                    color: "#94a3b8",
+                    marginBottom: 18,
+                    textAlign: "center",
+                  }}
+                >
+                  To continue, please generate an OTP for investment.
+                </p>
+                <button
+                  style={{
+                    background: "#2563eb",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "10px 24px",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                  onClick={async () => {
+                    setOtpLoading(true);
+                    try {
+                      await generateOtp("investment");
+                      setOtpStep("input");
+                      setOtpLoading(false);
+                    } catch {
+                      setOtpError("Failed to generate OTP. Please try again.");
+                      setOtpLoading(false);
+                    }
+                  }}
+                  disabled={otpLoading}
+                >
+                  Generate OTP
+                </button>
+                <button
+                  style={{
+                    background: "#334155",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "8px 18px",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    marginTop: 10,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                  onClick={async () => {
+                    setOtpLoading(true);
+                    try {
+                      await resendOtp("investment");
+                      setOtpLoading(false);
+                      setOtpError("OTP resent successfully.");
+                    } catch {
+                      setOtpError("Failed to resend OTP. Please try again.");
+                      setOtpLoading(false);
+                    }
+                  }}
+                  disabled={otpLoading}
+                >
+                  Resend OTP
+                   {otpLoading ? "Generating..." : "Generate OTP"}
+                </button>
+                {otpError && (
+                  <div style={{ color: "#ef4444", marginTop: 12 }}>
+                    {otpError}
+                  </div>
+                )}
+              </>
+            )}
+            {otpStep === "input" && (
+              <>
+                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+                  Enter OTP
+                </h2>
+                <label
+                  style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}
+                >
+                  Please enter the OTP sent to your email
+                </label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  style={{
+                    width: "100%",
+                    borderRadius: 8,
+                    background: "#22396a",
+                    color: "#fff",
+                    border: "1px solid #cbd5e1",
+                    padding: 12,
+                    fontSize: 16,
+                    textAlign: "center",
+                    letterSpacing: "2px",
+                    marginBottom: 16,
+                  }}
+                  value={otp}
+                  onChange={(e) => {
+                    setOtpError(undefined);
+                    setOtp(e.target.value);
+                  }}
+                  placeholder="Enter 6-digit OTP"
+                  autoFocus
+                />
+                <button
+                  style={{
+                    background: "#10b981",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "10px 24px",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                  onClick={async () => {
+                    setOtpLoading(true);
+                    try {
+                      // // Ensure correct body for verification
+                      const res = await verifyOtp(otp, "investment");
+                      // // If your verifyOtp expects an object, use:
+                      // const res = await verifyOtp({ otp, purpose: "investment" });
+                      if (res.data?.success) {
+                        setOtpStep("verified");
+                        setOtpLoading(false);
+                        setOtpError(undefined);
+                        // Now call purchaseInvestment
+                        const plan =
+                          selectedShare.plans[
+                            selectedShare.selectedPlanIdx || 0
+                          ];
+                        await purchaseInvestment({
+                          companyId:
+                            selectedShare.companyId?._id ||
+                            selectedShare.companyId ||
+                            selectedShare.id,
+                          investmentDuration: plan.duration,
+                          investmentAmount: amount,
+                        });
+                      } else {
+                        setOtpError("Invalid OTP. Please try again.");
+                        setOtpLoading(false);
+                      }
+                    } catch {
+                      setOtpError("OTP verification failed. Please try again.");
+                      setOtpLoading(false);
+                    }
+                  }}
+                  disabled={otpLoading || !otp}
+                >
+                  Verify OTP
+                </button>
+                <button
+                  style={{
+                    background: "#334155",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "8px 18px",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    marginTop: 10,
+                    cursor: otpLoading ? "not-allowed" : "pointer",
+                  }}
+                  onClick={async () => {
+                    setOtpLoading(true);
+                    try {
+                      await resendOtp("investment");
+                      setOtpLoading(false);
+                      setOtpError("OTP resent successfully.");
+                    } catch {
+                      setOtpError("Failed to resend OTP. Please try again.");
+                      setOtpLoading(false);
+                    }
+                  }}
+                  disabled={otpLoading}
+                >
+                  Resend OTP
+                </button>
+                {otpError && (
+                  <div style={{ color: "#ef4444", marginTop: 12 }}>
+                    {otpError}
+                  </div>
+                )}
+              </>
+            )}
+            {otpStep === "verified" && (
+              <>
+                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+                  Investment Successful
+                </h2>
+                <p
+                  style={{
+                    color: "#22c55e",
+                    marginBottom: 18,
+                    textAlign: "center",
+                  }}
+                >
+                  You have successfully invested in {selectedShare?.company}!
+                </p>
+                <button
+                  style={{
+                    background: "#2563eb",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 8,
+                    padding: "10px 24px",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    cursor: "pointer",
+                  }}
+                  onClick={handleCloseOtp}
+                >
+                  Close
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {showDetails && selectedShare && (
