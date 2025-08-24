@@ -30,7 +30,7 @@ const mainColStyle: React.CSSProperties = {
 const rightColStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: 32,
+  gap: 20,
 };
 
 const Dashboard: React.FC = () => {
