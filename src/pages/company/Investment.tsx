@@ -1,260 +1,124 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import InvestmentsTable from "../../components/company-investments/InvestmentsTable";
-import InvestmentsFilters from "../../components/company-investments/InvestmentsFilters";
-import StatCard from "../../components/company-common/StatCard";
-import InvestmentDetailModal from "../../components/company-investments/InvestmentDetailModal";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
-
-// Mock data for investments and shares
-const mockInvestments = [
-  {
-    id: "1",
-    investor: "John Doe",
-    email: "john@example.com",
-    shareName: "Share 1",
-    amountInvested: 50000,
-    sharesOwned: 5,
-    dateInvested: "2024-06-01T10:00:00Z",
-    interestEarned: 1500,
-    nextPayout: "2024-09-01T00:00:00Z",
-    status: "active",
-  },
-  {
-    id: "2",
-    investor: "Jane Smith",
-    email: "jane@example.com",
-    shareName: "Share 2",
-    amountInvested: 100000,
-    sharesOwned: 10,
-    dateInvested: "2024-05-15T14:30:00Z",
-    interestEarned: 3000,
-    nextPayout: "2024-09-01T00:00:00Z",
-    status: "completed",
-  },
-  {
-    id: "3",
-    investor: "Alex Kim",
-    email: "alex@example.com",
-    shareName: "Share 1",
-    amountInvested: 20000,
-    sharesOwned: 2,
-    dateInvested: "2024-06-10T09:00:00Z",
-    interestEarned: 600,
-    nextPayout: null,
-    status: "active",
-  },
-];
-
-const mockShares = [
-  { id: "1", name: "Share 1" },
-  { id: "2", name: "Share 2" },
-  { id: "3", name: "Share 3" },
-];
-
-const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
+import { getCompanyInvestmentSummary, CompanyInvestmentSummary } from "../../api/company/investments";
 
 const Investment: React.FC = () => {
-  const [investments, setInvestments] = useState(mockInvestments);
-  const [filters, setFilters] = useState({
-    search: "",
-    share: "",
-    dateRange: { start: "", end: "" },
-    status: "",
-  });
-  const [selectedInvestment, setSelectedInvestment] = useState<any>(null);
-  const [showDetail, setShowDetail] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [summary, setSummary] = useState<CompanyInvestmentSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedInv, setSelectedInv] = useState<any | null>(null);
 
-  // Filtering logic
-  const filteredInvestments = useMemo(() => {
-    return investments.filter((inv) => {
-      const searchMatch =
-        filters.search === "" ||
-        inv.investor.toLowerCase().includes(filters.search.toLowerCase()) ||
-        inv.email.toLowerCase().includes(filters.search.toLowerCase()) ||
-        inv.shareName.toLowerCase().includes(filters.search.toLowerCase());
-      const shareMatch = !filters.share || inv.shareName === filters.share;
-      const statusMatch = !filters.status || inv.status === filters.status;
-      const afterStart =
-        !filters.dateRange.start ||
-        new Date(inv.dateInvested) >= new Date(filters.dateRange.start);
-      const beforeEnd =
-        !filters.dateRange.end ||
-        new Date(inv.dateInvested) <= new Date(filters.dateRange.end);
-      return (
-        searchMatch && shareMatch && statusMatch && afterStart && beforeEnd
-      );
-    });
-  }, [investments, filters]);
+  useEffect(() => {
+    async function fetchSummary() {
+      try {
+        const data = await getCompanyInvestmentSummary();
+        setSummary(data);
+      } catch (err) {
+        console.error("Failed to load investment summary", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchSummary();
+  }, []);
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredInvestments.length / pageSize) || 1;
-  const paginatedInvestments = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredInvestments.slice(start, start + pageSize);
-  }, [filteredInvestments, page, pageSize]);
+  if (loading || !summary) {
+    return (
+      <div style={{ color: "#fff", padding: 24 }}>Loading investments...</div>
+    );
+  }
 
-  React.useEffect(() => {
-    setPage(1);
-  }, [filters, pageSize]);
-
-  // Stat calculations
-  const totalInvested = investments.reduce(
-    (sum, i) => sum + i.amountInvested,
-    0
-  );
-  const totalInvestors = new Set(investments.map((i) => i.email)).size;
-  const totalSharesSold = investments.reduce(
-    (sum, i) => sum + i.sharesOwned,
-    0
-  );
-  const nextPayout = investments.reduce((next, i) => {
-    if (!i.nextPayout) return next;
-    const payoutDate = new Date(i.nextPayout);
-    if (!next || payoutDate < next) return payoutDate;
-    return next;
-  }, null as Date | null);
-
+  // Cards from summary
   const investmentCards: StatCardData[] = [
     {
       title: "Total Invested",
-      value: `RWF ${totalInvested.toLocaleString()}`,
-      change: "+2.5%",
+      value: `RWF ${summary.totalInvested.toLocaleString()}`,
+      change: "",
       isPositive: true,
       chartColor: "#2563eb",
     },
     {
       title: "Total Investors",
-      value: totalInvestors.toLocaleString(),
-      change: "+1.2%",
+      value: summary.totalInvestors.toLocaleString(),
+      change: "",
       isPositive: true,
       chartColor: "#10b981",
     },
     {
       title: "Total Shares Sold",
-      value: totalSharesSold.toLocaleString(),
-      change: "+1.8%",
+      value: summary.totalSharesSold.toLocaleString(),
+      change: "",
       isPositive: true,
       chartColor: "#a78bfa",
     },
-    {
-      title: "Next Payout",
-      value: nextPayout ? nextPayout.toLocaleDateString() : "N/A",
-      change: "",
-      isPositive: true,
-      chartColor: "#fbbf24",
-    },
   ];
 
-  // Handlers
-  const handleView = (investment: any) => {
-    setSelectedInvestment(investment);
-    setShowDetail(true);
-  };
-
-  // Layout styles
-  const containerStyle: React.CSSProperties = {
-    padding: 16,
-    background: "#181c2f",
-    minHeight: "100vh",
-    boxSizing: "border-box",
-  };
-  // Reduce header font size
-  const headerStyle: React.CSSProperties = {
-    color: "#fff",
-    fontSize: 20,
-    fontWeight: 700,
-    marginBottom: 18,
-  };
+  // Map investors to table rows
+  const rows = summary.investors.map((inv) => ({
+    id: inv._id,
+    investor: `${inv.userId.firstName} ${inv.userId.lastName}`,
+    email: inv.userId.email,
+    sharePrice: inv.sharePrice,
+    amountInvested: inv.totalInvested,
+    sharesOwned: inv.sharesOwned,
+    dateInvested: inv.investmentDate,
+    totalInterestPaid: inv.totalInterestPaid,
+    nextPayout: inv.nextMaturityDate,
+    status: inv.status,
+    raw: inv
+  }));
 
   return (
-    <div style={containerStyle}>
-      <h1 style={headerStyle}>Investments</h1>
-      <StatCards cards={investmentCards} />
-      <div
-        style={{
-          background: "#23263a",
-          border: "1.5px solid #334155",
-          borderRadius: 14,
-          padding: 24,
-          marginBottom: 32,
-        }}
-      >
-        <InvestmentsFilters
-          onFilter={setFilters}
-          shares={mockShares}
-          statusOptions={["active", "completed"]}
-        />
-        <div style={{ width: "100%", overflowX: "auto" }}>
-          <InvestmentsTable
-            investments={paginatedInvestments}
-            onView={handleView}
-          />
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 8,
-            marginTop: 24,
-          }}
-        >
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            style={{
-              padding: "6px 16px",
-              borderRadius: 6,
-              border: "none",
-              background: page === 1 ? "#334155" : "#2563eb",
-              color: "#fff",
-              cursor: page === 1 ? "not-allowed" : "pointer",
-              fontWeight: 600,
-              minWidth: 48,
-              transition: "background 0.2s",
-            }}
-          >
-            Prev
-          </button>
-          <span
-            style={{
-              color: "#cbd5e1",
-              fontWeight: 600,
-              fontSize: 15,
-              minWidth: 80,
-              textAlign: "center",
-            }}
-          >
-            Page {page} of {totalPages}
-          </span>
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            style={{
-              padding: "6px 16px",
-              borderRadius: 6,
-              border: "none",
-              background: page === totalPages ? "#334155" : "#2563eb",
-              color: "#fff",
-              cursor: page === totalPages ? "not-allowed" : "pointer",
-              fontWeight: 600,
-              minWidth: 48,
-              transition: "background 0.2s",
-            }}
-          >
-            Next
-          </button>
+    <div>
+      <div style={{ padding: 16, background: "#181c2f", minHeight: "100vh" }}>
+        <h1 style={{ color: "#fff", fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+          Investments
+        </h1>
+        <StatCards cards={investmentCards} />
+        <div style={{ background: "#23263a", border: "1.5px solid #334155", borderRadius: 14, padding: 24, marginTop: 32 }}>
+          <div style={{ width: "100%", overflowX: "auto" }}>
+            <InvestmentsTable investments={rows} onView={(inv) => setSelectedInv(inv)} />
+          </div>
         </div>
       </div>
-      {showDetail && selectedInvestment && (
-        <InvestmentDetailModal
-          investment={selectedInvestment}
-          onClose={() => setShowDetail(false)}
-        />
+
+      {/* Details Modal */}
+      {selectedInv && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex',
+          alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        }}>
+          <div style={{
+            background: '#23263a', border: '1.5px solid #334155', borderRadius: 14,
+            padding: 24, width: 500, maxHeight: '80vh', overflowY: 'auto'
+          }}>
+            <h2 style={{ color: '#fff', marginBottom: 16 }}>Investment Details</h2>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Shares Owned:</strong> {selectedInv.sharesOwned}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Share Price:</strong> RWF {selectedInv.sharePrice.toLocaleString()}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Total Invested:</strong> RWF {selectedInv.totalInvested.toLocaleString()}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Investment Duration:</strong> {selectedInv.investmentDuration} months</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Interest Rate:</strong> {selectedInv.interestRate}%</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Status:</strong> {selectedInv.status}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Investment Date:</strong> {new Date(selectedInv.investmentDate).toLocaleDateString()}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Next Maturity Date:</strong> {new Date(selectedInv.nextMaturityDate).toLocaleDateString()}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 8 }}><strong>Total Interest Paid:</strong> RWF {selectedInv.totalInterestPaid.toLocaleString()}</p>
+            <p style={{ color: '#cbd5e1', marginBottom: 16 }}><strong>Capital Withdrawal Status:</strong> {selectedInv.capitalWithdrawalStatus}</p>
+            <h3 style={{ color: '#fff', marginBottom: 8 }}>Payout History</h3>
+            <ul style={{ color: '#cbd5e1', marginBottom: 16 }}>
+              {selectedInv.payoutHistory.map((p: any) => (
+                <li key={p._id} style={{ marginBottom: 4 }}>
+                  {new Date(p.payoutDate).toLocaleDateString()} - RWF {p.interestPaid.toLocaleString()}
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => setSelectedInv(null)} style={{ marginTop: 16, padding: '8px 16px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer' }}>
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

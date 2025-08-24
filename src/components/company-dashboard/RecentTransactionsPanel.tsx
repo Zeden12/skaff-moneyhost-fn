@@ -1,11 +1,19 @@
 import React from "react";
-import { MoreHorizontal, TrendingUp, User } from "lucide-react";
+import { MoreHorizontal, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 interface TransactionData {
-  user: string;
+  id: string;
   amount: number;
-  share: string;
+  type: string;
+  direction: 'incoming' | 'outgoing';
+  otherParty: {
+    name: string;
+    email: string;
+  };
+  description: string;
+  status: string;
   date: string;
+  reference: string;
 }
 
 interface RecentTransactionsPanelProps {
@@ -112,7 +120,7 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
                     fontSize: 13,
                   }}
                 >
-                  Share
+                  Type
                 </th>
                 <th
                   style={{
@@ -139,9 +147,9 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
               </tr>
             </thead>
             <tbody>
-              {transactions.map((transaction, index) => (
+              {transactions.map((transaction: TransactionData) => (
                 <tr
-                  key={index}
+                  key={transaction.id}
                   style={{
                     borderBottom: "1px solid #334155",
                     transition: "background 0.2s",
@@ -168,15 +176,18 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
                           width: 32,
                           height: 32,
                           borderRadius: "50%",
-                          background: "#2563eb",
+                          background: transaction.direction === 'incoming' ? "#10b981" : "#ef4444",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <User size={16} color="#fff" />
+                        {transaction.direction === 'incoming' ? 
+                          <ArrowDownLeft size={16} color="#fff" /> : 
+                          <ArrowUpRight size={16} color="#fff" />
+                        }
                       </div>
-                      {transaction.user}
+                      {transaction.otherParty?.name ?? '-'}
                     </div>
                   </td>
                   <td
@@ -185,17 +196,27 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
                       color: "#94a3b8",
                     }}
                   >
-                    {transaction.share}
+                    <span style={{
+                      padding: "2px 8px",
+                      borderRadius: 12,
+                      fontSize: 12,
+                      background: transaction.type === 'interest_payout' ? "#f59e0b20" : 
+                                 transaction.type === 'investment' ? "#10b98120" : "#64748b20",
+                      color: transaction.type === 'interest_payout' ? "#f59e0b" : 
+                             transaction.type === 'investment' ? "#10b981" : "#64748b"
+                    }}>
+                      {(transaction.type ?? '').replace(/_/g, ' ')}
+                    </span>
                   </td>
                   <td
                     style={{
                       padding: "12px 0",
-                      color: "#10b981",
+                      color: transaction.direction === 'incoming' ? "#10b981" : "#ef4444",
                       fontWeight: 600,
                       textAlign: "right",
                     }}
                   >
-                    {formatCurrency(transaction.amount)}
+                    {transaction.direction === 'incoming' ? '+' : '-'}{formatCurrency(transaction.amount)}
                   </td>
                   <td
                     style={{

@@ -5,7 +5,14 @@ import StatCards, {
 import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
-import { Wallet, PieChart, PackageCheck, Users } from "lucide-react";
+import {
+  getCompanyDashboard,
+  getCompanyUpcomingPayouts,
+  getCompanyRecentTransactions,
+  DashboardStats,
+  UpcomingPayout,
+  RecentTransaction,
+} from "../../api/company/dashboard";
 
 const dashboardGridStyle: React.CSSProperties = {
   display: "grid",
@@ -26,116 +33,39 @@ const rightColStyle: React.CSSProperties = {
   gap: 20,
 };
 
-const investmentData = [
-  { name: "Company A", value: 3000, previousValue: 2500 },
-  { name: "Company B", value: 2800, previousValue: 3200 },
-  { name: "Company C", value: 3500, previousValue: 2800 },
-  { name: "Company D", value: 3719, previousValue: 3200 },
-  { name: "Company E", value: 3200, previousValue: 2900 },
-  { name: "Company F", value: 3800, previousValue: 3500 },
-  { name: "Company G", value: 3400, previousValue: 3100 },
-  { name: "Company H", value: 3600, previousValue: 3300 },
-  { name: "Company I", value: 3900, previousValue: 3700 },
-  { name: "Company J", value: 4100, previousValue: 3900 },
-];
-
-const dashboardCards: StatCardData[] = [
-  {
-    title: "Wallet Balance",
-    value: "1,200,000 RWF",
-    change: "+3.2%",
-    isPositive: true,
-    chartColor: "#2563eb",
-  },
-  {
-    title: "Shares Sold",
-    value: "3,500",
-    change: "+2.1%",
-    isPositive: true,
-    chartColor: "#a78bfa",
-  },
-  {
-    title: "Shares Remaining",
-    value: "1,500",
-    change: "-1.5%",
-    isPositive: false,
-    chartColor: "#fbbf24",
-  },
-  {
-    title: "Total Investors",
-    value: "120",
-    change: "+0.8%",
-    isPositive: true,
-    chartColor: "#10b981",
-  },
-];
-
 const Dashboard: React.FC = () => {
-  // Mock data for stat cards
-  const walletBalance = 1200000;
-  const sharesSold = 3500;
-  const sharesRemaining = 1500;
-  const totalInvestors = 120;
+  const [stats, setStats] = React.useState<DashboardStats | null>(null);
+  const [upcomingPayouts, setUpcomingPayouts] = React.useState<UpcomingPayout[]>([]);
+  const [recentTransactions, setRecentTransactions] = React.useState<RecentTransaction[]>([]);
 
-  // Mock data for upcoming payouts
-  const upcomingPayouts = [
-    {
-      shareName: "Inzozi Motors",
-      investors: 42,
-      interestRate: 15,
-      nextPayoutDate: "2025-10-02",
-      totalDue: 420000,
-    },
-    {
-      shareName: "Saka Microtech",
-      investors: 25,
-      interestRate: 12,
-      nextPayoutDate: "2025-10-10",
-      totalDue: 210000,
-    },
-    {
-      shareName: "GreenEnergy Ltd",
-      investors: 38,
-      interestRate: 18,
-      nextPayoutDate: "2025-10-15",
-      totalDue: 380000,
-    },
-  ];
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-RW", {
+      style: "currency",
+      currency: "RWF",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
 
-  // Mock data for recent transactions
-  const recentTransactions = [
-    {
-      user: "Alex M.",
-      amount: 50000,
-      share: "Inzozi Motors",
-      date: "2025-07-10",
-    },
-    {
-      user: "Diane K.",
-      amount: 75000,
-      share: "GreenEnergy",
-      date: "2025-07-08",
-    },
-    {
-      user: "John S.",
-      amount: 100000,
-      share: "Saka Microtech",
-      date: "2025-07-05",
-    },
-    {
-      user: "Sarah L.",
-      amount: 60000,
-      share: "Inzozi Motors",
-      date: "2025-07-03",
-    },
-    {
-      user: "Mike R.",
-      amount: 45000,
-      share: "GreenEnergy",
-      date: "2025-07-01",
-    },
-  ];
+    // Load dashboard data
+  React.useEffect(() => {
+    async function loadData() {
+      try {
+        const statsData = await getCompanyDashboard();
+        setStats(statsData);
+        
+        const payouts = await getCompanyUpcomingPayouts();
+        setUpcomingPayouts(payouts);
+        
+        const transactions = await getCompanyRecentTransactions();
+        setRecentTransactions(transactions);
+      } catch (error) {
+        console.error("Error loading company dashboard data:", error);
+      }
+    }
+    loadData();
+  }, []);
 
+  // Add responsive styles
   React.useEffect(() => {
     const styleSheet = document.createElement("style");
     styleSheet.innerHTML = `
@@ -187,13 +117,17 @@ const Dashboard: React.FC = () => {
     };
   }, []);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+  // Early return for loading state (after all hooks)
+  if (!stats) {
+    return <div>Loading...</div>;
+  }
+
+  const dashboardCards: StatCardData[] = [
+    { title: "Wallet Balance", value: formatCurrency(stats.walletBalance), change: "", isPositive: true, chartColor: "#2563eb" },
+    { title: "Shares Sold", value: stats.sharesSold.toLocaleString(), change: "", isPositive: true, chartColor: "#a78bfa" },
+    { title: "Shares Remaining", value: stats.sharesRemaining.toLocaleString(), change: "", isPositive: false, chartColor: "#fbbf24" },
+    { title: "Total Investors", value: stats.totalInvestors.toLocaleString(), change: "", isPositive: true, chartColor: "#10b981" },
+  ];
 
   return (
     <div className="dashboard-grid" style={dashboardGridStyle}>
