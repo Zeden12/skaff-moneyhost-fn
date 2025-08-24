@@ -13,9 +13,9 @@ const StatCards: React.FC<{ cards: StatCardData[] }> = ({ cards }) => (
   <div
     style={{
       display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-      gap: 24,
-      marginBottom: 36,
+      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+      gap: 16,
+      marginBottom: 24,
     }}
   >
     {cards.map((card, i) => (

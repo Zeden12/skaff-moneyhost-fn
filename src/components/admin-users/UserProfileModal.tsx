@@ -1,23 +1,6 @@
 import React, { useState, useEffect } from "react";
 import OtpModal from "../admin-common/OtpModal";
-import {
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  Clock,
-  User,
-  Building,
-  Eye,
-  X,
-  Link,
-  AlertCircle,
-  CheckCircle,
-} from "lucide-react";
-import {
-  parseProfileLink,
-  getUserSuggestions,
-  ProfileLinkData,
-} from "../../utils/profileLinkUtils";
+import { User, X } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
 
 type User = {
@@ -27,7 +10,6 @@ type User = {
   email: string;
   balance: number;
   status: "pending" | "approved" | "disabled";
-  sellRequests?: number;
   soldShares?: number;
   phone?: string;
 };
@@ -71,93 +53,19 @@ const mockUserShares = [
   },
 ];
 
-const mockSellRequests = [
-  {
-    id: "sr1",
-    shareName: "Company A",
-    sharesToSell: 5,
-    sellingPrice: 105000,
-    totalValue: 525000,
-    requestDate: "2024-06-15T10:30:00Z",
-    status: "pending" as const,
-  },
-  {
-    id: "sr2",
-    shareName: "Company B",
-    sharesToSell: 3,
-    sellingPrice: 85000,
-    totalValue: 255000,
-    requestDate: "2024-06-14T14:20:00Z",
-    status: "approved" as const,
-  },
-  {
-    id: "sr3",
-    shareName: "Company A",
-    sharesToSell: 2,
-    sellingPrice: 95000,
-    totalValue: 190000,
-    requestDate: "2024-06-13T09:15:00Z",
-    status: "rejected" as const,
-  },
-];
-
-const mockTransactions = [
-  {
-    id: "tx1",
-    type: "investment",
-    amount: 1000000,
-    status: "completed",
-    date: "2024-06-01T10:30:00Z",
-    description: "Investment in Company A shares",
-  },
-  {
-    id: "tx2",
-    type: "withdrawal",
-    amount: 500000,
-    status: "pending",
-    date: "2024-06-10T14:20:00Z",
-    description: "Withdrawal request via Agent",
-  },
-  {
-    id: "tx3",
-    type: "transfer",
-    amount: 250000,
-    status: "completed",
-    date: "2024-06-05T09:15:00Z",
-    description: "Transfer to User B",
-  },
-];
-
-const mockUsers = [
-  { id: "2", name: "Alice Smith", email: "alice@example.com" },
-  { id: "3", name: "Bob Brown", email: "bob@example.com" },
-  { id: "4", name: "Maria Garcia", email: "maria.garcia@example.com" },
-  { id: "5", name: "David Kim", email: "david.kim@example.com" },
-];
-
 const UserProfileModal: React.FC<UserProfileModalProps> = ({
   user,
   onClose,
-  canChangePassword = false,
+  // canChangePassword = false,
   open = true,
-  minimal = false,
+  // minimal = false,
 }) => {
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
-  const [transferData, setTransferData] = useState({
-    profileLink: "",
-    amount: "",
-    note: "",
-  });
-  const [parsedRecipient, setParsedRecipient] =
-    useState<ProfileLinkData | null>(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestions, setSuggestions] = useState<
-    Array<{ id: string; name: string; email: string }>
-  >([]);
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "shares" | "sellRequests" | "transactions"
-  >("overview");
+  const [transferData, setTransferData] = useState({ amount: "", note: "" });
+  const [transferError, setTransferError] = useState("");
+
+  const [activeTab, setActiveTab] = useState<"overview" | "shares">("overview");
 
   const { isMobile, isTablet } = useResponsive();
 
@@ -167,60 +75,80 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     }
   }, [open]);
 
-  const handleProfileLinkChange = (value: string) => {
-    setTransferData({ ...transferData, profileLink: value });
-
-    if (value.trim()) {
-      const parsed = parseProfileLink(value);
-      setParsedRecipient(parsed);
-
-      // Show suggestions
-      const userSuggestions = getUserSuggestions(value);
-      setSuggestions(userSuggestions);
-      setShowSuggestions(userSuggestions.length > 0);
-    } else {
-      setParsedRecipient(null);
-      setShowSuggestions(false);
-    }
-  };
-
-  const handleSuggestionClick = (user: {
-    id: string;
-    name: string;
-    email: string;
-  }) => {
-    const fullProfileLink = `https://platform.com/profile/${user.id}`;
-    setTransferData({ ...transferData, profileLink: fullProfileLink });
-    setParsedRecipient({
-      userId: user.id,
-      userName: user.name,
-      userEmail: user.email,
-      isValid: true,
-    });
-    setShowSuggestions(false);
-  };
+  // Removed profile link logic, always use current user
 
   const handleTransfer = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!parsedRecipient?.isValid) {
-      alert("Please enter a valid profile link");
+    setTransferError("");
+    const amountNum = parseFloat(transferData.amount);
+    if (!transferData.amount || isNaN(amountNum) || amountNum <= 0) {
+      setTransferError("Please enter a valid amount greater than zero.");
       return;
     }
-
-    setShowOtpModal(true);
+    // Generate OTP before showing modal
+    fetch("{{base_url}}/api/otp/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: user.id, action: "transfer_funds" }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setShowOtpModal(true);
+        } else {
+          setTransferError(
+            data.message || "Failed to generate OTP. Please try again."
+          );
+        }
+      })
+      .catch(() => {
+        setTransferError("Failed to generate OTP. Please try again.");
+      });
   };
 
   const handleOtpConfirm = (otp: string) => {
-    console.log("Transfer confirmed with OTP:", otp);
-    console.log("Transfer data:", transferData);
-    console.log("Recipient:", parsedRecipient);
-    setShowOtpModal(false);
-    setShowTransferModal(false);
-    setTransferData({ profileLink: "", amount: "", note: "" });
-    setParsedRecipient(null);
-    // Show success message
-    alert(`Transfer completed successfully to ${parsedRecipient?.userName}!`);
+    // First verify OTP
+    fetch("{{base_url}}/api/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: user.id, otp, action: "transfer_funds" }),
+    })
+      .then((res) => res.json())
+      .then((otpRes) => {
+        if (otpRes.success) {
+          // Proceed with transfer if OTP is valid
+          fetch("{{base_url}}/api/wallet/admin/add-funds/user", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: user.id,
+              amount: transferData.amount,
+              note: transferData.note,
+              otp,
+            }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              setShowOtpModal(false);
+              setShowTransferModal(false);
+              setTransferData({ amount: "", note: "" });
+              alert(
+                `Transfer completed successfully to ${user.firstName} ${user.lastName}!`
+              );
+            })
+            .catch(() => {
+              setShowOtpModal(false);
+              alert("Transfer failed. Please try again.");
+            });
+        } else {
+          setShowOtpModal(false);
+          alert("OTP verification failed. Please try again.");
+        }
+      })
+      .catch(() => {
+        setShowOtpModal(false);
+        alert("OTP verification failed. Please try again.");
+      });
   };
 
   const formatCurrency = (amount: number) => {
@@ -275,12 +203,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
         left: 0,
         right: 0,
         bottom: 0,
-        background: "rgba(0, 0, 0, 0.8)",
+        background: "rgba(0, 0, 0, 0.1)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         zIndex: 4000,
-        padding: isMobile ? 4 : 20,
+        padding: isMobile ? 4 : 15,
       }}
       onClick={onClose}
     >
@@ -289,7 +217,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
           background: "#1e293b",
           borderRadius: isMobile ? 0 : 18,
           padding: 0,
-          maxWidth: isMobile ? "100vw" : 900,
+          maxWidth: isMobile ? "100vw" : 600,
           width: "100%",
           minHeight: isMobile ? undefined : 600,
           maxHeight: isMobile ? "100vh" : "92vh",
@@ -316,7 +244,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             <h2
               style={{
                 color: "#fff",
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: 800,
                 margin: 0,
                 marginBottom: 4,
@@ -364,8 +292,6 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
           {[
             { key: "overview", label: "Overview" },
             { key: "shares", label: "Shares" },
-            { key: "sellRequests", label: "Sell Requests" },
-            { key: "transactions", label: "Transactions" },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -375,7 +301,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 border: "none",
                 color: activeTab === tab.key ? "#fff" : "#94a3b8",
                 padding: isMobile ? "10px 10px" : "16px 24px",
-                fontSize: isMobile ? 12 : 14,
+                fontSize: isMobile ? 10 : 12,
                 fontWeight: 600,
                 cursor: "pointer",
                 borderBottom:
@@ -409,7 +335,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <h3
                   style={{
                     color: "#fff",
-                    fontSize: 18,
+                    fontSize: 15,
                     fontWeight: 700,
                     margin: "0 0 18px 0",
                   }}
@@ -429,7 +355,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -437,7 +363,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       Name
                     </div>
                     <div
-                      style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}
+                      style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}
                     >
                       {user.firstName} {user.lastName}
                     </div>
@@ -446,7 +372,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -456,7 +382,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#60a5fa",
-                        fontSize: 16,
+                        fontSize: 10,
                         fontWeight: 700,
                       }}
                     >
@@ -468,7 +394,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       <div
                         style={{
                           color: "#94a3b8",
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: 500,
                           marginBottom: 4,
                         }}
@@ -476,7 +402,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         Phone
                       </div>
                       <div
-                        style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}
+                        style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}
                       >
                         {user.phone}
                       </div>
@@ -486,7 +412,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -500,7 +426,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                           color: getStatusColor(user.status),
                           padding: "4px 8px",
                           borderRadius: 6,
-                          fontSize: 12,
+                          fontSize: 10,
                           fontWeight: 500,
                           textTransform: "capitalize",
                         }}
@@ -524,7 +450,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <h3
                   style={{
                     color: "#fff",
-                    fontSize: 18,
+                    fontSize: 15,
                     fontWeight: 700,
                     margin: "0 0 18px 0",
                   }}
@@ -544,7 +470,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -552,7 +478,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       Current Balance
                     </div>
                     <div
-                      style={{ color: "#fff", fontSize: 18, fontWeight: 700 }}
+                      style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}
                     >
                       {formatCurrency(user.balance)}
                     </div>
@@ -561,7 +487,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -571,7 +497,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#10b981",
-                        fontSize: 18,
+                        fontSize: 10,
                         fontWeight: 700,
                       }}
                     >
@@ -582,7 +508,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -592,7 +518,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#3b82f6",
-                        fontSize: 18,
+                        fontSize: 10,
                         fontWeight: 700,
                       }}
                     >
@@ -603,7 +529,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#94a3b8",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 500,
                         marginBottom: 4,
                       }}
@@ -613,7 +539,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{
                         color: "#10b981",
-                        fontSize: 18,
+                        fontSize: 10,
                         fontWeight: 700,
                       }}
                     >
@@ -639,7 +565,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     borderRadius: 10,
                     padding: "12px 24px",
                     fontWeight: 600,
-                    fontSize: 14,
+                    fontSize: 12,
                     cursor: "pointer",
                   }}
                   onClick={() => setShowTransferModal(true)}
@@ -663,15 +589,38 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 User Shares
               </h3>
               {isMobile ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                >
                   {mockUserShares.map((share) => (
-                    <div key={share.id} style={{ background: "#23263a", borderRadius: 12, padding: 12, border: "1px solid #334155", marginBottom: 6 }}>
-                      <div style={{ color: "#fff", fontWeight: 600 }}>{share.company}</div>
-                      <div style={{ color: "#cbd5e1" }}>Shares Owned: {share.owned}</div>
-                      <div style={{ color: "#cbd5e1" }}>Invested: {formatCurrency(share.invested)}</div>
-                      <div style={{ color: "#3b82f6", fontWeight: 600 }}>Current Value: {formatCurrency(share.currentValue)}</div>
-                      <div style={{ color: "#10b981", fontWeight: 600 }}>Profit: +{formatCurrency(share.profit)}</div>
-                      <div style={{ color: "#cbd5e1" }}>Interest: {share.interest}%</div>
+                    <div
+                      key={share.id}
+                      style={{
+                        background: "#23263a",
+                        borderRadius: 12,
+                        padding: 12,
+                        border: "1px solid #334155",
+                        marginBottom: 6,
+                      }}
+                    >
+                      <div style={{ color: "#fff", fontWeight: 600 }}>
+                        {share.company}
+                      </div>
+                      <div style={{ color: "#cbd5e1" }}>
+                        Shares Owned: {share.owned}
+                      </div>
+                      <div style={{ color: "#cbd5e1" }}>
+                        Invested: {formatCurrency(share.invested)}
+                      </div>
+                      <div style={{ color: "#3b82f6", fontWeight: 600 }}>
+                        Current Value: {formatCurrency(share.currentValue)}
+                      </div>
+                      <div style={{ color: "#10b981", fontWeight: 600 }}>
+                        Profit: +{formatCurrency(share.profit)}
+                      </div>
+                      <div style={{ color: "#cbd5e1" }}>
+                        Interest: {share.interest}%
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -703,7 +652,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             textAlign: "left",
                             color: "#94a3b8",
                             fontWeight: 500,
-                            fontSize: 12,
+                            fontSize: 10,
                             textTransform: "uppercase",
                           }}
                         >
@@ -715,7 +664,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             textAlign: "left",
                             color: "#94a3b8",
                             fontWeight: 500,
-                            fontSize: 12,
+                            fontSize: 10,
                             textTransform: "uppercase",
                           }}
                         >
@@ -727,7 +676,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             textAlign: "left",
                             color: "#94a3b8",
                             fontWeight: 500,
-                            fontSize: 12,
+                            fontSize: 10,
                             textTransform: "uppercase",
                           }}
                         >
@@ -751,7 +700,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             textAlign: "left",
                             color: "#94a3b8",
                             fontWeight: 500,
-                            fontSize: 12,
+                            fontSize: 10,
                             textTransform: "uppercase",
                           }}
                         >
@@ -763,7 +712,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             textAlign: "left",
                             color: "#94a3b8",
                             fontWeight: 500,
-                            fontSize: 12,
+                            fontSize: 10,
                             textTransform: "uppercase",
                           }}
                         >
@@ -784,6 +733,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#fff",
                               fontWeight: 600,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {share.company}
@@ -792,6 +742,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
+                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {share.owned}
@@ -800,6 +751,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
+                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {formatCurrency(share.invested)}
@@ -809,6 +761,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#3b82f6",
                               fontWeight: 600,
+                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {formatCurrency(share.currentValue)}
@@ -818,6 +771,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#10b981",
                               fontWeight: 600,
+                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             +{formatCurrency(share.profit)}
@@ -826,387 +780,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
+                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {share.interest}%
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === "sellRequests" && (
-            <div>
-              <h3
-                style={{
-                  color: "#fff",
-                  fontSize: 18,
-                  fontWeight: 700,
-                  margin: "0 0 18px 0",
-                }}
-              >
-                Sell Requests
-              </h3>
-              {isMobile ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {mockSellRequests.map((request) => (
-                    <div key={request.id} style={{ background: "#23263a", borderRadius: 12, padding: 12, border: "1px solid #334155", marginBottom: 6 }}>
-                      <div style={{ color: "#fff", fontWeight: 600 }}>{request.shareName}</div>
-                      <div style={{ color: "#cbd5e1" }}>Shares to Sell: {request.sharesToSell}</div>
-                      <div style={{ color: "#cbd5e1" }}>Selling Price: {formatCurrency(request.sellingPrice)}</div>
-                      <div style={{ color: "#3b82f6", fontWeight: 600 }}>Total Value: {formatCurrency(request.totalValue)}</div>
-                      <div style={{ color: "#cbd5e1" }}>Request Date: {formatDate(request.requestDate)}</div>
-                      <div style={{ color: getStatusColor(request.status), fontWeight: 600 }}>Status: {request.status}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div
-                  style={{
-                    background: "#23263a",
-                    borderRadius: 12,
-                    padding: 24,
-                    border: "1px solid #334155",
-                  }}
-                >
-                  <table
-                    style={{
-                      width: "100%",
-                      borderCollapse: "collapse",
-                      fontSize: isMobile ? 11 : 14,
-                    }}
-                  >
-                    <thead>
-                      <tr
-                        style={{
-                          borderBottom: "1px solid #334155",
-                        }}
-                      >
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Share
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Shares to Sell
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Selling Price
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Total Value
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Request Date
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {mockSellRequests.map((request) => (
-                        <tr
-                          key={request.id}
-                          style={{
-                            borderBottom: "1px solid #334155",
-                          }}
-                        >
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#fff",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {request.shareName}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {request.sharesToSell}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {formatCurrency(request.sellingPrice)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#3b82f6",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {formatCurrency(request.totalValue)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {formatDate(request.requestDate)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                            }}
-                          >
-                            <span
-                              style={{
-                                background: `${getStatusColor(request.status)}20`,
-                                color: getStatusColor(request.status),
-                                padding: "4px 8px",
-                                borderRadius: 6,
-                                fontSize: 12,
-                                fontWeight: 500,
-                                textTransform: "capitalize",
-                              }}
-                            >
-                              {request.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === "transactions" && (
-            <div>
-              <h3
-                style={{
-                  color: "#fff",
-                  fontSize: 18,
-                  fontWeight: 700,
-                  margin: "0 0 18px 0",
-                }}
-              >
-                Transaction History
-              </h3>
-              {isMobile ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {mockTransactions.map((transaction) => (
-                    <div key={transaction.id} style={{ background: "#23263a", borderRadius: 12, padding: 12, border: "1px solid #334155", marginBottom: 6 }}>
-                      <div style={{ color: "#fff", fontWeight: 600 }}>{transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}</div>
-                      <div style={{ color: "#cbd5e1" }}>Amount: {formatCurrency(transaction.amount)}</div>
-                      <div style={{ color: "#cbd5e1" }}>Description: {transaction.description}</div>
-                      <div style={{ color: "#cbd5e1" }}>Date: {formatDate(transaction.date)}</div>
-                      <div style={{ color: getStatusColor(transaction.status), fontWeight: 600 }}>Status: {transaction.status}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div
-                  style={{
-                    background: "#23263a",
-                    borderRadius: 12,
-                    padding: 24,
-                    border: "1px solid #334155",
-                  }}
-                >
-                  <table
-                    style={{
-                      width: "100%",
-                      borderCollapse: "collapse",
-                      fontSize: isMobile ? 11 : 14,
-                    }}
-                  >
-                    <thead>
-                      <tr
-                        style={{
-                          borderBottom: "1px solid #334155",
-                        }}
-                      >
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Type
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Amount
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Description
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Date
-                        </th>
-                        <th
-                          style={{
-                            padding: isMobile ? "6px 6px" : "12px 16px",
-                            textAlign: "left",
-                            color: "#94a3b8",
-                            fontWeight: 500,
-                            fontSize: 12,
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {mockTransactions.map((transaction) => (
-                        <tr
-                          key={transaction.id}
-                          style={{
-                            borderBottom: "1px solid #334155",
-                          }}
-                        >
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#fff",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {transaction.type.charAt(0).toUpperCase() + transaction.type.slice(1)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {formatCurrency(transaction.amount)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {transaction.description}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                              color: "#cbd5e1",
-                            }}
-                          >
-                            {formatDate(transaction.date)}
-                          </td>
-                          <td
-                            style={{
-                              padding: isMobile ? "6px 6px" : "12px 16px",
-                            }}
-                          >
-                            <span
-                              style={{
-                                background: `${getStatusColor(
-                                  transaction.status
-                                )}20`,
-                                color: getStatusColor(transaction.status),
-                                padding: "4px 8px",
-                                borderRadius: 6,
-                                fontSize: 12,
-                                fontWeight: 500,
-                                textTransform: "capitalize",
-                              }}
-                            >
-                              {transaction.status}
-                            </span>
                           </td>
                         </tr>
                       ))}
@@ -1288,148 +865,32 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <label
                   style={{ color: "#94a3b8", fontSize: 12, fontWeight: 500 }}
                 >
-                  Recipient Profile Link
+                  Recipient
                 </label>
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="text"
-                    value={transferData.profileLink}
-                    onChange={(e) => handleProfileLinkChange(e.target.value)}
-                    placeholder="Enter profile link"
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      borderRadius: 8,
-                      border: `1px solid ${
-                        parsedRecipient?.isValid === false &&
-                        transferData.profileLink.trim()
-                          ? "#ef4444"
-                          : parsedRecipient?.isValid === true
-                          ? "#10b981"
-                          : "#334155"
-                      }`,
-                      background: "#0f172a",
-                      color: "#fff",
-                      fontSize: 14,
-                      outline: "none",
-                      paddingLeft: 40,
-                    }}
-                    required
-                  />
-                  <Link
-                    size={18}
-                    style={{
-                      position: "absolute",
-                      left: 12,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      color: "#94a3b8",
-                    }}
-                  />
-                  {parsedRecipient?.isValid === true && (
-                    <CheckCircle
-                      size={18}
-                      style={{
-                        position: "absolute",
-                        right: 12,
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        color: "#10b981",
-                      }}
-                    />
-                  )}
-                  {parsedRecipient?.isValid === false &&
-                    transferData.profileLink.trim() && (
-                      <AlertCircle
-                        size={18}
-                        style={{
-                          position: "absolute",
-                          right: 12,
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          color: "#ef4444",
-                        }}
-                      />
-                    )}
-                </div>
-
-                {/* Recipient Info Display */}
-                {parsedRecipient?.isValid && (
-                  <div
-                    style={{
-                      background: "#10b98120",
-                      border: "1px solid #10b98140",
-                      borderRadius: 8,
-                      padding: "12px 16px",
-                      marginTop: 8,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
-                  >
-                    <User size={16} color="#10b981" />
-                    <div>
-                      <div
-                        style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}
-                      >
-                        {parsedRecipient.userName}
-                      </div>
-                      <div style={{ color: "#94a3b8", fontSize: 12 }}>
-                        {parsedRecipient.userEmail}
-                      </div>
+                <div
+                  style={{
+                    background: "#10b98120",
+                    border: "1px solid #10b98140",
+                    borderRadius: 8,
+                    padding: "12px 16px",
+                    marginTop: 8,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  <User size={16} color="#10b981" />
+                  <div>
+                    <div
+                      style={{ color: "#fff", fontSize: 14, fontWeight: 600 }}
+                    >
+                      {user.firstName} {user.lastName}
+                    </div>
+                    <div style={{ color: "#94a3b8", fontSize: 12 }}>
+                      {user.email}
                     </div>
                   </div>
-                )}
-
-                {/* Suggestions Dropdown */}
-                {showSuggestions && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "100%",
-                      left: 0,
-                      right: 0,
-                      background: "#1e293b",
-                      border: "1px solid #334155",
-                      borderRadius: 8,
-                      maxHeight: 200,
-                      overflowY: "auto",
-                      zIndex: 1000,
-                      marginTop: 4,
-                    }}
-                  >
-                    {suggestions.map((user) => (
-                      <div
-                        key={user.id}
-                        onClick={() => handleSuggestionClick(user)}
-                        style={{
-                          padding: "12px 16px",
-                          cursor: "pointer",
-                          borderBottom: "1px solid #334155",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = "#334155";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = "transparent";
-                        }}
-                      >
-                        <User size={16} color="#60a5fa" />
-                        <div>
-                          <div style={{ color: "#fff", fontSize: 14 }}>
-                            {user.name}
-                          </div>
-                          <div style={{ color: "#94a3b8", fontSize: 12 }}>
-                            {user.email}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                </div>
               </div>
 
               <div>
@@ -1440,8 +901,9 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 </label>
                 <input
                   type="number"
-                  min="1"
-                  max={user.balance}
+                  min="0.01"
+                  step="0.01"
+                  max="1000"
                   value={transferData.amount}
                   onChange={(e) =>
                     setTransferData({ ...transferData, amount: e.target.value })
@@ -1505,6 +967,18 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 >
                   Transfer Funds
                 </button>
+                {transferError && (
+                  <div
+                    style={{
+                      color: "#ef4444",
+                      marginTop: 8,
+                      fontSize: 13,
+                      fontWeight: 500,
+                    }}
+                  >
+                    {transferError}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowTransferModal(false)}

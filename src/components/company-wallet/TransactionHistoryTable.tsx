@@ -1,5 +1,6 @@
 import React from "react";
 import dayjs from "dayjs";
+import ReusableTable, { TableColumn } from "../common/ReusableTable";
 
 export type Transaction = {
   id: string;
@@ -32,6 +33,42 @@ const TransactionHistoryTable: React.FC<Props> = ({
   typeOptions,
   statusOptions,
 }) => {
+  const columns: TableColumn[] = [
+    {
+      key: "date",
+      label: "Date",
+      align: "left",
+      render: (value: string) => dayjs(value).format("YYYY-MM-DD HH:mm"),
+    },
+    {
+      key: "type",
+      label: "Type",
+      align: "left",
+    },
+    {
+      key: "amount",
+      label: "Amount (RWF)",
+      align: "right",
+      render: (value: number) => `RWF ${value.toLocaleString()}`,
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+    },
+    {
+      key: "via",
+      label: "Performed Via",
+      align: "left",
+    },
+    {
+      key: "notes",
+      label: "Notes",
+      align: "left",
+      render: (value: string | undefined) => value || "-",
+    },
+  ];
+
   return (
     <div>
       {/* Filters */}
@@ -130,66 +167,11 @@ const TransactionHistoryTable: React.FC<Props> = ({
         </div>
       </div>
       {/* Table */}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            minWidth: 800,
-            borderCollapse: "collapse",
-            color: "#fff",
-          }}
-        >
-          <thead>
-            <tr style={{ background: "#1e293b" }}>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Date
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Type
-              </th>
-              <th style={{ padding: 10, textAlign: "right", fontSize: 13 }}>
-                Amount (RWF)
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Status
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Performed Via
-              </th>
-              <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
-                Notes
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  style={{ textAlign: "center", padding: 24, color: "#cbd5e1" }}
-                >
-                  No transactions found.
-                </td>
-              </tr>
-            ) : (
-              transactions.map((tx) => (
-                <tr key={tx.id} style={{ borderBottom: "1px solid #334155" }}>
-                  <td style={{ padding: 10 }}>
-                    {dayjs(tx.date).format("YYYY-MM-DD HH:mm")}
-                  </td>
-                  <td style={{ padding: 10 }}>{tx.type}</td>
-                  <td style={{ padding: 10, textAlign: "right" }}>
-                    RWF {tx.amount.toLocaleString()}
-                  </td>
-                  <td style={{ padding: 10 }}>{tx.status}</td>
-                  <td style={{ padding: 10 }}>{tx.via}</td>
-                  <td style={{ padding: 10 }}>{tx.notes || "-"}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <ReusableTable
+        columns={columns}
+        data={transactions}
+        emptyMessage="No transactions found."
+      />
     </div>
   );
 };

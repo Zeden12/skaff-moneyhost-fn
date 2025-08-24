@@ -18,19 +18,19 @@ const UserActivityOverviewPanel: React.FC<UserActivityOverviewPanelProps> = ({
   activities,
 }) => {
   const { isMobile, isTablet } = useResponsive();
-  const padding = isMobile ? 10 : 24;
-  const headerFontSize = isMobile ? 13 : 18;
-  const headerMargin = isMobile ? 10 : 24;
-  const rowGap = isMobile ? 8 : 16;
-  const barHeight = isMobile ? 5 : 8;
-  const labelFontSize = isMobile ? 11 : 14;
-  const percentFontSize = isMobile ? 10 : 12;
+  const padding = isMobile ? 8 : isTablet ? 12 : 16;
+  const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
+  const headerMargin = isMobile ? 8 : isTablet ? 12 : 16;
+  const rowGap = isMobile ? 6 : isTablet ? 10 : 12;
+  const barHeight = isMobile ? 4 : isTablet ? 5 : 6;
+  const labelFontSize = isMobile ? 10 : isTablet ? 11 : 12;
+  const percentFontSize = isMobile ? 9 : isTablet ? 10 : 11;
 
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
-        borderRadius: 12,
+        borderRadius: 8,
         padding,
         border: "1px solid #334155",
         width: "100%",

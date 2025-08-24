@@ -13,15 +13,15 @@ const Footer = () => (
       width: "100%",
       background: "#0f172a",
       borderTop: "1px solid #1e293b",
-      marginTop: 48,
+      marginTop: 32,
     }}
   >
     <div
       style={{
-        maxWidth: "1200px",
+        maxWidth: "1000px",
         margin: "0 auto",
-        padding: "0 32px",
-        height: 64,
+        padding: "0 24px",
+        height: 48,
         display: "flex",
         flexDirection: "row",
         alignItems: "center",
@@ -32,14 +32,19 @@ const Footer = () => (
       }}
     >
       <div
-        style={{ color: "#fff", fontWeight: 700, fontSize: 18, letterSpacing: 1 }}
+        style={{
+          color: "#fff",
+          fontWeight: 700,
+          fontSize: 16,
+          letterSpacing: 1,
+        }}
       >
         SKAFF MONEY HOST
       </div>
-      <div style={{ color: "#94a3b8", fontSize: 14 }}>
+      <div style={{ color: "#94a3b8", fontSize: 12 }}>
         © SKAFF MONEY HOST – 2025
       </div>
-      <div style={{ display: "flex", alignItems: "center", columnGap: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", columnGap: 12 }}>
         <a
           href="#"
           style={{ color: "#94a3b8", transition: "color 0.2s" }}
@@ -48,7 +53,7 @@ const Footer = () => (
           }
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
-          <Youtube style={{ width: 20, height: 20 }} />
+          <Youtube style={{ width: 18, height: 18 }} />
         </a>
         <a
           href="#"
@@ -58,7 +63,7 @@ const Footer = () => (
           }
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
-          <Instagram style={{ width: 20, height: 20 }} />
+          <Instagram style={{ width: 18, height: 18 }} />
         </a>
         <a
           href="#"
@@ -66,7 +71,7 @@ const Footer = () => (
           onMouseOver={(e) => (e.currentTarget.style.color = iconHoverColors.x)}
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
-          <X style={{ width: 20, height: 20 }} />
+          <X style={{ width: 18, height: 18 }} />
         </a>
       </div>
     </div>

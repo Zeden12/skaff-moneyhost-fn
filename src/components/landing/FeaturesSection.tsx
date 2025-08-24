@@ -4,19 +4,34 @@ import { useResponsive } from "../../hooks/useResponsive";
 
 const features = [
   {
-    icon: <TrendingUp style={{ width: 32, height: 32, color: "#60a5fa", marginBottom: 16 }} />,
+    icon: (
+      <TrendingUp
+        style={{ width: 24, height: 24, color: "#60a5fa", marginBottom: 12 }}
+      />
+    ),
     title: "Flexible Investments",
-    description: "Flexible investment options designed for your budget, giving you full control to grow your money your own pace with trusted returns.",
+    description:
+      "Flexible investment options designed for your budget, giving you full control to grow your money your own pace with trusted returns.",
   },
   {
-    icon: <Shield style={{ width: 32, height: 32, color: "#4ade80", marginBottom: 16 }} />,
+    icon: (
+      <Shield
+        style={{ width: 24, height: 24, color: "#4ade80", marginBottom: 12 }}
+      />
+    ),
     title: "Secure Withdrawals",
-    description: "Withdraw your funds easily through various methods, with transparent fees, control over your money, and confidence in security and local support.",
+    description:
+      "Withdraw your funds easily through various methods, with transparent fees, control over your money, and confidence in security and local support.",
   },
   {
-    icon: <Smartphone style={{ width: 32, height: 32, color: "#a78bfa", marginBottom: 16 }} />,
+    icon: (
+      <Smartphone
+        style={{ width: 24, height: 24, color: "#a78bfa", marginBottom: 12 }}
+      />
+    ),
     title: "Mobile-Friendly",
-    description: "Access your Skaff account anytime, anywhere—with a responsive design that works seamlessly across all your devices.",
+    description:
+      "Access your Skaff account anytime, anywhere—with a responsive design that works seamlessly across all your devices.",
   },
 ];
 
@@ -29,20 +44,24 @@ const FeaturesSection = () => {
     <section
       style={{
         width: "100%",
-        maxWidth: 1200,
+        maxWidth: 1000,
         margin: "0 auto",
         boxSizing: "border-box",
-        padding: isMobile ? "32px 12px 24px 12px" : isTablet ? "48px 20px 32px 20px" : "64px 32px 48px 32px",
+        padding: isMobile
+          ? "24px 12px 20px 12px"
+          : isTablet
+          ? "32px 20px 24px 20px"
+          : "40px 24px 32px 24px",
         overflowX: "hidden",
       }}
     >
       <h2
         style={{
-          fontSize: isMobile ? 20 : isTablet ? 24 : 28,
+          fontSize: isMobile ? 18 : isTablet ? 22 : 24,
           fontWeight: 700,
           color: "#fff",
           textAlign: "center",
-          marginBottom: isMobile ? 10 : 16,
+          marginBottom: isMobile ? 8 : 12,
         }}
       >
         Built for Smarter Investing
@@ -51,20 +70,21 @@ const FeaturesSection = () => {
         style={{
           color: "#d1d5db",
           textAlign: "center",
-          marginBottom: isMobile ? 20 : 40,
-          maxWidth: 600,
+          marginBottom: isMobile ? 16 : 28,
+          maxWidth: 500,
           marginLeft: "auto",
           marginRight: "auto",
-          fontSize: isMobile ? 15 : 17,
+          fontSize: isMobile ? 14 : 15,
         }}
       >
-        Our platform is designed to help you invest wisely, earn, and withdraw easily through trusted agents.
+        Our platform is designed to help you invest wisely, earn, and withdraw
+        easily through trusted agents.
       </p>
       <div
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${columns}, 1fr)`,
-          gap: isMobile ? 12 : isTablet ? 20 : 32,
+          gap: isMobile ? 10 : isTablet ? 16 : 24,
           width: "100%",
         }}
       >
@@ -73,13 +93,13 @@ const FeaturesSection = () => {
             key={idx}
             style={{
               background: "#1e293b",
-              borderRadius: 16,
-              padding: isMobile ? 18 : isTablet ? 24 : 32,
+              borderRadius: 12,
+              padding: isMobile ? 16 : isTablet ? 20 : 24,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               border: "1px solid #334155",
-              minHeight: isMobile ? 120 : 180,
+              minHeight: isMobile ? 100 : 140,
               boxSizing: "border-box",
             }}
           >

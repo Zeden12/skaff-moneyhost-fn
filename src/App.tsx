@@ -1,13 +1,10 @@
-import React from "react";
-import { AuthProvider } from './contexts/AuthContext';
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-} from "react-router-dom";
-import { Toaster } from 'sonner';
+// import React from "react";
+import { AuthProvider } from "./contexts/AuthContext";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Toaster } from "sonner";
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
+import RegisterAgent from "./pages/register-agent";
 import Landing from "./pages/landing/Landing";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
@@ -37,6 +34,7 @@ import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
 
 import UserLayout from "./layouts/UserLayout";
+import CompanyLayout from "./layouts/CompanyLayout";
 import UserDashboard from "./pages/user/Dashboard";
 import UserShares from "./pages/user/Shares";
 import UserWallet from "./pages/user/Wallet";
@@ -51,54 +49,55 @@ function App() {
     <AuthProvider>
       <Router>
         <div className="App">
-        <Toaster position="top-right" />
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/auth/login" element={<Login />} />
-          <Route path="/auth/signup" element={<Signup />} />
-          <Route path="/auth/forgot-password" element={<ForgotPassword />} />
-          <Route path="/auth/reset-password" element={<ResetPassword />} />
+          <Toaster position="top-right" />
+          <Routes>
+            <Route path="/register-agent" element={<RegisterAgent />} />
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth/login" element={<Login />} />
+            <Route path="/auth/signup" element={<Signup />} />
+            <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+            <Route path="/auth/reset-password" element={<ResetPassword />} />
 
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="users" element={<Users />} />
-            <Route path="logs" element={<Logs />} />
-            <Route path="companies" element={<Companies />} />
-            <Route path="agents" element={<Agents />} />
-            <Route path="shares" element={<Shares />} />
-            <Route path="investors" element={<Investors />} />
-            <Route path="wallet" element={<AdminWallet />} />
-            <Route path="appeal" element={<AdminAppeal />} />
-          </Route>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="users" element={<Users />} />
+              <Route path="logs" element={<Logs />} />
+              <Route path="companies" element={<Companies />} />
+              <Route path="agents" element={<Agents />} />
+              <Route path="shares" element={<Shares />} />
+              <Route path="investors" element={<Investors />} />
+              <Route path="wallet" element={<AdminWallet />} />
+              <Route path="appeal" element={<AdminAppeal />} />
+            </Route>
 
-          <Route path="/agent/dashboard" element={<AgentDashboard />} />
-          <Route path="/agent/pending" element={<Pending />} />
-          <Route path="/agent/logs" element={<AgentLogs />} />
-          <Route path="/agent/appeal" element={<Appeal />} />
-          <Route path="/agent/reports" element={<Reports />} />
+            <Route path="/agent/dashboard" element={<AgentDashboard />} />
+            <Route path="/agent/pending" element={<Pending />} />
+            <Route path="/agent/logs" element={<AgentLogs />} />
+            <Route path="/agent/appeal" element={<Appeal />} />
+            <Route path="/agent/reports" element={<Reports />} />
 
-          <Route path="/company/dashboard" element={<CompanyDashboard />} />
-          <Route path="/company/shares" element={<CompanyShares />} />
-          <Route path="/company/investments" element={<CompanyInvestments />} />
-          <Route path="/company/wallet" element={<CompanyWallet />} />
-          <Route
-            path="/company/interest-payouts"
-            element={<InterestPayout />}
-          />
-          <Route path="/company/logs" element={<CompanyLogs />} />
-          <Route path="/company/reports" element={<CompanyReports />} />
+            <Route path="/company" element={<CompanyLayout />}>
+              <Route index element={<CompanyDashboard />} />
+              <Route path="dashboard" element={<CompanyDashboard />} />
+              <Route path="shares" element={<CompanyShares />} />
+              <Route path="investments" element={<CompanyInvestments />} />
+              <Route path="wallet" element={<CompanyWallet />} />
+              <Route path="interest-payouts" element={<InterestPayout />} />
+              <Route path="logs" element={<CompanyLogs />} />
+              <Route path="reports" element={<CompanyReports />} />
+            </Route>
 
-          <Route path="/user" element={<UserLayout />}>
-            <Route path="dashboard" element={<UserDashboard />} />
-            <Route path="shares" element={<UserShares />} />
-            <Route path="wallet" element={<UserWallet />} />
-            <Route path="transfer" element={<Transfer />} />
-            <Route path="appeal" element={<UserAppeal />} />
-            <Route path="vip-room" element={<VipRoom />} />
-            <Route index element={<UserDashboard />} />
-          </Route>
-        </Routes>
+            <Route path="/user" element={<UserLayout />}>
+              <Route path="dashboard" element={<UserDashboard />} />
+              <Route path="shares" element={<UserShares />} />
+              <Route path="wallet" element={<UserWallet />} />
+              <Route path="transfer" element={<Transfer />} />
+              <Route path="appeal" element={<UserAppeal />} />
+              <Route path="vip-room" element={<VipRoom />} />
+              <Route index element={<UserDashboard />} />
+            </Route>
+          </Routes>
         </div>
       </Router>
     </AuthProvider>

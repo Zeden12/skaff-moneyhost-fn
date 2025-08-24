@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import CompanyLayout from "../../layouts/CompanyLayout";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
@@ -91,7 +90,6 @@ const InterestPayout: React.FC = () => {
   };
 
   return (
-    <CompanyLayout>
       <div style={{ padding: 32 }}>
         <h1
           style={{
@@ -269,7 +267,6 @@ const InterestPayout: React.FC = () => {
           )}
         </div>
       </div>
-    </CompanyLayout>
   );
 };
 

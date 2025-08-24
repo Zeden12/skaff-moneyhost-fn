@@ -1,7 +1,15 @@
 import React, { useState } from "react";
+import { createAgent } from "../../api/agent";
+
+type Agent = {
+  branchName: string;
+  location: string;
+  email: string;
+  phone: string;
+};
 
 type CreateAgentModalProps = {
-  onCreate: (agent: any) => void;
+  onCreate: (agent: Agent) => void;
   onClose: () => void;
 };
 
@@ -9,22 +17,59 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
   onCreate,
   onClose,
 }) => {
-  const [name, setName] = useState("");
+  const [branchName, setBranchName] = useState("");
   const [email, setEmail] = useState("");
   const [location, setLocation] = useState("");
   const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !location || !phone) return;
-    onCreate({
-      id: Date.now().toString(),
-      name,
-      email,
-      location,
-      phone,
-      status: "enabled",
-    });
+    setError("");
+    if (!branchName || !email || !location || !phone) {
+      setError("All fields are required.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const agentPayload = {
+        branchName,
+        location,
+        email,
+        phone,
+      };
+      const res = await createAgent(agentPayload);
+      if (res.success) {
+        setSuccessMsg(res.message || "Agent created successfully.");
+        setTimeout(() => { onCreate(res); }, 2000);
+      } else {
+        setError(res.message || "Failed to create agent");
+      }
+      onCreate(res);
+    } catch (err: unknown) {
+      let errorMsg = "Failed to create agent";
+      if (typeof err === "object" && err !== null && "response" in err) {
+        const response = (err as { response?: { data?: { message?: string } } })
+          .response;
+        if (response?.data?.message) {
+          errorMsg = response.data.message;
+          if (
+            typeof errorMsg === "string" &&
+            errorMsg.toLowerCase().includes("email") &&
+            errorMsg.toLowerCase().includes("exist")
+          ) {
+            errorMsg = "This email is already registered in the platform.";
+          }
+        }
+      } else if (err instanceof Error) {
+        errorMsg = err.message;
+      }
+      setError(errorMsg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,7 +91,7 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         style={{
           background: "#23263a",
           borderRadius: 12,
-          padding: 32,
+          padding: 24,
           minWidth: 340,
           color: "#fff",
           maxWidth: 400,
@@ -63,22 +108,22 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
             background: "none",
             border: "none",
             color: "#fff",
-            fontSize: 22,
+            fontSize: 18,
             cursor: "pointer",
           }}
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
+        <h2 style={{ fontSize: 13, fontWeight: 700, marginBottom: 16 }}>
           Create Agent
         </h2>
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 16 }}>
             <input
               type="text"
-              placeholder="Agent Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              placeholder="Branch Name"
+              value={branchName}
+              onChange={(e) => setBranchName(e.target.value)}
               required
               style={{
                 width: "100%",
@@ -91,6 +136,15 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
                 marginBottom: 10,
               }}
             />
+
+            {error && (
+              <div style={{ color: "#ef4444", marginBottom: 10 }}>{error}</div>
+            )}
+            {successMsg && (
+              <div style={{ color: "#10b981", marginBottom: 10 }}>
+                {successMsg}
+              </div>
+            )}
             <input
               type="email"
               placeholder="Email"
@@ -159,16 +213,17 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
             </button>
             <button
               type="submit"
+              disabled={loading}
               style={{
                 padding: "8px 18px",
-                background: "#3b82f6",
+                background: loading ? "#334155" : "#3b82f6",
                 color: "#fff",
                 border: "none",
                 borderRadius: 6,
-                cursor: "pointer",
+                cursor: loading ? "not-allowed" : "pointer",
               }}
             >
-              Create
+              {loading ? "Creating..." : "Create"}
             </button>
           </div>
         </form>

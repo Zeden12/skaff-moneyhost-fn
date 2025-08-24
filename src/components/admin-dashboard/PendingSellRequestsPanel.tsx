@@ -45,15 +45,15 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
   // Responsive values
-  const padding = isMobile ? 10 : 24;
-  const headerFontSize = isMobile ? 13 : 18;
-  const headerMargin = isMobile ? 10 : 20;
-  const cardGap = isMobile ? 8 : 16;
-  const cardPadding = isMobile ? 10 : 16;
-  const cardFontSize = isMobile ? 12 : 14;
-  const buttonFontSize = isMobile ? 10 : 12;
-  const buttonPadding = isMobile ? "4px 8px" : "6px 12px";
-  const iconSize = isMobile ? 10 : 12;
+  const padding = isMobile ? 6 : isTablet ? 10 : 12;
+  const headerFontSize = isMobile ? 11 : isTablet ? 13 : 14;
+  const headerMargin = isMobile ? 6 : isTablet ? 10 : 12;
+  const cardGap = isMobile ? 4 : isTablet ? 6 : 8;
+  const cardPadding = isMobile ? 6 : isTablet ? 8 : 10;
+  const cardFontSize = isMobile ? 10 : isTablet ? 11 : 12;
+  const buttonFontSize = isMobile ? 8 : isTablet ? 9 : 10;
+  const buttonPadding = isMobile ? "2px 5px" : isTablet ? "3px 6px" : "4px 8px";
+  const iconSize = isMobile ? 8 : isTablet ? 9 : 10;
 
   // Handlers for OTP actions
   const handleApproveClick = (request: SellRequest) => {
@@ -104,7 +104,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
-        borderRadius: 12,
+        borderRadius: 8,
         padding,
         border: "1px solid #334155",
         height: "fit-content",

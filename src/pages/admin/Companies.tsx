@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import CompanyTable from "../../components/admin-company/CompanyTable";
 import CompanyFilters from "../../components/admin-company/CompanyFilters";
 import CompanyProfileModal from "../../components/admin-company/CompanyProfileModal";
@@ -6,71 +6,64 @@ import CreateCompanyModal from "../../components/admin-company/CreateCompanyModa
 import EnableCompanyModal from "../../components/admin-company/EnableCompanyModal";
 import DisableCompanyModal from "../../components/admin-company/DisableCompanyModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
-
-// Mock company data (replace with API integration later)
-const mockCompanies = [
-  {
-    id: "c1",
-    name: "Company A",
-    email: "contact@companya.com",
-    status: "enabled" as const,
-    shares: 1200,
-    availableShares: 300,
-    balance: 50000,
-    moneyEarnedFromShares: 12000,
-    savings: 8000,
-    expenses: 4000,
-    depositedMoney: 20000,
-  },
-  {
-    id: "c2",
-    name: "Company B",
-    email: "info@companyb.com",
-    status: "disabled" as const,
-    shares: 800,
-    availableShares: 200,
-    balance: 32000,
-    moneyEarnedFromShares: 8000,
-    savings: 5000,
-    expenses: 2000,
-    depositedMoney: 12000,
-  },
-  {
-    id: "c3",
-    name: "Company C",
-    email: "hello@companyc.com",
-    status: "enabled" as const,
-    shares: 1500,
-    availableShares: 500,
-    balance: 75000,
-    moneyEarnedFromShares: 20000,
-    savings: 12000,
-    expenses: 6000,
-    depositedMoney: 30000,
-  },
-];
+import { fetchCompanies } from "../../api/company";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Companies: React.FC = () => {
-  const [companies, setCompanies] = useState(mockCompanies);
+  const [companies, setCompanies] = useState<any[]>([]);
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
-  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [selectedCompany, setSelectedCompany] = useState<any>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchCompanies()
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          // Map API response to table format
+          setCompanies(
+            res.data.map((company: any) => ({
+              id: company._id,
+              name: company.name,
+              email: company.email,
+              status: "enabled", // You may want to use a real status if available
+              shares: company.shareInfo?.totalShares ?? 0,
+              availableShares: company.shareInfo?.availableShares ?? 0,
+              balance: company.wallet?.balance ?? 0,
+              moneyEarnedFromShares: company.shareInfo?.soldShares ?? 0,
+              savings: company.savingsBalance ?? 0,
+              expenses: 0,
+              depositedMoney: 0,
+              type: company.type,
+              location: company.location,
+              createdAt: company.createdAt,
+              updatedAt: company.updatedAt,
+            }))
+          );
+        } else {
+          setError("Failed to fetch companies");
+        }
+      })
+      .catch(() => setError("Failed to fetch companies"))
+      .finally(() => setLoading(false));
+  }, []);
 
   // Filtering logic
   const filteredCompanies = useMemo(() => {
     return companies.filter((company) => {
       const nameMatch = company.name
-        .toLowerCase()
+        ?.toLowerCase()
         .includes(filters.name.toLowerCase());
       const emailMatch = company.email
-        .toLowerCase()
+        ?.toLowerCase()
         .includes(filters.email.toLowerCase());
       const statusMatch = filters.status
         ? String(company.status) === String(filters.status)
@@ -91,12 +84,12 @@ const Companies: React.FC = () => {
   }, [filters, pageSize]);
 
   // Stat calculations
-  const totalCompanies = companies.length;
-  const totalMoney = companies.reduce(
+  const totalCompanies = filteredCompanies.length;
+  const totalMoney = filteredCompanies.reduce(
     (sum, c) => sum + (typeof c.balance === "number" ? c.balance : 0),
     0
   );
-  const totalMoneyEarned = companies.reduce(
+  const totalMoneyEarned = filteredCompanies.reduce(
     (sum, c) =>
       sum +
       (typeof c.moneyEarnedFromShares === "number"
@@ -104,20 +97,20 @@ const Companies: React.FC = () => {
         : 0),
     0
   );
-  const totalSavings = companies.reduce(
+  const totalSavings = filteredCompanies.reduce(
     (sum, c) => sum + (typeof c.savings === "number" ? c.savings : 0),
     0
   );
-  const totalExpenses = companies.reduce(
+  const totalExpenses = filteredCompanies.reduce(
     (sum, c) => sum + (typeof c.expenses === "number" ? c.expenses : 0),
     0
   );
-  const totalAvailableShares = companies.reduce(
+  const totalAvailableShares = filteredCompanies.reduce(
     (sum, c) =>
       sum + (typeof c.availableShares === "number" ? c.availableShares : 0),
     0
   );
-  const totalShares = companies.reduce(
+  const totalShares = filteredCompanies.reduce(
     (sum, c) => sum + (typeof c.shares === "number" ? c.shares : 0),
     0
   );
@@ -255,6 +248,10 @@ const Companies: React.FC = () => {
     </div>
   );
 
+  if (loading)
+    return <div style={{ color: "#fff", padding: 32 }}>Loading...</div>;
+  if (error) return <div style={{ color: "red", padding: 32 }}>{error}</div>;
+
   return (
     <div
       style={{
@@ -291,28 +288,28 @@ const Companies: React.FC = () => {
         />
         <StatCard
           title="Total Money Held"
-          value={`$${totalMoney.toLocaleString()}`}
+          value={`₣${totalMoney.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#1e40af"
         />
         <StatCard
           title="Money Earned from Shares"
-          value={`$${totalMoneyEarned.toLocaleString()}`}
+          value={`₣${totalMoneyEarned.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#3b82f6"
         />
         <StatCard
           title="Total Company Savings"
-          value={`$${totalSavings.toLocaleString()}`}
+          value={`₣${totalSavings.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#2563eb"
         />
         <StatCard
           title="Total Company Expenses"
-          value={`$${totalExpenses.toLocaleString()}`}
+          value={`₣${totalExpenses.toLocaleString()}`}
           change=""
           isPositive={false}
           chartColor="#1e40af"

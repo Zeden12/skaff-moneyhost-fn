@@ -8,10 +8,10 @@ const Navbar = () => {
     <nav
       style={{
         width: "100%",
-        maxWidth: 1200,
+        maxWidth: 1000,
         margin: "0 auto",
-        padding: isMobile ? "0 8px" : isTablet ? "0 16px" : "0 32px",
-        height: isMobile ? 48 : 64,
+        padding: isMobile ? "0 8px" : isTablet ? "0 16px" : "0 24px",
+        height: isMobile ? 44 : 56,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -27,7 +27,7 @@ const Navbar = () => {
         style={{
           color: "#fff",
           fontWeight: 700,
-          fontSize: isMobile ? 16 : 20,
+          fontSize: isMobile ? 14 : 18,
           letterSpacing: 1,
           lineHeight: 1,
         }}
@@ -45,12 +45,12 @@ const Navbar = () => {
         <Link
           to="/auth/login"
           style={{
-            padding: isMobile ? "6px 12px" : "8px 24px",
-            borderRadius: 8,
+            padding: isMobile ? "5px 10px" : "6px 16px",
+            borderRadius: 6,
             color: "#fff",
             background: "transparent",
             fontWeight: 500,
-            fontSize: isMobile ? 14 : 16,
+            fontSize: isMobile ? 13 : 14,
             border: "none",
             outline: "none",
             cursor: "pointer",
@@ -66,12 +66,12 @@ const Navbar = () => {
         <Link
           to="/auth/signup"
           style={{
-            padding: isMobile ? "6px 12px" : "8px 24px",
-            borderRadius: 8,
+            padding: isMobile ? "5px 10px" : "6px 16px",
+            borderRadius: 6,
             background: "#fff",
             color: "#0f172a",
             fontWeight: 600,
-            fontSize: isMobile ? 14 : 16,
+            fontSize: isMobile ? 13 : 14,
             border: "none",
             outline: "none",
             cursor: "pointer",

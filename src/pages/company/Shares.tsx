@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import CompanyLayout from "../../layouts/CompanyLayout";
 import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
 import { getCompanyShares, CompanySharesResponse, InvestmentOption } from "../../api/company/shares";
 
@@ -20,9 +19,7 @@ const Shares: React.FC = () => {
 
   if (!data) {
     return (
-      <CompanyLayout>
         <div style={{ color: "#fff", padding: 24 }}>Loading shares...</div>
-      </CompanyLayout>
     );
   }
 
@@ -38,7 +35,6 @@ const Shares: React.FC = () => {
   const options: InvestmentOption[] = data.investmentOptions;
 
   return (
-    <CompanyLayout>
       <div style={{ padding: 24, background: "#181c2f" }}>
         <h1 style={{ color: "#fff", fontSize: 28, fontWeight: 700, marginBottom: 24 }}>
           Share Offerings
@@ -69,7 +65,6 @@ const Shares: React.FC = () => {
           </table>
         </div>
       </div>
-    </CompanyLayout>
   );
 };
 

@@ -28,12 +28,12 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
 
-  const padding = isMobile ? 10 : 24;
-  const headerFontSize = isMobile ? 13 : 18;
-  const headerMargin = isMobile ? 10 : 16;
-  const cardGap = isMobile ? 8 : 12;
-  const cardPadding = isMobile ? 10 : 16;
-  const cardFontSize = isMobile ? 12 : 14;
+  const padding = isMobile ? 8 : isTablet ? 12 : 16;
+  const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
+  const headerMargin = isMobile ? 8 : isTablet ? 10 : 12;
+  const cardGap = isMobile ? 6 : isTablet ? 8 : 10;
+  const cardPadding = isMobile ? 8 : isTablet ? 10 : 12;
+  const cardFontSize = isMobile ? 11 : isTablet ? 12 : 13;
 
   const handleViewWithdrawal = (withdrawal: WithdrawalRequest) => {
     setSelectedWithdrawal(withdrawal);
@@ -60,7 +60,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
       <div
         style={{
           background: "var(--surface-3, #1e293b)",
-          borderRadius: 12,
+          borderRadius: 8,
           padding,
           border: "1px solid #334155",
           width: "100%",

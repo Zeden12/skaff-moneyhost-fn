@@ -1,6 +1,4 @@
 import React, { useState, useMemo } from "react";
-import Sidebar from "../../components/company-common/Sidebar";
-import Header from "../../components/company-common/Header";
 import ReportsTable, {
   Report,
 } from "../../components/company-reports/ReportsTable";
@@ -178,80 +176,74 @@ const Reports: React.FC = () => {
   );
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <Sidebar />
-      <div style={{ flex: 1, background: "#181c2f" }}>
-        <Header />
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 32,
-            }}
-          >
-            <h1 style={{ color: "#fff", fontSize: 22, fontWeight: 700 }}>
-              Company Reports
-            </h1>
+    <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 32,
+        }}
+      >
+        <h1 style={{ color: "#fff", fontSize: 22, fontWeight: 700 }}>
+          Company Reports
+        </h1>
+        <button
+          style={{
+            background: "#6366f1",
+            color: "#fff",
+            border: "none",
+            borderRadius: 8,
+            padding: "12px 24px",
+            fontWeight: 600,
+            fontSize: 15,
+            cursor: "pointer",
+          }}
+          onClick={() => alert("Generate new report (not implemented)")}
+        >
+          Generate New Report
+        </button>
+      </div>
+      {/* Filters */}
+      <div
+        style={{
+          background: "#181c2f",
+          borderRadius: 12,
+          padding: 20,
+          marginBottom: 24,
+        }}
+      >
+        <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 12 }}>
+          Filter by Status
+        </div>
+        <div style={{ display: "flex", gap: 12 }}>
+          {["all", "completed", "pending", "failed"].map((status) => (
             <button
+              key={status}
+              onClick={() => setFilter(status)}
               style={{
-                background: "#6366f1",
+                background: filter === status ? "#6366f1" : "#334155",
                 color: "#fff",
                 border: "none",
-                borderRadius: 8,
-                padding: "12px 24px",
+                borderRadius: 6,
+                padding: "8px 16px",
                 fontWeight: 600,
-                fontSize: 15,
+                fontSize: 13,
                 cursor: "pointer",
+                textTransform: "capitalize",
               }}
-              onClick={() => alert("Generate new report (not implemented)")}
             >
-              Generate New Report
+              {status === "all" ? "All Reports" : status}
             </button>
-          </div>
-          {/* Filters */}
-          <div
-            style={{
-              background: "#181c2f",
-              borderRadius: 12,
-              padding: 20,
-              marginBottom: 24,
-            }}
-          >
-            <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 12 }}>
-              Filter by Status
-            </div>
-            <div style={{ display: "flex", gap: 12 }}>
-              {["all", "completed", "pending", "failed"].map((status) => (
-                <button
-                  key={status}
-                  onClick={() => setFilter(status)}
-                  style={{
-                    background: filter === status ? "#6366f1" : "#334155",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    padding: "8px 16px",
-                    fontWeight: 600,
-                    fontSize: 13,
-                    cursor: "pointer",
-                    textTransform: "capitalize",
-                  }}
-                >
-                  {status === "all" ? "All Reports" : status}
-                </button>
-              ))}
-            </div>
-          </div>
-          <ReportsTable
-            reports={paginatedReports}
-            onDownload={handleDownload}
-            onDelete={handleDelete}
-          />
-          {pagination}
+          ))}
         </div>
       </div>
+      <ReportsTable
+        reports={paginatedReports}
+        onDownload={handleDownload}
+        onDelete={handleDelete}
+      />
+      {pagination}
     </div>
   );
 };

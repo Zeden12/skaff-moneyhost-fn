@@ -1,6 +1,25 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
 import WalletOverview from "../../components/admin-wallet/WalletOverview";
-import WalletActivityTable from "../../components/admin-wallet/WalletActivityTable";
+import ReusableTable, {
+  TableColumn,
+  TableAction,
+} from "../../components/common/ReusableTable";
+import { User, Building, Eye } from "lucide-react";
+
+interface WalletTransaction {
+  id: string;
+  date: string;
+  amount: number;
+  type:
+    | "transfer_fee"
+    | "withdrawal_fee"
+    | "interest_reserved"
+    | "other_income";
+  source: "user" | "company";
+  status: "success" | "pending" | "failed";
+  reference: string;
+  description: string;
+}
 
 // Mock data for demonstration
 const mockWalletData = {
@@ -114,9 +133,277 @@ const mockTransactions = [
   },
 ];
 
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
+
 const Wallet: React.FC = () => {
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<WalletTransaction | null>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[1]); // Default to 10
+
+  // Pagination logic
+  const totalPages = Math.ceil(mockTransactions.length / pageSize) || 1;
+  const paginatedTransactions = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return mockTransactions.slice(start, start + pageSize);
+  }, [mockTransactions, page, pageSize]);
+
+  // Reset page when pageSize changes
+  React.useEffect(() => {
+    setPage(1);
+  }, [pageSize]);
+
+  // Helper functions
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getTypeLabel = (type: string) => {
+    const typeLabels = {
+      transfer_fee: "Transfer Fee",
+      withdrawal_fee: "Withdrawal Fee",
+      interest_reserved: "Interest Reserved",
+      other_income: "Other Income",
+    };
+    return typeLabels[type as keyof typeof typeLabels] || type;
+  };
+
+  const getStatusColor = (status: string) => {
+    const statusColors = {
+      success: "#10b981",
+      pending: "#f59e0b",
+      failed: "#ef4444",
+    };
+    return statusColors[status as keyof typeof statusColors] || "#94a3b8";
+  };
+
+  const getSourceIcon = (source: string) => {
+    return source === "user" ? <User size={16} /> : <Building size={16} />;
+  };
+
+  // Modal handlers
+  const handleViewDetails = (transaction: WalletTransaction) => {
+    setSelectedTransaction(transaction);
+    setShowDetailsModal(true);
+  };
+
+  const closeDetailsModal = () => {
+    setShowDetailsModal(false);
+    setSelectedTransaction(null);
+  };
+
+  // Define table columns
+  const columns: TableColumn[] = [
+    {
+      key: "date",
+      label: "Date",
+      align: "left",
+      render: (value: string) => (
+        <span style={{ color: "#94a3b8", fontSize: 13 }}>
+          {formatDate(value)}
+        </span>
+      ),
+    },
+    {
+      key: "amount",
+      label: "Amount",
+      align: "left",
+      render: (value: number) => (
+        <span style={{ color: "#fff", fontWeight: 600 }}>
+          {formatCurrency(value)}
+        </span>
+      ),
+    },
+    {
+      key: "type",
+      label: "Type",
+      align: "left",
+      render: (value: string) => (
+        <span style={{ color: "#cbd5e1" }}>{getTypeLabel(value)}</span>
+      ),
+    },
+    {
+      key: "source",
+      label: "Source",
+      align: "left",
+      render: (value: string) => (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            color: "#cbd5e1",
+          }}
+        >
+          {getSourceIcon(value)}
+          {value.charAt(0).toUpperCase() + value.slice(1)}
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (value: string) => (
+        <span
+          style={{
+            background: `${getStatusColor(value)}20`,
+            color: getStatusColor(value),
+            padding: "4px 8px",
+            borderRadius: 6,
+            fontSize: 12,
+            fontWeight: 500,
+            textTransform: "capitalize",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
+  ];
+
+  // Define table actions
+  const actions: TableAction[] = [
+    {
+      label: "View",
+      onClick: handleViewDetails,
+      color: "#fff",
+      backgroundColor: "#3b82f6",
+      icon: <Eye size={16} />,
+    },
+  ];
+
+  // Page size selector
+  const pageSizeSelector = (
+    <div
+      className="admin-page-size-row"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        margin: "8px 0 16px 0",
+        justifyContent: "flex-end",
+      }}
+    >
+      <label
+        className="admin-page-size-label"
+        htmlFor="page-size"
+        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
+      >
+        Rows per page:
+      </label>
+      <select
+        id="page-size"
+        value={pageSize}
+        onChange={(e) => setPageSize(Number(e.target.value))}
+        style={{
+          padding: "8px 12px",
+          borderRadius: 6,
+          border: "1px solid #334155",
+          background: "#23263a",
+          color: "#fff",
+          fontSize: 15,
+          marginLeft: 8,
+          minWidth: 80,
+        }}
+      >
+        {PAGE_SIZE_OPTIONS.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  // Pagination controls
+  const pagination = (
+    <div
+      className="admin-pagination"
+      style={{
+        display: "flex",
+        gap: 12,
+        justifyContent: "center",
+        alignItems: "center",
+        margin: "20px 0",
+      }}
+    >
+      <button
+        onClick={() => setPage((p) => Math.max(1, p - 1))}
+        disabled={page === 1}
+        style={{
+          padding: "6px 14px",
+          borderRadius: 6,
+          border: "none",
+          background: page === 1 ? "#334155" : "#2563eb",
+          color: "#fff",
+          cursor: page === 1 ? "not-allowed" : "pointer",
+          fontWeight: 600,
+        }}
+      >
+        Prev
+      </button>
+      {Array.from({ length: totalPages }, (_, i) => (
+        <button
+          key={i}
+          onClick={() => setPage(i + 1)}
+          style={{
+            padding: "6px 12px",
+            borderRadius: 6,
+            border: "none",
+            background: page === i + 1 ? "#3b82f6" : "#23263a",
+            color: page === i + 1 ? "#fff" : "#94a3b8",
+            fontWeight: page === i + 1 ? 700 : 500,
+            cursor: "pointer",
+            margin: "0 2px",
+          }}
+        >
+          {i + 1}
+        </button>
+      ))}
+      <button
+        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+        disabled={page === totalPages}
+        style={{
+          padding: "6px 14px",
+          borderRadius: 6,
+          border: "none",
+          background: page === totalPages ? "#334155" : "#2563eb",
+          color: "#fff",
+          cursor: page === totalPages ? "not-allowed" : "pointer",
+          fontWeight: 600,
+        }}
+      >
+        Next
+      </button>
+    </div>
+  );
+
   return (
-    <div>
+    <div
+      style={{
+        padding: 16,
+        background: "#181c2f",
+        minHeight: "100vh",
+        boxSizing: "border-box",
+      }}
+    >
       <div
         style={{
           marginBottom: 24,
@@ -132,7 +419,6 @@ const Wallet: React.FC = () => {
         >
           Admin Wallet
         </h1>
-
       </div>
 
       <WalletOverview
@@ -143,7 +429,217 @@ const Wallet: React.FC = () => {
         otherIncome={mockWalletData.otherIncome}
       />
 
-      <WalletActivityTable transactions={mockTransactions} />
+      <div style={{ marginTop: 24 }}>
+        {pageSizeSelector}
+        <ReusableTable
+          title="Wallet Activity"
+          columns={columns}
+          data={paginatedTransactions}
+          actions={actions}
+          emptyMessage="No transactions found."
+          showSearch={true}
+          searchPlaceholder="Search transactions..."
+        />
+        {pagination}
+      </div>
+
+      {/* Transaction Details Modal */}
+      {showDetailsModal && selectedTransaction && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0, 0, 0, 0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+          onClick={closeDetailsModal}
+        >
+          <div
+            style={{
+              background: "#1e293b",
+              borderRadius: 12,
+              padding: 24,
+              minWidth: 500,
+              maxWidth: 600,
+              color: "#fff",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 20,
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+                Transaction Details
+              </h2>
+              <button
+                onClick={closeDetailsModal}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#94a3b8",
+                  fontSize: 24,
+                  cursor: "pointer",
+                  padding: 0,
+                  width: 30,
+                  height: 30,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gap: 16 }}>
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Reference
+                </label>
+                <span style={{ color: "#fff", fontWeight: 500 }}>
+                  {selectedTransaction.reference}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Date & Time
+                </label>
+                <span style={{ color: "#fff" }}>
+                  {formatDate(selectedTransaction.date)}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Amount
+                </label>
+                <span style={{ color: "#fff", fontWeight: 600, fontSize: 18 }}>
+                  {formatCurrency(selectedTransaction.amount)}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Type
+                </label>
+                <span style={{ color: "#fff" }}>
+                  {getTypeLabel(selectedTransaction.type)}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Source
+                </label>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    color: "#fff",
+                  }}
+                >
+                  {getSourceIcon(selectedTransaction.source)}
+                  {selectedTransaction.source.charAt(0).toUpperCase() +
+                    selectedTransaction.source.slice(1)}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Status
+                </label>
+                <span
+                  style={{
+                    background: `${getStatusColor(
+                      selectedTransaction.status
+                    )}20`,
+                    color: getStatusColor(selectedTransaction.status),
+                    padding: "6px 12px",
+                    borderRadius: 6,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    textTransform: "capitalize",
+                  }}
+                >
+                  {selectedTransaction.status}
+                </span>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: 14,
+                    display: "block",
+                    marginBottom: 4,
+                  }}
+                >
+                  Description
+                </label>
+                <span style={{ color: "#cbd5e1" }}>
+                  {selectedTransaction.description}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

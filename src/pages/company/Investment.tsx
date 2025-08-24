@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import InvestmentsTable from "../../components/company-investments/InvestmentsTable";
-import CompanyLayout from "../../layouts/CompanyLayout";
-import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
 import { getCompanyInvestmentSummary, CompanyInvestmentSummary } from "../../api/company/investments";
 
 const Investment: React.FC = () => {
@@ -25,9 +26,7 @@ const Investment: React.FC = () => {
 
   if (loading || !summary) {
     return (
-      <CompanyLayout>
-        <div style={{ color: "#fff", padding: 24 }}>Loading investments...</div>
-      </CompanyLayout>
+      <div style={{ color: "#fff", padding: 24 }}>Loading investments...</div>
     );
   }
 
@@ -72,7 +71,7 @@ const Investment: React.FC = () => {
   }));
 
   return (
-    <CompanyLayout>
+    <div>
       <div style={{ padding: 16, background: "#181c2f", minHeight: "100vh" }}>
         <h1 style={{ color: "#fff", fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
           Investments
@@ -121,7 +120,7 @@ const Investment: React.FC = () => {
           </div>
         </div>
       )}
-    </CompanyLayout>
+    </div>
   );
 };
 

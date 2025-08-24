@@ -46,12 +46,12 @@ const Sidebar: React.FC = () => {
     display: "flex",
     alignItems: "center",
     gap: 14,
-    padding: "10px 18px",
+    padding: "8px 16px",
     borderRadius: 10,
     background: active ? "#23263a" : hovered ? "#23263a" : "none",
     color: active ? "#fff" : hovered ? "#fff" : "#94a3b8",
     fontWeight: 500,
-    fontSize: 15,
+    fontSize: 14,
     textDecoration: "none",
     cursor: "pointer",
     transition: "background 0.2s, color 0.2s",
@@ -105,7 +105,7 @@ const Sidebar: React.FC = () => {
       {/* Logo */}
       <div
         style={{
-          padding: collapsed ? "32px 0 28px 0" : "32px 0 28px 32px",
+          padding: collapsed ? "24px 0 20px 0" : "24px 0 20px 24px",
           borderBottom: "1.5px solid #23263a",
           display: "flex",
           alignItems: "center",
@@ -115,7 +115,7 @@ const Sidebar: React.FC = () => {
         {!collapsed && (
           <h2
             style={{
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: 700,
               color: "#fff",
               letterSpacing: 0.5,
@@ -125,7 +125,7 @@ const Sidebar: React.FC = () => {
           </h2>
         )}
         {collapsed && (
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>
+          <span style={{ color: "#fff", fontWeight: 700, fontSize: 18 }}>
             S
           </span>
         )}

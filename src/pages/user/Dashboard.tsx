@@ -1,15 +1,17 @@
 import React from "react";
 import StatCards from "../../components/user-dashboard/StatCards";
+import { getUserWallet } from "../../api/userWallet";
 import QuickActions from "../../components/user-dashboard/QuickActions";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import InterestTrendsChart from "../../components/user-dashboard/InterestTrendsChart";
-import RecentActivityTable from "../../components/user-dashboard/RecentActivityTable";
+import RecentActivityTable from "../../components/user-activity/RecentActivityTable";
 import PendingSellRequestsPanel from "../../components/user-dashboard/PendingSellRequestsPanel";
 import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWithdrawalsPanel";
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
 import { useResponsive, useResponsiveGrid } from "../../hooks/useResponsive";
+import { useQuery } from "@tanstack/react-query";
 
 const sharePriceData = [
   { name: "Company A", value: 150, previousValue: 120 },
@@ -38,11 +40,20 @@ const UserDashboard: React.FC = () => {
   const { isMobile, isTablet, isDesktop } = useResponsive();
   const rightGridColumns = useResponsiveGrid(1);
 
+  const {
+    data: walletData,
+    isLoading: walletLoading,
+    isError: walletError,
+  } = useQuery({
+    queryKey: ["userWallet"],
+    queryFn: getUserWallet,
+  });
+
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
-    padding: isMobile ? "12px 12px 0 12px" : "24px 24px 0 24px",
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
+    padding: isMobile ? "8px 8px 0 8px" : "16px 16px 0 16px",
     minHeight: "100vh",
     background: "#181c2f",
     width: "100%",
@@ -53,7 +64,7 @@ const UserDashboard: React.FC = () => {
   const mainColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
     width: "100%",
     maxWidth: "100%",
   };
@@ -61,7 +72,7 @@ const UserDashboard: React.FC = () => {
   const rightColStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    gap: isMobile ? 16 : isTablet ? 24 : 32,
+    gap: isMobile ? 12 : isTablet ? 16 : 20,
     width: "100%",
     maxWidth: "100%",
   };
@@ -73,14 +84,14 @@ const UserDashboard: React.FC = () => {
         <h1
           style={{
             color: "#fff",
-            fontSize: isMobile ? 24 : isTablet ? 26 : 28,
+            fontSize: isMobile ? 20 : isTablet ? 22 : 24,
             fontWeight: 700,
             marginBottom: 0,
           }}
         >
           Dashboard
         </h1>
-        <StatCards />
+        <StatCards walletBalance={walletData?.balance ?? 0} />
         <QuickActions />
         <AreaChart title="Share Prices" data={sharePriceData} />
         <ShareTrendsWidget data={shareTrendsData} />

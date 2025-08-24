@@ -33,6 +33,6 @@ export async function getCompanyShares(
 ): Promise<CompanySharesResponse> {
 	const response = await api.get<
 		ApiResponse<CompanySharesResponse>
-	>('/api/company/shares');
+	>('/api/company/shares/current');
 	return response.data.data;
 }

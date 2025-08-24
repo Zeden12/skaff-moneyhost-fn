@@ -43,13 +43,13 @@ const getActivityBg = (type: string) => {
 const getActivityIcon = (type: string) => {
   switch (type) {
     case "withdrawal":
-      return "\u2193";
+      return "↓";
     case "purchase":
-      return "\u2191";
+      return "↑";
     case "distribution":
-      return "\u2192";
+      return "→";
     default:
-      return "\u2022";
+      return "•";
   }
 };
 
@@ -57,21 +57,21 @@ const RecentPlatformActivityPanel: React.FC<
   RecentPlatformActivityPanelProps
 > = ({ title, activities }) => {
   const { isMobile, isTablet } = useResponsive();
-  const padding = isMobile ? 10 : 24;
-  const headerFontSize = isMobile ? 13 : 18;
-  const headerMargin = isMobile ? 10 : 24;
-  const rowGap = isMobile ? 8 : 16;
-  const avatarSize = isMobile ? 16 : 24;
-  const iconFontSize = isMobile ? 11 : 14;
-  const labelFontSize = isMobile ? 11 : 14;
-  const userFontSize = isMobile ? 9 : 12;
-  const amountFontSize = isMobile ? 11 : 14;
+  const padding = isMobile ? 8 : isTablet ? 12 : 16;
+  const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
+  const headerMargin = isMobile ? 8 : isTablet ? 12 : 16;
+  const rowGap = isMobile ? 6 : isTablet ? 10 : 12;
+  const avatarSize = isMobile ? 14 : isTablet ? 16 : 20;
+  const iconFontSize = isMobile ? 10 : isTablet ? 11 : 12;
+  const labelFontSize = isMobile ? 10 : isTablet ? 11 : 12;
+  const userFontSize = isMobile ? 8 : isTablet ? 9 : 10;
+  const amountFontSize = isMobile ? 10 : isTablet ? 11 : 12;
 
   return (
     <div
       style={{
         background: "var(--surface-3, #1e293b)",
-        borderRadius: 12,
+        borderRadius: 8,
         padding,
         border: "1px solid #334155",
         width: "100%",
@@ -97,30 +97,14 @@ const RecentPlatformActivityPanel: React.FC<
         >
           {title}
         </h3>
-        <button
+        <MoreHorizontal
           style={{
             color: "#94a3b8",
-            background: "transparent",
-            border: "none",
-            outline: "none",
-            padding: 0,
-            margin: 0,
             cursor: "pointer",
-            borderRadius: 6,
-            transition: "color 0.2s",
-            width: isMobile ? 18 : 24,
-            height: isMobile ? 18 : 24,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            width: avatarSize,
+            height: avatarSize,
           }}
-          onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
-          onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
-        >
-          <MoreHorizontal
-            style={{ width: isMobile ? 13 : 18, height: isMobile ? 13 : 18 }}
-          />
-        </button>
+        />
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", rowGap }}>
@@ -131,39 +115,29 @@ const RecentPlatformActivityPanel: React.FC<
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              padding: isMobile ? 6 : 12,
-              borderRadius: 12,
-              transition: "background 0.2s",
+              padding: `${isMobile ? 6 : 8}px 0`,
             }}
-            onMouseOver={(e) => (e.currentTarget.style.background = "#334155")}
-            onMouseOut={(e) =>
-              (e.currentTarget.style.background = "transparent")
-            }
           >
             <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                columnGap: isMobile ? 6 : 12,
-              }}
+              style={{ display: "flex", alignItems: "center", columnGap: 8 }}
             >
               <div
                 style={{
                   width: avatarSize,
                   height: avatarSize,
                   borderRadius: "50%",
+                  background: getActivityBg(activity.type),
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  color: getActivityColor(activity.type),
                   fontSize: iconFontSize,
-                  background: getActivityBg(activity.type),
+                  fontWeight: "bold",
                 }}
               >
-                <span style={{ color: getActivityColor(activity.type) }}>
-                  {getActivityIcon(activity.type)}
-                </span>
+                {getActivityIcon(activity.type)}
               </div>
-              <div>
+              <div style={{ display: "flex", flexDirection: "column" }}>
                 <div
                   style={{
                     color: "#d1d5db",
@@ -173,16 +147,16 @@ const RecentPlatformActivityPanel: React.FC<
                 >
                   {activity.action}
                 </div>
-                <div style={{ color: "#6b7280", fontSize: userFontSize }}>
+                <div style={{ color: "#94a3b8", fontSize: userFontSize }}>
                   {activity.user}
                 </div>
               </div>
             </div>
             <div
               style={{
-                fontSize: amountFontSize,
-                fontWeight: 500,
                 color: getActivityColor(activity.type),
+                fontSize: amountFontSize,
+                fontWeight: 600,
               }}
             >
               {activity.amount}
