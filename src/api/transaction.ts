@@ -16,7 +16,7 @@ export async function generateOtp() {
   return res.data;
 }
 
-export async function verifyOtp(payload: { otp: string }) {
+export async function verifyOtp(payload: { otp: string; purpose: string }) {
   const res = await axios.post(`${API_URL}/api/otp/verify`, payload, { withCredentials: true });
   return res.data;
 }
