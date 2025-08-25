@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { toast } from 'sonner';
 import { getActiveAgents } from "../../api/agent";
 import { submitWithdrawal } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import OtpModal from "../../components/admin-common/OtpModal";
 
 const WithdrawForm: React.FC = () => {
   const [amount, setAmount] = useState("");
@@ -10,6 +12,9 @@ const WithdrawForm: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [showVipModal, setShowVipModal] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,13 +35,12 @@ const WithdrawForm: React.FC = () => {
     setErrorMsg(undefined);
     setLoading(true);
     try {
-      await submitWithdrawal(Number(amount), selectedAgent);
-      toast.success(`Withdrawal of ${amount} RWF submitted successfully!`);
-      setAmount("");
-      setSelectedAgent("");
+      // generate OTP for withdrawal confirmation
+      await generateOtp('withdrawal');
+      setShowOtpModal(true);
     } catch {
-      setErrorMsg("Failed to submit withdrawal");
-      toast.error("Failed to submit withdrawal");
+      setErrorMsg("Failed to generate OTP");
+      toast.error("Failed to generate OTP");
     } finally {
       setLoading(false);
     }
@@ -143,7 +147,8 @@ const WithdrawForm: React.FC = () => {
         </button>
       </form>
   {/* OTP flow removed */}
-      {showVipModal && (
+  {/* VIP modal */}
+  {showVipModal && (
         <div
           style={{
             position: "fixed",
@@ -215,6 +220,35 @@ const WithdrawForm: React.FC = () => {
             </button>
           </div>
         </div>
+      )}
+      {/* OTP confirmation modal */}
+      {showOtpModal && (
+        <OtpModal
+          loading={otpLoading}
+          error={otpError}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpError(undefined);
+          }}
+          onConfirm={async (otp: string) => {
+            setOtpError(undefined);
+            setOtpLoading(true);
+            try {
+              await verifyOtp('withdrawal', otp);
+              // proceed with actual withdrawal
+              await submitWithdrawal(Number(amount), selectedAgent);
+              toast.success(`Withdrawal of ${amount} RWF confirmed and submitted!`);
+              setAmount("");
+              setSelectedAgent("");
+              setShowOtpModal(false);
+            } catch {
+              setOtpError("Invalid or expired OTP");
+              toast.error("Invalid or expired OTP");
+            } finally {
+              setOtpLoading(false);
+            }
+          }}
+        />
       )}
     </div>
   );
