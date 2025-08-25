@@ -1,57 +1,64 @@
-import React, { useState } from "react";
-import OtpModal from "../admin-common/OtpModal";
+import React, { useState, useEffect } from "react";
+import { submitDeposit } from "../../api/deposit";
+import { getActiveAgents } from "../../api/agent";
+import { toast } from 'sonner';
 
-const paymentMethods = [
-  { id: "bank", label: "Bank Transfer" },
-  { id: "mobile", label: "Mobile Money" },
-  { id: "card", label: "Credit/Debit Card" },
-];
+
 
 interface UserDepositFormProps {
-  onSubmit?: (amount: number, method: string) => void;
-  loading?: boolean;
+  onSubmit?: (amount: number, agentId: string) => void;
   error?: string;
 }
 
 const UserDepositForm: React.FC<UserDepositFormProps> = ({
   onSubmit,
-  loading,
   error,
 }) => {
   const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState(paymentMethods[0].id);
+  const [agents, setAgents] = useState<{ _id: string; branchName: string; email: string; user: string }[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState<string>("");
   const [localError, setLocalError] = useState<string | undefined>(undefined);
-  const [showOtp, setShowOtp] = useState(false);
-  const [otpError, setOtpError] = useState<string | undefined>(undefined);
-  const [otpLoading, setOtpLoading] = useState(false);
+  const [depositLoading, setDepositLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Fetch active agents on mount
+  useEffect(() => {
+    getActiveAgents()
+      .then((data) => {
+        setAgents(data);
+        // do not auto-select an agent; require user to choose
+      })
+      .catch(() => {
+        setLocalError("Failed to load agents");
+      });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || Number(amount) < 1000) {
       setLocalError("Please enter a valid amount (min 1,000 RWF)");
       return;
     }
+    if (!selectedAgent) {
+      setLocalError("Please select an agent");
+      return;
+    }
     setLocalError(undefined);
-    setShowOtp(true);
+    setDepositLoading(true);
+    try {
+      await submitDeposit(Number(amount), selectedAgent);
+      toast.success(`Deposit of ${amount} RWF to agent submitted successfully!`);
+  setAmount("");
+  setSelectedAgent("");
+      if (onSubmit) onSubmit(Number(amount), selectedAgent);
+    } catch {
+      setLocalError("Failed to submit deposit");
+      toast.error("Failed to submit deposit");
+    } finally {
+      setDepositLoading(false);
+    }
   };
 
-  const handleOtpConfirm = (otp: string) => {
-    setOtpLoading(true);
-    setTimeout(() => {
-      if (otp === "123456") {
-        setShowOtp(false);
-        setOtpLoading(false);
-        setOtpError(undefined);
-        if (onSubmit) onSubmit(Number(amount), method);
-        alert(`Deposit of ${amount} RWF via ${method} submitted!`);
-        setAmount("");
-        setMethod(paymentMethods[0].id);
-      } else {
-        setOtpError("Invalid OTP. Please try again.");
-        setOtpLoading(false);
-      }
-    }, 1200);
-  };
+  // Removed OTP flow; direct deposit submission
 
   return (
     <div
@@ -110,32 +117,20 @@ const UserDepositForm: React.FC<UserDepositFormProps> = ({
           />
         </div>
         <div>
-          <label
-            style={{
-              color: "#94a3b8",
-              fontWeight: 500,
-              marginBottom: 6,
-              display: "block",
-            }}
-          >
-            Payment Method
+          <label style={{ color: "#94a3b8", fontWeight: 500, marginBottom: 6, display: "block" }}>
+            Select Agent
           </label>
           <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            style={{
-              width: "100%",
-              padding: 10,
-              borderRadius: 8,
-              border: "1.5px solid #334155",
-              background: "#181c2f",
-              color: "#fff",
-              fontSize: 16,
-            }}
+            value={selectedAgent}
+            onChange={(e) => setSelectedAgent(e.target.value)}
+            style={{ width: "100%", padding: 10, borderRadius: 8, border: "1.5px solid #334155", background: "#181c2f", color: "#fff", fontSize: 16 }}
           >
-            {paymentMethods.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
+            <option value="" disabled>
+              Choose an agent
+            </option>
+            {agents.map((agent) => (
+              <option key={agent._id} value={agent.user}>
+                {agent.branchName} - {agent.email}
               </option>
             ))}
           </select>
@@ -147,7 +142,7 @@ const UserDepositForm: React.FC<UserDepositFormProps> = ({
         )}
         <button
           type="submit"
-          disabled={loading}
+          disabled={depositLoading}
           style={{
             background: "#2563eb",
             color: "#fff",
@@ -156,26 +151,14 @@ const UserDepositForm: React.FC<UserDepositFormProps> = ({
             padding: "10px 0",
             fontWeight: 700,
             fontSize: 16,
-            cursor: loading ? "not-allowed" : "pointer",
+            cursor: depositLoading ? "not-allowed" : "pointer",
             marginTop: 8,
             width: "100%",
           }}
         >
-          {loading ? "Processing..." : "Deposit"}
+          {depositLoading ? "Processing..." : "Deposit"}
         </button>
       </form>
-      {showOtp && (
-        <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={() => {
-            setShowOtp(false);
-            setOtpLoading(false);
-            setOtpError(undefined);
-          }}
-          loading={otpLoading}
-          error={otpError}
-        />
-      )}
     </div>
   );
 };

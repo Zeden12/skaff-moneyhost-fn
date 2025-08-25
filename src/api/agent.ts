@@ -69,3 +69,24 @@ export async function deleteAgent(agentId: string) {
   const res = await axios.delete(`${BASE_URL}/api/user/agents/${agentId}`, { withCredentials: true });
   return res.data;
 }
+/**
+ * Fetch all active agents for user deposit selection
+ */
+/**
+ * Fetch all active agents for user deposit selection
+ */
+export async function getActiveAgents(): Promise<{
+  _id: string;
+  branchName: string;
+  email: string;
+  user: string;
+}[]> {
+  const res = await axios.get(`${BASE_URL}/api/agent`, { withCredentials: true });
+  const raw = res.data.data as any[];
+  return raw.map((a) => ({
+    _id: a._id,
+    branchName: a.branchName,
+    email: a.email,
+    user: a.user as string,
+  }));
+}
