@@ -1,27 +1,25 @@
-import React, { useState } from "react";
-import { TrendingUp, User, AlertCircle, CheckCircle } from "lucide-react";
-import OtpModal from "../admin-common/OtpModal";
-
-const mockAgents = [
-  { id: "agent1", name: "Agent Alpha", location: "Kigali, Rwanda" },
-  { id: "agent2", name: "Agent Beta", location: "Nairobi, Kenya" },
-  { id: "agent3", name: "Agent Gamma", location: "Kampala, Uganda" },
-  { id: "agent4", name: "Agent Delta", location: "Dar es Salaam, Tanzania" },
-];
+import React, { useState, useEffect } from "react";
+import { TrendingUp, User, AlertCircle } from "lucide-react";
+import { getActiveAgents } from "../../api/agent";
+import { submitDeposit } from "../../api/deposit";
+import { toast } from 'sonner';
 
 const CompanyDepositForm: React.FC = () => {
   const [formData, setFormData] = useState({
     amount: "",
     agentId: "",
-    notes: "",
   });
   const [loading, setLoading] = useState(false);
-  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [agents, setAgents] = useState<{ _id: string; branchName: string; email: string; user: string }[]>([]);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  
+  useEffect(() => {
+    getActiveAgents()
+      .then(setAgents)
+      .catch(() => toast.error('Failed to load agents'));
+  }, []);
 
-  const selectedAgent = mockAgents.find(
-    (agent) => agent.id === formData.agentId
-  );
+  const selectedAgent = agents.find((a) => a.user === formData.agentId) || null;
 
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
@@ -38,37 +36,20 @@ const CompanyDepositForm: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await submitDeposit(Number(formData.amount), formData.agentId);
+      toast.success(`Deposit of RWF ${formData.amount} submitted successfully!`);
+      setFormData({ amount: "", agentId: "" });
+    } catch {
+      toast.error('Failed to submit deposit');
+    } finally {
       setLoading(false);
-      setShowOtpModal(true);
-    }, 1000);
-  };
-
-  const handleOtpConfirm = (otp: string) => {
-    console.log("Deposit confirmed with OTP:", otp);
-    console.log("Deposit data:", formData);
-
-    // Simulate successful deposit
-    setTimeout(() => {
-      setShowOtpModal(false);
-      setFormData({ amount: "", agentId: "", notes: "" });
-      alert(
-        `Deposit of $${Number(
-          formData.amount
-        ).toLocaleString()} submitted successfully through ${
-          selectedAgent?.name
-        }!`
-      );
-    }, 1500);
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -225,9 +206,9 @@ const CompanyDepositForm: React.FC = () => {
               }}
             >
               <option value="">Choose an agent</option>
-              {mockAgents.map((agent) => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name} - {agent.location}
+              {agents.map((agent) => (
+                <option key={agent._id} value={agent.user}>
+                  {agent.branchName} - {agent.email}
                 </option>
               ))}
             </select>
@@ -283,7 +264,7 @@ const CompanyDepositForm: React.FC = () => {
                     marginBottom: 2,
                   }}
                 >
-                  {selectedAgent.name}
+                  {selectedAgent.branchName}
                 </div>
                 <div
                   style={{
@@ -291,50 +272,11 @@ const CompanyDepositForm: React.FC = () => {
                     fontSize: 14,
                   }}
                 >
-                  {selectedAgent.location}
+                  {selectedAgent.email}
                 </div>
               </div>
-              <CheckCircle
-                size={20}
-                color="#10b981"
-                style={{ marginLeft: "auto" }}
-              />
             </div>
           )}
-
-          {/* Notes */}
-          <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
-              Notes (Optional)
-            </label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) =>
-                setFormData({ ...formData, notes: e.target.value })
-              }
-              placeholder="Add any notes about this deposit..."
-              rows={3}
-              style={{
-                width: "100%",
-                padding: "12px 16px",
-                borderRadius: 8,
-                border: "1px solid #334155",
-                background: "#0f172a",
-                color: "#fff",
-                fontSize: 16,
-                outline: "none",
-                resize: "vertical",
-              }}
-            />
-          </div>
 
           {/* Submit Button */}
           <button
@@ -381,17 +323,7 @@ const CompanyDepositForm: React.FC = () => {
         </div>
       </form>
 
-      {/* OTP Modal */}
-      {showOtpModal && (
-        <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={() => setShowOtpModal(false)}
-          title="Confirm Deposit"
-          message={`Enter OTP to confirm deposit of ${formatCurrency(
-            Number(formData.amount)
-          )} through ${selectedAgent?.name}`}
-        />
-      )}
+      {/* No OTP for company deposit */}
 
       <style>
         {`
