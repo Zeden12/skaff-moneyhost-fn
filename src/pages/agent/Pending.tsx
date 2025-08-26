@@ -4,22 +4,31 @@ import Header from "../../components/agent-dashboard/Header";
 import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
 import { useQuery } from "@tanstack/react-query";
-import { getAgentPendingDeposits } from "../../api/deposit";
+import { getAgentPendingDeposits, approveDeposit } from "../../api/deposit";
 import { getAgentPendingWithdrawals } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { toast } from "sonner";
 
 function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   if (!open) return null;
-  const handleSubmit = () => {
-    if (otp === "123456") {
-      onConfirm();
-      setOtp("");
-      setError("");
-    } else {
-      setError("Invalid OTP. Please try again.");
-    }
-  };
+        const handleSubmit = async () => {
+          if (!otp) {
+            setError("Please enter the OTP.");
+            return;
+          }
+          try {
+            // verify OTP with backend
+            await verifyOtp('general', otp);
+            onConfirm(otp);
+            setOtp("");
+            setError("");
+          } catch (err: any) {
+            console.error('OTP verification failed:', err);
+            toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
+          }
+        };
   return (
     <div
       style={{
@@ -381,6 +390,7 @@ const Pending: React.FC = () => {
       userId: item.userId ? item.userId._id : item.companyId?._id,
       time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
       type: "Withdrawal",
+      id: item._id,
     })),
     ...depositItems.map((item: any) => ({
       user: item.userId?.firstName
@@ -391,6 +401,7 @@ const Pending: React.FC = () => {
       userId: item.userId ? item.userId._id : item.companyId?._id,
       time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
       type: "Deposit",
+      id: item._id,
     })),
   ];
 
@@ -413,10 +424,23 @@ const Pending: React.FC = () => {
     setPage(1);
   }, [search, dateRange]);
 
-  const handleServe = (row: any) => {
-    setSelected(row);
-    if (row.type === "Deposit") setDepositModalOpen(true);
-    else setWithdrawalModalOpen(true);
+  // Serve pending transaction: generate OTP for deposits then open modal
+  const handleServe = async (row: any) => {
+    try {
+      if (row.type === "Deposit") {
+        // trigger OTP generation for deposit approval
+        await generateOtp('general');
+        toast.success('OTP sent for deposit confirmation');
+        setSelected(row);
+        setDepositModalOpen(true);
+      } else {
+        setSelected(row);
+        setWithdrawalModalOpen(true);
+      }
+    } catch (error: any) {
+  console.error('Error generating OTP:', error);
+  toast.error(error?.response?.data?.message || 'Failed to generate OTP');
+    }
   };
   const handleDepositModalClose = () => {
     setDepositModalOpen(false);
@@ -426,19 +450,25 @@ const Pending: React.FC = () => {
     setWithdrawalModalOpen(false);
     setSelected(null);
   };
-  const handleDepositModalConfirm = () => {
-    // Remove the confirmed deposit from the list (update data as needed)
-    // In a real app, update backend here
-    alert(
-      `Deposit confirmed successfully for ${selected.user || selected.name}!`
-    );
-    setDepositModalOpen(false);
-    setSelected(null);
+  // Approve deposit with OTP and refresh list
+  const handleDepositModalConfirm = async (otp: string) => {
+    try {
+      await approveDeposit(selected.id, otp);
+      // Refetch pending deposits
+      await depositQuery.refetch();
+      toast.success(`Deposit confirmed successfully for ${selected.user}!`);
+    } catch (error: any) {
+      console.error('Error approving deposit:', error);
+      toast.error(error?.response?.data?.message || 'Failed to confirm deposit');
+    } finally {
+      setDepositModalOpen(false);
+      setSelected(null);
+    }
   };
   const handleWithdrawalModalConfirm = () => {
     // Remove the served withdrawal from the list (update data as needed)
     // In a real app, update backend here
-    alert(
+    toast.success(
       `Withdrawal served successfully for ${selected.user || selected.name}!`
     );
     setWithdrawalModalOpen(false);

@@ -9,6 +9,21 @@ export async function submitDeposit(amount: number, agentUserId: string): Promis
 }
 
 /**
+ * Approve a pending deposit for authenticated agent with OTP
+ */
+export async function approveDeposit(
+  depositId: string,
+  otp: string
+): Promise<any> {
+  const res = await api.post<ApiResponse<any>>(
+    `/api/deposit/${depositId}/approve`,
+    { otp },
+    { withCredentials: true }
+  );
+  return res.data;
+}
+
+/**
  * Fetch pending deposits for authenticated agent
  */
 export async function getAgentPendingDeposits(
