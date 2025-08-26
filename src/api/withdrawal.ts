@@ -38,3 +38,16 @@ export async function approveWithdrawal(
   );
   return res.data;
 }
+
+/**
+ * Fetch pending withdrawals for admin approval
+ */
+export async function getAdminPendingWithdrawals(
+  page: number = 1,
+  limit: number = 10
+): Promise<ApiResponse<any>> {
+  const res = await api.get<ApiResponse<any>>(
+    `/api/withdrawal/admin/pending?page=${page}&limit=${limit}`
+  );
+  return res.data;
+}

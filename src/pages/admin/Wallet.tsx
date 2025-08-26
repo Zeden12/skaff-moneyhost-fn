@@ -5,6 +5,8 @@ import ReusableTable, {
   TableAction,
 } from "../../components/common/ReusableTable";
 import { User, Building, Eye } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getAdminPendingWithdrawals } from "../../api/withdrawal";
 
 interface WalletTransaction {
   id: string;
@@ -141,6 +143,15 @@ const Wallet: React.FC = () => {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[1]); // Default to 10
+  const [pendingPage] = useState(1);
+  const [selectedPending, setSelectedPending] = useState<any>(null);
+  const [showPendingModal, setShowPendingModal] = useState(false);
+  const PENDING_PAGE_SIZE = 10;
+
+  const { data: pendingRes, isLoading: pendingLoading } = useQuery(
+    ["adminPendingWithdrawals", pendingPage],
+    () => getAdminPendingWithdrawals(pendingPage, PENDING_PAGE_SIZE)
+  );
 
   // Pagination logic
   const totalPages = Math.ceil(mockTransactions.length / pageSize) || 1;
@@ -429,6 +440,88 @@ const Wallet: React.FC = () => {
         otherIncome={mockWalletData.otherIncome}
       />
 
+      {/* Pending Withdrawals Table */}
+      <div
+        style={{
+          marginTop: 16,
+          background: "#23263a",
+          borderRadius: 8,
+          padding: 16,
+          border: "1px solid #334155",
+        }}
+      >
+        <h3 style={{ color: "#fff", marginBottom: 12 }}>Pending Withdrawals</h3>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #334155", color: "#94a3b8" }}>Name</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #334155", color: "#94a3b8" }}>Email</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #334155", color: "#94a3b8" }}>Amount</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #334155", color: "#94a3b8" }}>Date</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #334155", color: "#94a3b8" }}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pendingLoading ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center", padding: 16, color: "#94a3b8" }}>
+                  Loading...
+                </td>
+              </tr>
+            ) : pendingRes && pendingRes.success && pendingRes.data.data.length > 0 ? (
+              pendingRes.data.data.map((item: any) => (
+                <tr key={item._id}>
+                  <td style={{ padding: 8, color: "#fff" }}>
+                    {item.userId
+                      ? `${item.userId.firstName} ${item.userId.lastName}`
+                      : item.companyId?.name}
+                  </td>
+                  <td style={{ padding: 8, color: "#fff" }}>
+                    {item.userId?.email || item.companyId?.email}
+                  </td>
+                  <td style={{ padding: 8, color: "#fff" }}>{formatCurrency(item.amount)}</td>
+                  <td style={{ padding: 8, color: "#fff" }}>{new Date(item.createdAt).toLocaleDateString()}</td>
+                  <td style={{ padding: 8 }}>
+                    <button
+                      style={{
+                        background: "#2563eb",
+                        color: "#fff",
+                        border: "none",
+                        padding: "8px 12px",
+                        borderRadius: 6,
+                        cursor: "pointer",
+                        marginRight: 8,
+                      }}
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      onClick={() => { setSelectedPending(item); setShowPendingModal(true); }}
+                      style={{
+                        background: '#10b981',
+                        color: '#fff',
+                        border: 'none',
+                        padding: '8px 12px',
+                        borderRadius: 6,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center", padding: 16, color: "#94a3b8" }}>
+                  No pending withdrawals
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
       <div style={{ marginTop: 24 }}>
         {pageSizeSelector}
         <ReusableTable
@@ -636,6 +729,82 @@ const Wallet: React.FC = () => {
                   {selectedTransaction.description}
                 </span>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Withdrawal Details Modal */}
+      {showPendingModal && selectedPending && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0, 0, 0, 0.7)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+          onClick={() => setShowPendingModal(false)}
+        >
+          <div
+            style={{
+              background: "#1e293b",
+              borderRadius: 12,
+              padding: 24,
+              minWidth: 400,
+              maxWidth: 500,
+              color: "#fff",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 20,
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+                Withdrawal Details
+              </h2>
+              <button
+                onClick={() => setShowPendingModal(false)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#94a3b8",
+                  fontSize: 24,
+                  cursor: "pointer",
+                  padding: 0,
+                  width: 30,
+                  height: 30,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gap: 12 }}>
+              {/* Agent Details */}
+              <div><strong>Agent Name:</strong> {selectedPending.agentName}</div>
+              <div><strong>Agent Email:</strong> {selectedPending.agentEmail}</div>
+              <div><strong>Agent Branch:</strong> {selectedPending.agentBranch}</div>
+              {/* Requested By */}
+              <div><strong>Name:</strong> {selectedPending.userId ? `${selectedPending.userId.firstName} ${selectedPending.userId.lastName}` : selectedPending.companyId?.name}</div>
+              <div><strong>Email:</strong> {selectedPending.userId?.email || selectedPending.companyId?.email}</div>
+              <div><strong>Amount:</strong> {formatCurrency(selectedPending.amount)}</div>
+              <div><strong>Requested At:</strong> {new Date(selectedPending.createdAt).toLocaleString()}</div>
+              <div><strong>Status:</strong> {selectedPending.status}</div>
             </div>
           </div>
         </div>
