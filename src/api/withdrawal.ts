@@ -24,3 +24,17 @@ export async function getAgentPendingWithdrawals(
   );
   return res.data;
 }
+/**
+ * Approve a pending withdrawal for authenticated agent with OTP
+ */
+export async function approveWithdrawal(
+  withdrawalId: string,
+  otp: string
+): Promise<any> {
+  const res = await api.post<ApiResponse<any>>(
+    `/api/withdrawal/${withdrawalId}/approve-agent`,
+    { otp },
+    { withCredentials: true }
+  );
+  return res.data;
+}

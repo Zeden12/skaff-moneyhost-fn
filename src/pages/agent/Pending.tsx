@@ -5,7 +5,7 @@ import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
 import { useQuery } from "@tanstack/react-query";
 import { getAgentPendingDeposits, approveDeposit } from "../../api/deposit";
-import { getAgentPendingWithdrawals } from "../../api/withdrawal";
+import { getAgentPendingWithdrawals, approveWithdrawal } from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import { toast } from "sonner";
 
@@ -189,13 +189,20 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   if (!open) return null;
-  const handleSubmit = () => {
-    if (otp === "123456") {
-      onConfirm();
+  const handleSubmit = async () => {
+    if (!otp) {
+      setError("Please enter the OTP.");
+      return;
+    }
+    try {
+      // verify withdrawal OTP
+      await verifyOtp('withdrawal', otp);
+      onConfirm(otp);
       setOtp("");
       setError("");
-    } else {
-      setError("Invalid OTP. Please try again.");
+    } catch (err: any) {
+      console.error('OTP verification failed:', err);
+      toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
     }
   };
   return (
@@ -434,6 +441,9 @@ const Pending: React.FC = () => {
         setSelected(row);
         setDepositModalOpen(true);
       } else {
+        // trigger OTP generation for withdrawal approval
+        await generateOtp('withdrawal');
+        toast.success('OTP sent for withdrawal confirmation');
         setSelected(row);
         setWithdrawalModalOpen(true);
       }
@@ -465,14 +475,18 @@ const Pending: React.FC = () => {
       setSelected(null);
     }
   };
-  const handleWithdrawalModalConfirm = () => {
-    // Remove the served withdrawal from the list (update data as needed)
-    // In a real app, update backend here
-    toast.success(
-      `Withdrawal served successfully for ${selected.user || selected.name}!`
-    );
-    setWithdrawalModalOpen(false);
-    setSelected(null);
+  const handleWithdrawalModalConfirm = async (otp: string) => {
+    try {
+      await approveWithdrawal(selected.id, otp);
+      await withdrawalQuery.refetch();
+      toast.success(`Withdrawal served successfully for ${selected.user || selected.name}!`);
+    } catch (error: any) {
+      console.error('Error approving withdrawal:', error);
+      toast.error(error?.response?.data?.message || 'Failed to confirm withdrawal');
+    } finally {
+      setWithdrawalModalOpen(false);
+      setSelected(null);
+    }
   };
 
   return (
