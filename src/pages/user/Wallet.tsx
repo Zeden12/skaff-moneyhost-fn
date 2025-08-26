@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import StatCards from "../../components/user-dashboard/StatCards";
 import UserDepositForm from "../../components/user-deposit/UserDepositForm";
@@ -6,12 +6,15 @@ import UserWithdrawForm from "../../components/user-withdrawals/WithdrawForm";
 import UserWalletHistoryTable from "../../components/user-wallet/UserWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
 import { useQuery } from "@tanstack/react-query";
-import { getUserWallet } from "../../api/userWallet";
+import { getWalletOverview } from "../../api/wallet";
+import { StatCardData } from "../../components/user-dashboard/StatCards";
 
 const CURRENT_USER_ID = "your-actual-user-id";
 const UserWallet: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
   const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">("deposit");
+  // State for overview cards
+  const [walletCards, setWalletCards] = useState<StatCardData[]>([]);
 
   const tabs = [
     {
@@ -29,13 +32,28 @@ const UserWallet: React.FC = () => {
   ];
 
   const {
-    data: walletData,
+    data: overviewRes,
     isLoading: walletLoading,
     isError: walletError,
   } = useQuery({
-    queryKey: ["userWallet"],
-    queryFn: getUserWallet,
+    queryKey: ["walletOverview"],
+    queryFn: getWalletOverview,
   });
+
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+
+  // Build cards when data arrives
+  useEffect(() => {
+    if (overviewRes?.success && overviewRes.data) {
+      const { availableBalance, totalDeposited, totalWithdrawn } = overviewRes.data;
+      setWalletCards([
+        { title: "Available Balance", value: formatCurrency(availableBalance), change: "", isPositive: true, chartColor: "#2563eb" },
+        { title: "Total Deposited", value: formatCurrency(totalDeposited), change: "", isPositive: true, chartColor: "#2563eb" },
+        { title: "Total Withdrawn", value: formatCurrency(totalWithdrawn), change: "", isPositive: false, chartColor: "#2563eb" },
+      ]);
+    }
+  }, [overviewRes]);
 
   return (
     <div
@@ -66,7 +84,7 @@ const UserWallet: React.FC = () => {
       </div>
 
       {/* Stat Cards */}
-      <StatCards walletBalance={walletData?.balance ?? 0} />
+      <StatCards cards={walletCards} />
 
       {/* Tabs */}
       <div
