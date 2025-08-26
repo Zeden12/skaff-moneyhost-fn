@@ -11,3 +11,16 @@ const res = await api.post<ApiResponse<any>>(
 );
   return res.data.data;
 }
+
+/**
+ * Fetch pending withdrawals for authenticated agent
+ */
+export async function getAgentPendingWithdrawals(
+  page: number = 1,
+  limit: number = 10
+): Promise<any> {
+  const res = await api.get<ApiResponse<any>>(
+    `/api/withdrawal/agent/pending?page=${page}&limit=${limit}`
+  );
+  return res.data;
+}
