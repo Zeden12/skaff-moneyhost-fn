@@ -5,8 +5,11 @@ import ReusableTable, {
   TableAction,
 } from "../../components/common/ReusableTable";
 import { User, Building, Eye } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAdminPendingWithdrawals } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { approveWithdrawalAdmin } from "../../api/withdrawal";
+import { toast } from "sonner";
 
 interface WalletTransaction {
   id: string;
@@ -138,6 +141,7 @@ const mockTransactions = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Wallet: React.FC = () => {
+  const queryClient = useQueryClient();
   const [selectedTransaction, setSelectedTransaction] =
     useState<WalletTransaction | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -146,6 +150,10 @@ const Wallet: React.FC = () => {
   const [pendingPage] = useState(1);
   const [selectedPending, setSelectedPending] = useState<any>(null);
   const [showPendingModal, setShowPendingModal] = useState(false);
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [pendingToConfirm, setPendingToConfirm] = useState<any>(null);
+  const [otpValue, setOtpValue] = useState("");
+  const [otpError, setOtpError] = useState("");
   const PENDING_PAGE_SIZE = 10;
 
   const { data: pendingRes, isLoading: pendingLoading } = useQuery(
@@ -217,6 +225,30 @@ const Wallet: React.FC = () => {
   const closeDetailsModal = () => {
     setShowDetailsModal(false);
     setSelectedTransaction(null);
+  };
+
+  // Confirm button handler
+  const handleConfirm = async (item: any) => {
+    try {
+      await generateOtp("withdrawal");
+      setPendingToConfirm(item);
+      setOtpModalOpen(true);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to generate OTP");
+    }
+  };
+
+  const handleOtpConfirm = async (otp: string) => {
+    if (!pendingToConfirm) return;
+    try {
+      await verifyOtp("withdrawal", otp);
+      await approveWithdrawalAdmin(pendingToConfirm._id, otp);
+      toast.success("Withdrawal approved");
+      setOtpModalOpen(false);
+      queryClient.invalidateQueries(["adminPendingWithdrawals"]);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "OTP verification failed");
+    }
   };
 
   // Define table columns
@@ -492,6 +524,7 @@ const Wallet: React.FC = () => {
                         cursor: "pointer",
                         marginRight: 8,
                       }}
+                      onClick={() => handleConfirm(item)}
                     >
                       Confirm
                     </button>
@@ -805,6 +838,90 @@ const Wallet: React.FC = () => {
               <div><strong>Amount:</strong> {formatCurrency(selectedPending.amount)}</div>
               <div><strong>Requested At:</strong> {new Date(selectedPending.createdAt).toLocaleString()}</div>
               <div><strong>Status:</strong> {selectedPending.status}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* OTP Modal */}
+      {otpModalOpen && pendingToConfirm && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0, 0, 0, 0.35)",
+            zIndex: 1000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#22396a",
+              borderRadius: 14,
+              padding: 32,
+              minWidth: 320,
+              maxWidth: 400,
+              width: "95vw",
+              boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 18,
+            }}
+          >
+            <div style={{ color: "#fff", fontWeight: 700, fontSize: 22, marginBottom: 2 }}>
+              OTP Verification
+            </div>
+            <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
+              Please enter the OTP to confirm the withdrawal for {pendingToConfirm.userId?.firstName || pendingToConfirm.companyId?.name}.
+            </div>
+            <div style={{ background: "#181c2f", borderRadius: 10, padding: 18, marginBottom: 8 }}>
+              <div style={{ color: "#fff", fontWeight: 600, fontSize: 16, marginBottom: 10 }}>
+                Withdrawal Details
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", rowGap: 8, columnGap: 12, fontSize: 14, color: "#cbd5e1" }}>
+                <div>Agent</div><div style={{ fontWeight: 500 }}>{pendingToConfirm.agentName}</div>
+                <div>Amount</div><div style={{ fontWeight: 500 }}>{formatCurrency(pendingToConfirm.amount)}</div>
+                <div>Requested At</div><div style={{ fontWeight: 500 }}>{new Date(pendingToConfirm.createdAt).toLocaleString()}</div>
+              </div>
+            </div>
+            <div>
+              <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
+                Enter OTP:
+              </div>
+              <input
+                type="text"
+                value={otpValue}
+                onChange={(e) => setOtpValue(e.target.value)}
+                placeholder="Enter 6-digit OTP"
+                maxLength={6}
+                style={{ width: "100%", borderRadius: 8, background: "#22396a", color: "#fff", border: "1px solid #cbd5e1", padding: 12, fontSize: 16, textAlign: "center", letterSpacing: "2px" }}
+              />
+              {otpError && <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>{otpError}</div>}
+            </div>
+            <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+              <button
+                onClick={() => { setOtpModalOpen(false); setOtpError(''); }}
+                style={{ background: "none", border: "1.5px solid #cbd5e1", color: "#cbd5e1", borderRadius: 8, padding: "8px 24px", fontWeight: 600, fontSize: 15, cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (!otpValue) {
+                    setOtpError("Please enter the OTP.");
+                  } else {
+                    handleOtpConfirm(otpValue);
+                  }
+                }}
+                style={{ background: "#10b981", border: "none", color: "#fff", borderRadius: 8, padding: "8px 24px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}
+              >
+                Verify & Confirm
+              </button>
             </div>
           </div>
         </div>

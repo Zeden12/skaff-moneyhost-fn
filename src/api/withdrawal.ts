@@ -51,3 +51,17 @@ export async function getAdminPendingWithdrawals(
   );
   return res.data;
 }
+/**
+ * Approve a pending withdrawal as admin with OTP
+ */
+export async function approveWithdrawalAdmin(
+  withdrawalId: string,
+  otp: string
+): Promise<ApiResponse<any>> {
+  const res = await api.post<ApiResponse<any>>(
+    `/api/withdrawal/${withdrawalId}/approve-admin`,
+    { otp },
+    { withCredentials: true }
+  );
+  return res.data;
+}
