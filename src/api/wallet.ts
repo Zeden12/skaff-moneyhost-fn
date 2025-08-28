@@ -24,6 +24,16 @@ export interface DashboardStatsResponse {
   message: string;
 }
 
+export interface SharesStatsResponse {
+  success: boolean;
+  data: {
+    totalSharesOwned: number;
+    totalInvested: number;
+    interestEarned: number;
+  };
+  message: string;
+}
+
 /**
  * Fetch wallet overview for authenticated user or company
  */
@@ -41,6 +51,17 @@ export async function getWalletOverview(): Promise<WalletOverviewResponse> {
 export async function getDashboardStats(): Promise<DashboardStatsResponse> {
   const res = await axios.get<DashboardStatsResponse>(
     `${API_URL}/api/wallet/dashboard-stats`,
+    { withCredentials: true }
+  );
+  return res.data;
+}
+
+/**
+ * Fetch shares statistics for authenticated user
+ */
+export async function getSharesStats(): Promise<SharesStatsResponse> {
+  const res = await axios.get<SharesStatsResponse>(
+    `${API_URL}/api/wallet/shares-stats`,
     { withCredentials: true }
   );
   return res.data;
