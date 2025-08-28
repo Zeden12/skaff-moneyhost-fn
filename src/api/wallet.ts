@@ -14,12 +14,33 @@ export interface WalletOverviewResponse {
   message: string;
 }
 
+export interface DashboardStatsResponse {
+  success: boolean;
+  data: {
+    walletBalance: number;
+    interestEarned: number;
+    totalSharesOwned: number;
+  };
+  message: string;
+}
+
 /**
  * Fetch wallet overview for authenticated user or company
  */
 export async function getWalletOverview(): Promise<WalletOverviewResponse> {
   const res = await axios.get<WalletOverviewResponse>(
     `${API_URL}/api/wallet/my-wallet/overview`,
+    { withCredentials: true }
+  );
+  return res.data;
+}
+
+/**
+ * Fetch dashboard statistics for authenticated user
+ */
+export async function getDashboardStats(): Promise<DashboardStatsResponse> {
+  const res = await axios.get<DashboardStatsResponse>(
+    `${API_URL}/api/wallet/dashboard-stats`,
     { withCredentials: true }
   );
   return res.data;
