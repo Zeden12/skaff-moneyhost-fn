@@ -4,8 +4,8 @@ import QuickActions from "../../components/user-dashboard/QuickActions";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import InterestTrendsChart from "../../components/user-dashboard/InterestTrendsChart";
 import RecentActivityTable from "../../components/user-activity/RecentActivityTable";
-import PendingSellRequestsPanel from "../../components/user-dashboard/PendingSellRequestsPanel";
-import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWithdrawalsPanel";
+import ActiveInvestmentsPanel from "../../components/user-dashboard/ActiveInvestmentsPanel";
+import UpcomingPayoutsPanel from "../../components/user-dashboard/UpcomingPayoutsPanel";
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
@@ -88,8 +88,8 @@ const UserDashboard: React.FC = () => {
       {/* Right Sidebar Panels */}
       <div className="dashboard-right flex flex-col" style={rightColStyle}>
         <RecentActivityTable />
-        <PendingSellRequestsPanel />
-        <PendingWithdrawalsPanel />
+        <ActiveInvestmentsPanel />
+        <UpcomingPayoutsPanel />
       </div>
     </div>
   );
