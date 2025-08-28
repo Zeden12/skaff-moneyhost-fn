@@ -87,9 +87,9 @@ const UserDashboard: React.FC = () => {
       </div>
       {/* Right Sidebar Panels */}
       <div className="dashboard-right flex flex-col" style={rightColStyle}>
+        <RecentActivityTable />
         <PendingSellRequestsPanel />
         <PendingWithdrawalsPanel />
-        <RecentActivityTable />
       </div>
     </div>
   );

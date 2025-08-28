@@ -30,7 +30,7 @@ const QuickActions: React.FC = () => {
       style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}
     >
       <button
-        onClick={() => navigate("/user/deposit")}
+        onClick={() => navigate("/user/wallet")}
         style={{
           display: "flex",
           alignItems: "center",

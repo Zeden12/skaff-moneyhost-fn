@@ -34,6 +34,17 @@ export interface SharesStatsResponse {
   message: string;
 }
 
+export interface RecentActivityResponse {
+  success: boolean;
+  data: {
+    type: string;
+    description: string;
+    amount: string;
+    date: string;
+  }[];
+  message: string;
+}
+
 /**
  * Fetch wallet overview for authenticated user or company
  */
@@ -62,6 +73,17 @@ export async function getDashboardStats(): Promise<DashboardStatsResponse> {
 export async function getSharesStats(): Promise<SharesStatsResponse> {
   const res = await axios.get<SharesStatsResponse>(
     `${API_URL}/api/wallet/shares-stats`,
+    { withCredentials: true }
+  );
+  return res.data;
+}
+
+/**
+ * Fetch recent activity for authenticated user
+ */
+export async function getRecentActivity(): Promise<RecentActivityResponse> {
+  const res = await axios.get<RecentActivityResponse>(
+    `${API_URL}/api/wallet/recent-activity`,
     { withCredentials: true }
   );
   return res.data;
