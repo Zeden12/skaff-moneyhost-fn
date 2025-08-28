@@ -1,5 +1,5 @@
 import React from "react";
-import { MoreHorizontal, TrendingUp, User } from "lucide-react";
+import { MoreHorizontal,User } from "lucide-react";
 
 interface TransactionData {
   user: string;

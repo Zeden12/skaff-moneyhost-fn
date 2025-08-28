@@ -30,8 +30,8 @@ const UserWallet: React.FC = () => {
 
   const {
     data: walletData,
-    isLoading: walletLoading,
-    isError: walletError,
+    // isLoading: walletLoading,
+    // isError: walletError,
   } = useQuery({
     queryKey: ["userWallet"],
     queryFn: getUserWallet,

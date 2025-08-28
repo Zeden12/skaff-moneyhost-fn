@@ -91,53 +91,6 @@ const sharePriceData = [
   { name: "Company I", value: 185, previousValue: 155 },
 ];
 
-const pendingUsers = [
-  {
-    id: "1",
-    name: "John Smith",
-    avatar: "JS",
-    email: "john.smith@example.com",
-    phoneNumber: "+1234567890",
-    verificationStatus: "pending" as const,
-    documents: [
-      { id: "doc1", type: "ID Card", status: "pending" as const, url: "#" },
-      { id: "doc2", type: "Selfie", status: "pending" as const, url: "#" },
-    ],
-    createdAt: "2024-06-10T10:30:00Z",
-  },
-  {
-    id: "2",
-    name: "Mary Alice",
-    avatar: "MA",
-    email: "mary.alice@example.com",
-    phoneNumber: "+1234567891",
-    verificationStatus: "pending" as const,
-    documents: [
-      { id: "doc3", type: "Passport", status: "pending" as const, url: "#" },
-      { id: "doc4", type: "Selfie", status: "pending" as const, url: "#" },
-    ],
-    createdAt: "2024-06-12T14:15:00Z",
-  },
-  {
-    id: "3",
-    name: "Axcel Linda",
-    avatar: "AL",
-    email: "axcel.linda@example.com",
-    phoneNumber: "+1234567892",
-    verificationStatus: "pending" as const,
-    documents: [
-      {
-        id: "doc5",
-        type: "Driver's License",
-        status: "pending" as const,
-        url: "#",
-      },
-      { id: "doc6", type: "Selfie", status: "pending" as const, url: "#" },
-    ],
-    createdAt: "2024-06-14T09:45:00Z",
-  },
-];
-
 const pendingWithdrawals = [
   {
     id: "w1",
@@ -398,7 +351,7 @@ const AdminDashboard: React.FC = () => {
             <VipRoomRequestsPanel />
             <PendingVerificationPanel
               title="Pending Verification Requests"
-              users={pendingUsers}
+              // Removed invalid prop 'users' (not in PendingVerificationPanelProps)
             />
             <PendingWithdrawalsPanel
               title="Pending Withdrawal Requests"
@@ -423,7 +376,7 @@ const AdminDashboard: React.FC = () => {
           <VipRoomRequestsPanel />
           <PendingVerificationPanel
             title="Pending Verification Requests"
-            users={pendingUsers}
+            // Removed invalid prop 'users' (not in PendingVerificationPanelProps)
           />
           <PendingWithdrawalsPanel
             title="Pending Withdrawal Requests"

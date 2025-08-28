@@ -1,35 +1,18 @@
 import React from "react";
-import { Eye, UserCheck, Power, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import type { FullUser } from "../../types/User";
+import type { TableColumn, TableAction } from "../../types/Table";
+import ReusableTable from "../common/ReusableTable";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
-
-type User = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  balance: number;
-  status: "pending" | "approved" | "disabled";
-  sellRequests?: number;
-  soldShares?: number;
-};
+import { Eye, Power, Trash2, UserCheck } from "lucide-react";
 
 type UserTableProps = {
-  users: User[];
-  onViewProfile: (user: User) => void;
-  onApprove: (user: User) => void;
-  onDisable: (user: User) => void;
-  onEnable: (user: User) => void;
-  onDelete: (user: User) => void;
-};
-
-const statusColors: Record<string, string> = {
-  pending: "#f59e0b",
-  approved: "#10b981",
-  disabled: "#ef4444",
+  users: FullUser[];
+  onViewProfile: (user: FullUser) => void;
+  onApprove: (user: FullUser) => void;
+  onDisable: (user: FullUser) => void;
+  onEnable: (user: FullUser) => void;
+  onDelete: (user: FullUser) => void;
+  onBan: (user: FullUser) => void;
 };
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -41,58 +24,49 @@ const UserTable: React.FC<UserTableProps> = ({
   onDelete,
 }) => {
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
-  const [selectedUser, setSelectedUser] = React.useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = React.useState<FullUser | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<FullUser>[] = [
+    { key: "firstName", label: "First Name", align: "left" },
+    { key: "lastName", label: "Last Name", align: "left" },
+    { key: "email", label: "Email", align: "left" },
+    { key: "phone", label: "Phone", align: "left" },
+    { key: "role", label: "Role", align: "left" },
     {
-      key: "firstName",
-      label: "Name",
+      key: "isVerified",
+      label: "Verified",
       align: "left",
-      render: (firstName: string, user: User) =>
-        `${firstName} ${user.lastName}`,
+      render: (v) => (v ? "Yes" : "No"),
     },
     {
-      key: "email",
-      label: "Email",
+      key: "isEmailVerified",
+      label: "Email Verified",
+      align: "left",
+      render: (v) => (v ? "Yes" : "No"),
+    },
+    {
+      key: "isBanned",
+      label: "Banned",
+      align: "left",
+      render: (v) => (v ? "Yes" : "No"),
+    },
+    { key: "createdAt", label: "Created At", align: "left" },
+    { key: "updatedAt", label: "Updated At", align: "left" },
+    { key: "profileShareId", label: "Profile Share ID", align: "left" },
+    { key: "wallet", label: "Wallet", align: "left" },
+    {
+      key: "emailVerificationToken",
+      label: "Email Verification Token",
       align: "left",
     },
     {
-      key: "balance",
-      label: "Balance",
+      key: "emailVerificationTokenExpires",
+      label: "Email Verification Token Expires",
       align: "left",
-      render: (balance: number) => `$${balance.toFixed(2)}`,
-    },
-    {
-      key: "sellRequests",
-      label: "Sell Requests",
-      align: "left",
-      render: (value: number | undefined) => value || 0,
-    },
-    {
-      key: "soldShares",
-      label: "Sold Shares",
-      align: "left",
-      render: (value: number | undefined) => value || 0,
-    },
-    {
-      key: "status",
-      label: "Status",
-      align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
     },
   ];
 
-  const getTableActions = (user: User): TableAction[] => {
+  const getTableActions = (user: FullUser): TableAction[] => {
     const actions: TableAction[] = [
       {
         label: "View",
@@ -159,7 +133,7 @@ const UserTable: React.FC<UserTableProps> = ({
         title="Users"
         columns={columns}
         data={users}
-        actions={(user: User) => getTableActions(user)}
+        actions={(user: FullUser) => getTableActions(user)}
         emptyMessage="No users found"
         showSearch={true}
         searchPlaceholder="Search users..."

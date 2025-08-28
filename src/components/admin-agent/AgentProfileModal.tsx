@@ -1,5 +1,5 @@
 import React from "react";
-import { X, TrendingUp, TrendingDown, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import EditProfileModal from "../admin-common/EditProfileModal";
 
 type Agent = {
@@ -448,6 +448,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                 onClose={() => setShowEditProfile(false)}
                 onSave={(updated) => {
                   // TODO: Save logic (mock for now)
+                  console.log("Profile updated:", updated);
                   setShowEditProfile(false);
                 }}
               />

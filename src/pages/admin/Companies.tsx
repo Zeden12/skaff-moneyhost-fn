@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { AdminCompany } from "../../types/AdminCompany";
 import CompanyTable from "../../components/admin-company/CompanyTable";
 import CompanyFilters from "../../components/admin-company/CompanyFilters";
 import CompanyProfileModal from "../../components/admin-company/CompanyProfileModal";
@@ -11,9 +12,11 @@ import { fetchCompanies } from "../../api/company";
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Companies: React.FC = () => {
-  const [companies, setCompanies] = useState<any[]>([]);
+  const [companies, setCompanies] = useState<AdminCompany[]>([]);
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
-  const [selectedCompany, setSelectedCompany] = useState<any>(null);
+  const [selectedCompany, setSelectedCompany] = useState<AdminCompany | null>(
+    null
+  );
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
@@ -28,13 +31,30 @@ const Companies: React.FC = () => {
     fetchCompanies()
       .then((res) => {
         if (res.success && Array.isArray(res.data)) {
-          // Map API response to table format
+          // Define API response type for mapping
+          type ApiCompany = {
+            _id: string;
+            name: string;
+            email: string;
+            status?: string;
+            shareInfo?: {
+              totalShares?: number;
+              availableShares?: number;
+              soldShares?: number;
+            };
+            wallet?: { balance?: number };
+            savingsBalance?: number;
+            type?: string;
+            location?: string;
+            createdAt?: string;
+            updatedAt?: string;
+          };
           setCompanies(
-            res.data.map((company: any) => ({
+            res.data.map((company: ApiCompany) => ({
               id: company._id,
               name: company.name,
               email: company.email,
-              status: "enabled", // You may want to use a real status if available
+              status: company.status === "active" ? "enabled" : "disabled",
               shares: company.shareInfo?.totalShares ?? 0,
               availableShares: company.shareInfo?.availableShares ?? 0,
               balance: company.wallet?.balance ?? 0,
@@ -110,28 +130,25 @@ const Companies: React.FC = () => {
       sum + (typeof c.availableShares === "number" ? c.availableShares : 0),
     0
   );
-  const totalShares = filteredCompanies.reduce(
-    (sum, c) => sum + (typeof c.shares === "number" ? c.shares : 0),
-    0
-  );
+  // Removed unused: totalShares
 
   // Handlers
-  const handleViewProfile = (company: any) => {
+  const handleViewProfile = (company: AdminCompany) => {
     setSelectedCompany(company);
     setShowProfile(true);
   };
-  const handleEnable = (company: any) => {
+  const handleEnable = (company: AdminCompany) => {
     setSelectedCompany(company);
     setShowEnable(true);
   };
-  const handleDisable = (company: any) => {
+  const handleDisable = (company: AdminCompany) => {
     setSelectedCompany(company);
     setShowDisable(true);
   };
-  const handleDelete = (company: any) => {
+  const handleDelete = (company: AdminCompany) => {
     setCompanies((prev) => prev.filter((c) => c.id !== company.id));
   };
-  const handleCreate = (company: any) => {
+  const handleCreate = (company: AdminCompany) => {
     setCompanies((prev) => [...prev, company]);
     setShowCreate(false);
   };

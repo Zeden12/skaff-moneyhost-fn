@@ -1,20 +1,12 @@
 import React, { useState } from "react";
 import OtpModal from "../admin-common/OtpModal";
 import { useResponsive } from "../../hooks/useResponsive";
+import type { FullUser } from "../../types/User";
 
-type User = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  balance: number;
-  status: "pending" | "approved" | "disabled";
-};
-
-type DisableUserModalProps = {
-  user: User;
+interface DisableUserModalProps {
+  user: FullUser;
   onClose: () => void;
-};
+}
 
 const DisableUserModal: React.FC<DisableUserModalProps> = ({
   user,
@@ -35,7 +27,7 @@ const DisableUserModal: React.FC<DisableUserModalProps> = ({
   };
 
   const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process disable
+    console.log("OTP entered:", otp);
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

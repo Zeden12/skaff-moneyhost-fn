@@ -9,27 +9,9 @@ import SpecifyShareValueModal from "../../components/admin-shares/SpecifyShareVa
 import SetSellingPriceModal from "../../components/admin-shares/SetSellingPriceModal";
 import ViewPlansModal from "../../components/admin-shares/ViewPlansModal";
 import { useCompanyShares } from "../../hooks/useCompanyShares";
+import { TableShare, ModalShare } from "../../types/ShareTypes";
 
-type TableShare = {
-  id: string;
-  company: string;
-  availableShares: number;
-  totalShares: number;
-  costPerShare: number;
-  plans: { duration: string; rate: number }[];
-  sellingPrice?: number;
-  status: "enabled" | "disabled";
-  interestRate: number;
-};
-
-type ModalShare = {
-  id: string;
-  company: string;
-  name: string;
-  value: number;
-  status: "enabled" | "disabled";
-  transactions: number;
-};
+// Types moved to src/types/ShareTypes.ts
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -66,19 +48,29 @@ const Shares: React.FC = () => {
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Fetch shares from API (mock)
-  const { data, isLoading, isError } = useCompanyShares({
+  const { data } = useCompanyShares({
     page,
     limit: pageSize,
   });
   // Map API data to table format expected by SharesTable and modals
   const shares: TableShare[] = useMemo(() => {
-    return (data?.data || []).map((share: any) => ({
+    // Define the API response type inline for mapping
+    type ApiShare = {
+      _id: string;
+      companyId?: { name?: string };
+      availableShares: number;
+      totalShares: number;
+      sharePrice: number;
+      investmentOptions?: Array<{ duration: number; interestRate: number }>;
+      status: string;
+    };
+    return (data?.data || []).map((share: ApiShare) => ({
       id: share._id,
       company: share.companyId?.name || "Unknown",
       availableShares: share.availableShares,
       totalShares: share.totalShares,
       costPerShare: share.sharePrice,
-      plans: (share.investmentOptions || []).map((opt: any) => ({
+      plans: (share.investmentOptions || []).map((opt) => ({
         duration: `${opt.duration}m`,
         rate: opt.interestRate,
       })),
@@ -88,40 +80,22 @@ const Shares: React.FC = () => {
     }));
   }, [data]);
 
-  // Filtering logic
-  const filteredShares = useMemo(() => {
-    return shares.filter((share) => {
-      const companyMatch = share.company
-        .toLowerCase()
-        .includes(filters.company.toLowerCase());
-      return companyMatch;
-    });
-  }, [shares, filters]);
+  const totalItems =
+    typeof data?.total === "number" ? data.total : shares.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
-  // Use API pagination fields
-  const currentPage = data?.page || 1;
-  const totalPages = data?.totalPages || 1;
-  const totalItems = data?.total || shares.length;
-
-  // No local slicing needed, API already paginates
   const paginatedShares = shares;
 
   React.useEffect(() => {
     setPage(1);
   }, [filters, pageSize]);
 
-  // Stat calculations
   const totalShares = shares.length;
-  const totalValue = shares.reduce(
-    (sum, s) => sum + (s.totalShares || 0) * (s.costPerShare || 0),
-    0
-  );
   const totalAvailableShares = shares.reduce(
     (sum, s) => sum + (s.availableShares || 0),
     0
   );
 
-  // Handlers
   const handleViewProfile = (share: TableShare) => {
     const mappedShare: ModalShare = {
       id: share.id,
@@ -162,11 +136,11 @@ const Shares: React.FC = () => {
     setSelectedShareForPlans(share);
     setShowViewPlans(true);
   };
-  const handleDelete = (_share: TableShare) => {
+  const handleDelete = () => {
     // API call to delete can be added here
     // For mock, do nothing
   };
-  const handleCreate = (_share: TableShare) => {
+  const handleCreate = () => {
     // API call to create can be added here
     setShowCreate(false);
   };
@@ -179,7 +153,7 @@ const Shares: React.FC = () => {
     setSelectedShareForPlans(null);
   };
 
-  const handleSetSellingPrice = (_shareId: string, _sellingPrice: number) => {
+  const handleSetSellingPrice = () => {
     // API call to set selling price can be added here
   };
 

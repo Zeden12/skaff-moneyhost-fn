@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { ProfileLinkData } from "../../utils/profileLinkUtils";
 import { generateOtp, resendOtp } from "../../api/otp";
 import { verifyOtp } from "../../api/transaction";
 import { transferFunds } from "../../api/transaction";
@@ -11,22 +10,15 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   const [amount, setAmount] = useState("");
   const [receiverProfileShareId, setReceiverProfileShareId] = useState("");
   const [note, setNote] = useState("");
-  const [loading, setLoading] = useState(false);
   const [showVipModal, setShowVipModal] = useState(false);
-  const [parsedRecipient, setParsedRecipient] =
-    useState<ProfileLinkData | null>(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestions, setSuggestions] = useState<
-    Array<{ id: string; name: string; email: string }>
-  >([]);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
-  const [otpVerified, setOtpVerified] = useState(false);
   const [transferResult, setTransferResult] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
+  const [showTransferResultModal, setShowTransferResultModal] = useState(false);
 
   const handleReceiverIdChange = (value: string) => {
     setReceiverProfileShareId(value);
@@ -54,37 +46,51 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
 
   const handleOtpConfirm = (otp: string) => {
     setOtpLoading(true);
+    setOtpError(undefined);
     verifyOtp({ otp, purpose: "transfer" })
-      .then((res) => {
-        setOtpLoading(false);
+      .then(async (res) => {
         if (res.success) {
-          setOtpVerified(true);
           setTransferResult(res.message || "OTP verified successfully");
-          // Proceed with transfer
-          transferFunds({
-            receiverProfileShareId,
-            amount: Number(amount),
-            note,
-          })
-            .then((transferRes) => {
-              setTransferResult("Transfer successful!");
+          try {
+            setOtpLoading(true);
+            const transferRes = await transferFunds({
+              receiverProfileShareId,
+              amount: Number(amount),
+              description: note ? note : undefined,
+            });
+            setOtpLoading(false);
+            if (transferRes && transferRes.success) {
               setShowOtpModal(false);
+              setShowTransferResultModal(true);
+              setTransferResult(transferRes.message || "Transfer is complete.");
               setAmount("");
               setReceiverProfileShareId("");
               setNote("");
-              setParsedRecipient(null);
-            })
-            .catch(() => {
-              setTransferResult("Failed to request transfer.");
-            });
+            } else {
+              setShowOtpModal(false);
+              setShowTransferResultModal(true);
+              setTransferResult(
+                transferRes && transferRes.message
+                  ? transferRes.message
+                  : "Failed to request transfer."
+              );
+            }
+          } catch {
+            setOtpLoading(false);
+            setShowTransferResultModal(true);
+            setTransferResult("Failed to request transfer.");
+          }
         } else {
+          setOtpLoading(false);
           setOtpError(res.message || "Invalid OTP");
         }
       })
       .catch((err) => {
         setOtpLoading(false);
-        if (err.response && err.response.data && err.response.data.message) {
-          setOtpError(err.response.data.message);
+        const message = (err as { response?: { data?: { message?: string } } })
+          ?.response?.data?.message;
+        if (message) {
+          setOtpError(message);
         } else {
           setOtpError("OTP verification failed");
         }
@@ -216,7 +222,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
           </div>
           <button
             type="submit"
-            disabled={loading}
+            disabled={otpLoading}
             style={{
               background: "#2563eb",
               color: "#fff",
@@ -225,11 +231,11 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
               padding: "10px 0",
               fontWeight: 700,
               fontSize: 16,
-              cursor: loading ? "not-allowed" : "pointer",
+              cursor: otpLoading ? "not-allowed" : "pointer",
               marginTop: 8,
             }}
           >
-            {loading ? "Transferring..." : "Transfer"}
+            {otpLoading ? "Transferring..." : "Transfer"}
           </button>
         </form>
         {showVipModal && (
@@ -336,35 +342,31 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                 }}
                 onClick={async () => {
                   setOtpLoading(true);
+                  setTransferResult(null);
                   try {
                     const res = await generateOtp("transfer");
-                    if (res.data.success) {
+                    if (res.data?.success) {
                       setOtpSent(true);
                       setTransferResult("OTP sent to your email.");
                     } else {
                       setTransferResult(
-                        res.data.message || "Failed to send OTP."
+                        res.data?.message ?? "Failed to send OTP."
                       );
                     }
-                  } catch (err: any) {
+                  } catch (err: unknown) {
                     console.error("OTP generation error:", err);
-                    if (
-                      err.response &&
-                      err.response.data &&
-                      err.response.data.message
-                    ) {
-                      setTransferResult(
-                        "Failed to send OTP: " + err.response.data.message
-                      );
-                    } else {
-                      setTransferResult("Failed to send OTP.");
-                    }
+                    const message = (
+                      err as { response?: { data?: { message?: string } } }
+                    )?.response?.data?.message;
+                    setTransferResult(
+                      "Failed to send OTP: " + (message ?? "Unknown error")
+                    );
                   }
                   setOtpLoading(false);
                 }}
                 disabled={otpLoading}
               >
-                Generate OTP
+                {otpLoading ? "Generating..." : "Generate OTP"}
               </button>
             ) : (
               <>
@@ -400,7 +402,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                   onClick={() => handleOtpConfirm(otp)}
                   disabled={otpLoading || !otp}
                 >
-                  Verify OTP
+                  {otpLoading ? "Verifying..." : "Verify OTP"}
                 </button>
                 <button
                   type="button"
@@ -462,19 +464,84 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
             </button>
           </div>
         )}
-        {transferResult && (
-          <div style={{ color: "#fff", marginTop: 16 }}>{transferResult}</div>
+        {/* Transfer Result Modal */}
+        {showTransferResultModal && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
+              background: "rgba(0,0,0,0.5)",
+              zIndex: 4000,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            onClick={() => setShowTransferResultModal(false)}
+          >
+            <div
+              style={{
+                background: "#23263a",
+                color: "#fff",
+                borderRadius: 12,
+                padding: 32,
+                minWidth: 320,
+                boxShadow: "0 4px 32px #0004",
+                textAlign: "center",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>
+                {typeof transferResult === "string" &&
+                  (/success|complete/i.test(transferResult)
+                    ? "Success"
+                    : "Error")}
+              </div>
+              <div
+                style={{
+                  color:
+                    typeof transferResult === "string" &&
+                    /success|complete/i.test(transferResult)
+                      ? "#10b981"
+                      : "#ef4444",
+                  fontSize: 15,
+                  marginBottom: 18,
+                }}
+              >
+                {transferResult}
+              </div>
+              <button
+                style={{
+                  padding: "8px 24px",
+                  borderRadius: 8,
+                  background:
+                    typeof transferResult === "string" &&
+                    /success|complete/i.test(transferResult)
+                      ? "#10b981"
+                      : "#ef4444",
+                  color: "#fff",
+                  border: "none",
+                  fontWeight: 600,
+                  fontSize: 15,
+                  cursor: "pointer",
+                }}
+                onClick={() => setShowTransferResultModal(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
         )}
         <button
           onClick={onClose}
           style={{
-            marginTop: 16,
             background: "#334155",
             color: "#fff",
             border: "none",
             borderRadius: 8,
             padding: "8px 16px",
-            fontWeight: 600,
             fontSize: 15,
             cursor: "pointer",
           }}

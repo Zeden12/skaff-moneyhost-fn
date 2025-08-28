@@ -1,6 +1,7 @@
 import React from "react";
 import dayjs from "dayjs";
-import ReusableTable, { TableColumn } from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn } from "../../types/Table";
 
 export type Transaction = {
   id: string;
@@ -33,39 +34,60 @@ const TransactionHistoryTable: React.FC<Props> = ({
   typeOptions,
   statusOptions,
 }) => {
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Transaction>[] = [
     {
       key: "date",
       label: "Date",
       align: "left",
-      render: (value: string) => dayjs(value).format("YYYY-MM-DD HH:mm"),
+      render: (value: React.ReactNode) => {
+        const dateStr = typeof value === "string" ? value : String(value);
+        return dayjs(dateStr).format("YYYY-MM-DD HH:mm");
+      },
     },
     {
       key: "type",
       label: "Type",
       align: "left",
+      render: (value: React.ReactNode) => {
+        const type = typeof value === "string" ? value : String(value);
+        return <span style={{ textTransform: "capitalize" }}>{type}</span>;
+      },
     },
     {
       key: "amount",
       label: "Amount (RWF)",
       align: "right",
-      render: (value: number) => `RWF ${value.toLocaleString()}`,
+      render: (value: React.ReactNode) => {
+        const amount = typeof value === "number" ? value : Number(value);
+        return `RWF ${amount.toLocaleString()}`;
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return <span style={{ textTransform: "capitalize" }}>{status}</span>;
+      },
     },
     {
       key: "via",
       label: "Performed Via",
       align: "left",
+      render: (value: React.ReactNode) => {
+        const via = typeof value === "string" ? value : String(value);
+        return via;
+      },
     },
     {
       key: "notes",
       label: "Notes",
       align: "left",
-      render: (value: string | undefined) => value || "-",
+      render: (value: React.ReactNode) => {
+        const notes = typeof value === "string" ? value : String(value);
+        return notes || "-";
+      },
     },
   ];
 

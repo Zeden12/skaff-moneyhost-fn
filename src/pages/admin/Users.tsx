@@ -5,17 +5,20 @@ import UserProfileModal from "../../components/admin-users/UserProfileModal";
 import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
 import DisableUserModal from "../../components/admin-users/DisableUserModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
-import axios from "axios";
+// import axios from "axios"; // Removed unused import
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllUsers,
   deleteUserByAdmin,
   banUser,
   unbanUser,
-  getAllAgents,
-  getAllBannedUsers,
+  // getAllAgents,
+  // getAllBannedUsers,
 } from "../../api/users";
-const API_URL = import.meta.env.VITE_API_URL;
+// const API_URL = import.meta.env.VITE_API_URL; // Removed unused
+import type { AdminUser } from "../../types/AdminUser";
+import type { FullUser } from "../../types/User";
+
 // ...existing code...
 
 // Mock user data (replace with API integration later)
@@ -41,17 +44,57 @@ const Users: React.FC = () => {
   // Use React Query for users
   const queryClient = useQueryClient();
   const {
-    data: users = [],
+    data: apiData = { data: [], total: 0, page: 1, limit: 10, totalPages: 1 },
     isLoading,
     isError,
-    refetch,
   } = useQuery({
     queryKey: ["admin-users"],
     queryFn: getAllUsers,
   });
+  // Map API data to FullUser[]
+  const users: FullUser[] = useMemo(() => {
+    type ApiUser = {
+      _id: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      phone: string;
+      password: string;
+      role: string;
+      isVerified: boolean;
+      isEmailVerified: boolean;
+      isBanned: boolean;
+      createdAt: string;
+      updatedAt: string;
+      profileShareId: string;
+      wallet: string;
+      emailVerificationToken?: string;
+      emailVerificationTokenExpires?: string;
+      __v?: number;
+    };
+    return (apiData.data || []).map((u: ApiUser) => ({
+      id: u._id,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      email: u.email,
+      phone: u.phone,
+      password: u.password,
+      role: u.role,
+      isVerified: u.isVerified,
+      isEmailVerified: u.isEmailVerified,
+      isBanned: u.isBanned,
+      createdAt: u.createdAt,
+      updatedAt: u.updatedAt,
+      profileShareId: u.profileShareId,
+      wallet: u.wallet,
+      emailVerificationToken: u.emailVerificationToken,
+      emailVerificationTokenExpires: u.emailVerificationTokenExpires,
+      __v: u.__v,
+    }));
+  }, [apiData]);
   // Mutations for admin actions
   const deleteUserMutation = useMutation({
-    mutationFn: async (user: any) => {
+    mutationFn: async (user: AdminUser) => {
       await deleteUserByAdmin(user.id);
     },
     onSuccess: () => {
@@ -60,7 +103,7 @@ const Users: React.FC = () => {
   });
 
   const banUserMutation = useMutation({
-    mutationFn: async (user: any) => {
+    mutationFn: async (user: AdminUser) => {
       await banUser(user.id);
     },
     onSuccess: () => {
@@ -69,7 +112,7 @@ const Users: React.FC = () => {
   });
 
   const unbanUserMutation = useMutation({
-    mutationFn: async (user: any) => {
+    mutationFn: async (user: AdminUser) => {
       await unbanUser(user.id);
     },
     onSuccess: () => {
@@ -78,14 +121,34 @@ const Users: React.FC = () => {
   });
 
   // Handlers
-  const handleDelete = (user: any) => deleteUserMutation.mutate(user);
-  const handleBan = (user: any) => banUserMutation.mutate(user);
-  const handleUnban = (user: any) => unbanUserMutation.mutate(user);
+  const mapFullUserToAdminUser = (user: FullUser): AdminUser => ({
+    id: user.id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    balance: 0,
+    status: user.isBanned
+      ? "disabled"
+      : user.isVerified
+      ? "approved"
+      : "pending",
+    sellRequests: 0,
+    soldShares: 0,
+    phone: user.phone,
+  });
+
+  const handleDelete = (user: FullUser) =>
+    deleteUserMutation.mutate(mapFullUserToAdminUser(user));
+  const handleBan = (user: FullUser) => {
+    banUserMutation.mutate(mapFullUserToAdminUser(user));
+  };
+  const handleUnban = (user: FullUser) =>
+    unbanUserMutation.mutate(mapFullUserToAdminUser(user));
 
   // For endpoints not provided, keep mock data
   // ...existing code for mockInvestments, filters, etc...
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
@@ -94,36 +157,27 @@ const Users: React.FC = () => {
 
   // Filtering logic
   const filteredUsers = useMemo(() => {
-    // Map API response to UserTable format
-    const mappedUsers = Array.isArray(users)
-      ? users.map((u: any) => ({
-          id: u._id,
-          firstName: u.firstName,
-          lastName: u.lastName,
-          email: u.email,
-          balance: u.balance || 0,
-          status: u.isBanned
-            ? "disabled"
-            : u.isVerified
-            ? "approved"
-            : "pending",
-          sellRequests: u.sellRequests,
-          soldShares: u.soldShares,
-          phone: u.phone,
-        }))
+    // Use FullUser objects directly
+    return Array.isArray(users)
+      ? users.filter((user: FullUser) => {
+          const nameMatch = `${user.firstName} ${user.lastName}`
+            .toLowerCase()
+            .includes(filters.name.toLowerCase());
+          const emailMatch = user.email
+            .toLowerCase()
+            .includes(filters.email.toLowerCase());
+          // If you want to filter by status, you can add a computed status property to FullUser
+          // For now, just check isBanned/isVerified for demo
+          const statusMatch = filters.status
+            ? (filters.status === "disabled" && user.isBanned) ||
+              (filters.status === "approved" && user.isVerified) ||
+              (filters.status === "pending" &&
+                !user.isVerified &&
+                !user.isBanned)
+            : true;
+          return nameMatch && emailMatch && statusMatch;
+        })
       : [];
-    return mappedUsers.filter((user: any) => {
-      const nameMatch = `${user.firstName} ${user.lastName}`
-        .toLowerCase()
-        .includes(filters.name.toLowerCase());
-      const emailMatch = user.email
-        .toLowerCase()
-        .includes(filters.email.toLowerCase());
-      const statusMatch = filters.status
-        ? String(user.status) === String(filters.status)
-        : true;
-      return nameMatch && emailMatch && statusMatch;
-    });
   }, [users, filters]);
 
   // Pagination logic
@@ -138,15 +192,15 @@ const Users: React.FC = () => {
     setPage(1);
   }, [filters, pageSize]);
 
-  const handleViewProfile = (user: any) => {
+  const handleViewProfile = (user: FullUser) => {
     setSelectedUser(user);
     setShowProfile(true);
   };
-  const handleApprove = (user: any) => {
+  const handleApprove = (user: FullUser) => {
     setSelectedUser(user);
     setShowApprove(true);
   };
-  const handleDisable = (user: any) => {
+  const handleDisable = (user: FullUser) => {
     setSelectedUser(user);
     setShowDisable(true);
   };
@@ -156,8 +210,7 @@ const Users: React.FC = () => {
     setShowDisable(false);
     setSelectedUser(null);
   };
-  const handleEnable = (user: any) => {
-    // You can call unban API here if needed
+  const handleEnable = (user: FullUser) => {
     handleUnban(user);
   };
   // const handleDelete = (user: any) => {
@@ -326,21 +379,27 @@ const Users: React.FC = () => {
   );
 
   // Stat calculations
-  const totalMoney = users.reduce(
-    (sum, u) => sum + (typeof u.balance === "number" ? u.balance : 0),
-    0
-  );
+  const totalMoney = users.reduce((sum: number, u: FullUser) => {
+    const adminUser = mapFullUserToAdminUser(u);
+    return (
+      sum + (typeof adminUser.balance === "number" ? adminUser.balance : 0)
+    );
+  }, 0);
   // For demo, mock total shares as sum of (balance / 10)
-  const totalShares = users.reduce(
-    (sum, u) =>
-      sum + Math.floor((typeof u.balance === "number" ? u.balance : 0) / 10),
-    0
-  );
+  const totalShares = users.reduce((sum: number, u: FullUser) => {
+    const adminUser = mapFullUserToAdminUser(u);
+    return (
+      sum +
+      Math.floor(
+        (typeof adminUser.balance === "number" ? adminUser.balance : 0) / 10
+      )
+    );
+  }, 0);
   // Placeholder for third stat
   const thirdStat = users.length;
   // Total investment (sum of all investments)
   const totalInvestment = mockInvestments.reduce(
-    (sum, inv) => sum + inv.amount,
+    (sum: number, inv: { userId: string; amount: number }) => sum + inv.amount,
     0
   );
 
@@ -434,7 +493,6 @@ const Users: React.FC = () => {
             onEnable={handleEnable}
             onDelete={handleDelete}
             onBan={handleBan}
-            onUnban={handleUnban}
           />
         )}
       </div>

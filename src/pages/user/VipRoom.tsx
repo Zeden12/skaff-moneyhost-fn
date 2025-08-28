@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 
-// Mock data for VIP summary and logs
-const mockSummary = {
+import { VipSummary, VipLog } from "../../types/VipRoom";
+
+const mockSummary: VipSummary = {
   investmentTotal: 12000000,
   interestEarned: 1800000,
   plan: "Gold Tier",
   nextPayout: "Sept 30, 2025",
 };
-const mockLogs = [
+const mockLogs: VipLog[] = [
   {
     type: "Investment",
     desc: "Invested 5,000,000 RWF in Company A",

@@ -6,7 +6,6 @@ import {
   Wallet,
   Share2,
   TrendingUp,
-  TrendingDown,
   Shield,
   LogOut,
   Building,

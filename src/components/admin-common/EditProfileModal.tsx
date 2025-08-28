@@ -1,13 +1,24 @@
 import React, { useState } from "react";
 
+import { Admin } from "../../types/Admin";
+
 interface EditProfileModalProps {
-  admin?: { name: string; email: string; phone?: string };
+  admin?: Admin;
   agent?: { name: string; email: string; location?: string; phone?: string };
   onClose: () => void;
-  onSave: (updated: any) => void;
+  onSave: (
+    updated:
+      | Admin
+      | { name: string; email: string; location?: string; phone?: string }
+  ) => void;
 }
 
-const EditProfileModal: React.FC<EditProfileModalProps> = ({ admin, agent, onClose, onSave }) => {
+const EditProfileModal: React.FC<EditProfileModalProps> = ({
+  admin,
+  agent,
+  onClose,
+  onSave,
+}) => {
   const isAdmin = !!admin;
   const [name, setName] = useState(admin?.name || agent?.name || "");
   const [email, setEmail] = useState(admin?.email || agent?.email || "");
@@ -22,7 +33,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ admin, agent, onClo
       setSaving(false);
       onSave(
         isAdmin
-          ? { ...admin, name, email, phone }
+          ? ({ ...admin, name, email, phone } as Admin)
           : { ...agent, name, email, phone, location }
       );
     }, 800);
@@ -130,7 +141,9 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ admin, agent, onClo
               </>
             ) : (
               <>
-                <label style={{ color: "#94a3b8", fontSize: 14 }}>Location</label>
+                <label style={{ color: "#94a3b8", fontSize: 14 }}>
+                  Location
+                </label>
                 <input
                   type="text"
                   value={location}
@@ -205,4 +218,4 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ admin, agent, onClo
   );
 };
 
-export default EditProfileModal; 
+export default EditProfileModal;

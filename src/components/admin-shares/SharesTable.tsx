@@ -1,9 +1,7 @@
 import React from "react";
 import { Eye, Power, Trash2, DollarSign, Calendar } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type Plan = {
@@ -50,7 +48,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
   const [selectedShare, setSelectedShare] = React.useState<Share | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Share>[] = [
     {
       key: "company",
       label: "Company",
@@ -60,52 +58,72 @@ const SharesTable: React.FC<SharesTableProps> = ({
       key: "availableShares",
       label: "Available",
       align: "left",
-      render: (value: number, share: Share) => `${value}/${share.totalShares}`,
+      render: (value: React.ReactNode, share: Share) => {
+        const availableShares =
+          typeof value === "number" ? value : Number(value);
+        return `${isNaN(availableShares) ? "0" : availableShares}/${
+          share.totalShares
+        }`;
+      },
     },
     {
       key: "totalShares",
       label: "Total Shares",
       align: "left",
-      render: (value: number) => value.toLocaleString(),
+      render: (value: React.ReactNode) => {
+        const totalShares = typeof value === "number" ? value : Number(value);
+        return isNaN(totalShares) ? "0" : totalShares.toLocaleString();
+      },
     },
     {
       key: "costPerShare",
       label: "Cost/Share",
       align: "left",
-      render: (value: number) => `$${value.toFixed(2)}`,
+      render: (value: React.ReactNode) => {
+        const cost = typeof value === "number" ? value : Number(value);
+        return isNaN(cost) ? "$0.00" : `$${cost.toFixed(2)}`;
+      },
     },
     {
       key: "sellingPrice",
       label: "Selling Price",
       align: "left",
-      render: (value: number | undefined) =>
-        value ? `$${value.toFixed(2)}` : "Not set",
+      render: (value: React.ReactNode) => {
+        const price = typeof value === "number" ? value : Number(value);
+        return isNaN(price) ? "Not set" : `$${price.toFixed(2)}`;
+      },
     },
     {
       key: "plans",
       label: "Plans",
       align: "left",
-      render: (plans: Plan[]) => `${plans.length} plan(s)`,
+      render: (value: React.ReactNode) => {
+        const plans = Array.isArray(value) ? value : [];
+        return `${plans.length} plan(s)`;
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: statusColors[status],
+              fontWeight: 600,
+              fontSize: 12,
+            }}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        );
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<Share>[] = [
     {
       label: "View",
       onClick: (share: Share) => onViewProfile(share),

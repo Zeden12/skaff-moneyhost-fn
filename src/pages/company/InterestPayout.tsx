@@ -1,15 +1,20 @@
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+dayjs.extend(isSameOrBefore);
 import React, { useState, useMemo } from "react";
-import InterestPayoutStatCards from "../../components/company-interest-payout/InterestPayoutStatCards";
 import InterestPayoutTable from "../../components/company-interest-payout/InterestPayoutTable";
 import InterestPayoutDetailModal from "../../components/company-interest-payout/InterestPayoutDetailModal";
 import dayjs from "dayjs";
+import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
+dayjs.extend(isSameOrAfter);
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
+import type {
+  InterestPayoutCycle} from "../../types/InterestPayout";
 
 // Mock data
-const mockCycles = [
+const mockCycles: InterestPayoutCycle[] = [
   {
     id: "c1",
     period: "Jan–Mar 2024",
@@ -97,7 +102,8 @@ const InterestPayout: React.FC = () => {
   });
   // Modal state
   const [showDetail, setShowDetail] = useState(false);
-  const [selectedCycle, setSelectedCycle] = useState<any>(null);
+  const [selectedCycle, setSelectedCycle] =
+    useState<InterestPayoutCycle | null>(null);
   // Manual payout modal state (not implemented yet)
   // const [showTriggerModal, setShowTriggerModal] = useState(false);
 
@@ -164,11 +170,11 @@ const InterestPayout: React.FC = () => {
   ];
 
   // Handlers
-  const handleView = (cycle: any) => {
+  const handleView = (cycle: InterestPayoutCycle) => {
     setSelectedCycle(cycle);
     setShowDetail(true);
   };
-  const handleRetry = (cycle: any) => {
+  const handleRetry = (cycle: InterestPayoutCycle) => {
     alert(`Retry payout for ${cycle.period} - ${cycle.shareName}`);
   };
   const handleCloseDetail = () => {
@@ -191,6 +197,22 @@ const InterestPayout: React.FC = () => {
       >
         Interest Payouts
       </h1>
+      <button
+        style={{
+          marginBottom: 24,
+          padding: "10px 24px",
+          background: "#2563eb",
+          color: "#fff",
+          border: "none",
+          borderRadius: 8,
+          fontWeight: 600,
+          fontSize: 16,
+          cursor: "pointer",
+        }}
+        onClick={handleTriggerPayout}
+      >
+        Trigger Manual Payout
+      </button>
       <StatCards cards={payoutCards} />
       {/* Table & Filters */}
       <div

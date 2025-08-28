@@ -1,9 +1,7 @@
 import React, { useState } from "react";
-import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import { Eye, Calendar, DollarSign, User } from "lucide-react";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 
 interface Transaction {
   id: string;
@@ -103,85 +101,102 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
     setSelectedTransaction(null);
   };
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Transaction>[] = [
     {
       key: "type",
       label: "Type",
       align: "left",
-      render: (value: string) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {getTypeIcon(value)}
-          <span style={{ textTransform: "capitalize" }}>{value}</span>
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const type = typeof value === "string" ? value : String(value);
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {getTypeIcon(type)}
+            <span style={{ textTransform: "capitalize" }}>{type}</span>
+          </div>
+        );
+      },
     },
     {
       key: "amount",
       label: "Amount",
       align: "left",
-      render: (value: string) => (
-        <span style={{ fontWeight: 600 }}>{value}</span>
-      ),
+      render: (value: React.ReactNode) => {
+        const amount = typeof value === "string" ? value : String(value);
+        return <span style={{ fontWeight: 600 }}>{amount}</span>;
+      },
     },
     {
       key: "agent",
       label: "Agent",
       align: "left",
-      render: (value: string) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <User size={14} color="#94a3b8" />
-          {value}
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const agent = typeof value === "string" ? value : String(value);
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <User size={14} color="#94a3b8" />
+            {agent}
+          </div>
+        );
+      },
     },
     {
       key: "date",
       label: "Date",
       align: "left",
-      render: (value: string) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Calendar size={14} color="#94a3b8" />
-          {new Date(value).toLocaleDateString()}
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const dateStr = typeof value === "string" ? value : String(value);
+        const date = new Date(dateStr);
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <Calendar size={14} color="#94a3b8" />
+            {isNaN(date.getTime()) ? "-" : date.toLocaleDateString()}
+          </div>
+        );
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (value: string) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <div
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              background: getStatusColor(value),
-            }}
-          />
-          <span
-            style={{
-              color: getStatusColor(value),
-              fontWeight: 600,
-              textTransform: "capitalize",
-            }}
-          >
-            {value}
-          </span>
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: getStatusColor(status),
+              }}
+            />
+            <span
+              style={{
+                color: getStatusColor(status),
+                fontWeight: 600,
+                textTransform: "capitalize",
+              }}
+            >
+              {status}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: "reference",
       label: "Reference",
       align: "left",
-      render: (value: string) => (
-        <span style={{ fontFamily: "monospace", fontSize: 12 }}>{value}</span>
-      ),
+      render: (value: React.ReactNode) => {
+        const ref = typeof value === "string" ? value : String(value);
+        return (
+          <span style={{ fontFamily: "monospace", fontSize: 12 }}>{ref}</span>
+        );
+      },
     },
   ];
 
-  const actions: TableAction[] = [
+  const actions: TableAction<Transaction>[] = [
     {
       label: "View",
       onClick: handleView,

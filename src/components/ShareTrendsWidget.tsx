@@ -10,6 +10,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import type { TooltipItem } from "chart.js";
 import { TrendingUp } from "lucide-react";
 import { useResponsive } from "../hooks/useResponsive";
 
@@ -58,7 +59,7 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
   const status = trendType;
   const statusLabel = STATUS_LABELS[status];
   const statusStyle = STATUS_COLORS[status];
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
 
   const chartData = {
     labels: data.chart.dates,
@@ -112,7 +113,8 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         borderColor: "#444",
         borderWidth: 1,
         callbacks: {
-          label: (ctx: any) => `${ctx.dataset.label}: ${ctx.parsed.y}`,
+          label: (ctx: TooltipItem<"line">) =>
+            `${ctx.dataset.label}: ${ctx.parsed.y}`,
         },
       },
     },
@@ -228,6 +230,22 @@ const ShareTrendsWidget: React.FC<ShareTrendsWidgetProps> = ({ data }) => {
         </span>
         <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
           Next Payout: <b>{data.nextPayout}</b>
+        </span>
+        <span
+          style={{
+            background: statusStyle.bg,
+            color: statusStyle.color,
+            border: statusStyle.border,
+            borderRadius: 12,
+            padding: isMobile ? "2px 8px" : "4px 14px",
+            fontSize: isMobile ? 9 : 13,
+            fontWeight: 600,
+            marginLeft: 6,
+            boxShadow: "0 2px 8px #0002",
+            display: "inline-block",
+          }}
+        >
+          {statusLabel}
         </span>
       </div>
       {/* Chart */}

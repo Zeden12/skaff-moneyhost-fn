@@ -1,14 +1,28 @@
 import React, { useState, useMemo } from "react";
 import InvestmentsTable from "../../components/company-investments/InvestmentsTable";
 import InvestmentsFilters from "../../components/company-investments/InvestmentsFilters";
-import StatCard from "../../components/company-common/StatCard";
+// import StatCard from "../../components/company-common/StatCard";
 import InvestmentDetailModal from "../../components/company-investments/InvestmentDetailModal";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
 
+// Investment type
+interface Investment {
+  id: string;
+  investor: string;
+  email: string;
+  shareName: string;
+  amountInvested: number;
+  sharesOwned: number;
+  dateInvested: string;
+  interestEarned: number;
+  nextPayout: string | null;
+  status: string;
+}
+
 // Mock data for investments and shares
-const mockInvestments = [
+const mockInvestments: Investment[] = [
   {
     id: "1",
     investor: "John Doe",
@@ -56,17 +70,18 @@ const mockShares = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Investment: React.FC = () => {
-  const [investments, setInvestments] = useState(mockInvestments);
+  const [investments] = useState<Investment[]>(mockInvestments);
   const [filters, setFilters] = useState({
     search: "",
     share: "",
     dateRange: { start: "", end: "" },
     status: "",
   });
-  const [selectedInvestment, setSelectedInvestment] = useState<any>(null);
+  const [selectedInvestment, setSelectedInvestment] =
+    useState<Investment | null>(null);
   const [showDetail, setShowDetail] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [pageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Filtering logic
   const filteredInvestments = useMemo(() => {
@@ -150,7 +165,7 @@ const Investment: React.FC = () => {
   ];
 
   // Handlers
-  const handleView = (investment: any) => {
+  const handleView = (investment: Investment) => {
     setSelectedInvestment(investment);
     setShowDetail(true);
   };

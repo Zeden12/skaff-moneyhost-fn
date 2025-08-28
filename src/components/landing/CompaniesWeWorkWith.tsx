@@ -103,7 +103,7 @@ const CompaniesWeWorkWith = () => {
                 lineHeight: 1.2,
               }}
             >
-              {company.name}
+              {`${index + 1}. ${company.name}`}
             </span>
           </div>
         ))}

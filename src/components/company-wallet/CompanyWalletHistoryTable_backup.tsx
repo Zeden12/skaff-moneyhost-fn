@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, Download, Calendar, DollarSign, User, Clock } from "lucide-react";
+import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
 
 interface Transaction {
   id: string;
@@ -153,6 +153,37 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
   return (
     <>
       <div style={{ marginTop: 32 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            marginBottom: 12,
+          }}
+        >
+          <button
+            onClick={handleDownload}
+            style={{
+              background: "#10b981",
+              color: "#fff",
+              border: "none",
+              borderRadius: 6,
+              padding: "8px 16px",
+              fontSize: 14,
+              fontWeight: 500,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              boxShadow: "0 2px 8px #10b98122",
+              transition: "background 0.2s",
+            }}
+            onMouseOver={(e) => (e.currentTarget.style.background = "#059669")}
+            onMouseOut={(e) => (e.currentTarget.style.background = "#10b981")}
+          >
+            <Download size={16} />
+            Download All
+          </button>
+        </div>
         <div
           style={{
             marginBottom: 16,

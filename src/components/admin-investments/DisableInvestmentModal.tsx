@@ -32,6 +32,7 @@ const DisableInvestmentModal: React.FC<DisableInvestmentModalProps> = ({
 
   const handleOtpConfirm = (otp: string) => {
     // Here you would validate OTP and process disable
+    console.log("OTP entered:", otp); // Use otp to resolve warning
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

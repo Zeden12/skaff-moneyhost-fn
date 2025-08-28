@@ -1,4 +1,3 @@
-import React from "react";
 import { Shield, Smartphone, TrendingUp } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, DollarSign, TrendingDown, Users } from "lucide-react";
+import { X, DollarSign, TrendingDown } from "lucide-react";
 import { OtpModal } from "../admin-common/OtpModal";
 
 interface ShareSellingModalProps {

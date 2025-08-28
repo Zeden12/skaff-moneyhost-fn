@@ -14,11 +14,7 @@ type Props = {
   roleOptions: string[];
 };
 
-const LogFilters: React.FC<Props> = ({
-  onFilter,
-  actionTypeOptions,
-  roleOptions,
-}) => {
+const LogFilters: React.FC<Props> = ({ onFilter, actionTypeOptions }) => {
   const [filters, setFilters] = React.useState({
     actionType: "",
     performedBy: "",
@@ -221,9 +217,6 @@ const LogFilters: React.FC<Props> = ({
             className="datepicker-dark-input"
             calendarClassName="datepicker-dark-calendar"
             isClearable
-            style={{
-              width: "100%",
-            }}
           />
         </div>
       </div>

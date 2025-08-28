@@ -1,5 +1,6 @@
+import type { User } from "../../types/User";
 import React from "react";
-import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import UserProfileModal from "./UserProfileModal";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUser } from "../../api/auth";
@@ -33,7 +34,7 @@ const Header: React.FC = () => {
     data: user,
     isLoading: userLoading,
     isError: userError,
-  } = useQuery({
+  } = useQuery<User | undefined>({
     queryKey: ["currentUser"],
     queryFn: getCurrentUser,
   });

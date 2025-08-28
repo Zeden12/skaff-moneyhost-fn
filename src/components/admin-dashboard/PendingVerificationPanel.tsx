@@ -8,7 +8,6 @@ import { MoreHorizontal } from "lucide-react";
 import UserVerificationModal from "../admin-common/UserVerificationModal";
 import { useResponsive } from "../../hooks/useResponsive";
 
-// Use PendingUser from API
 
 interface PendingVerificationPanelProps {
   title: string;
@@ -39,19 +38,18 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
 
   // Removed manual fetch, now using TanStack Query
 
-  const handleUserClick = (user: User) => {
+  const handleUserClick = (user: PendingUser) => {
     setSelectedUser(user);
     setShowVerificationModal(true);
   };
 
   const handleVerify = (userId: string) => {
     console.log("User verified:", userId);
-    // Here you would update the user verification status
+
   };
 
   const handleReject = (userId: string, reason: string) => {
     console.log("User rejected:", userId, "Reason:", reason);
-    // Here you would update the user verification status
   };
 
   const handleCloseModal = () => {

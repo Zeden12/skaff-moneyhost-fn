@@ -2,7 +2,7 @@ import React from "react";
 
 // Accepts shares with plan property (duration, rate), not interest
 
-type MyShare = { id: string; company: string; owned: number; invested: number; plan: { duration: string; rate: number } };
+import { MyShare } from "../../types/MyShare";
 
 const MySharesTable: React.FC<{
   shares: MyShare[];
@@ -35,14 +35,16 @@ const MySharesTable: React.FC<{
         </tr>
       </thead>
       <tbody>
-        {(typeof shares !== 'undefined' ? shares : []).map((share) => (
+        {(typeof shares !== "undefined" ? shares : []).map((share) => (
           <tr key={share.id} style={{ borderTop: "1px solid #334155" }}>
             <td style={{ padding: 8 }}>{share.company}</td>
             <td style={{ padding: 8 }}>{share.owned}</td>
             <td style={{ padding: 8 }}>
               {share.invested.toLocaleString()} RWF
             </td>
-            <td style={{ padding: 8 }}>{share.plan.duration} @ {share.plan.rate}%</td>
+            <td style={{ padding: 8 }}>
+              {share.plan.duration} @ {share.plan.rate}%
+            </td>
             <td style={{ padding: 8, display: "flex", gap: 8 }}>
               <button
                 style={{

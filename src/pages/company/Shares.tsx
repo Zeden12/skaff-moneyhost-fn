@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from "react";
 import SharesTable from "../../components/company-shares/SharesTable";
 import SharesFilters from "../../components/company-shares/SharesFilters";
-import StatCard from "../../components/company-common/StatCard";
 import { X, Layers } from "lucide-react";
 import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
 
 // Mock share data (replace with API integration later)
-const mockShares = [
+import { CompanyShare } from "../../types/CompanyShare";
+
+const mockShares: CompanyShare[] = [
   {
     id: "1",
     name: "Share 1",
@@ -47,16 +48,16 @@ const mockShares = [
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Shares: React.FC = () => {
-  const [shares, setShares] = useState(mockShares);
+  const [shares, setShares] = useState<CompanyShare[]>(mockShares);
   const [filters, setFilters] = useState({
     name: "",
     interestRate: "",
     dateRange: { start: "", end: "" },
   });
-  const [selectedShare, setSelectedShare] = useState<any>(null);
+  const [selectedShare, setSelectedShare] = useState<CompanyShare | null>(null);
   const [showDetail, setShowDetail] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [pageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Filtering logic
   const filteredShares = useMemo(() => {
@@ -130,13 +131,13 @@ const Shares: React.FC = () => {
   ];
 
   // Handlers
-  const handleView = (share: any) => {
+  const handleView = (share: CompanyShare) => {
     setSelectedShare(share);
     setShowDetail(true);
   };
-  const handleDelete = (share: any) => {
+  const handleDelete = (share: CompanyShare) => {
     if (window.confirm(`Delete share: ${share.name}?`)) {
-      setShares((prev: any[]) => prev.filter((s) => s.id !== share.id));
+      setShares((prev) => prev.filter((s) => s.id !== share.id));
     }
   };
 
@@ -161,16 +162,6 @@ const Shares: React.FC = () => {
     flexWrap: "wrap",
     flexDirection: "row",
     alignItems: "flex-end",
-  };
-  const pageSizeSelectStyle: React.CSSProperties = {
-    padding: "8px 12px",
-    borderRadius: 6,
-    border: "1px solid #334155",
-    background: "#23263a",
-    color: "#fff",
-    fontSize: 15,
-    marginLeft: 8,
-    minWidth: 80,
   };
 
   // Stat cards

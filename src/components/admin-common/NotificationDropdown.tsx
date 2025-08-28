@@ -7,7 +7,7 @@ interface NotificationDropdownProps {
   onMarkRead: (id: string) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
-  anchorRef: React.RefObject<HTMLElement>;
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 const typeIcon = (type: string) => {
@@ -40,7 +40,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   useLayoutEffect(() => {
     if (anchorRef.current && dropdownRef.current) {
       const dropdownRect = dropdownRef.current.getBoundingClientRect();
-      let left = window.innerWidth - dropdownRect.width - 8; // 8px margin from right
+      const left = window.innerWidth - dropdownRect.width - 8; // 8px margin from right
       setPosition({
         top: anchorRef.current.getBoundingClientRect().bottom + 8,
         left,

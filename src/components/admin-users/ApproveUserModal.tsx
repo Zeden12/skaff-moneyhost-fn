@@ -2,19 +2,12 @@ import React, { useState } from "react";
 import OtpModal from "../admin-common/OtpModal";
 import { useResponsive } from "../../hooks/useResponsive";
 
-type User = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  balance: number;
-  status: "pending" | "approved" | "disabled";
-};
+import type { FullUser } from "../../types/User";
 
-type ApproveUserModalProps = {
-  user: User;
+interface ApproveUserModalProps {
+  user: FullUser;
   onClose: () => void;
-};
+}
 
 const ApproveUserModal: React.FC<ApproveUserModalProps> = ({
   user,
@@ -29,7 +22,9 @@ const ApproveUserModal: React.FC<ApproveUserModalProps> = ({
   };
 
   const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process approve
+    // Use the otp value (e.g., send to backend or log)
+    console.log("OTP entered:", otp);
+    // TODO: Add backend verification logic here
     setShowOtpModal(false);
     onClose();
     // You could show a success message here

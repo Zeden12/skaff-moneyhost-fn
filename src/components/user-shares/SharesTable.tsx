@@ -1,29 +1,27 @@
 import React from "react";
 import { Eye, ShoppingCart } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 
-type Plan = { duration: string; rate: number };
-type Share = {
-  id: string;
-  company: string;
-  available: number;
-  price: number;
-  plans: Plan[];
-};
+import { Plan } from "../../types/UserShare";
+import { ShareOpportunity } from "../../types/ShareOpportunity";
 
-const SharesTable: React.FC<{
-  data: Share[];
-  onInvest?: (share: Share & { selectedPlan: Plan }) => void;
-  onView?: (share: Share) => void;
-}> = ({ data = [], onInvest, onView }) => {
+interface SharesTableProps {
+  data: ShareOpportunity[];
+  onInvest?: (share: ShareOpportunity) => void;
+  onView?: (share: ShareOpportunity) => void;
+}
+
+const SharesTable: React.FC<SharesTableProps> = ({ 
+  data = [], 
+  onInvest, 
+  onView 
+}) => {
   const [selectedPlans, setSelectedPlans] = React.useState<
     Record<string, Plan>
   >({});
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<ShareOpportunity>[] = [
     {
       key: "company",
       label: "Company",
@@ -38,13 +36,16 @@ const SharesTable: React.FC<{
       key: "price",
       label: "Price/Share",
       align: "left",
-      render: (value: number) => `${value.toLocaleString()} RWF`,
+      render: (value: React.ReactNode) => {
+        const price = typeof value === "number" ? value : Number(value);
+        return `${price.toLocaleString()} RWF`;
+      },
     },
     {
       key: "plans",
       label: "Investment Plan",
       align: "right",
-      render: (plans: Plan[], row: Share) => (
+      render: (_: React.ReactNode, row: ShareOpportunity) => (
         <select
           value={
             selectedPlans[row.id]
@@ -71,7 +72,7 @@ const SharesTable: React.FC<{
           }}
         >
           <option value="">Select Plan</option>
-          {plans.map((plan, idx) => (
+          {(row.plans as Plan[]).map((plan, idx) => (
             <option key={idx} value={`${plan.duration}-${plan.rate}`}>
               {plan.duration} ({plan.rate}%)
             </option>
@@ -81,40 +82,47 @@ const SharesTable: React.FC<{
     },
   ];
 
-  const tableActions: TableAction[] = [
-    ...(onView
-      ? [
-          {
-            label: "View",
-            onClick: (share: Share) => onView(share),
-            backgroundColor: "#3b82f6",
-            icon: <Eye size={10} />,
-          },
-        ]
-      : []),
-    ...(onInvest
-      ? [
-          {
-            label: "Invest",
-            onClick: (share: Share) => {
-              const selectedPlan = selectedPlans[share.id];
-              if (selectedPlan) {
-                onInvest({ ...share, selectedPlan });
-              }
-            },
-            backgroundColor: "#10b981",
-            icon: <ShoppingCart size={10} />,
-          },
-        ]
-      : []),
-  ];
+  const actions = (share: ShareOpportunity): TableAction[] => {
+    const actionList: TableAction[] = [];
+
+    if (onView) {
+      actionList.push({
+        label: "View",
+        onClick: () => onView(share),
+        backgroundColor: "#3b82f6",
+        icon: <Eye size={10} />,
+      });
+    }
+
+    if (onInvest) {
+      actionList.push({
+        label: "Invest",
+        onClick: () => {
+          const selectedPlan = selectedPlans[share.id];
+          if (selectedPlan) {
+            // Find the index of the selected plan in share.plans
+            const idx = share.plans.findIndex(
+              (plan) =>
+                plan.duration === selectedPlan.duration &&
+                plan.rate === selectedPlan.rate
+            );
+            onInvest({ ...share, selectedPlanIdx: idx });
+          }
+        },
+        backgroundColor: "#10b981",
+        icon: <ShoppingCart size={10} />,
+      });
+    }
+
+    return actionList;
+  };
 
   return (
     <ReusableTable
       title="Available Shares"
       columns={columns}
       data={data}
-      actions={tableActions}
+      actions={actions}
       emptyMessage="No shares available"
       showSearch={true}
       searchPlaceholder="Search shares..."

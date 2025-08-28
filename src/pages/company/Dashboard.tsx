@@ -5,7 +5,6 @@ import StatCards, {
 import InterestChart from "../../components/company-dashboard/InterestChart";
 import UpcomingPayoutsPanel from "../../components/company-dashboard/UpcomingPayoutsPanel";
 import RecentTransactionsPanel from "../../components/company-dashboard/RecentTransactionsPanel";
-import { Wallet, PieChart, PackageCheck, Users } from "lucide-react";
 
 const dashboardGridStyle: React.CSSProperties = {
   display: "grid",
@@ -26,49 +25,7 @@ const rightColStyle: React.CSSProperties = {
   gap: 20,
 };
 
-const investmentData = [
-  { name: "Company A", value: 3000, previousValue: 2500 },
-  { name: "Company B", value: 2800, previousValue: 3200 },
-  { name: "Company C", value: 3500, previousValue: 2800 },
-  { name: "Company D", value: 3719, previousValue: 3200 },
-  { name: "Company E", value: 3200, previousValue: 2900 },
-  { name: "Company F", value: 3800, previousValue: 3500 },
-  { name: "Company G", value: 3400, previousValue: 3100 },
-  { name: "Company H", value: 3600, previousValue: 3300 },
-  { name: "Company I", value: 3900, previousValue: 3700 },
-  { name: "Company J", value: 4100, previousValue: 3900 },
-];
-
-const dashboardCards: StatCardData[] = [
-  {
-    title: "Wallet Balance",
-    value: "1,200,000 RWF",
-    change: "+3.2%",
-    isPositive: true,
-    chartColor: "#2563eb",
-  },
-  {
-    title: "Shares Sold",
-    value: "3,500",
-    change: "+2.1%",
-    isPositive: true,
-    chartColor: "#a78bfa",
-  },
-  {
-    title: "Shares Remaining",
-    value: "1,500",
-    change: "-1.5%",
-    isPositive: false,
-    chartColor: "#fbbf24",
-  },
-  {
-    title: "Total Investors",
-    value: "120",
-    change: "+0.8%",
-    isPositive: true,
-    chartColor: "#10b981",
-  },
-];
+// ...existing code...
 
 const Dashboard: React.FC = () => {
   // Mock data for stat cards
@@ -76,6 +33,36 @@ const Dashboard: React.FC = () => {
   const sharesSold = 3500;
   const sharesRemaining = 1500;
   const totalInvestors = 120;
+  const dashboardCards: StatCardData[] = [
+    {
+      title: "Wallet Balance",
+      value: walletBalance.toLocaleString() + " RWF",
+      change: "+3.2%",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Shares Sold",
+      value: sharesSold.toLocaleString(),
+      change: "+2.1%",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Shares Remaining",
+      value: sharesRemaining.toLocaleString(),
+      change: "-1.5%",
+      isPositive: false,
+      chartColor: "#fbbf24",
+    },
+    {
+      title: "Total Investors",
+      value: totalInvestors.toLocaleString(),
+      change: "+0.8%",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+  ];
 
   // Mock data for upcoming payouts
   const upcomingPayouts = [
@@ -187,13 +174,6 @@ const Dashboard: React.FC = () => {
     };
   }, []);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
 
   return (
     <div className="dashboard-grid" style={dashboardGridStyle}>

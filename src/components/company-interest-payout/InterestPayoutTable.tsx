@@ -1,20 +1,9 @@
-import React from "react";
+import ReusableTable from "../common/ReusableTable";
 import dayjs from "dayjs";
+import type { InterestPayoutCycle } from "../../types/InterestPayout";
+import type { TableColumn, TableAction } from "../../types/Table";
 import { Eye, RotateCcw } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
-
-type Cycle = {
-  id: string;
-  period: string; // e.g. "Jan–Mar 2025"
-  shareName: string;
-  investorsCount: number;
-  totalPaid: number;
-  payoutDate: string;
-  status: string;
-};
+type Cycle = InterestPayoutCycle;
 
 type Filters = {
   share: string;
@@ -41,7 +30,7 @@ const InterestPayoutTable: React.FC<Props> = ({
   onView,
   onRetry,
 }) => {
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Cycle>[] = [
     {
       key: "period",
       label: "Cycle Period",
@@ -61,13 +50,21 @@ const InterestPayoutTable: React.FC<Props> = ({
       key: "totalPaid",
       label: "Total Paid (RWF)",
       align: "right",
-      render: (value: number) => `RWF ${value.toLocaleString()}`,
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return `RWF ${isNaN(num) ? "0" : num.toLocaleString()}`;
+      },
     },
     {
       key: "payoutDate",
       label: "Payout Date",
       align: "left",
-      render: (value: string) => dayjs(value).format("YYYY-MM-DD"),
+      render: (value: React.ReactNode) => {
+        const dateStr = typeof value === "string" ? value : String(value);
+        return dayjs(dateStr).isValid()
+          ? dayjs(dateStr).format("YYYY-MM-DD")
+          : "-";
+      },
     },
     {
       key: "status",
@@ -76,8 +73,8 @@ const InterestPayoutTable: React.FC<Props> = ({
     },
   ];
 
-  const actions = (row: Cycle): TableAction[] => {
-    const baseActions: TableAction[] = [
+  const actions = (row: Cycle): TableAction<Cycle>[] => {
+    const baseActions: TableAction<Cycle>[] = [
       {
         label: "View Details",
         onClick: onView,

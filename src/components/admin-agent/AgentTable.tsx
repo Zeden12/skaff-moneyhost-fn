@@ -1,9 +1,7 @@
 import React from "react";
 import { Eye, Power, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type Agent = {
@@ -12,6 +10,8 @@ type Agent = {
   email: string;
   location: string;
   status: "enabled" | "disabled";
+  balance: number;
+  phone: string;
 };
 
 type AgentTableProps = {
@@ -37,7 +37,7 @@ const AgentTable: React.FC<AgentTableProps> = ({
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
   const [selectedAgent, setSelectedAgent] = React.useState<Agent | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Agent>[] = [
     {
       key: "name",
       label: "Name",
@@ -57,21 +57,24 @@ const AgentTable: React.FC<AgentTableProps> = ({
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: statusColors[status],
+              fontWeight: 600,
+              fontSize: 12,
+            }}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        );
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<Agent>[] = [
     {
       label: "View",
       onClick: (agent: Agent) => onViewProfile(agent),
