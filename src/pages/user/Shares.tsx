@@ -1,5 +1,6 @@
 import { purchaseInvestment } from "../../api/purchaseInvestment";
 import { generateOtp, resendOtp, verifyOtp } from "../../api/otp";
+import OtpModal from "../../components/admin-common/OtpModal";
 import React, { useState, useMemo } from "react";
 import StatCards from "../../components/user-shares/StatCards";
 import SharesTable from "../../components/user-shares/SharesTable";
@@ -49,7 +50,8 @@ const Shares: React.FC = () => {
       title: op.title,
       description: op.description,
       plans: (op.investmentOptions || []).map((plan: any) => ({
-        duration: `${plan.duration}m`,
+        duration: plan.duration,
+        label: `${plan.duration} months`,
         rate: plan.interestRate,
         minInvestment: plan.minInvestment,
         maxInvestment: plan.maxInvestment,
@@ -60,20 +62,19 @@ const Shares: React.FC = () => {
       soldShares: op.soldShares,
       totalInvestmentAmount: op.totalInvestmentAmount,
       createdAt: op.createdAt,
-      updatedAt: op.updatedAt,
-      userAlreadyInvested: op.userAlreadyInvested,
       daysRemaining: op.daysRemaining,
       globalPeriodId: op.globalPeriodId,
       companyType: op.companyId?.type,
       companyLocation: op.companyId?.location,
     }));
   }, [data]);
+  // Pagination (using API fields or defaults)
+  const total = data?.data?.totalItems || opportunities.length;
+  const totalPages = data?.data?.totalPages || 1;
+  const paginatedShares = opportunities;
 
   // Fetch my investments from API
-  const { data: myInvestmentsData } = useMyInvestments({
-    page,
-    limit: pageSize,
-  });
+  const { data: myInvestmentsData } = useMyInvestments({ page, limit: pageSize });
   const myInvestments = useMemo(() => {
     return (myInvestmentsData?.data?.investments || []).map((inv: any) => ({
       id: inv._id,
@@ -83,7 +84,8 @@ const Shares: React.FC = () => {
       title: inv.title,
       description: inv.description,
       plans: (inv.investmentOptions || []).map((plan: any) => ({
-        duration: `${plan.duration}m`,
+        duration: plan.duration,
+        label: `${plan.duration}m`,
         rate: plan.interestRate,
         minInvestment: plan.minInvestment,
         maxInvestment: plan.maxInvestment,
@@ -102,26 +104,6 @@ const Shares: React.FC = () => {
       companyLocation: inv.companyId?.location,
     }));
   }, [myInvestmentsData]);
-
-  // Use API pagination fields
-  const total = data?.data?.opportunities?.length || 0;
-  const totalPages = data?.data?.totalPages || 1;
-  const paginatedShares = opportunities;
-
-  const filteredShares = useMemo(() => {
-    return opportunities.filter((share) => {
-      const companyMatch = share.company
-        .toLowerCase()
-        .includes(availableFilters.company.toLowerCase());
-      const interestMatch = availableFilters.interest
-        ? share.interest === Number(availableFilters.interest)
-        : true;
-      const priceMatch = availableFilters.price
-        ? share.price <= Number(availableFilters.price)
-        : true;
-      return companyMatch && interestMatch && priceMatch;
-    });
-  }, [availableFilters]);
 
   // Filtering and pagination for my shares
   const filteredMyShares = useMemo(() => {
@@ -171,11 +153,16 @@ const Shares: React.FC = () => {
   const handleConfirmDetails = async () => {
     if (detailsAction === "invest" && selectedShare) {
       setShowDetails(false);
-      setShowOtp(true);
-      setOtpStep("info");
       setOtpError(undefined);
-      setOtpLoading(false);
-      setOtp("");
+      setOtpLoading(true);
+      try {
+        await generateOtp("investment");
+        setShowOtp(true);
+      } catch {
+        setOtpError("Failed to generate OTP. Please try again.");
+      } finally {
+        setOtpLoading(false);
+      }
     }
     // For sell, keep existing logic if any
   };
@@ -1001,9 +988,7 @@ const Shares: React.FC = () => {
             </div>
 
             {detailsAction === "invest" && selectedShare.plans && (
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 14 }}
-              >
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <label style={{ fontWeight: 600, fontSize: 14 }}>
                   Select Investment Plan
                 </label>
@@ -1026,8 +1011,8 @@ const Shares: React.FC = () => {
                   }}
                 >
                   {selectedShare.plans.map((plan, idx) => (
-                    <option key={idx} value={idx}>
-                      {plan.duration} - {plan.rate}%
+                    <option key={plan.id} value={idx}>
+                     {plan.duration} months at {plan.rate}%
                     </option>
                   ))}
                 </select>
@@ -1161,35 +1146,20 @@ const Shares: React.FC = () => {
             >
               &times;
             </button>
-            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>
-              Share Profile
+            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 16 }}>
+              {selectedShare.company} Investment Details
             </h2>
-            <div style={{ marginBottom: 10 }}>
-              <b>Company:</b> {selectedShare.company}
-            </div>
-            {selectedShare.price && (
-              <div style={{ marginBottom: 10 }}>
-                <b>Price/Share:</b> {selectedShare.price.toLocaleString()} RWF
-              </div>
-            )}
-            {selectedShare.owned && (
-              <div style={{ marginBottom: 10 }}>
-                <b>Shares Owned:</b> {selectedShare.owned}
-              </div>
-            )}
-            {selectedShare.invested && (
-              <div style={{ marginBottom: 10 }}>
-                <b>Invested:</b> {selectedShare.invested.toLocaleString()} RWF
-              </div>
-            )}
-            <div style={{ marginBottom: 10 }}>
-              <b>Plan:</b>{" "}
-              {selectedShare.selectedPlan
-                ? `${selectedShare.selectedPlan.duration} @ ${selectedShare.selectedPlan.rate}%`
-                : selectedShare.plans && selectedShare.plans.length
-                ? `${selectedShare.plans[0].duration} @ ${selectedShare.plans[0].rate}%`
-                : "-"}
-            </div>
+            <div style={{ marginBottom: 8 }}><b>Available Shares:</b> {selectedShare.available}</div>
+            <div style={{ marginBottom: 8 }}><b>Price/Share:</b> {selectedShare.price.toLocaleString()} RWF</div>
+            <div style={{ marginBottom: 12 }}><b>Total Invested:</b> {selectedShare.invested?.toLocaleString() ?? 0} RWF</div>
+            <div style={{ marginBottom: 8 }}><b>Available Plans:</b></div>
+            <ul style={{ marginLeft: 16, marginBottom: 12 }}>
+              {selectedShare.plans.map((plan: any) => (
+                <li key={plan.id} style={{ marginBottom: 4 }}>
+                  {plan.duration} months at {plan.rate}% (Min {plan.minInvestment}, Max {plan.maxInvestment})
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

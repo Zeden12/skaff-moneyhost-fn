@@ -288,28 +288,28 @@ const Companies: React.FC = () => {
         />
         <StatCard
           title="Total Money Held"
-          value={`₣${totalMoney.toLocaleString()}`}
+          value={`Rwf ${totalMoney.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#1e40af"
         />
         <StatCard
           title="Money Earned from Shares"
-          value={`₣${totalMoneyEarned.toLocaleString()}`}
+          value={`Rwf ${totalMoneyEarned.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#3b82f6"
         />
         <StatCard
           title="Total Company Savings"
-          value={`₣${totalSavings.toLocaleString()}`}
+          value={`Rwf ${totalSavings.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#2563eb"
         />
         <StatCard
           title="Total Company Expenses"
-          value={`₣${totalExpenses.toLocaleString()}`}
+          value={`Rwf ${totalExpenses.toLocaleString()}`}
           change=""
           isPositive={false}
           chartColor="#1e40af"

@@ -12,6 +12,7 @@ type Share = {
   available: number;
   price: number;
   plans: Plan[];
+  daysRemaining: number; // include days remaining for table display
 };
 
 const SharesTable: React.FC<{
@@ -19,10 +20,6 @@ const SharesTable: React.FC<{
   onInvest?: (share: Share & { selectedPlan: Plan }) => void;
   onView?: (share: Share) => void;
 }> = ({ data = [], onInvest, onView }) => {
-  const [selectedPlans, setSelectedPlans] = React.useState<
-    Record<string, Plan>
-  >({});
-
   const columns: TableColumn[] = [
     {
       key: "company",
@@ -41,43 +38,10 @@ const SharesTable: React.FC<{
       render: (value: number) => `${value.toLocaleString()} RWF`,
     },
     {
-      key: "plans",
-      label: "Investment Plan",
-      align: "right",
-      render: (plans: Plan[], row: Share) => (
-        <select
-          value={
-            selectedPlans[row.id]
-              ? `${selectedPlans[row.id].duration}-${
-                  selectedPlans[row.id].rate
-                }`
-              : ""
-          }
-          onChange={(e) => {
-            const [duration, rate] = e.target.value.split("-");
-            setSelectedPlans((prev) => ({
-              ...prev,
-              [row.id]: { duration, rate: parseFloat(rate) },
-            }));
-          }}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 4,
-            border: "1px solid #334155",
-            background: "#23263a",
-            color: "#fff",
-            fontSize: 11,
-            outline: "none",
-          }}
-        >
-          <option value="">Select Plan</option>
-          {plans.map((plan, idx) => (
-            <option key={idx} value={`${plan.duration}-${plan.rate}`}>
-              {plan.duration} ({plan.rate}%)
-            </option>
-          ))}
-        </select>
-      ),
+      key: "daysRemaining",
+      label: "Days Remaining",
+      align: "center",
+      render: (value: number) => value,
     },
   ];
 
@@ -96,12 +60,7 @@ const SharesTable: React.FC<{
       ? [
           {
             label: "Invest",
-            onClick: (share: Share) => {
-              const selectedPlan = selectedPlans[share.id];
-              if (selectedPlan) {
-                onInvest({ ...share, selectedPlan });
-              }
-            },
+            onClick: (share: Share) => onInvest(share),
             backgroundColor: "#10b981",
             icon: <ShoppingCart size={10} />,
           },
