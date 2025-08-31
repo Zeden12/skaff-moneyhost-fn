@@ -1,9 +1,7 @@
 import React from "react";
 import { Download, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 
 export interface Report {
   id: string;
@@ -48,7 +46,7 @@ const getStatusText = (status: string) => {
 };
 
 const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Report>[] = [
     {
       key: "type",
       label: "Type",
@@ -73,21 +71,24 @@ const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
       key: "status",
       label: "Status",
       align: "left",
-      render: (value: string) => (
-        <span
-          style={{
-            color: getStatusColor(value),
-            fontWeight: 600,
-          }}
-        >
-          {getStatusText(value)}
-        </span>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: getStatusColor(status),
+              fontWeight: 600,
+            }}
+          >
+            {getStatusText(status)}
+          </span>
+        );
+      },
     },
   ];
 
-  const actions = (row: Report): TableAction[] => {
-    const baseActions: TableAction[] = [
+  const actions = (row: Report): TableAction<Report>[] => {
+    const baseActions: TableAction<Report>[] = [
       {
         label: "Delete",
         onClick: () => onDelete(row.id),

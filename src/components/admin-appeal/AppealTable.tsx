@@ -1,12 +1,6 @@
-import React from "react";
+import type { Appeal } from "../../types/Appeal";
 
-type AppealRow = {
-  user: string;
-  amount: string;
-  date: string;
-  issue: string;
-  status: string;
-};
+type AppealRow = Appeal;
 
 type Props = {
   data: AppealRow[];

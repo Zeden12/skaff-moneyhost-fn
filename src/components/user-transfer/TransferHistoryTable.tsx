@@ -1,11 +1,32 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getTransactionHistory } from "../../api/transactionHistory";
-import ReusableTable, { TableColumn } from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn } from "../../types/Table";
 
-const TransferHistoryTable: React.FC = () => {
-  const [page, setPage] = useState(1);
-  const limit = 10;
+interface Transaction {
+  createdAt: string;
+  amount: number;
+  description: string;
+  status: string;
+  transactionType: string;
+  transactionReference: string;
+  direction: string;
+  senderUserId?: { firstName: string; lastName: string };
+  receiverUserId?: { firstName: string; lastName: string };
+}
+
+interface TransferHistoryTableProps {
+  page?: number;
+  limit?: number;
+}
+
+const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
+  page: initialPage = 1,
+  limit = 10,
+}) => {
+  const [page, setPage] = useState(initialPage);
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ["transactionHistory", page],
     queryFn: () => getTransactionHistory(page, limit),
@@ -19,24 +40,78 @@ const TransferHistoryTable: React.FC = () => {
     pages: 1,
   };
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Transaction>[] = [
     {
       key: "createdAt",
       label: "Date",
-      render: (v) => new Date(v).toLocaleString(),
+      align: "left",
+      render: (value: React.ReactNode) => {
+        const dateStr = typeof value === "string" ? value : String(value);
+        const date = new Date(dateStr);
+        return isNaN(date.getTime()) ? "-" : date.toLocaleString();
+      },
     },
-    { key: "amount", label: "Amount" },
-    { key: "description", label: "Description" },
-    { key: "status", label: "Status" },
-    { key: "transactionType", label: "Type" },
-    { key: "transactionReference", label: "Reference" },
     {
-      key: "otherParty",
+      key: "amount",
+      label: "Amount",
+      align: "left",
+      render: (value: React.ReactNode) => {
+        const amount = typeof value === "number" ? value : Number(value);
+        return `${amount.toLocaleString()} RWF`;
+      },
+    },
+    {
+      key: "description",
+      label: "Description",
+      align: "left",
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (value: React.ReactNode) => {
+        const status = String(value).toLowerCase();
+        const statusColors: Record<string, string> = {
+          completed: "#10b981",
+          pending: "#f59e0b",
+          failed: "#ef4444",
+          cancelled: "#64748b",
+        };
+
+        return (
+          <span
+            style={{
+              color: statusColors[status] || "#fff",
+              fontWeight: 600,
+              textTransform: "capitalize",
+            }}
+          >
+            {String(value)}
+          </span>
+        );
+      },
+    },
+    {
+      key: "transactionType",
+      label: "Type",
+      align: "left",
+      render: (value: React.ReactNode) => (
+        <span style={{ textTransform: "capitalize" }}>{String(value)}</span>
+      ),
+    },
+    {
+      key: "transactionReference",
+      label: "Reference",
+      align: "left",
+    },
+    {
+      key: "custom" as keyof Transaction,
       label: "Other Party",
-      render: (_: any, row: any) => {
+      align: "left",
+      render: (_: React.ReactNode, row: Transaction) => {
         const party =
           row.direction === "received" ? row.senderUserId : row.receiverUserId;
-        return party ? `${party.firstName} ${party.lastName}` : "";
+        return party ? `${party.firstName} ${party.lastName}` : "-";
       },
     },
   ];
@@ -61,18 +136,24 @@ const TransferHistoryTable: React.FC = () => {
       >
         Transfer History
       </h3>
-      {isLoading ? (
-        <div style={{ color: "#94a3b8" }}>Loading...</div>
-      ) : isError ? (
-        <div style={{ color: "#ef4444" }}>Failed to load history.</div>
-      ) : (
-        <ReusableTable
-          columns={columns}
-          data={transactions}
-          emptyMessage="No transactions found."
-          maxHeight="400px"
-        />
-      )}
+
+      <ReusableTable
+        title=""
+        columns={columns}
+        data={transactions}
+        emptyMessage={
+          isLoading
+            ? "Loading transactions..."
+            : isError
+            ? "Failed to load transaction history."
+            : "No transactions found."
+        }
+        showSearch={true}
+        searchPlaceholder="Search transactions..."
+        compact={true}
+        maxHeight="400px"
+      />
+
       {/* Pagination */}
       <div
         style={{
@@ -121,4 +202,5 @@ const TransferHistoryTable: React.FC = () => {
     </div>
   );
 };
+
 export default TransferHistoryTable;

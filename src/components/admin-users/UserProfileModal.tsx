@@ -1,21 +1,11 @@
 import React, { useState, useEffect } from "react";
 import OtpModal from "../admin-common/OtpModal";
-import { User, X } from "lucide-react";
+import { X, User } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
-
-type User = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  balance: number;
-  status: "pending" | "approved" | "disabled";
-  soldShares?: number;
-  phone?: string;
-};
+import type { FullUser } from "../../types/User";
 
 type UserProfileModalProps = {
-  user: User;
+  user: FullUser;
   onClose: () => void;
   canChangePassword?: boolean;
   open?: boolean;
@@ -67,7 +57,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const [activeTab, setActiveTab] = useState<"overview" | "shares">("overview");
 
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
 
   useEffect(() => {
     if (!open) {
@@ -89,7 +79,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     fetch("{{base_url}}/api/otp/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: user.id, action: "transfer_funds" }),
+      body: JSON.stringify({ userId: user.id ?? "", action: "transfer_funds" }),
     })
       .then((res) => res.json())
       .then((data) => {
@@ -111,7 +101,11 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     fetch("{{base_url}}/api/otp/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: user.id, otp, action: "transfer_funds" }),
+      body: JSON.stringify({
+        userId: user.id ?? "",
+        otp,
+        action: "transfer_funds",
+      }),
     })
       .then((res) => res.json())
       .then((otpRes) => {
@@ -121,14 +115,14 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              userId: user.id,
+              userId: user.id ?? "",
               amount: transferData.amount,
               note: transferData.note,
               otp,
             }),
           })
             .then((res) => res.json())
-            .then((data) => {
+            .then(() => {
               setShowOtpModal(false);
               setShowTransferModal(false);
               setTransferData({ amount: "", note: "" });
@@ -158,16 +152,6 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   const getStatusColor = (status: string) => {
@@ -295,7 +279,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
           ].map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key as any)}
+              onClick={() => setActiveTab(tab.key as "overview" | "shares")}
               style={{
                 background: "transparent",
                 border: "none",
@@ -422,8 +406,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div>
                       <span
                         style={{
-                          background: `${getStatusColor(user.status)}20`,
-                          color: getStatusColor(user.status),
+                          background: `${getStatusColor(
+                            user.status ?? "pending"
+                          )}20`,
+                          color: getStatusColor(user.status ?? "pending"),
                           padding: "4px 8px",
                           borderRadius: 6,
                           fontSize: 10,
@@ -431,7 +417,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                           textTransform: "capitalize",
                         }}
                       >
-                        {user.status}
+                        {user.status ?? "pending"}
                       </span>
                     </div>
                   </div>
@@ -480,7 +466,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     <div
                       style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}
                     >
-                      {formatCurrency(user.balance)}
+                      {formatCurrency(Number(user.wallet) || 0)}
                     </div>
                   </div>
                   <div>
@@ -742,7 +728,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
-                               fontSize: isMobile ? 8 : 10,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {share.owned}
@@ -751,7 +737,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
-                               fontSize: isMobile ? 8 : 10,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {formatCurrency(share.invested)}
@@ -761,7 +747,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#3b82f6",
                               fontWeight: 600,
-                               fontSize: isMobile ? 8 : 10,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {formatCurrency(share.currentValue)}
@@ -771,7 +757,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#10b981",
                               fontWeight: 600,
-                               fontSize: isMobile ? 8 : 10,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             +{formatCurrency(share.profit)}
@@ -780,7 +766,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                             style={{
                               padding: isMobile ? "6px 6px" : "12px 16px",
                               color: "#cbd5e1",
-                               fontSize: isMobile ? 8 : 10,
+                              fontSize: isMobile ? 8 : 10,
                             }}
                           >
                             {share.interest}%

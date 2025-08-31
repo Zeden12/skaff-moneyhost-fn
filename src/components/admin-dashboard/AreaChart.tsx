@@ -1,4 +1,5 @@
 import React from "react";
+import { TooltipItem, ChartOptions } from "chart.js";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -37,7 +38,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
   selectedMonth = "April 2021",
   onMonthChange,
 }) => {
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
   const labels = data.map((d) => d.name);
   const current = data.map((d) => d.value);
   const previous = data.map((d) => d.previousValue);
@@ -71,7 +72,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
     ],
   };
 
-  const options = {
+  const options: ChartOptions<"line"> = {
     responsive: true,
     plugins: {
       legend: {
@@ -82,8 +83,8 @@ const AreaChart: React.FC<AreaChartProps> = ({
           boxHeight: isMobile ? 8 : 12,
           font: { size: isMobile ? 10 : 13 },
         },
-        position: "top" as const,
-        align: "end" as const,
+        position: "top",
+        align: "end",
       },
       tooltip: {
         enabled: true,
@@ -93,12 +94,13 @@ const AreaChart: React.FC<AreaChartProps> = ({
         borderColor: "#444",
         borderWidth: 1,
         callbacks: {
-          label: (ctx: any) => `RWF ${ctx.parsed.y}`,
+          label: (ctx: TooltipItem<"line">) => `RWF ${ctx.parsed.y}`,
         },
       },
     },
     scales: {
       x: {
+        type: "category",
         grid: {
           color: "#23263a",
         },
@@ -108,13 +110,16 @@ const AreaChart: React.FC<AreaChartProps> = ({
         },
       },
       y: {
+        type: "linear",
         grid: {
           color: "#23263a",
         },
         ticks: {
           color: "#6b7280",
           font: { size: isMobile ? 9 : 12 },
-          callback: (value: number) => `RWF ${value}`,
+          callback: function (tickValue: string | number) {
+            return `RWF ${tickValue}`;
+          },
         },
       },
     },
@@ -142,60 +147,90 @@ const AreaChart: React.FC<AreaChartProps> = ({
           marginBottom: headerMargin,
         }}
       >
-        <h3
-          style={{
-            color: "#fff",
-            fontSize: headerFontSize,
-            fontWeight: 600,
-            margin: 0,
-          }}
-        >
-          {title}
-        </h3>
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            columnGap: isMobile ? 8 : 16,
+            justifyContent: "space-between",
+            width: "100%",
           }}
         >
+          <h3
+            style={{
+              color: "#fff",
+              fontSize: headerFontSize,
+              fontWeight: 600,
+              margin: 0,
+            }}
+          >
+            {title}
+          </h3>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              columnGap: isMobile ? 4 : 8,
+              gap: isMobile ? 8 : 16,
             }}
           >
+            <select
+              value={selectedMonth}
+              onChange={(e) => onMonthChange && onMonthChange(e.target.value)}
+              style={{
+                background: "#23263a",
+                color: "#fff",
+                border: "1px solid #334155",
+                borderRadius: 6,
+                padding: isMobile ? "4px 8px" : "6px 12px",
+                fontSize: isMobile ? 10 : 14,
+                marginRight: isMobile ? 8 : 16,
+                outline: "none",
+                cursor: "pointer",
+              }}
+            >
+              {months.map((month) => (
+                <option key={month} value={month}>
+                  {month}
+                </option>
+              ))}
+            </select>
             <div
               style={{
-                width: isMobile ? 8 : 12,
-                height: isMobile ? 8 : 12,
-                borderRadius: "50%",
-                background: "#2563eb",
+                display: "flex",
+                alignItems: "center",
+                columnGap: isMobile ? 4 : 8,
               }}
-            ></div>
-            <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
-              Previous month
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              columnGap: isMobile ? 4 : 8,
-            }}
-          >
+            >
+              <div
+                style={{
+                  width: isMobile ? 8 : 12,
+                  height: isMobile ? 8 : 12,
+                  borderRadius: "50%",
+                  background: "#2563eb",
+                }}
+              ></div>
+              <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
+                Previous month
+              </span>
+            </div>
             <div
               style={{
-                width: isMobile ? 8 : 12,
-                height: isMobile ? 8 : 12,
-                borderRadius: "50%",
-                background: "#1e40af",
+                display: "flex",
+                alignItems: "center",
+                columnGap: isMobile ? 4 : 8,
               }}
-            ></div>
-            <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
-              Selected month
-            </span>
+            >
+              <div
+                style={{
+                  width: isMobile ? 8 : 12,
+                  height: isMobile ? 8 : 12,
+                  borderRadius: "50%",
+                  background: "#1e40af",
+                }}
+              ></div>
+              <span style={{ color: "#94a3b8", fontSize: isMobile ? 9 : 13 }}>
+                Selected month
+              </span>
+            </div>
           </div>
         </div>
       </div>

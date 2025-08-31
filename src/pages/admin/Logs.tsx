@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import LogTable from "../../components/admin-logs/LogTable";
 import LogFilters from "../../components/admin-logs/LogFilters";
 

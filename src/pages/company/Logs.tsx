@@ -5,8 +5,19 @@ import StatCards, {
   StatCardData,
 } from "../../components/company-dashboard/StatCards";
 
-// Log Details Modal
-const LogDetailsModal = ({ open, onClose, log }) => {
+import type { CompanyLog } from "../../types/CompanyLog";
+
+interface LogDetailsModalProps {
+  open: boolean;
+  onClose: () => void;
+  log: CompanyLog | null;
+}
+
+const LogDetailsModal: React.FC<LogDetailsModalProps> = ({
+  open,
+  onClose,
+  log,
+}) => {
   if (!open || !log) return null;
   return (
     <div
@@ -180,7 +191,7 @@ const Logs: React.FC = () => {
   });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
-  const [selectedLog, setSelectedLog] = useState(null);
+  const [selectedLog, setSelectedLog] = useState<CompanyLog | null>(null);
   const [showLogDetails, setShowLogDetails] = useState(false);
 
   // Filtering logic
@@ -215,7 +226,7 @@ const Logs: React.FC = () => {
     setPage(1);
   }, [filters, pageSize]);
 
-  const handleViewDetails = (log: any) => {
+  const handleViewDetails = (log: CompanyLog) => {
     setSelectedLog(log);
     setShowLogDetails(true);
   };

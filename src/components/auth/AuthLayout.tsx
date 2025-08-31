@@ -14,19 +14,19 @@ const containerStyle = {
   justifyContent: "center",
   padding: "32px 16px",
 };
-const cardStyle = {
+const cardStyle: React.CSSProperties = {
   width: "100%",
   maxWidth: 1024,
   background: "#0f172a",
   borderRadius: 16,
   boxShadow: "0 10px 40px rgba(0,0,0,0.2)",
   display: "flex",
-  flexDirection: "column",
+  flexDirection: "column" as React.CSSProperties["flexDirection"],
   overflow: "hidden",
 };
-const cardStyleMd = {
+const cardStyleMd: React.CSSProperties = {
   ...cardStyle,
-  flexDirection: "row",
+  flexDirection: "row" as React.CSSProperties["flexDirection"],
 };
 const sideStyle = {
   flex: 1,

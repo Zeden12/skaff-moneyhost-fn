@@ -1,46 +1,61 @@
 import React, { useState, useMemo } from "react";
+import { Investment } from "../../types/Investment";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import InvestorDetailModal from "../../components/admin-investments/InvestorDetailModal";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../../components/common/ReusableTable";
+import ReusableTable from "../../components/common/ReusableTable";
+import type { TableColumn, TableAction } from "../../types/Table";
 import { useInvestors } from "../../hooks/useInvestors";
+import type { Investor } from "../../types/Investor";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Investors: React.FC = () => {
-  const [selectedInvestor, setSelectedInvestor] = useState(null);
+  const [selectedInvestor, setSelectedInvestor] = useState<Investor | null>(
+    null
+  );
   const [showInvestorDetail, setShowInvestorDetail] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  const [pageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Fetch investors from API
   const { data } = useInvestors({ page, limit: pageSize });
   const investors = useMemo(() => {
-    return (data?.data || []).map((inv: any) => ({
+    return (data?.data || []).map((inv: Record<string, unknown>) => ({
       id: inv._id,
-      name: inv.name,
-      email: inv.email,
-      phone: inv.phone,
-      totalShares: inv.totalShares,
-      totalInvestments: inv.totalInvestments,
-      joinDate: new Date(inv.joinDate).toLocaleDateString(),
-      investments: inv.investments,
-    }));
+      name: inv.name ?? "",
+      email: inv.email ?? "",
+      phone: inv.phone ?? "",
+      totalShares: typeof inv.totalShares === "number" ? inv.totalShares : 0,
+      totalInvestments:
+        typeof inv.totalInvestments === "number" ? inv.totalInvestments : 0,
+      joinDate:
+        typeof inv.joinDate === "string" && inv.joinDate.trim() !== ""
+          ? new Date(inv.joinDate).toLocaleDateString()
+          : "",
+      investments: Array.isArray(inv.investments)
+        ? (inv.investments as Investment[]).map((i) => ({
+            companyName: typeof i.companyName === "string" ? i.companyName : "",
+            shares: typeof i.shares === "number" ? i.shares : 0,
+            amount: typeof i.amount === "number" ? i.amount : 0,
+            date: typeof i.date === "string" ? i.date : "",
+          }))
+        : [],
+    })) as Investor[];
   }, [data]);
 
   // Stat calculations
   const totalAmountInvested = investors.reduce(
-    (sum, inv) =>
+    (sum: number, inv: Investor) =>
       sum +
-      (inv.investments?.reduce((s: number, i: any) => s + (i.amount || 0), 0) ||
-        0),
+      (inv.investments?.reduce(
+        (s: number, i: { amount: number }) => s + (i.amount || 0),
+        0
+      ) || 0),
     0
   );
 
   // Table columns
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Investor>[] = [
     { key: "name", label: "Investor Name", align: "left" },
     { key: "email", label: "Email", align: "left" },
     { key: "phone", label: "Phone", align: "left" },
@@ -50,10 +65,10 @@ const Investors: React.FC = () => {
   ];
 
   // Table actions
-  const actions: TableAction[] = [
+  const actions: TableAction<Investor>[] = [
     {
       label: "View Details",
-      onClick: (investor) => {
+      onClick: (investor: Investor) => {
         setSelectedInvestor(investor);
         setShowInvestorDetail(true);
       },
@@ -163,7 +178,7 @@ const Investors: React.FC = () => {
         <StatCard
           title="Total Shares Bought"
           value={investors
-            .reduce((sum, i) => sum + i.totalShares, 0)
+            .reduce((sum: number, i: Investor) => sum + i.totalShares, 0)
             .toString()}
           change=""
           isPositive={true}
@@ -172,7 +187,7 @@ const Investors: React.FC = () => {
         <StatCard
           title="Total Investments"
           value={investors
-            .reduce((sum, i) => sum + i.totalInvestments, 0)
+            .reduce((sum: number, i: Investor) => sum + i.totalInvestments, 0)
             .toString()}
           change=""
           isPositive={true}

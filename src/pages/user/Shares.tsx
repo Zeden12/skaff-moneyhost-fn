@@ -1,6 +1,10 @@
+import { MyShare } from "../../types/MyShare";
 import { purchaseInvestment } from "../../api/purchaseInvestment";
 import { generateOtp, resendOtp, verifyOtp } from "../../api/otp";
 import React, { useState, useMemo } from "react";
+
+import { ShareOpportunity } from "../../types/ShareOpportunity";
+import { SelectedShare } from "../../types/SelectedShare";
 import StatCards from "../../components/user-shares/StatCards";
 import SharesTable from "../../components/user-shares/SharesTable";
 import MySharesTable from "../../components/user-shares/MySharesTable";
@@ -28,8 +32,9 @@ const Shares: React.FC = () => {
   const [showOtp, setShowOtp] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
-  const [otpAction, setOtpAction] = useState<"invest" | "sell" | null>(null);
-  const [selectedShare, setSelectedShare] = useState<any>(null);
+  const [selectedShare, setSelectedShare] = useState<SelectedShare | null>(
+    null
+  );
   const [showView, setShowView] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [detailsAction, setDetailsAction] = useState<"invest" | "sell" | null>(
@@ -40,15 +45,41 @@ const Shares: React.FC = () => {
 
   // Fetch investment opportunities from API
   const { data } = useInvestmentOpportunities({ page, limit: pageSize });
-  const opportunities = useMemo(() => {
-    return (data?.data?.opportunities || []).map((op: any) => ({
+  type ApiOpportunity = {
+    _id: string;
+    companyId?: { name?: string; type?: string; location?: string };
+    availableShares: number;
+    sharePrice: number;
+    title: string;
+    description: string;
+    investmentOptions?: ApiInvestmentPlan[];
+    status: string;
+    totalShares: number;
+    soldShares: number;
+    totalInvestmentAmount: number;
+    createdAt: string;
+    updatedAt: string;
+    userAlreadyInvested: boolean;
+    daysRemaining: number;
+    globalPeriodId: string;
+  };
+  type ApiInvestmentPlan = {
+    duration: number;
+    interestRate: number;
+    minInvestment: number;
+    maxInvestment: number;
+    _id: string;
+  };
+
+  const opportunities: ShareOpportunity[] = useMemo(() => {
+    return (data?.data?.opportunities || []).map((op: ApiOpportunity) => ({
       id: op._id,
       company: op.companyId?.name || "Unknown",
       available: op.availableShares,
       price: op.sharePrice,
       title: op.title,
       description: op.description,
-      plans: (op.investmentOptions || []).map((plan: any) => ({
+      plans: (op.investmentOptions || []).map((plan: ApiInvestmentPlan) => ({
         duration: `${plan.duration}m`,
         rate: plan.interestRate,
         minInvestment: plan.minInvestment,
@@ -66,6 +97,8 @@ const Shares: React.FC = () => {
       globalPeriodId: op.globalPeriodId,
       companyType: op.companyId?.type,
       companyLocation: op.companyId?.location,
+      companyId: op.companyId,
+      selectedPlanIdx: 0,
     }));
   }, [data]);
 
@@ -74,33 +107,35 @@ const Shares: React.FC = () => {
     page,
     limit: pageSize,
   });
-  const myInvestments = useMemo(() => {
-    return (myInvestmentsData?.data?.investments || []).map((inv: any) => ({
-      id: inv._id,
-      company: inv.companyId?.name || "Unknown",
-      available: inv.availableShares,
-      price: inv.sharePrice,
-      title: inv.title,
-      description: inv.description,
-      plans: (inv.investmentOptions || []).map((plan: any) => ({
-        duration: `${plan.duration}m`,
-        rate: plan.interestRate,
-        minInvestment: plan.minInvestment,
-        maxInvestment: plan.maxInvestment,
-        id: plan._id,
-      })),
-      status: inv.status,
-      totalShares: inv.totalShares,
-      soldShares: inv.soldShares,
-      totalInvestmentAmount: inv.totalInvestmentAmount,
-      createdAt: inv.createdAt,
-      updatedAt: inv.updatedAt,
-      userAlreadyInvested: inv.userAlreadyInvested,
-      daysRemaining: inv.daysRemaining,
-      globalPeriodId: inv.globalPeriodId,
-      companyType: inv.companyId?.type,
-      companyLocation: inv.companyId?.location,
-    }));
+  const myInvestments: ShareOpportunity[] = useMemo(() => {
+    return (myInvestmentsData?.data?.investments || []).map(
+      (inv: ApiOpportunity) => ({
+        id: inv._id,
+        company: inv.companyId?.name || "Unknown",
+        available: inv.availableShares,
+        price: inv.sharePrice,
+        title: inv.title,
+        description: inv.description,
+        plans: (inv.investmentOptions || []).map((plan: ApiInvestmentPlan) => ({
+          duration: `${plan.duration}m`,
+          rate: plan.interestRate,
+          minInvestment: plan.minInvestment,
+          maxInvestment: plan.maxInvestment,
+          id: plan._id,
+        })),
+        status: inv.status,
+        totalShares: inv.totalShares,
+        soldShares: inv.soldShares,
+        totalInvestmentAmount: inv.totalInvestmentAmount,
+        createdAt: inv.createdAt,
+        updatedAt: inv.updatedAt,
+        userAlreadyInvested: inv.userAlreadyInvested,
+        daysRemaining: inv.daysRemaining,
+        globalPeriodId: inv.globalPeriodId,
+        companyType: inv.companyId?.type,
+        companyLocation: inv.companyId?.location,
+      })
+    );
   }, [myInvestmentsData]);
 
   // Use API pagination fields
@@ -108,24 +143,9 @@ const Shares: React.FC = () => {
   const totalPages = data?.data?.totalPages || 1;
   const paginatedShares = opportunities;
 
-  const filteredShares = useMemo(() => {
-    return opportunities.filter((share) => {
-      const companyMatch = share.company
-        .toLowerCase()
-        .includes(availableFilters.company.toLowerCase());
-      const interestMatch = availableFilters.interest
-        ? share.interest === Number(availableFilters.interest)
-        : true;
-      const priceMatch = availableFilters.price
-        ? share.price <= Number(availableFilters.price)
-        : true;
-      return companyMatch && interestMatch && priceMatch;
-    });
-  }, [availableFilters]);
-
   // Filtering and pagination for my shares
   const filteredMyShares = useMemo(() => {
-    const filtered = myInvestments.filter((share: any) => {
+    const filtered = myInvestments.filter((share) => {
       const companyMatch = share.company
         .toLowerCase()
         .includes(myFilters.company.toLowerCase());
@@ -139,25 +159,50 @@ const Shares: React.FC = () => {
     return filteredMyShares.slice(start, start + pageSize);
   }, [filteredMyShares, page, pageSize]);
 
+  // Map ShareOpportunity[] to MyShare[] for MySharesTable
+  const mySharesTableData: MyShare[] = paginatedMyShares.map((share) => ({
+    id: share.id,
+    company: share.company,
+    owned:
+      "owned" in share &&
+      typeof (share as { owned?: number }).owned === "number"
+        ? (share as { owned?: number }).owned!
+        : 0,
+    invested:
+      "invested" in share &&
+      typeof (share as { invested?: number }).invested === "number"
+        ? (share as { invested?: number }).invested!
+        : 0,
+    plan:
+      share.plans && share.plans.length
+        ? { duration: share.plans[0].duration, rate: share.plans[0].rate }
+        : { duration: "", rate: 0 },
+  }));
+
   React.useEffect(() => {
     setPage(1);
   }, [availableFilters, myFilters, view, pageSize]);
 
-  const handleInvest = (share: any) => {
+  const handleInvest = (share: ShareOpportunity) => {
     setSelectedShare(share);
     setDetailsAction("invest");
     setShowDetails(true);
     setAmount(1);
   };
 
-  const handleSell = (share: any) => {
+  const handleSell = (share: MyShare) => {
     setSelectedShare(share);
     setDetailsAction("sell");
     setShowDetails(true);
     setAmount(1);
   };
 
-  const handleView = (share: any) => {
+  const handleViewAvailable = (share: ShareOpportunity) => {
+    setSelectedShare(share);
+    setShowView(true);
+  };
+
+  const handleViewUser = (share: MyShare) => {
     setSelectedShare(share);
     setShowView(true);
   };
@@ -191,294 +236,6 @@ const Shares: React.FC = () => {
     setShowView(false);
     setSelectedShare(null);
   };
-
-  const handleOtpConfirm = (otp: string) => {
-    setOtpLoading(true);
-    if (detailsAction === "invest" && selectedShare) {
-      verifyOtp(otp, "investment")
-        .then(async (res) => {
-          if (res.data?.success) {
-            // OTP verified, proceed with investment
-            const plan =
-              selectedShare.plans[selectedShare.selectedPlanIdx || 0];
-            try {
-              await purchaseInvestment({
-                companyId:
-                  selectedShare.companyId?._id ||
-                  selectedShare.companyId ||
-                  selectedShare.id,
-                investmentDuration: plan.duration,
-                investmentAmount: amount,
-              });
-              setShowOtp(false);
-              setOtpLoading(false);
-              setOtpError(undefined);
-              alert(`Invested in ${selectedShare.company}!`);
-              setSelectedShare(null);
-            } catch (err) {
-              setOtpError("Investment failed. Please try again.");
-              setOtpLoading(false);
-            }
-          } else {
-            setOtpError("Invalid OTP. Please try again.");
-            setOtpLoading(false);
-          }
-        })
-        .catch(() => {
-          setOtpError("OTP verification failed. Please try again.");
-          setOtpLoading(false);
-        });
-    } else {
-      // Keep existing logic for sell or other actions
-      setTimeout(() => {
-        if (otp === "123456") {
-          setShowOtp(false);
-          setOtpLoading(false);
-          setOtpError(undefined);
-          alert(
-            detailsAction === "invest"
-              ? `Invested in ${selectedShare.company}!`
-              : `Sold shares of ${selectedShare.company}!`
-          );
-          setSelectedShare(null);
-        } else {
-          setOtpError("Invalid OTP. Try 123456 for demo.");
-          setOtpLoading(false);
-        }
-      }, 800);
-    }
-  };
-
-  const AvailableSharesTable = () => (
-    <div
-      style={{
-        background: "linear-gradient(135deg, #1e293b 0%, #334155 100%)",
-        borderRadius: 16,
-        overflow: "hidden",
-        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
-        border: "1px solid rgba(148, 163, 184, 0.1)",
-      }}
-    >
-      <div
-        style={{
-          background: "linear-gradient(90deg, #0f172a 0%, #1e293b 100%)",
-          padding: "20px 24px",
-          borderBottom: "2px solid #334155",
-        }}
-      >
-        <h2
-          style={{
-            color: "#f8fafc",
-            fontSize: 20,
-            fontWeight: 700,
-            margin: 0,
-            letterSpacing: "0.5px",
-          }}
-        >
-          Available Shares
-        </h2>
-      </div>
-
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ background: "rgba(15, 23, 42, 0.5)" }}>
-              <th
-                style={{
-                  padding: "16px 24px",
-                  textAlign: "left",
-                  color: "#cbd5e1",
-                  fontWeight: 600,
-                  fontSize: 14,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                Company
-              </th>
-              <th
-                style={{
-                  padding: "16px 24px",
-                  textAlign: "center",
-                  color: "#cbd5e1",
-                  fontWeight: 600,
-                  fontSize: 14,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                Available
-              </th>
-              <th
-                style={{
-                  padding: "16px 24px",
-                  textAlign: "center",
-                  color: "#cbd5e1",
-                  fontWeight: 600,
-                  fontSize: 14,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                Price/Share
-              </th>
-              <th
-                style={{
-                  padding: "16px 24px",
-                  textAlign: "center",
-                  color: "#cbd5e1",
-                  fontWeight: 600,
-                  fontSize: 14,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                Days Remaining
-              </th>
-              <th
-                style={{
-                  padding: "16px 24px",
-                  textAlign: "center",
-                  color: "#cbd5e1",
-                  fontWeight: 600,
-                  fontSize: 14,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.5px",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedShares.map((share, index) => (
-              <tr
-                key={share.id}
-                style={{
-                  background:
-                    index % 2 === 0
-                      ? "rgba(30, 41, 59, 0.3)"
-                      : "rgba(51, 65, 85, 0.2)",
-                  transition: "all 0.2s ease",
-                  cursor: "pointer",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "rgba(59, 130, 246, 0.1)";
-                  e.currentTarget.style.transform = "scale(1.005)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background =
-                    index % 2 === 0
-                      ? "rgba(30, 41, 59, 0.3)"
-                      : "rgba(51, 65, 85, 0.2)";
-                  e.currentTarget.style.transform = "scale(1)";
-                }}
-              >
-                <td
-                  style={{
-                    padding: "20px 24px",
-                    color: "#f8fafc",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    borderBottom: "1px solid rgba(51, 65, 85, 0.3)",
-                  }}
-                >
-                  {share.company}
-                </td>
-                <td
-                  style={{
-                    padding: "20px 24px",
-                    textAlign: "center",
-                    color: "#22c55e",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    borderBottom: "1px solid rgba(51, 65, 85, 0.3)",
-                  }}
-                >
-                  {share.available}
-                </td>
-                <td
-                  style={{
-                    padding: "20px 24px",
-                    textAlign: "center",
-                    color: "#fbbf24",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    borderBottom: "1px solid rgba(51, 65, 85, 0.3)",
-                  }}
-                >
-                  {share.price.toLocaleString()} RWF
-                </td>
-                <td
-                  style={{
-                    padding: "20px 24px",
-                    textAlign: "center",
-                    color: "#3b82f6",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    borderBottom: "1px solid rgba(51, 65, 85, 0.3)",
-                  }}
-                >
-                  {share.daysRemaining}
-                </td>
-                <td
-                  style={{
-                    padding: "20px 24px",
-                    textAlign: "center",
-                    borderBottom: "1px solid rgba(51, 65, 85, 0.3)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <button
-                      onClick={() => handleInvest(share)}
-                      style={{
-                        background: "#3b82f6",
-                        color: "#fff",
-                        border: "none",
-                        padding: "8px 16px",
-                        borderRadius: 6,
-                        fontSize: 14,
-                        fontWeight: 500,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Invest
-                    </button>
-                    <button
-                      onClick={() => handleView(share)}
-                      style={{
-                        background: "#6b7280",
-                        color: "#fff",
-                        border: "none",
-                        padding: "8px 16px",
-                        borderRadius: 6,
-                        fontSize: 14,
-                        fontWeight: 500,
-                        cursor: "pointer",
-                      }}
-                    >
-                      View
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
 
   const Pagination = (
     <div
@@ -610,7 +367,7 @@ const Shares: React.FC = () => {
           <SharesTable
             data={paginatedShares}
             onInvest={handleInvest}
-            onView={handleView}
+            onView={handleViewAvailable}
           />
           {Pagination}
         </>
@@ -618,9 +375,9 @@ const Shares: React.FC = () => {
         <>
           <MySharesFilters filters={myFilters} onFilter={setMyFilters} />
           <MySharesTable
-            shares={paginatedMyShares}
+            shares={mySharesTableData}
             onSell={handleSell}
-            onView={handleView}
+            onView={handleViewUser}
           />
           {Pagination}
         </>
@@ -709,7 +466,7 @@ const Shares: React.FC = () => {
                   }}
                   disabled={otpLoading}
                 >
-                   {otpLoading ? "Generating..." : "Generate OTP"}
+                  {otpLoading ? "Generating..." : "Generate OTP"}
                 </button>
                 <button
                   style={{
@@ -737,7 +494,6 @@ const Shares: React.FC = () => {
                   disabled={otpLoading}
                 >
                   Resend OTP
-                  
                 </button>
                 {otpError && (
                   <div style={{ color: "#ef4444", marginTop: 12 }}>
@@ -802,18 +558,35 @@ const Shares: React.FC = () => {
                         setOtpLoading(false);
                         setOtpError(undefined);
                         // Now call purchaseInvestment
-                        const plan =
-                          selectedShare.plans[
-                            selectedShare.selectedPlanIdx || 0
-                          ];
-                        await purchaseInvestment({
-                          companyId:
-                            selectedShare.companyId?._id ||
-                            selectedShare.companyId ||
-                            selectedShare.id,
-                          investmentDuration: plan.duration,
-                          investmentAmount: amount,
-                        });
+                        let plan;
+                        if (
+                          selectedShare?.plans &&
+                          Array.isArray(selectedShare.plans)
+                        ) {
+                          plan =
+                            selectedShare.plans[
+                              selectedShare.selectedPlanIdx ?? 0
+                            ];
+                        }
+                        if (plan) {
+                          // Parse duration to number (remove 'm' if present)
+                          const durationNum =
+                            typeof plan.duration === "string"
+                              ? parseInt(plan.duration.replace(/\D/g, ""), 10)
+                              : plan.duration;
+                          await purchaseInvestment({
+                            companyId:
+                              typeof selectedShare?.companyId === "object"
+                                ? selectedShare?.companyId?._id ??
+                                  selectedShare?.id ??
+                                  ""
+                                : selectedShare?.companyId ??
+                                  selectedShare?.id ??
+                                  "",
+                            investmentDuration: durationNum,
+                            investmentAmount: amount,
+                          });
+                        }
                       } else {
                         setOtpError("Invalid OTP. Please try again.");
                         setOtpLoading(false);
@@ -955,23 +728,24 @@ const Shares: React.FC = () => {
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div>
-                <b>Company:</b> {selectedShare.company}
+                <b>Company:</b> {selectedShare?.company}
               </div>
-              {detailsAction === "invest" && selectedShare.price && (
+              {detailsAction === "invest" && selectedShare?.price && (
                 <div>
-                  <b>Price/Share:</b> {selectedShare.price.toLocaleString()} RWF
+                  <b>Price/Share:</b> {selectedShare?.price?.toLocaleString()}{" "}
+                  RWF
                 </div>
               )}
-              {detailsAction === "sell" && selectedShare.owned && (
+              {detailsAction === "sell" && "owned" in (selectedShare ?? {}) && (
                 <div>
-                  <b>Shares Owned:</b> {selectedShare.owned}
+                  <b>Shares Owned:</b> {(selectedShare as MyShare).owned}
                 </div>
               )}
               {detailsAction === "invest" &&
-                selectedShare.plans &&
+                selectedShare.plans?.length &&
                 (() => {
                   const plan =
-                    selectedShare.plans[selectedShare.selectedPlanIdx || 0];
+                    selectedShare.plans?.[selectedShare.selectedPlanIdx || 0];
                   if (!plan) return null;
                   return (
                     <div
@@ -1000,7 +774,7 @@ const Shares: React.FC = () => {
                 })()}
             </div>
 
-            {detailsAction === "invest" && selectedShare.plans && (
+            {detailsAction === "invest" && selectedShare.plans?.length && (
               <div
                 style={{ display: "flex", flexDirection: "column", gap: 14 }}
               >
@@ -1025,7 +799,7 @@ const Shares: React.FC = () => {
                     fontWeight: 600,
                   }}
                 >
-                  {selectedShare.plans.map((plan, idx) => (
+                  {selectedShare.plans?.map((plan, idx) => (
                     <option key={idx} value={idx}>
                       {plan.duration} - {plan.rate}%
                     </option>
@@ -1088,11 +862,14 @@ const Shares: React.FC = () => {
                 }}
               >
                 Total:{" "}
-                {(selectedShare.price * amount).toLocaleString("en-US", {
-                  style: "currency",
-                  currency: "RWF",
-                  currencyDisplay: "code",
-                })}
+                {selectedShare.price?.toLocaleString &&
+                selectedShare.price != null
+                  ? (selectedShare.price * amount).toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "RWF",
+                      currencyDisplay: "code",
+                    })
+                  : "N/A"}
               </div>
 
               <button
@@ -1186,8 +963,8 @@ const Shares: React.FC = () => {
               <b>Plan:</b>{" "}
               {selectedShare.selectedPlan
                 ? `${selectedShare.selectedPlan.duration} @ ${selectedShare.selectedPlan.rate}%`
-                : selectedShare.plans && selectedShare.plans.length
-                ? `${selectedShare.plans[0].duration} @ ${selectedShare.plans[0].rate}%`
+                : selectedShare.plans?.length
+                ? `${selectedShare.plans?.[0]?.duration} @ ${selectedShare.plans?.[0]?.rate}%`
                 : "-"}
             </div>
           </div>

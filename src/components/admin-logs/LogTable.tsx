@@ -1,9 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { fetchLogs, Log } from "../../api/log";
 
 interface LogTableProps {
@@ -21,7 +19,7 @@ const roleColors: Record<string, string> = {
   COMPANY: "#a78bfa",
 };
 
-const columns: TableColumn[] = [
+const columns: TableColumn<Log>[] = [
   {
     key: "actionType",
     label: "Action Type",
@@ -31,13 +29,17 @@ const columns: TableColumn[] = [
     key: "timestamp",
     label: "Timestamp",
     align: "left",
-    render: (value: string) => new Date(value).toLocaleString(),
+    render: (value: React.ReactNode) => {
+      const dateStr = typeof value === "string" ? value : String(value);
+      const date = new Date(dateStr);
+      return isNaN(date.getTime()) ? "-" : date.toLocaleString();
+    },
   },
   {
     key: "performedBy",
     label: "Performed By",
     align: "left",
-    render: (_: any, log: Log) => (
+    render: (_: React.ReactNode, log: Log) => (
       <span
         style={{
           color: roleColors[log.performedBy.role] || "#fff",
@@ -56,7 +58,7 @@ const columns: TableColumn[] = [
     key: "target",
     label: "Target",
     align: "left",
-    render: (_: any, log: Log) => (
+    render: (_: React.ReactNode, log: Log) => (
       <span
         style={{
           color: roleColors[log.target.role] || "#fff",

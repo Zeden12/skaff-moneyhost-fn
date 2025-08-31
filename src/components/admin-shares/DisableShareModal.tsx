@@ -28,7 +28,9 @@ const DisableShareModal: React.FC<DisableShareModalProps> = ({
   };
 
   const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process disable
+    // Use the otp value (e.g., send to backend or log)
+    console.log("OTP entered:", otp);
+    // TODO: Add backend verification logic here
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

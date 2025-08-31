@@ -30,7 +30,7 @@ function getInitials(name: string) {
 
 const VipRoomRequestsPanel: React.FC = () => {
   const [requests, setRequests] = useState(initialRequests);
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
 
   const padding = isMobile ? 10 : 24;
   const headerFontSize = isMobile ? 13 : 18;
@@ -280,42 +280,64 @@ const VipRoomRequestsPanel: React.FC = () => {
           >
             {requests
               .filter((r) => r.status !== "pending")
-              .map((req) => (
+              .map((r) => (
                 <li
-                  key={req.id}
+                  key={r.id}
                   style={{
-                    marginBottom: 8,
                     display: "flex",
                     alignItems: "center",
-                    gap: isMobile ? 6 : 10,
+                    justifyContent: "space-between",
+                    background: "#23263a",
+                    borderRadius: 10,
+                    padding: cardPadding,
+                    marginBottom: cardGap,
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
                   }}
                 >
                   <div
-                    style={{
-                      width: avatarSize + 4,
-                      height: avatarSize + 4,
-                      borderRadius: "50%",
-                      background: "#23263a",
-                      color: "#fff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: 700,
-                      fontSize: avatarFontSize - 1,
-                    }}
+                    style={{ display: "flex", alignItems: "center", gap: 12 }}
                   >
-                    <User size={iconSize + 4} />
+                    <div
+                      style={{
+                        width: avatarSize,
+                        height: avatarSize,
+                        borderRadius: "50%",
+                        background: "#334155",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: avatarFontSize,
+                        color: "#94a3b8",
+                        fontWeight: 700,
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {getInitials(r.userName)}
+                    </div>
+                    <div>
+                      <div
+                        style={{
+                          color: "#fff",
+                          fontSize: cardFontSize,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {r.userName}
+                      </div>
+                      <div
+                        style={{ color: "#94a3b8", fontSize: cardFontSize - 2 }}
+                      >
+                        {r.userEmail}
+                      </div>
+                    </div>
                   </div>
-                  <span style={{ fontWeight: 600 }}>{req.userName}</span>
                   <span
                     style={{
-                      color: req.status === "approved" ? "#22c55e" : "#ef4444",
-                      fontWeight: 600,
-                      fontSize: cardFontSize - 1,
-                      marginLeft: 6,
+                      color: r.status === "approved" ? "#22c55e" : "#ef4444",
+                      fontWeight: 700,
                     }}
                   >
-                    {req.status.toUpperCase()}
+                    {r.status.toUpperCase()}
                   </span>
                 </li>
               ))}

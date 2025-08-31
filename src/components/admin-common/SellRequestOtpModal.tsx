@@ -14,7 +14,6 @@ interface SellRequestOtpModalProps {
 
 const SellRequestOtpModal: React.FC<SellRequestOtpModalProps> = ({
   action,
-  requestId,
   userName,
   shareName,
   totalValue,

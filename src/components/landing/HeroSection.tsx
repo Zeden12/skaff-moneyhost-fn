@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import phoneImage from "../../assets/images/Phone_image.png";
 import { useResponsive } from "../../hooks/useResponsive";

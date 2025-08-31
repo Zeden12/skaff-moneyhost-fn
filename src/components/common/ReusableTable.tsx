@@ -1,37 +1,8 @@
 import React from "react";
 import { useResponsive } from "../../hooks/useResponsive";
+import { TableColumn, TableAction } from "../../types/Table";
 
-export interface TableColumn {
-  key: string;
-  label: string;
-  align?: "left" | "center" | "right";
-  width?: string;
-  render?: (value: any, row: any) => React.ReactNode;
-}
-
-export interface TableAction {
-  label: string | ((row: any) => string);
-  onClick: (row: any) => void;
-  color?: string | ((row: any) => string);
-  backgroundColor?: string | ((row: any) => string);
-  icon?: React.ReactNode;
-  conditional?: boolean;
-}
-
-interface ReusableTableProps {
-  title?: string;
-  columns: TableColumn[];
-  data: any[];
-  actions?: TableAction[] | ((row: any) => TableAction[]);
-  emptyMessage?: string;
-  showSearch?: boolean;
-  searchPlaceholder?: string;
-  onRowClick?: (row: any) => void;
-  maxHeight?: string;
-  compact?: boolean;
-}
-
-const ReusableTable: React.FC<ReusableTableProps> = ({
+const ReusableTable = <T extends object>({
   title,
   columns,
   data,
@@ -42,8 +13,19 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
   onRowClick,
   maxHeight,
   compact = false,
+}: {
+  title?: string;
+  columns: TableColumn<T>[];
+  data: T[];
+  actions?: TableAction<T>[] | ((row: T) => TableAction<T>[]);
+  emptyMessage?: string;
+  showSearch?: boolean;
+  searchPlaceholder?: string;
+  onRowClick?: (row: T) => void;
+  maxHeight?: string;
+  compact?: boolean;
 }) => {
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
   const [searchTerm, setSearchTerm] = React.useState("");
 
   // Responsive values - optimized for smaller sizes
@@ -65,8 +47,8 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
   // Filter data based on search term
   const filteredData = React.useMemo(() => {
     if (!searchTerm) return data;
-    return data.filter((row) =>
-      columns.some((col) => {
+    return data.filter((row: T) =>
+      columns.some((col: TableColumn<T>) => {
         const value = row[col.key];
         return value
           ?.toString()
@@ -149,7 +131,7 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
         ) : isMobile ? (
           // Mobile card layout
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filteredData.map((row, index) => (
+            {filteredData.map((row: T, index: number) => (
               <div
                 key={index}
                 onClick={() => onRowClick?.(row)}
@@ -161,7 +143,7 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
                   cursor: onRowClick ? "pointer" : "default",
                 }}
               >
-                {columns.map((col) => (
+                {columns.map((col: TableColumn<T>) => (
                   <div
                     key={col.key}
                     style={{
@@ -176,67 +158,104 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
                       {col.label}:
                     </span>
                     <span>
-                      {col.render
-                        ? col.render(row[col.key], row)
-                        : row[col.key]}
+                      {(() => {
+                        const toReactNode = (
+                          value: unknown
+                        ): React.ReactNode => {
+                          if (
+                            typeof value === "string" ||
+                            typeof value === "number" ||
+                            typeof value === "boolean" ||
+                            typeof value === "bigint" ||
+                            value == null
+                          ) {
+                            return value;
+                          }
+                          if (React.isValidElement(value)) {
+                            return value;
+                          }
+                          if (
+                            typeof value === "object" &&
+                            value &&
+                            Symbol.iterator in value
+                          ) {
+                            return Array.from(
+                              value as Iterable<React.ReactNode>
+                            );
+                          }
+                          if (value instanceof Promise) {
+                            return "[Promise]";
+                          }
+                          return String(value);
+                        };
+                        const cellValue = toReactNode(row[col.key]);
+                        return col.render
+                          ? col.render(cellValue, row)
+                          : cellValue;
+                      })()}
                     </span>
                   </div>
                 ))}
-                {(typeof actions === "function" ? actions(row) : actions)
-                  .length > 0 && (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      marginTop: 8,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    {(typeof actions === "function"
+                {(typeof actions === "function" ? actions(row) : actions) &&
+                  (
+                    (typeof actions === "function"
                       ? actions(row)
-                      : actions
-                    ).map((action, actionIndex) => {
-                      const label =
-                        typeof action.label === "function"
-                          ? action.label(row)
-                          : action.label;
-                      const backgroundColor =
-                        typeof action.backgroundColor === "function"
-                          ? action.backgroundColor(row)
-                          : action.backgroundColor;
-                      const color =
-                        typeof action.color === "function"
-                          ? action.color(row)
-                          : action.color;
+                      : actions) as TableAction<T>[]
+                  ).length > 0 && (
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 8,
+                        marginTop: 8,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      {(
+                        (typeof actions === "function"
+                          ? actions(row)
+                          : actions) as TableAction<T>[]
+                      ).map((action: TableAction<T>, actionIndex: number) => {
+                        const label =
+                          typeof action.label === "function"
+                            ? action.label(row)
+                            : action.label;
+                        const backgroundColor =
+                          typeof action.backgroundColor === "function"
+                            ? action.backgroundColor(row)
+                            : action.backgroundColor;
+                        const color =
+                          typeof action.color === "function"
+                            ? action.color(row)
+                            : action.color;
 
-                      return (
-                        <button
-                          key={actionIndex}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            action.onClick(row);
-                          }}
-                          style={{
-                            padding: buttonPadding,
-                            borderRadius: 4,
-                            border: "none",
-                            background: backgroundColor || "#3b82f6",
-                            color: color || "#fff",
-                            fontSize: buttonFontSize,
-                            fontWeight: 500,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 4,
-                          }}
-                        >
-                          {action.icon}
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                        return (
+                          <button
+                            key={actionIndex}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              action.onClick(row);
+                            }}
+                            style={{
+                              padding: buttonPadding,
+                              borderRadius: 4,
+                              border: "none",
+                              background: backgroundColor || "#3b82f6",
+                              color: color || "#fff",
+                              fontSize: buttonFontSize,
+                              fontWeight: 500,
+                              cursor: "pointer",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            {action.icon}
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
               </div>
             ))}
           </div>
@@ -251,7 +270,7 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
                   fontSize: headerFontSize,
                 }}
               >
-                {columns.map((col) => (
+                {columns.map((col: TableColumn<T>) => (
                   <th
                     key={col.key}
                     style={{
@@ -278,7 +297,7 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filteredData.map((row, index) => (
+              {filteredData.map((row: T, index: number) => (
                 <tr
                   key={index}
                   onClick={() => onRowClick?.(row)}
@@ -298,7 +317,7 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
                     }
                   }}
                 >
-                  {columns.map((col) => (
+                  {columns.map((col: TableColumn<T>) => (
                     <td
                       key={col.key}
                       style={{
@@ -306,67 +325,106 @@ const ReusableTable: React.FC<ReusableTableProps> = ({
                         textAlign: col.align || "left",
                       }}
                     >
-                      {col.render
-                        ? col.render(row[col.key], row)
-                        : row[col.key]}
+                      {(() => {
+                        const toReactNode = (
+                          value: unknown
+                        ): React.ReactNode => {
+                          if (
+                            typeof value === "string" ||
+                            typeof value === "number" ||
+                            typeof value === "boolean" ||
+                            typeof value === "bigint" ||
+                            value == null
+                          ) {
+                            return value;
+                          }
+                          if (React.isValidElement(value)) {
+                            return value;
+                          }
+                          if (
+                            typeof value === "object" &&
+                            value &&
+                            Symbol.iterator in value
+                          ) {
+                            return Array.from(
+                              value as Iterable<React.ReactNode>
+                            );
+                          }
+                          if (value instanceof Promise) {
+                            return "[Promise]";
+                          }
+                          return String(value);
+                        };
+                        const cellValue = toReactNode(row[col.key]);
+                        return col.render
+                          ? col.render(cellValue, row)
+                          : cellValue;
+                      })()}
                     </td>
                   ))}
-                  {(typeof actions === "function" ? actions(row) : actions)
-                    .length > 0 && (
-                    <td style={{ padding: cellPadding, textAlign: "center" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 6,
-                          justifyContent: "center",
-                        }}
-                      >
-                        {(typeof actions === "function"
-                          ? actions(row)
-                          : actions
-                        ).map((action, actionIndex) => {
-                          const label =
-                            typeof action.label === "function"
-                              ? action.label(row)
-                              : action.label;
-                          const backgroundColor =
-                            typeof action.backgroundColor === "function"
-                              ? action.backgroundColor(row)
-                              : action.backgroundColor;
-                          const color =
-                            typeof action.color === "function"
-                              ? action.color(row)
-                              : action.color;
+                  {(typeof actions === "function" ? actions(row) : actions) &&
+                    (
+                      (typeof actions === "function"
+                        ? actions(row)
+                        : actions) as TableAction<T>[]
+                    ).length > 0 && (
+                      <td style={{ padding: cellPadding, textAlign: "center" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: 6,
+                            justifyContent: "center",
+                          }}
+                        >
+                          {(
+                            (typeof actions === "function"
+                              ? actions(row)
+                              : actions) as TableAction<T>[]
+                          ).map(
+                            (action: TableAction<T>, actionIndex: number) => {
+                              const label =
+                                typeof action.label === "function"
+                                  ? action.label(row)
+                                  : action.label;
+                              const backgroundColor =
+                                typeof action.backgroundColor === "function"
+                                  ? action.backgroundColor(row)
+                                  : action.backgroundColor;
+                              const color =
+                                typeof action.color === "function"
+                                  ? action.color(row)
+                                  : action.color;
 
-                          return (
-                            <button
-                              key={actionIndex}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                action.onClick(row);
-                              }}
-                              style={{
-                                padding: buttonPadding,
-                                borderRadius: 4,
-                                border: "none",
-                                background: backgroundColor || "#3b82f6",
-                                color: color || "#fff",
-                                fontSize: buttonFontSize,
-                                fontWeight: 500,
-                                cursor: "pointer",
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 4,
-                              }}
-                            >
-                              {action.icon}
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </td>
-                  )}
+                              return (
+                                <button
+                                  key={actionIndex}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    action.onClick(row);
+                                  }}
+                                  style={{
+                                    padding: buttonPadding,
+                                    borderRadius: 4,
+                                    border: "none",
+                                    background: backgroundColor || "#3b82f6",
+                                    color: color || "#fff",
+                                    fontSize: buttonFontSize,
+                                    fontWeight: 500,
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 4,
+                                  }}
+                                >
+                                  {action.icon}
+                                  {label}
+                                </button>
+                              );
+                            }
+                          )}
+                        </div>
+                      </td>
+                    )}
                 </tr>
               ))}
             </tbody>

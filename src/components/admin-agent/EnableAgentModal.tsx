@@ -28,6 +28,7 @@ const EnableAgentModal: React.FC<EnableAgentModalProps> = ({
 
   const handleOtpConfirm = (otp: string) => {
     // Here you would validate OTP and process enable
+    console.log("OTP entered for enabling agent:", otp);
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

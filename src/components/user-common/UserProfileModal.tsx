@@ -1,14 +1,5 @@
 import React from "react";
-import {
-  X,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-} from "lucide-react";
+import { Wallet, User, Mail, Phone, MapPin } from "lucide-react";
 import EditProfileModal from "../admin-common/EditProfileModal";
 import { getProfileShareLink } from "../../api/profileShare";
 
@@ -158,13 +149,13 @@ const usePasswordChange = () => {
     e.preventDefault();
     setError("");
     setSuccess(false);
-    
+
     const validationError = validatePassword(password, confirmPassword);
     if (validationError) {
       setError(validationError);
       return;
     }
-    
+
     // TODO: Integrate with backend
     setSuccess(true);
     setPassword("");
@@ -200,8 +191,15 @@ const useProfileShare = () => {
       } else {
         setShareError(res.message || "Failed to fetch link");
       }
-    } catch (err: any) {
-      setShareError(err?.response?.data?.message || "Failed to fetch link");
+    } catch (err) {
+      if (typeof err === "object" && err !== null && "response" in err) {
+        setShareError(
+          (err as { response?: { data?: { message?: string } } }).response?.data
+            ?.message || "Failed to fetch link"
+        );
+      } else {
+        setShareError("Failed to fetch link");
+      }
     }
     setShareLoading(false);
   };
@@ -273,32 +271,40 @@ const ProfileInfoSection = ({ user }: { user: User }) => {
       icon: <User size={16} />,
       label: "Name",
       value: `${user.firstName} ${user.lastName}`,
-      color: "#fff"
+      color: "#fff",
     },
     {
       icon: <Mail size={16} />,
       label: "Email",
       value: user.email,
-      color: "#60a5fa"
+      color: "#60a5fa",
     },
-    ...(user.phone ? [{
-      icon: <Phone size={16} />,
-      label: "Phone",
-      value: user.phone,
-      color: "#fff"
-    }] : []),
-    ...(user.location ? [{
-      icon: <MapPin size={16} />,
-      label: "Location",
-      value: user.location,
-      color: "#fff"
-    }] : []),
+    ...(user.phone
+      ? [
+          {
+            icon: <Phone size={16} />,
+            label: "Phone",
+            value: user.phone,
+            color: "#fff",
+          },
+        ]
+      : []),
+    ...(user.location
+      ? [
+          {
+            icon: <MapPin size={16} />,
+            label: "Location",
+            value: user.location,
+            color: "#fff",
+          },
+        ]
+      : []),
     {
       icon: <Wallet size={16} />,
       label: "Account Balance",
       value: formatCurrency(user.balance),
-      color: "#10b981"
-    }
+      color: "#10b981",
+    },
   ];
 
   return (
@@ -312,19 +318,24 @@ const ProfileInfoSection = ({ user }: { user: User }) => {
     >
       {profileFields.map((field, index) => (
         <div key={index}>
-          {createProfileInfoField(field.icon, field.label, field.value, field.color)}
+          {createProfileInfoField(
+            field.icon,
+            field.label,
+            field.value,
+            field.color
+          )}
         </div>
       ))}
     </div>
   );
 };
 
-const ActionButtons = ({ 
-  onGetShareLink, 
-  shareLoading, 
-  onEditProfile, 
-  onChangePassword, 
-  canChangePassword 
+const ActionButtons = ({
+  onGetShareLink,
+  shareLoading,
+  onEditProfile,
+  onChangePassword,
+  canChangePassword,
 }: {
   onGetShareLink: () => void;
   shareLoading: boolean;
@@ -349,37 +360,56 @@ const ActionButtons = ({
       shareLoading
     )}
     {createActionButton("Edit Profile", onEditProfile, "#2563eb")}
-    {canChangePassword && 
-      createActionButton("Change Password", onChangePassword, "#a78bfa")
-    }
+    {canChangePassword &&
+      createActionButton("Change Password", onChangePassword, "#a78bfa")}
   </div>
 );
 
-const ShareLinkDisplay = ({ shareLink, shareError }: { shareLink: string | null; shareError: string | null }) => (
+const ShareLinkDisplay = ({
+  shareLink,
+  shareError,
+}: {
+  shareLink: string | null;
+  shareError: string | null;
+}) => (
   <>
     {shareLink && (
-      <div style={{ marginTop: 12, color: '#10b981', wordBreak: 'break-all', fontSize: 15 }}>
-        <b>Share Link:</b>{' '}
-        <a href={shareLink} target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>
+      <div
+        style={{
+          marginTop: 12,
+          color: "#10b981",
+          wordBreak: "break-all",
+          fontSize: 15,
+        }}
+      >
+        <b>Share Link:</b>{" "}
+        <a
+          href={shareLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: "#60a5fa" }}
+        >
           {shareLink}
         </a>
       </div>
     )}
     {shareError && (
-      <div style={{ marginTop: 12, color: '#ef4444', fontSize: 15 }}>{shareError}</div>
+      <div style={{ marginTop: 12, color: "#ef4444", fontSize: 15 }}>
+        {shareError}
+      </div>
     )}
   </>
 );
 
-const ChangePasswordForm = ({ 
-  password, 
-  setPassword, 
-  confirmPassword, 
-  setConfirmPassword, 
-  error, 
-  success, 
-  onSubmit, 
-  onCancel 
+const ChangePasswordForm = ({
+  password,
+  setPassword,
+  confirmPassword,
+  setConfirmPassword,
+  error,
+  success,
+  onSubmit,
+  onCancel,
 }: {
   password: string;
   setPassword: (value: string) => void;
@@ -414,14 +444,22 @@ const ChangePasswordForm = ({
       onSubmit={onSubmit}
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
-      {createInputField("New Password", "password", password, (e) => setPassword(e.target.value), true)}
-      {createInputField("Confirm Password", "password", confirmPassword, (e) => setConfirmPassword(e.target.value), true)}
-      
-      {error && (
-        <div style={{ color: "#ef4444", fontSize: 12 }}>
-          {error}
-        </div>
+      {createInputField(
+        "New Password",
+        "password",
+        password,
+        (e) => setPassword(e.target.value),
+        true
       )}
+      {createInputField(
+        "Confirm Password",
+        "password",
+        confirmPassword,
+        (e) => setConfirmPassword(e.target.value),
+        true
+      )}
+
+      {error && <div style={{ color: "#ef4444", fontSize: 12 }}>{error}</div>}
       {success && (
         <div style={{ color: "#10b981", fontSize: 12 }}>
           Password changed successfully!
@@ -472,10 +510,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onClose,
   canChangePassword = true,
   open = true,
-  minimal = false,
+  // minimal = false,
 }) => {
   const [showEditProfile, setShowEditProfile] = React.useState(false);
-  
+
   const passwordHook = usePasswordChange();
   const shareHook = useProfileShare();
 
@@ -483,9 +521,9 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
     if (!open) {
       passwordHook.setShowChangePass(false);
     }
-  }, [open]);
+  }, [open, passwordHook]);
 
-  const handleEditProfileSave = (updated: any) => {
+  const handleEditProfileSave = () => {
     // TODO: Save logic (mock for now)
     setShowEditProfile(false);
   };
@@ -566,9 +604,9 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
             >
               Profile Information
             </h3>
-            
+
             <ProfileInfoSection user={user} />
-            
+
             <ActionButtons
               onGetShareLink={shareHook.handleGetShareLink}
               shareLoading={shareHook.shareLoading}
@@ -576,10 +614,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
               onChangePassword={() => passwordHook.setShowChangePass(true)}
               canChangePassword={canChangePassword}
             />
-            
-            <ShareLinkDisplay 
-              shareLink={shareHook.shareLink} 
-              shareError={shareHook.shareError} 
+
+            <ShareLinkDisplay
+              shareLink={shareHook.shareLink}
+              shareError={shareHook.shareError}
             />
 
             {passwordHook.showChangePass && (
@@ -597,7 +635,21 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
             {showEditProfile && (
               <EditProfileModal
-                admin={user}
+                admin={{
+                  _id: user.id,
+                  firstName: user.firstName,
+                  lastName: user.lastName ?? "",
+                  name:
+                    user.firstName + (user.lastName ? ` ${user.lastName}` : ""),
+                  email: user.email,
+                  phone: user.phone ?? "",
+                  role: "user",
+                  isVerified: true,
+                  isEmailVerified: true,
+                  isBanned: false,
+                  createdAt: "",
+                  updatedAt: "",
+                }}
                 onClose={() => setShowEditProfile(false)}
                 onSave={handleEditProfileSave}
               />

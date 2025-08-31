@@ -1,27 +1,25 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export async function transferFunds(payload: {
-  recipientId: string;
+  receiverProfileShareId: string;
   amount: number;
-  note?: string;
+  description?: string;
 }) {
-  const res = await axios.post(`${API_URL}/api/transaction/transfer`, payload, { withCredentials: true });
+  const res = await api.post("/api/transaction/transfer", payload);
   return res.data;
 }
 
 export async function generateOtp() {
-  const res = await axios.post(`${API_URL}/api/otp/generate`, {}, { withCredentials: true });
+  const res = await api.post("/api/otp/generate", {});
   return res.data;
 }
 
 export async function verifyOtp(payload: { otp: string; purpose: string }) {
-  const res = await axios.post(`${API_URL}/api/otp/verify`, payload, { withCredentials: true });
+  const res = await api.post("/api/otp/verify", payload);
   return res.data;
 }
 
 export async function resendOtp() {
-  const res = await axios.post(`${API_URL}/api/otp/resend`, {}, { withCredentials: true });
+  const res = await api.post("/api/otp/resend", {});
   return res.data;
 }

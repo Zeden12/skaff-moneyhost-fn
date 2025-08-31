@@ -1,22 +1,15 @@
 import React, { useState } from "react";
 import {
   LayoutDashboard,
-  User,
   Wallet,
   BarChart2,
-  Users,
-  Percent,
-  Download,
-  Upload,
   FileText,
   List,
   ChevronLeft,
   ChevronRight,
   LogOut,
-  PieChart,
   Calendar,
   TrendingUp,
-  DollarSign,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 

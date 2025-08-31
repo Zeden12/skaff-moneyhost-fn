@@ -28,6 +28,7 @@ const DisableAgentModal: React.FC<DisableAgentModalProps> = ({
 
   const handleOtpConfirm = (otp: string) => {
     // Here you would validate OTP and process disable
+    console.log("OTP entered for disable:", otp);
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

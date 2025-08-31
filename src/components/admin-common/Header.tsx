@@ -45,7 +45,9 @@ const Header: React.FC = () => {
   const [notifOpen, setNotifOpen] = React.useState(false);
   const unreadCount = adminNotifications.filter((n) => !n.read).length;
   // Use only notifBellButtonRef for both NotificationBell and NotificationDropdown
-  const notifBellButtonRef = React.useRef<HTMLButtonElement>(null);
+  const notifBellButtonRef = React.useRef<HTMLButtonElement>(
+    null
+  ) as React.RefObject<HTMLButtonElement>;
 
   const handleMarkRead = (id: string) => {
     setNotifications((prev) =>
@@ -173,7 +175,26 @@ const Header: React.FC = () => {
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
             {/* Profile Modal */}
             <AdminProfileModal
-              admin={user as any} // Use 'any' to avoid type error, or refactor AdminProfileModal to accept User
+              admin={
+                user
+                  ? {
+                      _id: user.id || "",
+                      firstName: user.firstName || "",
+                      lastName: user.lastName || "",
+                      name: user.name || "",
+                      email: user.email,
+                      phone: "",
+                      role: user.role || "admin",
+                      isVerified: false,
+                      isEmailVerified: false,
+                      isBanned: false,
+                      createdAt: "",
+                      updatedAt: "",
+                      profileShareId: undefined,
+                      wallet: undefined,
+                    }
+                  : undefined
+              }
               onClose={() => setShowProfile(false)}
               canChangePassword={true}
               open={showProfile}

@@ -10,10 +10,12 @@ import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWith
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
-import { useResponsive, useResponsiveGrid } from "../../hooks/useResponsive";
+import { useResponsive } from "../../hooks/useResponsive";
 import { useQuery } from "@tanstack/react-query";
 
-const sharePriceData = [
+import { SharePriceData } from "../../types/SharePriceData";
+
+const sharePriceData: SharePriceData[] = [
   { name: "Company A", value: 150, previousValue: 120 },
   { name: "Company B", value: 180, previousValue: 140 },
   { name: "Company C", value: 220, previousValue: 180 },
@@ -38,13 +40,8 @@ const shareTrendsData: ShareTrendsWidgetData = {
 
 const UserDashboard: React.FC = () => {
   const { isMobile, isTablet, isDesktop } = useResponsive();
-  const rightGridColumns = useResponsiveGrid(1);
 
-  const {
-    data: walletData,
-    isLoading: walletLoading,
-    isError: walletError,
-  } = useQuery({
+  const { data: walletData,} = useQuery({
     queryKey: ["userWallet"],
     queryFn: getUserWallet,
   });

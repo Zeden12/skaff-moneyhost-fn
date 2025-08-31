@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from "react";
 import WalletOverview from "../../components/admin-wallet/WalletOverview";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../../components/common/ReusableTable";
+import ReusableTable from "../../components/common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { User, Building, Eye } from "lucide-react";
 
 interface WalletTransaction {
@@ -21,6 +19,8 @@ interface WalletTransaction {
   description: string;
 }
 
+type WalletProps = object;
+
 // Mock data for demonstration
 const mockWalletData = {
   totalBalance: 125750,
@@ -30,14 +30,14 @@ const mockWalletData = {
   otherIncome: 10000,
 };
 
-const mockTransactions = [
+const mockTransactions: WalletTransaction[] = [
   {
     id: "txn_001",
     date: "2024-01-15T10:30:00Z",
     amount: 150.0,
-    type: "transfer_fee" as const,
-    source: "user" as const,
-    status: "success" as const,
+    type: "transfer_fee",
+    source: "user",
+    status: "success",
     reference: "TXN-2024-001",
     description: "Transfer fee from user transaction",
   },
@@ -45,9 +45,9 @@ const mockTransactions = [
     id: "txn_002",
     date: "2024-01-15T09:15:00Z",
     amount: 75.5,
-    type: "withdrawal_fee" as const,
-    source: "user" as const,
-    status: "success" as const,
+    type: "withdrawal_fee",
+    source: "user",
+    status: "success",
     reference: "TXN-2024-002",
     description: "Withdrawal processing fee",
   },
@@ -55,9 +55,9 @@ const mockTransactions = [
     id: "txn_003",
     date: "2024-01-14T16:45:00Z",
     amount: 2500.0,
-    type: "interest_reserved" as const,
-    source: "company" as const,
-    status: "pending" as const,
+    type: "interest_reserved",
+    source: "company",
+    status: "pending",
     reference: "TXN-2024-003",
     description: "Interest amount reserved for payout",
   },
@@ -65,9 +65,9 @@ const mockTransactions = [
     id: "txn_004",
     date: "2024-01-14T14:20:00Z",
     amount: 200.0,
-    type: "transfer_fee" as const,
-    source: "company" as const,
-    status: "success" as const,
+    type: "transfer_fee",
+    source: "company",
+    status: "success",
     reference: "TXN-2024-004",
     description: "Company transfer fee",
   },
@@ -75,9 +75,9 @@ const mockTransactions = [
     id: "txn_005",
     date: "2024-01-14T11:30:00Z",
     amount: 500.0,
-    type: "other_income" as const,
-    source: "user" as const,
-    status: "success" as const,
+    type: "other_income",
+    source: "user",
+    status: "success",
     reference: "TXN-2024-005",
     description: "Service fee from premium user",
   },
@@ -85,9 +85,9 @@ const mockTransactions = [
     id: "txn_006",
     date: "2024-01-13T17:10:00Z",
     amount: 125.0,
-    type: "withdrawal_fee" as const,
-    source: "user" as const,
-    status: "failed" as const,
+    type: "withdrawal_fee",
+    source: "user",
+    status: "failed",
     reference: "TXN-2024-006",
     description: "Failed withdrawal attempt",
   },
@@ -95,9 +95,9 @@ const mockTransactions = [
     id: "txn_007",
     date: "2024-01-13T15:45:00Z",
     amount: 1800.0,
-    type: "interest_reserved" as const,
-    source: "company" as const,
-    status: "success" as const,
+    type: "interest_reserved",
+    source: "company",
+    status: "success",
     reference: "TXN-2024-007",
     description: "Interest distribution to users",
   },
@@ -105,9 +105,9 @@ const mockTransactions = [
     id: "txn_008",
     date: "2024-01-13T12:30:00Z",
     amount: 300.0,
-    type: "transfer_fee" as const,
-    source: "user" as const,
-    status: "success" as const,
+    type: "transfer_fee",
+    source: "user",
+    status: "success",
     reference: "TXN-2024-008",
     description: "Large transfer processing fee",
   },
@@ -115,9 +115,9 @@ const mockTransactions = [
     id: "txn_009",
     date: "2024-01-12T19:20:00Z",
     amount: 95.0,
-    type: "withdrawal_fee" as const,
-    source: "user" as const,
-    status: "success" as const,
+    type: "withdrawal_fee",
+    source: "user",
+    status: "success",
     reference: "TXN-2024-009",
     description: "Standard withdrawal fee",
   },
@@ -125,9 +125,9 @@ const mockTransactions = [
     id: "txn_010",
     date: "2024-01-12T16:15:00Z",
     amount: 750.0,
-    type: "other_income" as const,
-    source: "company" as const,
-    status: "success" as const,
+    type: "other_income",
+    source: "company",
+    status: "success",
     reference: "TXN-2024-010",
     description: "Premium service subscription",
   },
@@ -135,7 +135,7 @@ const mockTransactions = [
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
-const Wallet: React.FC = () => {
+const Wallet: React.FC<WalletProps> = () => {
   const [selectedTransaction, setSelectedTransaction] =
     useState<WalletTransaction | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -147,7 +147,7 @@ const Wallet: React.FC = () => {
   const paginatedTransactions = useMemo(() => {
     const start = (page - 1) * pageSize;
     return mockTransactions.slice(start, start + pageSize);
-  }, [mockTransactions, page, pageSize]);
+  }, [page, pageSize]);
 
   // Reset page when pageSize changes
   React.useEffect(() => {
@@ -209,14 +209,14 @@ const Wallet: React.FC = () => {
   };
 
   // Define table columns
-  const columns: TableColumn[] = [
+  const columns: TableColumn<WalletTransaction>[] = [
     {
       key: "date",
       label: "Date",
       align: "left",
-      render: (value: string) => (
+      render: (value: React.ReactNode) => (
         <span style={{ color: "#94a3b8", fontSize: 13 }}>
-          {formatDate(value)}
+          {formatDate(String(value))}
         </span>
       ),
     },
@@ -224,9 +224,9 @@ const Wallet: React.FC = () => {
       key: "amount",
       label: "Amount",
       align: "left",
-      render: (value: number) => (
+      render: (value: React.ReactNode) => (
         <span style={{ color: "#fff", fontWeight: 600 }}>
-          {formatCurrency(value)}
+          {formatCurrency(Number(value))}
         </span>
       ),
     },
@@ -234,15 +234,15 @@ const Wallet: React.FC = () => {
       key: "type",
       label: "Type",
       align: "left",
-      render: (value: string) => (
-        <span style={{ color: "#cbd5e1" }}>{getTypeLabel(value)}</span>
+      render: (value: React.ReactNode) => (
+        <span style={{ color: "#cbd5e1" }}>{getTypeLabel(String(value))}</span>
       ),
     },
     {
       key: "source",
       label: "Source",
       align: "left",
-      render: (value: string) => (
+      render: (value: React.ReactNode) => (
         <div
           style={{
             display: "flex",
@@ -251,8 +251,8 @@ const Wallet: React.FC = () => {
             color: "#cbd5e1",
           }}
         >
-          {getSourceIcon(value)}
-          {value.charAt(0).toUpperCase() + value.slice(1)}
+          {getSourceIcon(String(value))}
+          {String(value).charAt(0).toUpperCase() + String(value).slice(1)}
         </div>
       ),
     },
@@ -260,11 +260,11 @@ const Wallet: React.FC = () => {
       key: "status",
       label: "Status",
       align: "left",
-      render: (value: string) => (
+      render: (value: React.ReactNode) => (
         <span
           style={{
-            background: `${getStatusColor(value)}20`,
-            color: getStatusColor(value),
+            background: `${getStatusColor(String(value))}20`,
+            color: getStatusColor(String(value)),
             padding: "4px 8px",
             borderRadius: 6,
             fontSize: 12,
@@ -272,17 +272,17 @@ const Wallet: React.FC = () => {
             textTransform: "capitalize",
           }}
         >
-          {value}
+          {String(value)}
         </span>
       ),
     },
   ];
 
   // Define table actions
-  const actions: TableAction[] = [
+  const actions = (transaction: WalletTransaction): TableAction[] => [
     {
       label: "View",
-      onClick: handleViewDetails,
+      onClick: () => handleViewDetails(transaction),
       color: "#fff",
       backgroundColor: "#3b82f6",
       icon: <Eye size={16} />,
