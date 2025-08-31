@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Check, X, Clock, Calendar } from "lucide-react";
 import { OtpModal } from "../admin-common/OtpModal";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 
 interface SellRequest {
   id: string;
@@ -115,108 +113,129 @@ const SellRequestsTable: React.FC<SellRequestsTableProps> = ({
     }
   };
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<SellRequest>[] = [
     {
       key: "userName",
       label: "User",
       align: "left",
-      render: (userName: string, request: SellRequest) => (
-        <div>
-          <div style={{ color: "#fff", fontWeight: 600, marginBottom: 4 }}>
-            {userName}
+      render: (value: React.ReactNode, request: SellRequest) => {
+        const userName = typeof value === "string" ? value : String(value);
+        return (
+          <div>
+            <div style={{ color: "#fff", fontWeight: 600, marginBottom: 4 }}>
+              {userName}
+            </div>
+            <div style={{ color: "#94a3b8", fontSize: 14 }}>
+              {request.userEmail}
+            </div>
           </div>
-          <div style={{ color: "#94a3b8", fontSize: 14 }}>
-            {request.userEmail}
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: "shareName",
       label: "Share",
       align: "left",
-      render: (shareName: string) => (
-        <div style={{ color: "#fff", fontWeight: 600 }}>{shareName}</div>
-      ),
+      render: (value: React.ReactNode) => {
+        const shareName = typeof value === "string" ? value : String(value);
+        return (
+          <div style={{ color: "#fff", fontWeight: 600 }}>{shareName}</div>
+        );
+      },
     },
     {
       key: "sharesToSell",
       label: "Shares to Sell",
       align: "left",
-      render: (sharesToSell: number) => (
-        <div style={{ color: "#fff", fontWeight: 600 }}>
-          {sharesToSell.toLocaleString()}
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const sharesToSell = typeof value === "number" ? value : Number(value);
+        return (
+          <div style={{ color: "#fff", fontWeight: 600 }}>
+            {isNaN(sharesToSell) ? "0" : sharesToSell.toLocaleString()}
+          </div>
+        );
+      },
     },
     {
       key: "sellingPrice",
       label: "Selling Price",
       align: "left",
-      render: (sellingPrice: number, request: SellRequest) => (
-        <div>
-          <div style={{ color: "#fff", fontWeight: 600 }}>
-            {sellingPrice.toLocaleString()} Rwf
+      render: (value: React.ReactNode, request: SellRequest) => {
+        const sellingPrice = typeof value === "number" ? value : Number(value);
+        return (
+          <div>
+            <div style={{ color: "#fff", fontWeight: 600 }}>
+              {isNaN(sellingPrice) ? "0" : sellingPrice.toLocaleString()} Rwf
+            </div>
+            <div style={{ color: "94a3b8", fontSize: 12 }}>
+              Current: {request.currentPrice.toLocaleString()} Rwf
+            </div>
           </div>
-          <div style={{ color: "#94a3b8", fontSize: 12 }}>
-            Current: {request.currentPrice.toLocaleString()} Rwf
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: "totalValue",
       label: "Total Value",
       align: "left",
-      render: (totalValue: number) => (
-        <div style={{ color: "#10b981", fontWeight: 600, fontSize: 16 }}>
-          {totalValue.toLocaleString()} Rwf
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const totalValue = typeof value === "number" ? value : Number(value);
+        return (
+          <div style={{ color: "#10b981", fontWeight: 600, fontSize: 16 }}>
+            {isNaN(totalValue) ? "0" : totalValue.toLocaleString()} Rwf
+          </div>
+        );
+      },
     },
     {
       key: "holdingPeriod",
       label: "Holding Period",
       align: "left",
-      render: (holdingPeriod: number) => (
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Calendar size={16} color="#94a3b8" />
-            <span style={{ color: "#fff", fontWeight: 600 }}>
-              {holdingPeriod} months
-            </span>
-          </div>
-          {!isEligibleForSelling(holdingPeriod) && (
-            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
-              Minimum 3 months required
+      render: (value: React.ReactNode) => {
+        const holdingPeriod = typeof value === "number" ? value : Number(value);
+        return (
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Calendar size={16} color="#94a3b8" />
+              <span style={{ color: "#fff", fontWeight: 600 }}>
+                {isNaN(holdingPeriod) ? "0" : holdingPeriod} months
+              </span>
             </div>
-          )}
-        </div>
-      ),
+            {!isEligibleForSelling(holdingPeriod) && (
+              <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+                Minimum 3 months required
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            color: getStatusColor(status),
-            fontWeight: 600,
-          }}
-        >
-          {getStatusIcon(status)}
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </div>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              color: getStatusColor(status),
+              fontWeight: 600,
+            }}
+          >
+            {getStatusIcon(status)}
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </div>
+        );
+      },
     },
   ];
 
-  const tableActions = (request: SellRequest): TableAction[] => {
-    const actions: TableAction[] = [];
+  const tableActions = (request: SellRequest): TableAction<SellRequest>[] => {
+    const actions: TableAction<SellRequest>[] = [];
 
     if (request.status === "pending") {
       if (isEligibleForSelling(request.holdingPeriod)) {

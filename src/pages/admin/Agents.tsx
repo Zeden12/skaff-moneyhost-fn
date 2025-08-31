@@ -1,4 +1,20 @@
 import React, { useState, useMemo } from "react";
+import { AgentApiResponse } from "../../api/agent";
+
+type AgentWallet = {
+  balance?: number;
+  [key: string]: unknown;
+};
+
+type Agent = {
+  id: string;
+  name: string;
+  email: string;
+  location: string;
+  status: "enabled" | "disabled";
+  balance: number;
+  phone: string;
+};
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";
 import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
@@ -12,13 +28,13 @@ import { fetchAgents } from "../../api/agent";
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Agents: React.FC = () => {
-  const [filters, setFilters] = useState({
+  const [filters] = useState({
     name: "",
     email: "",
     location: "",
     status: "",
   });
-  const [selectedAgent, setSelectedAgent] = useState<any>(null);
+  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
@@ -27,7 +43,7 @@ const Agents: React.FC = () => {
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Fetch agents from API
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, refetch } = useQuery({
     queryKey: ["admin-agents", filters, page, pageSize],
     queryFn: () =>
       fetchAgents({
@@ -41,16 +57,30 @@ const Agents: React.FC = () => {
   });
 
   // Map API response to table format
-  const agents =
-    data?.agents?.map((agent) => ({
-      id: agent._id,
-      name: `${agent.firstName} ${agent.lastName}`,
-      email: agent.email,
-      location: agent.location || "",
-      status: agent.isBanned ? "disabled" : "enabled",
-      balance: agent.wallet?.balance || 0,
-      phone: agent.phone,
-    })) || [];
+  const agents: Agent[] = useMemo(() => {
+    if (!Array.isArray(data?.agents)) return [];
+    return data.agents.map((agent: AgentApiResponse) => {
+      let walletObj: AgentWallet = {};
+      if (typeof agent.wallet === "string") {
+        try {
+          walletObj = JSON.parse(agent.wallet);
+        } catch {
+          walletObj = {};
+        }
+      } else if (typeof agent.wallet === "object" && agent.wallet !== null) {
+        walletObj = agent.wallet as AgentWallet;
+      }
+      return {
+        id: agent._id,
+        name: `${agent.firstName} ${agent.lastName}`,
+        email: typeof agent.email === "string" ? agent.email : "",
+        location: typeof agent.location === "string" ? agent.location : "",
+        status: agent.isBanned ? "disabled" : "enabled",
+        balance: typeof walletObj.balance === "number" ? walletObj.balance : 0,
+        phone: typeof agent.phone === "string" ? agent.phone : "",
+      };
+    });
+  }, [data]);
 
   // Filtering logic (client-side for now)
   const filteredAgents = useMemo(() => {
@@ -91,29 +121,40 @@ const Agents: React.FC = () => {
   );
 
   // Handlers
-  const handleViewProfile = (agent: any) => {
+  const handleViewProfile = (agent: Agent) => {
     setSelectedAgent(agent);
     setShowProfile(true);
   };
 
-  const handleEnable = (agent: any) => {
+  const handleEnable = (agent: Agent) => {
     setSelectedAgent(agent);
     setShowEnable(true);
   };
-  const handleDisable = (agent: any) => {
+  const handleDisable = (agent: Agent) => {
     setSelectedAgent(agent);
     setShowDisable(true);
   };
-  const handleDelete = (agent: any) => {
+  const handleDelete = (agent: Agent) => {
     // TODO: Implement delete mutation and refetch
+    console.log("Delete agent:", agent);
     refetch();
   };
-  const handleCreate = async (agent: any) => {
+  const handleCreate = async (
+    agent: import("../../components/admin-agent/CreateAgentModal").AgentCreate
+  ) => {
+    console.log("Create agent:", agent);
     try {
-      await createAgent(agent);
+      const agentData = {
+        branchName: agent.branchName,
+        location: agent.location,
+        email: agent.email,
+        phone: agent.phone,
+      };
+      await createAgent(agentData);
       setShowCreate(false);
       refetch();
     } catch (err) {
+      console.error("Create agent error:", err);
       // Optionally handle error (e.g., show toast)
     }
   };

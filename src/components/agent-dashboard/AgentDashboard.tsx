@@ -61,11 +61,6 @@ const AgentDashboard: React.FC = () => {
     flexDirection: "column",
     gap: 20,
   };
-  const statRowStyle: React.CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: "repeat(4, 1fr)",
-    gap: 20,
-  };
   const bottomRowStyle: React.CSSProperties = {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",

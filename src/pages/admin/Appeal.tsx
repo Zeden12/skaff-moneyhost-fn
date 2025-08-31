@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from "react";
+import type { Appeal } from "../../types/Appeal";
 import AppealFilters from "../../components/admin-appeal/AppealFilters";
 import AppealTable from "../../components/admin-appeal/AppealTable";
 
-const mockAppeals = [
+const mockAppeals: Appeal[] = [
   {
     user: "john@example.com",
     amount: "$500",
@@ -33,7 +34,7 @@ const Appeal: React.FC = () => {
   const [dateRange, setDateRange] = useState({ start: "", end: "" });
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
-  const [selectedAppeal, setSelectedAppeal] = useState<any>(null);
+  const [selectedAppeal, setSelectedAppeal] = useState<Appeal | null>(null);
   const [showAppealModal, setShowAppealModal] = useState(false);
 
   // Filtering logic
@@ -52,7 +53,7 @@ const Appeal: React.FC = () => {
   }, [search, dateRange]);
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredAppeals.length / rowsPerPage) || 1;
+  // Removed unused: totalPages
   const paginatedAppeals = useMemo(() => {
     const start = (page - 1) * rowsPerPage;
     return filteredAppeals.slice(start, start + rowsPerPage);
@@ -62,14 +63,11 @@ const Appeal: React.FC = () => {
     setPage(1);
   }, [search, dateRange, rowsPerPage]);
 
-  const handleViewAppeal = (appeal: any) => {
+  const handleViewAppeal = (appeal: Appeal) => {
     setSelectedAppeal(appeal);
     setShowAppealModal(true);
   };
-  const handleCloseModal = () => {
-    setShowAppealModal(false);
-    setSelectedAppeal(null);
-  };
+  // Removed unused: handleCloseModal
 
   return (
     <div style={{ padding: 32 }}>
@@ -97,13 +95,63 @@ const Appeal: React.FC = () => {
         onPageChange={setPage}
         onViewAppeal={handleViewAppeal}
       />
-      {/* Modal for viewing appeal details (optional, not implemented) */}
-      {/* {showAppealModal && (
-        <AppealDetailModal
-          appeal={selectedAppeal}
-          onClose={handleCloseModal}
-        />
-      )} */}
+      {showAppealModal && selectedAppeal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              background: "#23263a",
+              color: "#fff",
+              padding: 32,
+              borderRadius: 12,
+              minWidth: 320,
+              boxShadow: "0 2px 16px rgba(0,0,0,0.2)",
+            }}
+          >
+            <h2 style={{ marginBottom: 16 }}>Appeal Details</h2>
+            <div>
+              <strong>User:</strong> {selectedAppeal.user}
+            </div>
+            <div>
+              <strong>Amount:</strong> {selectedAppeal.amount}
+            </div>
+            <div>
+              <strong>Date:</strong> {selectedAppeal.date}
+            </div>
+            <div>
+              <strong>Issue:</strong> {selectedAppeal.issue}
+            </div>
+            <div>
+              <strong>Status:</strong> {selectedAppeal.status}
+            </div>
+            <button
+              style={{
+                marginTop: 24,
+                padding: "8px 16px",
+                borderRadius: 6,
+                background: "#3b82f6",
+                color: "#fff",
+                border: "none",
+              }}
+              onClick={() => setShowAppealModal(false)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
       <div style={{ marginTop: 24 }}>
         <label style={{ color: "#94a3b8", marginRight: 8 }}>
           Rows per page:

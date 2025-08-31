@@ -7,6 +7,8 @@ type OtpModalProps = {
   onClose: () => void;
   loading?: boolean;
   error?: string;
+  title?: string;
+  message?: string;
 };
 
 const OtpModal: React.FC<OtpModalProps> = ({

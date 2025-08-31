@@ -1,6 +1,5 @@
 import React from "react";
 import TransferStatCards from "../../components/user-transfer/TransferStatCards";
-import TransferForm from "../../components/user-transfer/TransferForm";
 import TransferButtonWithModal from "../../components/user-transfer/TransferButtonWithModal";
 import TransferHistoryTable from "../../components/user-transfer/TransferHistoryTable";
 

@@ -1,25 +1,14 @@
 import React from "react";
 import { Eye, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 
-type Share = {
-  id: string;
-  name: string;
-  pricePerShare: number;
-  interestRate: number;
-  totalShares: number;
-  availableShares: number;
-  investors: number;
-  createdAt: string;
-};
+import { CompanyShare } from "../../types/CompanyShare";
 
 type SharesTableProps = {
-  shares: Share[];
-  onView: (share: Share) => void;
-  onDelete: (share: Share) => void;
+  shares: CompanyShare[];
+  onView: (share: CompanyShare) => void;
+  onDelete: (share: CompanyShare) => void;
 };
 
 const SharesTable: React.FC<SharesTableProps> = ({
@@ -27,7 +16,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
   onView,
   onDelete,
 }) => {
-  const columns: TableColumn[] = [
+  const columns: TableColumn<CompanyShare>[] = [
     {
       key: "name",
       label: "Share Name",
@@ -37,25 +26,37 @@ const SharesTable: React.FC<SharesTableProps> = ({
       key: "pricePerShare",
       label: "Price Per Share",
       align: "right",
-      render: (value: number) => `${value.toLocaleString()} RWF`,
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return `${isNaN(num) ? "0" : num.toLocaleString()} RWF`;
+      },
     },
     {
       key: "interestRate",
       label: "Interest Rate",
       align: "center",
-      render: (value: number) => `${value}%`,
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return `${isNaN(num) ? "0" : num}%`;
+      },
     },
     {
       key: "totalShares",
       label: "Total Shares",
       align: "right",
-      render: (value: number) => value.toLocaleString(),
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "0" : num.toLocaleString();
+      },
     },
     {
       key: "availableShares",
       label: "Available",
       align: "right",
-      render: (value: number) => value.toLocaleString(),
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "0" : num.toLocaleString();
+      },
     },
     {
       key: "investors",
@@ -66,20 +67,24 @@ const SharesTable: React.FC<SharesTableProps> = ({
       key: "createdAt",
       label: "Created",
       align: "left",
-      render: (value: string) => new Date(value).toLocaleDateString(),
+      render: (value: React.ReactNode) => {
+        const dateStr = typeof value === "string" ? value : String(value);
+        const date = new Date(dateStr);
+        return isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<CompanyShare>[] = [
     {
       label: "View",
-      onClick: (share: Share) => onView(share),
+      onClick: (share: CompanyShare) => onView(share),
       backgroundColor: "#3b82f6",
       icon: <Eye size={10} />,
     },
     {
       label: "Delete",
-      onClick: (share: Share) => onDelete(share),
+      onClick: (share: CompanyShare) => onDelete(share),
       backgroundColor: "#ef4444",
       icon: <Trash2 size={10} />,
     },

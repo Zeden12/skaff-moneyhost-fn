@@ -1,27 +1,19 @@
 import React from "react";
 import { Eye, Power, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
-type Company = {
-  id: string;
-  name: string;
-  email: string;
-  status: "enabled" | "disabled";
-  shares: number;
-  balance: number;
-  availableShares?: number;
-};
+import type { AdminCompany } from "../../types/AdminCompany";
+
+type Company = AdminCompany;
 
 type CompanyTableProps = {
-  companies: Company[];
-  onViewProfile: (company: Company) => void;
-  onEnable: (company: Company) => void;
-  onDisable: (company: Company) => void;
-  onDelete: (company: Company) => void;
+  companies: AdminCompany[];
+  onViewProfile: (company: AdminCompany) => void;
+  onEnable: (company: AdminCompany) => void;
+  onDisable: (company: AdminCompany) => void;
+  onDelete: (company: AdminCompany) => void;
 };
 
 const statusColors: Record<string, string> = {
@@ -37,11 +29,10 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
   onDelete,
 }) => {
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
-  const [selectedCompany, setSelectedCompany] = React.useState<Company | null>(
-    null
-  );
+  const [selectedCompany, setSelectedCompany] =
+    React.useState<AdminCompany | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Company>[] = [
     {
       key: "name",
       label: "Name",
@@ -56,33 +47,42 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
       key: "availableShares",
       label: "Available Shares",
       align: "right",
-      render: (value: number) => value?.toLocaleString() || "0",
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "0" : num.toLocaleString();
+      },
     },
     {
       key: "shares",
       label: "Total Shares",
       align: "right",
-      render: (value: number) => value.toLocaleString(),
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "0" : num.toLocaleString();
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: statusColors[status],
+              fontWeight: 600,
+              fontSize: 12,
+            }}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        );
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<Company>[] = [
     {
       label: "View",
       onClick: (company: Company) => onViewProfile(company),

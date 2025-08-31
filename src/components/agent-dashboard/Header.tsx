@@ -1,5 +1,5 @@
 import React from "react";
-import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import AgentProfileModal from "../admin-agent/AgentProfileModal";
 import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
@@ -33,13 +33,8 @@ const Header: React.FC = () => {
     email: "agent@email.com",
     location: "Kigali, Rwanda",
     phone: "+250788123456",
-    status: "enabled",
+    status: "enabled" as "enabled" | "disabled",
     balance: 1250000,
-  };
-  const handleResetPassword = (newPassword: string) => {
-    // TODO: Integrate with backend
-    // For now, just log
-    console.log("Reset password to:", newPassword);
   };
 
   const [notifications, setNotifications] =
@@ -49,7 +44,8 @@ const Header: React.FC = () => {
   );
   const [notifOpen, setNotifOpen] = React.useState(false);
   const unreadCount = agentNotifications.filter((n) => !n.read).length;
-  const notifBellRef = React.useRef<HTMLButtonElement>(null);
+  // Ref for NotificationBell and NotificationDropdown (button)
+  const notifBellButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const handleMarkRead = (id: string) => {
     setNotifications((prev) =>
@@ -124,7 +120,7 @@ const Header: React.FC = () => {
             <NotificationBell
               unreadCount={unreadCount}
               onClick={() => setNotifOpen((o) => !o)}
-              ref={notifBellRef}
+              ref={notifBellButtonRef}
             />
             {notifOpen && (
               <NotificationDropdown
@@ -132,7 +128,9 @@ const Header: React.FC = () => {
                 onMarkRead={handleMarkRead}
                 onDelete={handleDeleteNotification}
                 onClose={() => setNotifOpen(false)}
-                anchorRef={notifBellRef}
+                anchorRef={
+                  notifBellButtonRef as React.RefObject<HTMLButtonElement>
+                }
               />
             )}
           </div>

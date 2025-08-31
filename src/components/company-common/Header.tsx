@@ -1,10 +1,10 @@
 import React from "react";
-import { Bell, Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";
-import CompanyProfileModal from "../admin-company/CompanyProfileModal";
 import EditProfileModal from "../admin-common/EditProfileModal";
+import { Admin } from "../../types/Admin";
 
 const iconButtonStyle = {
   padding: 10,
@@ -26,21 +26,28 @@ const iconButtonHoverStyle = {
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
-  const [showProfile, setShowProfile] = React.useState(false);
   // Mock company info
-  const company = {
-    id: "company1",
+  const company: Admin = {
+    _id: "company1",
+    firstName: "Company",
+    lastName: "A",
     name: "Company A",
     email: "company@email.com",
-    shares: 1200,
-    availableShares: 300,
-    depositedMoney: 5000000,
-    moneyEarnedFromShares: 1200000,
+    phone: "+1234567890",
+    role: "company",
+    isVerified: true,
+    isEmailVerified: true,
+    isBanned: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    profileShareId: "share123",
+    wallet: "wallet123",
+    // Custom company fields
   };
   const [notifications, setNotifications] =
     React.useState<Notification[]>(mockNotifications);
   const companyNotifications = notifications.filter(
-    (n) => n.target === "company" || n.target === "all"
+    (n) => n.target === "user" || n.target === "all"
   );
   const [notifOpen, setNotifOpen] = React.useState(false);
   const unreadCount = companyNotifications.filter((n) => !n.read).length;
@@ -651,7 +658,8 @@ const Header: React.FC = () => {
                       <EditProfileModal
                         admin={company}
                         onClose={() => setShowEditProfile(false)}
-                        onSave={(updated) => {
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        onSave={(__updated) => {
                           // TODO: Save logic (mock for now)
                           setShowEditProfile(false);
                         }}

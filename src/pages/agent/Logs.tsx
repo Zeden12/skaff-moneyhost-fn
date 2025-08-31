@@ -1,11 +1,21 @@
 import React, { useState, useMemo } from "react";
+import type { Log } from "../../types/Log";
 import Sidebar from "../../components/agent-dashboard/Sidebar";
 import Header from "../../components/agent-dashboard/Header";
 import LogTable from "../../components/agent-logs/LogTable";
 import LogFilters from "../../components/agent-logs/LogFilters";
 
-// Log Details Modal
-const LogDetailsModal = ({ open, onClose, log }) => {
+interface LogDetailsModalProps {
+  open: boolean;
+  onClose: () => void;
+  log: Log | null;
+}
+
+const LogDetailsModal: React.FC<LogDetailsModalProps> = ({
+  open,
+  onClose,
+  log,
+}) => {
   if (!open || !log) return null;
   return (
     <div
@@ -174,7 +184,7 @@ const Logs: React.FC = () => {
   });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
-  const [selectedLog, setSelectedLog] = useState(null);
+  const [selectedLog, setSelectedLog] = useState<Log | null>(null);
   const [showLogDetails, setShowLogDetails] = useState(false);
 
   // Filtering logic
@@ -209,7 +219,7 @@ const Logs: React.FC = () => {
     setPage(1);
   }, [filters, pageSize]);
 
-  const handleViewDetails = (log: any) => {
+  const handleViewDetails = (log: Log) => {
     setSelectedLog(log);
     setShowLogDetails(true);
   };
@@ -322,6 +332,33 @@ const Logs: React.FC = () => {
               actionTypeOptions={ACTION_TYPE_OPTIONS}
               roleOptions={["USER", "COMPANY", "AGENT"]}
             />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 16,
+                marginBottom: 16,
+              }}
+            >
+              <label style={{ color: "#94a3b8" }}>Rows per page:</label>
+              <select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 6,
+                  background: "#23263a",
+                  color: "#fff",
+                  border: "1px solid #334155",
+                }}
+              >
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
             <LogTable data={paginatedLogs} onViewDetails={handleViewDetails} />
             {pagination}
           </div>

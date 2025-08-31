@@ -29,6 +29,7 @@ const EnableCompanyModal: React.FC<EnableCompanyModalProps> = ({
 
   const handleOtpConfirm = (otp: string) => {
     // Here you would validate OTP and process enable
+    console.log("OTP entered:", otp); // Use otp to resolve warning
     setShowOtpModal(false);
     setSubmitted(true);
     setTimeout(onClose, 1000);

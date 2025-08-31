@@ -1,9 +1,7 @@
 import React from "react";
 import { Eye, Power, Trash2, DollarSign } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type Plan = {
@@ -47,7 +45,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
   const [selectedShare, setSelectedShare] = React.useState<Share | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Share>[] = [
     {
       key: "company",
       label: "Company",
@@ -57,65 +55,84 @@ const SharesTable: React.FC<SharesTableProps> = ({
       key: "availableShares",
       label: "Available",
       align: "right",
-      render: (value: number) => value.toLocaleString(),
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) =>
+        typeof value === "number" ? value.toLocaleString() : value,
     },
     {
       key: "totalShares",
       label: "Total",
       align: "right",
-      render: (value: number) => value.toLocaleString(),
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) =>
+        typeof value === "number" ? value.toLocaleString() : value,
     },
     {
       key: "costPerShare",
       label: "Cost/Share",
       align: "right",
-      render: (value: number) => `$${value.toFixed(2)}`,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) =>
+        typeof value === "number" ? `$${value.toFixed(2)}` : value,
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) => {
+        if (typeof value === "string") {
+          return (
+            <span
+              style={{
+                color: statusColors[value],
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {value.charAt(0).toUpperCase() + value.slice(1)}
+            </span>
+          );
+        }
+        return value;
+      },
     },
     {
       key: "plans",
       label: "Plans",
       align: "left",
-      render: (plans: Plan[]) => (
-        <div style={{ fontSize: 11, color: "#9ca3af" }}>
-          {plans.slice(0, 2).map((plan, index) => (
-            <div key={index}>
-              {plan.duration}: {plan.rate}%
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) => {
+        if (Array.isArray(value)) {
+          return (
+            <div style={{ fontSize: 11, color: "#9ca3af" }}>
+              {value.slice(0, 2).map((plan: Plan, index: number) => (
+                <span key={index}>
+                  {plan.duration}m @ {plan.rate}%
+                  {index < value.length - 1 ? ", " : ""}
+                </span>
+              ))}
             </div>
-          ))}
-          {plans.length > 2 && <div>+{plans.length - 2} more</div>}
-        </div>
-      ),
+          );
+        }
+        return value;
+      },
     },
     {
       key: "sellingPrice",
       label: "Selling Price",
       align: "right",
-      render: (price?: number) =>
-        price ? (
-          `$${price.toFixed(2)}`
-        ) : (
-          <span style={{ color: "#6b7280" }}>Not set</span>
-        ),
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      render: (value: React.ReactNode, _row: Share) => {
+        if (typeof value === "number") {
+          return `$${value.toFixed(2)}`;
+        }
+        return <span style={{ color: "#6b7280" }}>Not set</span>;
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<Share>[] = [
     {
       label: "View",
       onClick: (share: Share) => onViewProfile(share),

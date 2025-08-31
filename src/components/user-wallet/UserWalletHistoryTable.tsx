@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { getUserTransactions } from "../../api/userTransactions";
 import { getCurrentUser } from "../../api/auth";
 
@@ -33,7 +31,7 @@ interface Transaction {
 
 interface UserWalletHistoryTableProps {
   type?: "all" | "sent" | "received";
-  currentUserId?: string; // Pass current user ID to determine sent/received
+  currentUserId?: string;
 }
 
 const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
@@ -181,11 +179,12 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     setSelectedTransaction(null);
   };
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Transaction>[] = [
     {
-      key: "type",
+      key: "transactionType",
       label: "Type",
-      render: (_, transaction) => {
+      align: "left",
+      render: (_: React.ReactNode, transaction: Transaction) => {
         const transactionType = getTransactionType(transaction);
         const icon =
           transactionType === "sent" ? (
@@ -193,7 +192,6 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
           ) : (
             <DollarSign size={16} color="#10b981" />
           );
-
         return (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {icon}
@@ -208,13 +206,13 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       key: "amount",
       label: "Amount",
       align: "right",
-      render: (_, transaction) => {
+      render: (_: React.ReactNode, transaction: Transaction) => {
         const transactionType = getTransactionType(transaction);
         return formatAmount(transaction.amount, transactionType);
       },
     },
     {
-      key: "party",
+      key: "custom" as keyof Transaction,
       label: userId
         ? type === "sent"
           ? "To"
@@ -222,7 +220,8 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
           ? "From"
           : "Party"
         : "Receiver",
-      render: (_, transaction) => (
+      align: "left",
+      render: (_: React.ReactNode, transaction: Transaction) => (
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <User size={14} color="#94a3b8" />
           {getOtherParty(transaction)}
@@ -232,7 +231,8 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     {
       key: "description",
       label: "Description",
-      render: (value) => (
+      align: "left",
+      render: (value: React.ReactNode) => (
         <span
           style={{
             maxWidth: "200px",
@@ -242,17 +242,18 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
             display: "block",
           }}
         >
-          {value}
+          {String(value)}
         </span>
       ),
     },
     {
       key: "completedAt",
       label: "Date",
-      render: (value) => (
+      align: "left",
+      render: (value: React.ReactNode) => (
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <Calendar size={14} color="#94a3b8" />
-          {formatDate(value)}
+          {formatDate(String(value))}
         </div>
       ),
     },
@@ -260,11 +261,11 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       key: "status",
       label: "Status",
       align: "center",
-      render: (value) => (
+      render: (value: React.ReactNode) => (
         <span
           style={{
-            background: getStatusColor(value) + "20",
-            color: getStatusColor(value),
+            background: getStatusColor(String(value)) + "20",
+            color: getStatusColor(String(value)),
             padding: "4px 12px",
             borderRadius: 20,
             fontSize: 12,
@@ -272,30 +273,31 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
             textTransform: "capitalize",
           }}
         >
-          {value}
+          {String(value)}
         </span>
       ),
     },
     {
       key: "transactionReference",
       label: "Reference",
-      render: (value) => (
-        <span style={{ color: "#94a3b8", fontSize: 12 }}>{value}</span>
+      align: "left",
+      render: (value: React.ReactNode) => (
+        <span style={{ color: "#94a3b8", fontSize: 12 }}>{String(value)}</span>
       ),
     },
   ];
 
-  const actions: TableAction[] = [
+  const actions = (transaction: Transaction): TableAction[] => [
     {
       label: "",
-      onClick: handleView,
+      onClick: () => handleView(transaction),
       backgroundColor: "#2563eb",
       color: "#fff",
       icon: <Eye size={12} />,
     },
     {
       label: "",
-      onClick: handleDownloadTransaction,
+      onClick: () => handleDownloadTransaction(transaction),
       backgroundColor: "#10b981",
       color: "#fff",
       icon: <Download size={12} />,

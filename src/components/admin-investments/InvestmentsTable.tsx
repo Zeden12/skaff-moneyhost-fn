@@ -1,9 +1,7 @@
 import React from "react";
 import { Eye, Power, Trash2 } from "lucide-react";
-import ReusableTable, {
-  TableColumn,
-  TableAction,
-} from "../common/ReusableTable";
+import ReusableTable from "../common/ReusableTable";
+import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type Investment = {
@@ -40,7 +38,7 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
   const [selectedInvestment, setSelectedInvestment] =
     React.useState<Investment | null>(null);
 
-  const columns: TableColumn[] = [
+  const columns: TableColumn<Investment>[] = [
     {
       key: "name",
       label: "Name",
@@ -55,23 +53,29 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
       key: "value",
       label: "Value",
       align: "right",
-      render: (value: number) => `$${value.toLocaleString()}`,
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "$0" : `$${num.toLocaleString()}`;
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (status: string) => (
-        <span
-          style={{
-            color: statusColors[status],
-            fontWeight: 600,
-            fontSize: 12,
-          }}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      ),
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: statusColors[status],
+              fontWeight: 600,
+              fontSize: 12,
+            }}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        );
+      },
     },
     {
       key: "date",
@@ -82,11 +86,14 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
       key: "returns",
       label: "Returns",
       align: "right",
-      render: (returns: number) => `$${returns.toLocaleString()}`,
+      render: (value: React.ReactNode) => {
+        const num = typeof value === "number" ? value : Number(value);
+        return isNaN(num) ? "$0" : `$${num.toLocaleString()}`;
+      },
     },
   ];
 
-  const tableActions: TableAction[] = [
+  const tableActions: TableAction<Investment>[] = [
     {
       label: "View",
       onClick: (investment: Investment) => onViewProfile(investment),

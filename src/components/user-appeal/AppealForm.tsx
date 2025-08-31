@@ -182,7 +182,7 @@ const AppealForm: React.FC = () => {
             onChange={handleFileChange}
             style={{ display: "none" }}
           />
-          {fileName && (
+          {file && (
             <span
               style={{
                 color: "#60a5fa",
@@ -192,6 +192,39 @@ const AppealForm: React.FC = () => {
               }}
             >
               {fileName}
+              {file.type.startsWith("image/") && (
+                <>
+                  <br />
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={fileName}
+                    style={{
+                      maxWidth: 120,
+                      maxHeight: 120,
+                      marginTop: 6,
+                      borderRadius: 8,
+                      border: "1px solid #334155",
+                    }}
+                  />
+                </>
+              )}
+              {!file.type.startsWith("image/") && (
+                <>
+                  <br />
+                  <a
+                    href={URL.createObjectURL(file)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      color: "#3b82f6",
+                      textDecoration: "underline",
+                      fontSize: 13,
+                    }}
+                  >
+                    Preview File
+                  </a>
+                </>
+              )}
             </span>
           )}
         </div>

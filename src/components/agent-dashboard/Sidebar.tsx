@@ -2,11 +2,9 @@ import React, { useState } from "react";
 import {
   Home,
   Clock,
-  CheckCircle,
   FileText,
   Flag,
   LogOut,
-  Shield,
   ChevronLeft,
   ChevronRight,
   BarChart3,

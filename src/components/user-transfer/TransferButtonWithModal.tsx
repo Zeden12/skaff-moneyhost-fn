@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import TransferForm from "./TransferForm";
 import { getUserProfileByShareId } from "../../api/profileByShareId";
+import { UserProfile } from "../../types/UserProfile";
 
 const TransferButtonWithModal: React.FC = () => {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [shareId, setShareId] = useState("");
-  const [profile, setProfile] = useState<any>(null);
+
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -21,10 +23,20 @@ const TransferButtonWithModal: React.FC = () => {
       } else {
         setProfileError(res.message || "Failed to fetch profile");
       }
-    } catch (err: any) {
-      setProfileError(
-        err?.response?.data?.message || "Failed to fetch profile"
-      );
+    } catch (err: unknown) {
+      type ErrorResponse = {
+        response?: {
+          data?: {
+            message?: string;
+          };
+        };
+      };
+      const error = err as ErrorResponse;
+      if (error.response?.data?.message) {
+        setProfileError(error.response.data.message);
+      } else {
+        setProfileError("Failed to fetch profile");
+      }
     }
     setProfileLoading(false);
   };

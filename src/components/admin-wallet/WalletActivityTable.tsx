@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Search, Filter, Calendar, User, Building, Eye, X } from "lucide-react";
+import { Search,User, Building, X } from "lucide-react";
 
 interface WalletTransaction {
   id: string;

@@ -1,23 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getCurrentUser } from "../../api/auth";
 import EditProfileModal from "./EditProfileModal";
-
-type Admin = {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  name?: string;
-  email: string;
-  phone: string;
-  role: string;
-  isVerified: boolean;
-  isEmailVerified: boolean;
-  isBanned: boolean;
-  createdAt: string;
-  updatedAt: string;
-  profileShareId?: string;
-  wallet?: string;
-};
+import { Admin } from "../../types/Admin";
 
 type AdminProfileModalProps = {
   admin?: Admin;
@@ -33,6 +17,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
   open = true,
   minimal = false,
 }) => {
+  console.log("Minimal prop:", minimal);
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -49,8 +34,25 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
       setError("");
       try {
         const user = await getCurrentUser();
-        setAdmin(user);
-      } catch (e) {
+        // Map User to Admin type, fill missing fields with defaults or empty strings
+        const mappedAdmin: Admin = {
+          _id: user.id || "",
+          firstName: user.firstName || "",
+          lastName: user.lastName || "",
+          name: user.name || "",
+          email: user.email,
+          phone: "", // Not present in User, set as empty or fetch elsewhere
+          role: user.role || "admin",
+          isVerified: false, // Not present in User, set default
+          isEmailVerified: false, // Not present in User, set default
+          isBanned: false, // Not present in User, set default
+          createdAt: "", // Not present in User, set default
+          updatedAt: "", // Not present in User, set default
+          profileShareId: undefined,
+          wallet: undefined,
+        };
+        setAdmin(mappedAdmin);
+      } catch {
         setError("Failed to fetch admin profile.");
       } finally {
         setLoading(false);
@@ -69,17 +71,17 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
     e.preventDefault();
     setPasswordError("");
     setSuccess(false);
-    
+
     if (password.length < 6) {
       setPasswordError("Password must be at least 6 characters.");
       return;
     }
-    
+
     if (password !== confirmPassword) {
       setPasswordError("Passwords do not match.");
       return;
     }
-    
+
     // TODO: Implement actual password change API call
     setSuccess(true);
     setTimeout(() => {
@@ -183,14 +185,18 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
         >
           {/* Loading State */}
           {loading && (
-            <div style={{ color: "#94a3b8", textAlign: "center", padding: "40px" }}>
+            <div
+              style={{ color: "#94a3b8", textAlign: "center", padding: "40px" }}
+            >
               Loading...
             </div>
           )}
 
           {/* Error State */}
           {error && !loading && (
-            <div style={{ color: "#ef4444", textAlign: "center", padding: "40px" }}>
+            <div
+              style={{ color: "#ef4444", textAlign: "center", padding: "40px" }}
+            >
               {error}
             </div>
           )}
@@ -223,7 +229,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
               >
                 Profile Information
               </h3>
-              
+
               <div
                 style={{
                   display: "flex",
@@ -247,7 +253,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     {admin.name || `${admin.firstName} ${admin.lastName}`}
                   </div>
                 </div>
-                
+
                 <div>
                   <div
                     style={{
@@ -265,7 +271,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     {admin.email}
                   </div>
                 </div>
-                
+
                 {admin.phone && (
                   <div>
                     <div
@@ -278,7 +284,9 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     >
                       Phone
                     </div>
-                    <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                    <div
+                      style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}
+                    >
                       {admin.phone}
                     </div>
                   </div>
@@ -312,13 +320,15 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     Status
                   </div>
                   <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
-                    {admin.isVerified ? "Verified" : "Not Verified"} • {" "}
-                    {admin.isEmailVerified ? "Email Verified" : "Email Not Verified"}
+                    {admin.isVerified ? "Verified" : "Not Verified"} •{" "}
+                    {admin.isEmailVerified
+                      ? "Email Verified"
+                      : "Email Not Verified"}
                     {admin.isBanned && " • Banned"}
                   </div>
                 </div>
               </div>
-              
+
               <div
                 style={{
                   display: "flex",
@@ -348,7 +358,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                 >
                   Edit Profile
                 </button>
-                
+
                 {canChangePassword && (
                   <button
                     style={{
@@ -417,13 +427,11 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
               >
                 &times;
               </button>
-              
-              <h2
-                style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}
-              >
+
+              <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}>
                 Change Password
               </h2>
-              
+
               <form onSubmit={handleChangePassword}>
                 <input
                   type="password"
@@ -443,7 +451,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                   }}
                   required
                 />
-                
+
                 <input
                   type="password"
                   placeholder="Confirm new password"
@@ -462,7 +470,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                   }}
                   required
                 />
-                
+
                 {passwordError && (
                   <div
                     style={{
@@ -474,7 +482,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     {passwordError}
                   </div>
                 )}
-                
+
                 {success && (
                   <div
                     style={{
@@ -487,7 +495,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                     Password changed successfully!
                   </div>
                 )}
-                
+
                 <button
                   type="submit"
                   style={{
@@ -515,7 +523,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
             admin={admin}
             onClose={() => setShowEditProfile(false)}
             onSave={(updated) => {
-              setAdmin(updated);
+              setAdmin(updated as Admin);
               setShowEditProfile(false);
             }}
           />

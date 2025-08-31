@@ -1,4 +1,3 @@
-import React from "react";
 import { Youtube, Instagram, X } from "lucide-react";
 
 const iconHoverColors = {
