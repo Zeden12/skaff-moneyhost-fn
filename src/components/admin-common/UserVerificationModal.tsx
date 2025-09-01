@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import OtpModal from "./OtpModal";
 import { verifyOtp, generateOtp } from "../../api/otp";
+import { verifyUser, rejectUser } from "../../api/users";
 
 type User = {
   id: string;
@@ -55,20 +56,40 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
     setOtpError(undefined);
     setConfirmLoading(true);
     try {
+      // First verify the OTP
       await verifyOtp("general", otpValue);
+      
       if (action === "verify") {
-        onVerify(user.id);
+        try {
+          await verifyUser(user.id);
+          onVerify(user.id);
+        } catch (error) {
+          console.error("Error verifying user:", error);
+          setOtpError("Failed to verify user. Please try again.");
+          setConfirmLoading(false);
+          return;
+        }
       } else if (action === "reject") {
-        onReject(user.id, rejectReason);
+        try {
+          await rejectUser(user.id, rejectReason);
+          onReject(user.id, rejectReason);
+        } catch (error) {
+          console.error("Error rejecting user:", error);
+          setOtpError("Failed to reject user. Please try again.");
+          setConfirmLoading(false);
+          return;
+        }
       }
+      
       onClose();
-    } catch {
-      setOtpError("Invalid or expired OTP");
-    } finally {
-      setConfirmLoading(false);
       setAction(null);
       setRejectReason("");
       setShowOtpModal(false);
+    } catch (error) {
+      console.error("Error verifying OTP:", error);
+      setOtpError("Invalid or expired OTP");
+    } finally {
+      setConfirmLoading(false);
     }
   };
 
