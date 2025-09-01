@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import OtpModal from "./OtpModal";
+import { verifyOtp, generateOtp } from "../../api/otp";
 
 type User = {
   id: string;
@@ -32,27 +33,43 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [action, setAction] = useState<"verify" | "reject" | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false); // for OTP generation
+  const [confirmLoading, setConfirmLoading] = useState(false); // for OTP verification
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
-  const handleAction = (actionType: "verify" | "reject") => {
+  const handleAction = async (actionType: "verify" | "reject") => {
     setAction(actionType);
-    setShowOtpModal(true);
+    setOtpError(undefined);
+    setOtpLoading(true);
+    try {
+      await generateOtp("general");
+      setShowOtpModal(true);
+    } catch {
+      setOtpError("Failed to generate OTP");
+    } finally {
+      setOtpLoading(false);
+    }
   };
 
-  const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process the action
-    console.log(`${action} user confirmed with OTP:`, otp);
-    console.log("User data:", user);
-
-    if (action === "verify") {
-      onVerify(user.id);
-    } else if (action === "reject") {
-      onReject(user.id, rejectReason);
+  const handleOtpConfirm = async (otpValue: string) => {
+    setOtpError(undefined);
+    setConfirmLoading(true);
+    try {
+      await verifyOtp("general", otpValue);
+      if (action === "verify") {
+        onVerify(user.id);
+      } else if (action === "reject") {
+        onReject(user.id, rejectReason);
+      }
+      onClose();
+    } catch {
+      setOtpError("Invalid or expired OTP");
+    } finally {
+      setConfirmLoading(false);
+      setAction(null);
+      setRejectReason("");
+      setShowOtpModal(false);
     }
-
-    setShowOtpModal(false);
-    setAction(null);
-    setRejectReason("");
-    onClose();
   };
 
   return (
@@ -136,56 +153,6 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
             </div>
           </div>
 
-          <h3
-            style={{ fontSize: 16, fontWeight: 600, margin: "20px 0 12px 0" }}
-          >
-            Verification Documents
-          </h3>
-          <div style={{ marginBottom: 20 }}>
-            {user.documents.map((doc) => (
-              <div
-                key={doc.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "8px 0",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                <span style={{ color: "#d1d5db" }}>{doc.type}</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span
-                    style={{
-                      color:
-                        doc.status === "pending"
-                          ? "#f59e0b"
-                          : doc.status === "approved"
-                          ? "#10b981"
-                          : "#ef4444",
-                      fontSize: 12,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
-                  </span>
-                  <a
-                    href={doc.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      color: "#60a5fa",
-                      fontSize: 12,
-                      textDecoration: "none",
-                    }}
-                  >
-                    View
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-
           {user.verificationStatus === "pending" && (
             <div style={{ marginBottom: 20 }}>
               <div style={{ marginBottom: 12 }}>
@@ -221,6 +188,7 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
               >
                 <button
                   onClick={() => handleAction("reject")}
+                  disabled={otpLoading}
                   style={{
                     padding: "10px 20px",
                     background: "#ef4444",
@@ -235,6 +203,7 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
                 </button>
                 <button
                   onClick={() => handleAction("verify")}
+                  disabled={otpLoading}
                   style={{
                     padding: "10px 20px",
                     background: "#10b981",
@@ -256,8 +225,14 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
       {/* OTP Modal */}
       {showOtpModal && (
         <OtpModal
+          loading={confirmLoading}
+          error={otpError}
           onConfirm={handleOtpConfirm}
-          onClose={() => setShowOtpModal(false)}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpError(undefined);
+            setAction(null);
+          }}
         />
       )}
     </>

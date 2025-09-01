@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import WithdrawalApprovalModal from "../admin-common/WithdrawalApprovalModal";
 import { useResponsive } from "../../hooks/useResponsive";
+import { useQuery } from "@tanstack/react-query";
+import { getAdminPendingWithdrawals } from "../../api/withdrawal";
 
 type WithdrawalRequest = {
   id: string;
@@ -16,17 +18,23 @@ type WithdrawalRequest = {
 
 type PendingWithdrawalsPanelProps = {
   title: string;
-  withdrawals: WithdrawalRequest[];
 };
 
-const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
-  title,
-  withdrawals,
-}) => {
+const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title }) => {
   const [selectedWithdrawal, setSelectedWithdrawal] =
     useState<WithdrawalRequest | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
+  // Fetch pending withdrawals for admin
+  const { data, isLoading, isError, error } = useQuery(
+    ["admin-pending-withdrawals"],
+    () => getAdminPendingWithdrawals(1, 10)
+  );
+  // actual list is in data.data: ApiResponse<any> => data.data
+  const rawList = data?.data ?? [];
+  const safeList: WithdrawalRequest[] = Array.isArray(rawList)
+    ? rawList
+    : [];
 
   const padding = isMobile ? 8 : isTablet ? 12 : 16;
   const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
@@ -79,7 +87,13 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
           {title}
         </h3>
 
-        {withdrawals.length === 0 ? (
+        {isLoading ? (
+          <div style={{ color: "#94a3b8", textAlign: "center" }}>
+            Loading pending withdrawals...
+          </div>
+        ) : isError ? (
+          <div style={{ color: "#ef4444" }}>{String(error)}</div>
+        ) : safeList.length === 0 ? (
           <div
             style={{
               color: "#94a3b8",
@@ -93,7 +107,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
           <div
             style={{ display: "flex", flexDirection: "column", gap: cardGap }}
           >
-            {withdrawals.slice(0, 5).map((withdrawal) => (
+            {safeList.slice(0, 5).map((withdrawal) => (
               <div
                 key={withdrawal.id}
                 style={{
@@ -154,7 +168,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
               </div>
             ))}
 
-            {withdrawals.length > 5 && (
+            {safeList.length > 5 && (
               <div style={{ textAlign: "center", marginTop: 8 }}>
                 <span
                   style={{
@@ -163,7 +177,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
                     cursor: "pointer",
                   }}
                 >
-                  View all {withdrawals.length} withdrawals
+                  View all {safeList.length} withdrawals
                 </span>
               </div>
             )}
