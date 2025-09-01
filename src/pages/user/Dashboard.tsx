@@ -1,12 +1,11 @@
 import React from "react";
-import StatCards from "../../components/user-dashboard/StatCards";
-import { getUserWallet } from "../../api/userWallet";
+import DashboardStatCards from "../../components/user-dashboard/DashboardStatCards";
 import QuickActions from "../../components/user-dashboard/QuickActions";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import InterestTrendsChart from "../../components/user-dashboard/InterestTrendsChart";
 import RecentActivityTable from "../../components/user-activity/RecentActivityTable";
-import PendingSellRequestsPanel from "../../components/user-dashboard/PendingSellRequestsPanel";
-import PendingWithdrawalsPanel from "../../components/user-dashboard/PendingWithdrawalsPanel";
+import ActiveInvestmentsPanel from "../../components/user-dashboard/ActiveInvestmentsPanel";
+import UpcomingPayoutsPanel from "../../components/user-dashboard/UpcomingPayoutsPanel";
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
@@ -40,11 +39,6 @@ const shareTrendsData: ShareTrendsWidgetData = {
 
 const UserDashboard: React.FC = () => {
   const { isMobile, isTablet, isDesktop } = useResponsive();
-
-  const { data: walletData,} = useQuery({
-    queryKey: ["userWallet"],
-    queryFn: getUserWallet,
-  });
 
   const dashboardGridStyle: React.CSSProperties = {
     display: "grid",
@@ -88,7 +82,7 @@ const UserDashboard: React.FC = () => {
         >
           Dashboard
         </h1>
-        <StatCards walletBalance={walletData?.balance ?? 0} />
+        <DashboardStatCards />
         <QuickActions />
         <AreaChart title="Share Prices" data={sharePriceData} />
         <ShareTrendsWidget data={shareTrendsData} />
@@ -96,9 +90,9 @@ const UserDashboard: React.FC = () => {
       </div>
       {/* Right Sidebar Panels */}
       <div className="dashboard-right flex flex-col" style={rightColStyle}>
-        <PendingSellRequestsPanel />
-        <PendingWithdrawalsPanel />
         <RecentActivityTable />
+        <ActiveInvestmentsPanel />
+        <UpcomingPayoutsPanel />
       </div>
     </div>
   );

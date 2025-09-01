@@ -50,6 +50,8 @@ const LoginForm: React.FC = () => {
     setLoading(true);
     try {
       const { user } = await logIn({ email, password });
+      // Show a welcome toast on successful login
+      toast.success(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
       if (user.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (user.role === 'agent') {
@@ -60,6 +62,7 @@ const LoginForm: React.FC = () => {
         navigate('/user/dashboard');
       }
     } catch (err: any) {
+     // Show error toast on login failure
       toast.error(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);

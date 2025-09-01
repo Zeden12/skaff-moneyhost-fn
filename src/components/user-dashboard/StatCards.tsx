@@ -11,35 +11,17 @@ export interface StatCardData {
 }
 
 interface StatCardsProps {
-  walletBalance?: number;
   cards?: StatCardData[];
 }
 
-const StatCards: React.FC<StatCardsProps> = ({ walletBalance }) => {
-  const balance = walletBalance ?? 0;
-  const statCards: StatCardData[] = [
-    {
-      title: "Wallet Balance",
-      value: `${balance.toLocaleString()} RWF`,
-      change: "+2.1%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Interest Earned",
-      value: "120,000 RWF",
-      change: "+1.2%",
-      isPositive: true,
-      chartColor: "#10b981",
-    },
-    {
-      title: "Total Shares Owned",
-      value: "350",
-      change: "+0.5%",
-      isPositive: true,
-      chartColor: "#a78bfa",
-    },
+const StatCards: React.FC<StatCardsProps> = ({ cards }) => {
+  // Default user wallet overview cards showing zeros
+  const defaultCards: StatCardData[] = [
+    { title: "Available Balance", value: `0 RWF`, change: "", isPositive: true, chartColor: "#2563eb" },
+    { title: "Total Deposited", value: `0 RWF`, change: "", isPositive: true, chartColor: "#2563eb" },
+    { title: "Total Withdrawn", value: `0 RWF`, change: "", isPositive: false, chartColor: "#2563eb" },
   ];
+  const statCardsToRender = cards && cards.length ? cards : defaultCards;
   return (
     <div
       style={{
@@ -49,7 +31,7 @@ const StatCards: React.FC<StatCardsProps> = ({ walletBalance }) => {
         marginBottom: 24,
       }}
     >
-      {statCards.map((card, i) => (
+      {statCardsToRender.map((card, i) => (
         <StatCard key={i} {...card} />
       ))}
     </div>

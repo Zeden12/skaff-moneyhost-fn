@@ -1,514 +1,193 @@
-import React, { useState } from "react";
-import {
-  TrendingDown,
-  User,
-  AlertCircle,
-  CheckCircle,
-  Wallet,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
 import OtpModal from "../admin-common/OtpModal";
-
-const mockAgents = [
-  { id: "agent1", name: "Agent Alpha", location: "Kigali, Rwanda" },
-  { id: "agent2", name: "Agent Beta", location: "Nairobi, Kenya" },
-  { id: "agent3", name: "Agent Gamma", location: "Kampala, Uganda" },
-  { id: "agent4", name: "Agent Delta", location: "Dar es Salaam, Tanzania" },
-];
-
-const mockWalletData = {
-  availableBalance: 2500000,
-  savingsBalance: 800000,
-};
+import { getActiveAgents } from "../../api/agent";
+import { submitWithdrawal } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { toast } from "sonner";
+import { AlertCircle, TrendingDown } from "lucide-react";
 
 const CompanyWithdrawForm: React.FC = () => {
-  const [formData, setFormData] = useState({
-    amount: "",
-    agentId: "",
-    source: "available", // "available" or "savings"
-    notes: "",
-  });
+  const [amount, setAmount] = useState("");
+  const [agents, setAgents] = useState<
+    { _id: string; branchName: string; email: string; user: string }[]
+  >([]);
+  const [selectedAgent, setSelectedAgent] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
-  const selectedAgent = mockAgents.find(
-    (agent) => agent.id === formData.agentId
-  );
-  const maxAmount =
-    formData.source === "available"
-      ? mockWalletData.availableBalance
-      : mockWalletData.savingsBalance;
+  useEffect(() => {
+    getActiveAgents()
+      .then(setAgents)
+      .catch(() => toast.error("Failed to load agents"));
+  }, []);
 
-  const validateForm = () => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!formData.amount || Number(formData.amount) <= 0) {
-      newErrors.amount = "Please enter a valid amount";
-    } else if (Number(formData.amount) > maxAmount) {
-      newErrors.amount = `Amount cannot exceed ${formatCurrency(maxAmount)}`;
+  const validate = () => {
+    if (!amount || Number(amount) <= 0) {
+      setErrorMsg("Please enter a valid amount");
+      toast.error("Please enter a valid amount");
+      return false;
     }
-
-    if (!formData.agentId) {
-      newErrors.agentId = "Please select an agent";
+    if (!selectedAgent) {
+      setErrorMsg("Please select an agent");
+      toast.error("Please select an agent");
+      return false;
     }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrorMsg(undefined);
+    return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validate()) return;
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await generateOtp("withdrawal");
       setShowOtpModal(true);
-    }, 1000);
-  };
-
-  const handleOtpConfirm = (otp: string) => {
-    console.log("Withdrawal confirmed with OTP:", otp);
-    console.log("Withdrawal data:", formData);
-
-    // Simulate successful withdrawal
-    setTimeout(() => {
-      setShowOtpModal(false);
-      setFormData({ amount: "", agentId: "", source: "available", notes: "" });
-      alert(
-        `Withdrawal of ${formatCurrency(
-          Number(formData.amount)
-        )} submitted successfully through ${selectedAgent?.name}!`
-      );
-    }, 1500);
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    } catch {
+      setErrorMsg("Failed to generate OTP");
+      toast.error("Failed to generate OTP");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: 24,
-        }}
+    <div style={{ maxWidth: 500 }}>
+      <h3 style={{ color: "#fff", marginBottom: 16 }}>Withdraw Funds</h3>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: 16 }}
       >
-        <div
+        <div>
+          <label
+            style={{
+              color: "#94a3b8",
+              marginBottom: 4,
+              display: "block",
+            }}
+          >
+            Amount
+          </label>
+          <input
+            type="number"
+            min={1}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Enter amount"
+            style={{
+              width: "100%",
+              padding: 8,
+              borderRadius: 6,
+              border: "1px solid #334155",
+              background: "#0f172a",
+              color: "#fff",
+            }}
+          />
+        </div>
+        <div>
+          <label
+            style={{
+              color: "#94a3b8",
+              marginBottom: 4,
+              display: "block",
+            }}
+          >
+            Select Agent
+          </label>
+          <select
+            value={selectedAgent}
+            onChange={(e) => setSelectedAgent(e.target.value)}
+            style={{
+              width: "100%",
+              padding: 8,
+              borderRadius: 6,
+              border: "1px solid #334155",
+              background: "#0f172a",
+              color: "#fff",
+            }}
+          >
+            <option value="" disabled>
+              Choose an agent
+            </option>
+            {agents.map((a) => (
+              <option key={a._id} value={a.user}>
+                {a.branchName} - {a.email}
+              </option>
+            ))}
+          </select>
+        </div>
+        {errorMsg && (
+          <div style={{ color: "#ef4444" }}>
+            <AlertCircle size={12} style={{ marginRight: 4 }} />
+            {errorMsg}
+          </div>
+        )}
+        <button
+          disabled={loading}
+          type="submit"
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: "#ef444420",
+            padding: 10,
+            borderRadius: 6,
+            background: "#2563eb",
+            color: "#fff",
+            fontWeight: 600,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            border: "1px solid #ef444440",
+            gap: 8,
           }}
         >
-          <TrendingDown size={24} color="#ef4444" />
-        </div>
-        <div>
-          <h3
-            style={{
-              color: "#fff",
-              fontSize: 20,
-              fontWeight: 600,
-              margin: "0 0 4px 0",
-            }}
-          >
-            Withdraw Funds
-          </h3>
-          <p
-            style={{
-              color: "#94a3b8",
-              fontSize: 14,
-              margin: 0,
-            }}
-          >
-            Withdraw funds through an approved agent
-          </p>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} style={{ maxWidth: 500 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          {/* Source Selection */}
-          <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
-              Withdraw From
-            </label>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: 12,
-              }}
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData({ ...formData, source: "available" })
-                }
-                style={{
-                  padding: "16px",
-                  borderRadius: 8,
-                  border: `2px solid ${
-                    formData.source === "available" ? "#2563eb" : "#334155"
-                  }`,
-                  background:
-                    formData.source === "available" ? "#2563eb20" : "#0f172a",
-                  color: "#fff",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 8,
-                }}
-              >
-                <Wallet
-                  size={20}
-                  color={
-                    formData.source === "available" ? "#2563eb" : "#94a3b8"
-                  }
-                />
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>
-                    Available Balance
-                  </div>
-                  <div style={{ fontSize: 12, color: "#94a3b8" }}>
-                    {formatCurrency(mockWalletData.availableBalance)}
-                  </div>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, source: "savings" })}
-                style={{
-                  padding: "16px",
-                  borderRadius: 8,
-                  border: `2px solid ${
-                    formData.source === "savings" ? "#2563eb" : "#334155"
-                  }`,
-                  background:
-                    formData.source === "savings" ? "#2563eb20" : "#0f172a",
-                  color: "#fff",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 8,
-                }}
-              >
-                <Wallet
-                  size={20}
-                  color={formData.source === "savings" ? "#2563eb" : "#94a3b8"}
-                />
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>
-                    Savings Balance
-                  </div>
-                  <div style={{ fontSize: 12, color: "#94a3b8" }}>
-                    {formatCurrency(mockWalletData.savingsBalance)}
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Amount */}
-          <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
-              Amount to Withdraw
-            </label>
-            <div style={{ position: "relative" }}>
-              <input
-                type="number"
-                min="1"
-                max={maxAmount}
-                value={formData.amount}
-                onChange={(e) =>
-                  setFormData({ ...formData, amount: e.target.value })
-                }
-                placeholder="Enter amount"
-                style={{
-                  width: "100%",
-                  padding: "12px 16px",
-                  borderRadius: 8,
-                  border: `1px solid ${errors.amount ? "#ef4444" : "#334155"}`,
-                  background: "#0f172a",
-                  color: "#fff",
-                  fontSize: 16,
-                  outline: "none",
-                }}
-              />
-              {formData.amount && (
-                <div
-                  style={{
-                    position: "absolute",
-                    right: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                  }}
-                >
-                  {formatCurrency(Number(formData.amount) || 0)}
-                </div>
-              )}
-            </div>
-            {errors.amount && (
+          {loading ? (
+            <>
               <div
                 style={{
-                  color: "#ef4444",
-                  fontSize: 12,
-                  marginTop: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <AlertCircle size={12} />
-                {errors.amount}
-              </div>
-            )}
-            <div
-              style={{
-                color: "#94a3b8",
-                fontSize: 12,
-                marginTop: 4,
-              }}
-            >
-              Maximum: {formatCurrency(maxAmount)}
-            </div>
-          </div>
-
-          {/* Agent Selection */}
-          <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
-              Select Agent
-            </label>
-            <select
-              value={formData.agentId}
-              onChange={(e) =>
-                setFormData({ ...formData, agentId: e.target.value })
-              }
-              style={{
-                width: "100%",
-                padding: "12px 16px",
-                borderRadius: 8,
-                border: `1px solid ${errors.agentId ? "#ef4444" : "#334155"}`,
-                background: "#0f172a",
-                color: "#fff",
-                fontSize: 16,
-                outline: "none",
-              }}
-            >
-              <option value="">Choose an agent</option>
-              {mockAgents.map((agent) => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name} - {agent.location}
-                </option>
-              ))}
-            </select>
-            {errors.agentId && (
-              <div
-                style={{
-                  color: "#ef4444",
-                  fontSize: 12,
-                  marginTop: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <AlertCircle size={12} />
-                {errors.agentId}
-              </div>
-            )}
-          </div>
-
-          {/* Selected Agent Info */}
-          {selectedAgent && (
-            <div
-              style={{
-                background: "#ef444420",
-                border: "1px solid #ef444440",
-                borderRadius: 8,
-                padding: "16px",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
+                  width: 16,
+                  height: 16,
+                  border: "2px solid #fff",
+                  borderTop: "2px solid transparent",
                   borderRadius: "50%",
-                  background: "#ef4444",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  animation: "spin 1s linear infinite",
                 }}
-              >
-                <User size={20} color="#fff" />
-              </div>
-              <div>
-                <div
-                  style={{
-                    color: "#fff",
-                    fontSize: 16,
-                    fontWeight: 600,
-                    marginBottom: 2,
-                  }}
-                >
-                  {selectedAgent.name}
-                </div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                  }}
-                >
-                  {selectedAgent.location}
-                </div>
-              </div>
-              <CheckCircle
-                size={20}
-                color="#ef4444"
-                style={{ marginLeft: "auto" }}
               />
-            </div>
+              Processing...
+            </>
+          ) : (
+            <>
+              <TrendingDown size={18} />
+              Withdraw
+            </>
           )}
-
-          {/* Notes */}
-          <div>
-            <label
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                fontWeight: 500,
-                marginBottom: 8,
-                display: "block",
-              }}
-            >
-              Notes (Optional)
-            </label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) =>
-                setFormData({ ...formData, notes: e.target.value })
-              }
-              placeholder="Add any notes about this withdrawal..."
-              rows={3}
-              style={{
-                width: "100%",
-                padding: "12px 16px",
-                borderRadius: 8,
-                border: "1px solid #334155",
-                background: "#0f172a",
-                color: "#fff",
-                fontSize: 16,
-                outline: "none",
-                resize: "vertical",
-              }}
-            />
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              background: "#2563eb",
-              color: "#fff",
-              border: "none",
-              borderRadius: 8,
-              padding: "14px 24px",
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: loading ? "not-allowed" : "pointer",
-              opacity: loading ? 0.7 : 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              marginTop: 8,
-            }}
-          >
-            {loading ? (
-              <>
-                <div
-                  style={{
-                    width: 16,
-                    height: 16,
-                    border: "2px solid #fff",
-                    borderTop: "2px solid transparent",
-                    borderRadius: "50%",
-                    animation: "spin 1s linear infinite",
-                  }}
-                />
-                Processing...
-              </>
-            ) : (
-              <>
-                <TrendingDown size={18} />
-                Withdraw
-              </>
-            )}
-          </button>
-        </div>
+        </button>
       </form>
 
       {/* OTP Modal */}
       {showOtpModal && (
         <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={() => setShowOtpModal(false)}
-          title="Confirm Withdrawal"
-          message={`Enter OTP to confirm withdrawal of ${formatCurrency(
-            Number(formData.amount)
-          )} from ${
-            formData.source === "available" ? "Available Balance" : "Savings"
-          } through ${selectedAgent?.name}`}
+          loading={otpLoading}
+          error={otpError}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpError(undefined);
+          }}
+          onConfirm={async (otp) => {
+            setOtpLoading(true);
+            try {
+              await verifyOtp("withdrawal", otp);
+              await submitWithdrawal(Number(amount), selectedAgent);
+              toast.success(`Withdrawal of ${amount} submitted successfully!`);
+              setAmount("");
+              setSelectedAgent("");
+              setShowOtpModal(false);
+            } catch {
+              setOtpError("Invalid or expired OTP");
+              toast.error("Invalid or expired OTP");
+            } finally {
+              setOtpLoading(false);
+            }
+          }}
         />
       )}
 

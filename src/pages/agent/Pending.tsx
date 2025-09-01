@@ -3,114 +3,32 @@ import Sidebar from "../../components/agent-dashboard/Sidebar";
 import Header from "../../components/agent-dashboard/Header";
 import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
-import { initialPending as initialDeposits } from "../../components/agent-dashboard/PendingDepositsCard";
-
-const initialData = [
-  {
-    user: "John Doe",
-    amount: "120,000 rwf",
-    date: "2025-06-22",
-    userId: "USR#1013",
-    time: "June 22, 2025 – 10:30 AM",
-    agentBalance: 350000,
-    afterBalance: 230000,
-  },
-  {
-    user: "Jane Hus",
-    amount: "20,000 rwf",
-    date: "2025-06-11",
-    userId: "USR#1014",
-    time: "June 11, 2025 – 11:45 AM",
-    agentBalance: 350000,
-    afterBalance: 330000,
-  },
-  {
-    user: "Graham Jason",
-    amount: "127,000 rwf",
-    date: "2025-06-06",
-    userId: "USR#1015",
-    time: "June 6, 2025 – 09:20 AM",
-    agentBalance: 350000,
-    afterBalance: 223000,
-  },
-  {
-    user: "Simon Peters",
-    amount: "140,000 rwf",
-    date: "2025-06-03",
-    userId: "USR#1016",
-    time: "June 3, 2025 – 14:15 PM",
-    agentBalance: 350000,
-    afterBalance: 210000,
-  },
-  {
-    user: "Jaden Poter",
-    amount: "180,000 rwf",
-    date: "2025-06-02",
-    userId: "USR#1017",
-    time: "June 2, 2025 – 16:30 PM",
-    agentBalance: 350000,
-    afterBalance: 170000,
-  },
-  {
-    user: "John Doe",
-    amount: "110,000 rwf",
-    date: "2025-06-04",
-    userId: "USR#1018",
-    time: "June 4, 2025 – 12:00 PM",
-    agentBalance: 350000,
-    afterBalance: 240000,
-  },
-  {
-    user: "Jane Hus",
-    amount: "90,000 rwf",
-    date: "2025-06-13",
-    userId: "USR#1019",
-    time: "June 13, 2025 – 08:45 AM",
-    agentBalance: 350000,
-    afterBalance: 260000,
-  },
-  {
-    user: "Graham Hus",
-    amount: "340,000 rwf",
-    date: "2025-06-17",
-    userId: "USR#1020",
-    time: "June 17, 2025 – 13:20 PM",
-    agentBalance: 350000,
-    afterBalance: 10000,
-  },
-  {
-    user: "Simon Peters",
-    amount: "320,000 rwf",
-    date: "2025-06-24",
-    userId: "USR#1021",
-    time: "June 24, 2025 – 15:10 PM",
-    agentBalance: 350000,
-    afterBalance: 30000,
-  },
-  {
-    user: "Jaden Peters",
-    amount: "360,000 rwf",
-    date: "2025-06-18",
-    userId: "USR#1022",
-    time: "June 18, 2025 – 17:30 PM",
-    agentBalance: 350000,
-    afterBalance: -10000,
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import { getAgentPendingDeposits, approveDeposit } from "../../api/deposit";
+import { getAgentPendingWithdrawals, approveWithdrawal } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { toast } from "sonner";
 
 function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   if (!open) return null;
-  const handleSubmit = () => {
-    if (otp === "123456") {
-      onConfirm();
-      setOtp("");
-      setError("");
-    } else {
-      setError("Invalid OTP. Please try again.");
-    }
-  };
+        const handleSubmit = async () => {
+          if (!otp) {
+            setError("Please enter the OTP.");
+            return;
+          }
+          try {
+            // verify OTP with backend
+            await verifyOtp('general', otp);
+            onConfirm(otp);
+            setOtp("");
+            setError("");
+          } catch (err: any) {
+            console.error('OTP verification failed:', err);
+            toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
+          }
+        };
   return (
     <div
       style={{
@@ -271,13 +189,20 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   if (!open) return null;
-  const handleSubmit = () => {
-    if (otp === "123456") {
-      onConfirm();
+  const handleSubmit = async () => {
+    if (!otp) {
+      setError("Please enter the OTP.");
+      return;
+    }
+    try {
+      // verify withdrawal OTP
+      await verifyOtp('withdrawal', otp);
+      onConfirm(otp);
       setOtp("");
       setError("");
-    } else {
-      setError("Invalid OTP. Please try again.");
+    } catch (err: any) {
+      console.error('OTP verification failed:', err);
+      toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
     }
   };
   return (
@@ -446,17 +371,44 @@ const Pending: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<string | null>(null); // NEW
   const rowsPerPage = 10;
 
+  // Fetch pending deposits and withdrawals
+  const depositQuery = useQuery(
+    ["agentPendingDeposits", page],
+    () => getAgentPendingDeposits(page, rowsPerPage),
+    { keepPreviousData: true }
+  );
+  const withdrawalQuery = useQuery(
+    ["agentPendingWithdrawals", page],
+    () => getAgentPendingWithdrawals(page, rowsPerPage),
+    { keepPreviousData: true }
+  );
+
+  // Extract items from API responses
+  const depositItems = depositQuery.data?.data.deposits || [];
+  const withdrawalItems = withdrawalQuery.data?.data.data || [];
+
   const combinedData = [
-    ...initialData.map((item) => ({ ...item, type: "Withdrawal" })),
-    ...initialDeposits.map((item) => ({
-      user: item.name,
-      amount: item.amount,
-      date: item.time.split(" – ")[0],
-      userId: item.userId,
-      time: item.time,
-      agentBalance: item.agentBalance,
-      afterBalance: item.afterBalance,
+    ...withdrawalItems.map((item: any) => ({
+      user: item.userId?.firstName
+        ? `${item.userId.firstName} ${item.userId.lastName}`
+        : item.companyId?.name || 'Unknown',
+      amount: `${item.amount.toLocaleString()} rwf`,
+      date: new Date(item.createdAt).toLocaleDateString(),
+      userId: item.userId ? item.userId._id : item.companyId?._id,
+      time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
+      type: "Withdrawal",
+      id: item._id,
+    })),
+    ...depositItems.map((item: any) => ({
+      user: item.userId?.firstName
+        ? `${item.userId.firstName} ${item.userId.lastName}`
+        : item.companyId?.name || 'Unknown',
+      amount: `${item.amount.toLocaleString()} rwf`,
+      date: new Date(item.createdAt).toLocaleDateString(),
+      userId: item.userId ? item.userId._id : item.companyId?._id,
+      time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
       type: "Deposit",
+      id: item._id,
     })),
   ];
 
@@ -479,10 +431,26 @@ const Pending: React.FC = () => {
     setPage(1);
   }, [search, dateRange]);
 
-  const handleServe = (row: any) => {
-    setSelected(row);
-    if (row.type === "Deposit") setDepositModalOpen(true);
-    else setWithdrawalModalOpen(true);
+  // Serve pending transaction: generate OTP for deposits then open modal
+  const handleServe = async (row: any) => {
+    try {
+      if (row.type === "Deposit") {
+        // trigger OTP generation for deposit approval
+        await generateOtp('general');
+        toast.success('OTP sent for deposit confirmation');
+        setSelected(row);
+        setDepositModalOpen(true);
+      } else {
+        // trigger OTP generation for withdrawal approval
+        await generateOtp('withdrawal');
+        toast.success('OTP sent for withdrawal confirmation');
+        setSelected(row);
+        setWithdrawalModalOpen(true);
+      }
+    } catch (error: any) {
+  console.error('Error generating OTP:', error);
+  toast.error(error?.response?.data?.message || 'Failed to generate OTP');
+    }
   };
   const handleDepositModalClose = () => {
     setDepositModalOpen(false);
@@ -492,23 +460,33 @@ const Pending: React.FC = () => {
     setWithdrawalModalOpen(false);
     setSelected(null);
   };
-  const handleDepositModalConfirm = () => {
-    // Remove the confirmed deposit from the list (update data as needed)
-    // In a real app, update backend here
-    alert(
-      `Deposit confirmed successfully for ${selected.user || selected.name}!`
-    );
-    setDepositModalOpen(false);
-    setSelected(null);
+  // Approve deposit with OTP and refresh list
+  const handleDepositModalConfirm = async (otp: string) => {
+    try {
+      await approveDeposit(selected.id, otp);
+      // Refetch pending deposits
+      await depositQuery.refetch();
+      toast.success(`Deposit confirmed successfully for ${selected.user}!`);
+    } catch (error: any) {
+      console.error('Error approving deposit:', error);
+      toast.error(error?.response?.data?.message || 'Failed to confirm deposit');
+    } finally {
+      setDepositModalOpen(false);
+      setSelected(null);
+    }
   };
-  const handleWithdrawalModalConfirm = () => {
-    // Remove the served withdrawal from the list (update data as needed)
-    // In a real app, update backend here
-    alert(
-      `Withdrawal served successfully for ${selected.user || selected.name}!`
-    );
-    setWithdrawalModalOpen(false);
-    setSelected(null);
+  const handleWithdrawalModalConfirm = async (otp: string) => {
+    try {
+      await approveWithdrawal(selected.id, otp);
+      await withdrawalQuery.refetch();
+      toast.success(`Withdrawal served successfully for ${selected.user || selected.name}!`);
+    } catch (error: any) {
+      console.error('Error approving withdrawal:', error);
+      toast.error(error?.response?.data?.message || 'Failed to confirm withdrawal');
+    } finally {
+      setWithdrawalModalOpen(false);
+      setSelected(null);
+    }
   };
 
   return (
