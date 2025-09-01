@@ -1,14 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
-import StatCards, {
-  StatCardData,
-} from "../../components/company-dashboard/StatCards";
+import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
 import CompanyDepositForm from "../../components/company-wallet/CompanyDepositForm";
 import CompanyWithdrawForm from "../../components/company-wallet/CompanyWithdrawForm";
 
 import CompanySaveForm from "../../components/company-wallet/CompanySaveForm";
 import CompanyWalletHistoryTable from "../../components/company-wallet/CompanyWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
+import { getWalletOverview } from "../../api/wallet";
 
 const CompanyWallet: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
@@ -37,36 +36,33 @@ const CompanyWallet: React.FC = () => {
     },
   ];
 
-  const walletCards: StatCardData[] = [
-    {
-      title: "Available Balance",
-      value: "$2,500,000",
-      change: "+12.5%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Savings Balance",
-      value: "$800,000",
-      change: "+8.2%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Total Deposited",
-      value: "$5,000,000",
-      change: "+15.3%",
-      isPositive: true,
-      chartColor: "#2563eb",
-    },
-    {
-      title: "Total Withdrawn",
-      value: "$1,700,000",
-      change: "+5.7%",
-      isPositive: false,
-      chartColor: "#2563eb",
-    },
-  ];
+  // State for overview cards
+  const [walletCards, setWalletCards] = useState<StatCardData[]>([]);
+
+  // Helper to format currency
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+
+  // Fetch overview on mount
+  useEffect(() => {
+    async function loadOverview() {
+      try {
+        const res = await getWalletOverview();
+        if (res.success && res.data) {
+          const { availableBalance, totalSavings, totalDeposited, totalWithdrawn } = res.data;
+          setWalletCards([
+            { title: "Available Balance", value: formatCurrency(availableBalance), change: "", isPositive: true, chartColor: "#2563eb" },
+            { title: "Savings Balance", value: formatCurrency(totalSavings!), change: "", isPositive: true, chartColor: "#2563eb" },
+            { title: "Total Deposited", value: formatCurrency(totalDeposited), change: "", isPositive: true, chartColor: "#2563eb" },
+            { title: "Total Withdrawn", value: formatCurrency(totalWithdrawn), change: "", isPositive: false, chartColor: "#2563eb" },
+          ]);
+        }
+      } catch (error) {
+        console.error('Failed to load wallet overview', error);
+      }
+    }
+    loadOverview();
+  }, []);
 
   return (
     <div

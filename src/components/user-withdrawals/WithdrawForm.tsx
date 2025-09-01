@@ -1,45 +1,60 @@
-import React, { useState } from "react";
-import OtpModal from "../admin-common/OtpModal";
-
-const agents = [
-  { id: "a1", name: "Agent A", location: "Kigali" },
-  { id: "a2", name: "Agent B", location: "Huye" },
-  { id: "a3", name: "Agent C", location: "Musanze" },
-];
+import React, { useState, useEffect } from "react";
+import { toast } from 'sonner';
+import { getActiveAgents } from "../../api/agent";
+import { submitWithdrawal } from "../../api/withdrawal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import OtpModal from "../../components/admin-common/OtpModal";
 
 const WithdrawForm: React.FC = () => {
   const [amount, setAmount] = useState("");
-  const [agent, setAgent] = useState(agents[0].id);
-  const [showOtp, setShowOtp] = useState(false);
+  const [agents, setAgents] = useState<{ _id: string; branchName: string; email: string; user: string }[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
-  const [otpError, setOtpError] = useState<string | undefined>(undefined);
   const [showVipModal, setShowVipModal] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (Number(amount) > 10000000) {
       setShowVipModal(true);
       return;
     }
-    setShowOtp(true);
+    if (!amount || Number(amount) < 1000) {
+      setErrorMsg("Please enter a valid amount (min 1,000 RWF)");
+      toast.error("Please enter a valid amount (min 1,000 RWF)");
+      return;
+    }
+    if (!selectedAgent) {
+      setErrorMsg("Please select an agent");
+      toast.error("Please select an agent");
+      return;
+    }
+    setErrorMsg(undefined);
+    setLoading(true);
+    try {
+      // generate OTP for withdrawal confirmation
+      await generateOtp('withdrawal');
+      setShowOtpModal(true);
+    } catch {
+      setErrorMsg("Failed to generate OTP");
+      toast.error("Failed to generate OTP");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleOtpConfirm = (otp: string) => {
-    setLoading(true);
-    setTimeout(() => {
-      if (otp === "123456") {
-        setShowOtp(false);
-        setLoading(false);
-        setOtpError(undefined);
-        alert("Withdrawal request submitted!");
-        setAmount("");
-        setAgent(agents[0].id);
-      } else {
-        setOtpError("Invalid OTP. Please try again.");
-        setLoading(false);
-      }
-    }, 1200);
-  };
+  // Fetch agents on mount
+  useEffect(() => {
+    getActiveAgents()
+      .then(setAgents)
+      .catch(() => {
+        setErrorMsg("Failed to load agents");
+        toast.error("Failed to load agents");
+      });
+  }, []);
 
   return (
     <div
@@ -62,11 +77,8 @@ const WithdrawForm: React.FC = () => {
       >
         Request Withdrawal
       </h3>
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 18 }}
-      >
-        <div>
+  <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+  <div>
           <label
             style={{
               color: "#94a3b8",
@@ -96,38 +108,28 @@ const WithdrawForm: React.FC = () => {
           />
         </div>
         <div>
-          <label
-            style={{
-              color: "#94a3b8",
-              fontWeight: 500,
-              marginBottom: 6,
-              display: "block",
-            }}
-          >
+          <label style={{ color: "#94a3b8", fontWeight: 500, marginBottom: 6, display: "block" }}>
             Select Agent
           </label>
           <select
-            value={agent}
-            onChange={(e) => setAgent(e.target.value)}
-            style={{
-              width: "100%",
-              padding: 10,
-              borderRadius: 8,
-              border: "1.5px solid #334155",
-              background: "#181c2f",
-              color: "#fff",
-              fontSize: 16,
-            }}
+            value={selectedAgent}
+            onChange={(e) => setSelectedAgent(e.target.value)}
+            style={{ width: "100%", padding: 10, borderRadius: 8, border: "1.5px solid #334155", background: "#181c2f", color: "#fff", fontSize: 16 }}
           >
-            {agents.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} ({a.location})
+            <option value="" disabled>
+              Choose an agent
+            </option>
+            {agents.map((agent) => (
+              <option key={agent._id} value={agent.user}>
+                {agent.branchName} - {agent.email}
               </option>
             ))}
           </select>
         </div>
+        {errorMsg && <div style={{ color: '#ef4444', marginBottom: 8 }}>{errorMsg}</div>}
         <button
           type="submit"
+          disabled={loading}
           style={{
             background: "#2563eb",
             color: "#fff",
@@ -136,26 +138,17 @@ const WithdrawForm: React.FC = () => {
             padding: "10px 0",
             fontWeight: 700,
             fontSize: 16,
-            cursor: "pointer",
+            cursor: loading ? "not-allowed" : "pointer",
             marginTop: 8,
+            width: "100%",
           }}
         >
-          Withdraw
+          {loading ? "Processing..." : "Withdraw"}
         </button>
       </form>
-      {showOtp && (
-        <OtpModal
-          onConfirm={handleOtpConfirm}
-          onClose={() => {
-            setShowOtp(false);
-            setLoading(false);
-            setOtpError(undefined);
-          }}
-          loading={loading}
-          error={otpError}
-        />
-      )}
-      {showVipModal && (
+  {/* OTP flow removed */}
+  {/* VIP modal */}
+  {showVipModal && (
         <div
           style={{
             position: "fixed",
@@ -227,6 +220,35 @@ const WithdrawForm: React.FC = () => {
             </button>
           </div>
         </div>
+      )}
+      {/* OTP confirmation modal */}
+      {showOtpModal && (
+        <OtpModal
+          loading={otpLoading}
+          error={otpError}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpError(undefined);
+          }}
+          onConfirm={async (otp: string) => {
+            setOtpError(undefined);
+            setOtpLoading(true);
+            try {
+              await verifyOtp('withdrawal', otp);
+              // proceed with actual withdrawal
+              await submitWithdrawal(Number(amount), selectedAgent);
+              toast.success(`Withdrawal of ${amount} RWF confirmed and submitted!`);
+              setAmount("");
+              setSelectedAgent("");
+              setShowOtpModal(false);
+            } catch {
+              setOtpError("Invalid or expired OTP");
+              toast.error("Invalid or expired OTP");
+            } finally {
+              setOtpLoading(false);
+            }
+          }}
+        />
       )}
     </div>
   );
