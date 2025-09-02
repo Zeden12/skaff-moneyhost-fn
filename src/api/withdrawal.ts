@@ -49,7 +49,7 @@ export async function getAdminPendingWithdrawals(
   const res = await api.get<ApiResponse<any>>(
     `/api/withdrawal/admin/pending?page=${page}&limit=${limit}`
   );
-  return res.data;
+  return res.data.data;
 }
 /**
  * Approve a pending withdrawal as admin with OTP

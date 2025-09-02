@@ -45,3 +45,9 @@ export async function rejectUser(userId: string, reason?: string) {
   const res = await axios.patch(`${API_URL}/api/user/reject/${userId}`, { reason }, { withCredentials: true });
   return res.data;
 }
+
+export async function getUserStats() {
+  const API_URL = import.meta.env.VITE_API_URL;
+  const res = await axios.get(`${API_URL}/api/user/stats`, { withCredentials: true });
+  return res.data;
+}

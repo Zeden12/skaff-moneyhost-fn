@@ -5,15 +5,28 @@ import { useQuery } from "@tanstack/react-query";
 import { getAdminPendingWithdrawals } from "../../api/withdrawal";
 
 type WithdrawalRequest = {
-  id: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
-  agentId: string;
+  _id: string;
+  id?: string;
+  userId?: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  companyId?: {
+    _id: string;
+    name: string;
+    email: string;
+  };
+  agentUserId: string;
   agentName: string;
+  agentEmail: string;
+  agentBranch?: string;
+  agentLocation?: string;
   amount: number;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  updatedAt: string;
 };
 
 type PendingWithdrawalsPanelProps = {
@@ -56,11 +69,6 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
   const handleReject = (withdrawalId: string) => {
     console.log("Withdrawal rejected:", withdrawalId);
     // Here you would update the withdrawal status
-  };
-
-  const handleCloseModal = () => {
-    setShowApprovalModal(false);
-    setSelectedWithdrawal(null);
   };
 
   return (
@@ -109,7 +117,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
           >
             {safeList.slice(0, 5).map((withdrawal) => (
               <div
-                key={withdrawal.id}
+                key={withdrawal._id || withdrawal.id}
                 style={{
                   background: "#23263a",
                   borderRadius: 8,
@@ -130,18 +138,56 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                     marginBottom: 8,
                   }}
                 >
-                  <div
-                    style={{
-                      fontWeight: 600,
-                      color: "#fff",
-                      fontSize: cardFontSize,
-                    }}
-                  >
-                    {withdrawal.userName}
+                  <div>
+                    {/* User/Company Badge */}
+                    <div style={{ marginBottom: 6 }}>
+                      {withdrawal.userId ? (
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            background: "#1e40af",
+                            color: "#fff",
+                          }}
+                        >
+                          USER
+                        </span>
+                      ) : withdrawal.companyId ? (
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            background: "#7c3aed",
+                            color: "#fff",
+                          }}
+                        >
+                          COMPANY
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        color: "#fff",
+                        fontSize: cardFontSize,
+                      }}
+                    >
+                      {withdrawal.userId 
+                        ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}`
+                        : withdrawal.companyId 
+                        ? withdrawal.companyId.name
+                        : 'Unknown'}
+                    </div>
                   </div>
                   <div
                     style={{
@@ -186,12 +232,15 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
       </div>
 
       {/* Withdrawal Approval Modal */}
-      {showApprovalModal && selectedWithdrawal && (
+            {showApprovalModal && selectedWithdrawal && (
         <WithdrawalApprovalModal
-          withdrawal={selectedWithdrawal}
+          withdrawal={{
+            ...selectedWithdrawal,
+            id: selectedWithdrawal._id || selectedWithdrawal.id || selectedWithdrawal._id,
+          }}
           onApprove={handleApprove}
           onReject={handleReject}
-          onClose={handleCloseModal}
+          onClose={() => setShowApprovalModal(false)}
         />
       )}
     </>

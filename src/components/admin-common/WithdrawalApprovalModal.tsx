@@ -3,14 +3,27 @@ import OtpModal from "./OtpModal";
 
 type WithdrawalRequest = {
   id: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
-  agentId: string;
+  _id: string;
+  userId?: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  companyId?: {
+    _id: string;
+    name: string;
+    email: string;
+  };
+  agentUserId: string;
   agentName: string;
+  agentEmail: string;
+  agentBranch?: string;
+  agentLocation?: string;
   amount: number;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  updatedAt: string;
 };
 
 type WithdrawalApprovalModalProps = {
@@ -39,10 +52,12 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
     console.log(`${action} withdrawal confirmed with OTP:`, otp);
     console.log("Withdrawal data:", withdrawal);
 
+    const withdrawalId = withdrawal._id || withdrawal.id;
+
     if (action === "approve") {
-      onApprove(withdrawal.id);
+      onApprove(withdrawalId);
     } else if (action === "reject") {
-      onReject(withdrawal.id);
+      onReject(withdrawalId);
     }
 
     setShowOtpModal(false);
@@ -96,13 +111,40 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
           </h2>
 
           <div style={{ marginBottom: 20 }}>
+            {/* Display User or Company info based on type */}
+            {withdrawal.userId ? (
+              <>
+                <div style={{ marginBottom: 8, padding: "4px 8px", background: "#1e40af", borderRadius: 4, fontSize: 12, fontWeight: 600, display: "inline-block" }}>
+                  USER WITHDRAWAL
+                </div>
+                <div style={{ marginBottom: 12, marginTop: 8 }}>
+                  <strong>User:</strong> {withdrawal.userId.firstName} {withdrawal.userId.lastName} ({withdrawal.userId.email})
+                </div>
+              </>
+            ) : withdrawal.companyId ? (
+              <>
+                <div style={{ marginBottom: 8, padding: "4px 8px", background: "#7c3aed", borderRadius: 4, fontSize: 12, fontWeight: 600, display: "inline-block" }}>
+                  COMPANY WITHDRAWAL
+                </div>
+                <div style={{ marginBottom: 12, marginTop: 8 }}>
+                  <strong>Company:</strong> {withdrawal.companyId.name} ({withdrawal.companyId.email})
+                </div>
+              </>
+            ) : null}
+            
             <div style={{ marginBottom: 12 }}>
-              <strong>User:</strong> {withdrawal.userName} (
-              {withdrawal.userEmail})
+              <strong>Agent:</strong> {withdrawal.agentName} ({withdrawal.agentEmail})
             </div>
-            <div style={{ marginBottom: 12 }}>
-              <strong>Agent:</strong> {withdrawal.agentName}
-            </div>
+            {withdrawal.agentBranch && (
+              <div style={{ marginBottom: 12 }}>
+                <strong>Agent Branch:</strong> {withdrawal.agentBranch}
+              </div>
+            )}
+            {withdrawal.agentLocation && (
+              <div style={{ marginBottom: 12 }}>
+                <strong>Agent Location:</strong> {withdrawal.agentLocation}
+              </div>
+            )}
             <div style={{ marginBottom: 12 }}>
               <strong>Amount:</strong> ${withdrawal.amount.toLocaleString()}
             </div>

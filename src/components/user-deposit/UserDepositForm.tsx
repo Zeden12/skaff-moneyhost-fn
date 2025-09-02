@@ -3,8 +3,6 @@ import { submitDeposit } from "../../api/deposit";
 import { getActiveAgents } from "../../api/agent";
 import { toast } from 'sonner';
 
-
-
 interface UserDepositFormProps {
   onSubmit?: (amount: number, agentId: string) => void;
   error?: string;
@@ -27,7 +25,8 @@ const UserDepositForm: React.FC<UserDepositFormProps> = ({
         setAgents(data);
         // do not auto-select an agent; require user to choose
       })
-      .catch(() => {
+      .catch((error) => {
+        console.log(error)
         setLocalError("Failed to load agents");
       });
   }, []);
