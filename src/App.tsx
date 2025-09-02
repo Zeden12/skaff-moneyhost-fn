@@ -18,6 +18,7 @@ import Shares from "./pages/admin/Shares";
 import Investors from "./pages/admin/Investors";
 import AdminAppeal from "./pages/admin/Appeal";
 import AdminWallet from "./pages/admin/Wallet";
+import InvestmentManagement from "./pages/admin/InvestmentManagement";
 
 import AgentDashboard from "./pages/agent/Dashboard";
 import Pending from "./pages/agent/Pending";
@@ -67,6 +68,7 @@ function App() {
               <Route path="agents" element={<Agents />} />
               <Route path="shares" element={<Shares />} />
               <Route path="investors" element={<Investors />} />
+              <Route path="investment-management" element={<InvestmentManagement />} />
               <Route path="wallet" element={<AdminWallet />} />
               <Route path="appeal" element={<AdminAppeal />} />
             </Route>
