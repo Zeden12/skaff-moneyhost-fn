@@ -7,107 +7,43 @@ import {
   updateGlobalPeriod, 
   getGlobalPeriodStats,
   GlobalInvestmentPeriod,
-  CreateGlobalPeriodData,
   GlobalPeriodStats 
 } from "../../api/globalInvestmentPeriod";
+import {
+  getInvestmentRounds,
+  createInvestmentRound,
+  updateInvestmentRound,
+  deleteInvestmentRound,
+  InvestmentRound as ApiInvestmentRound,
+  CreateInvestmentRoundData,
+} from "../../api/investmentRound";
+import { fetchCompanies } from "../../api/company";
 
-// Types for our components
-interface GlobalPeriod {
-  _id: string;
-  title: string;
-  description?: string;
-  investmentStartDate: string;
-  investmentEndDate: string;
-  status: 'upcoming' | 'active' | 'closed' | 'completed';
-  isActive: boolean;
-}
-
-interface InvestmentOption {
+// Types for our components (using form-friendly types)
+interface InvestmentOptionForm {
   duration: 3 | 6 | 12 | 24;
-  interestRate: number;
-  minInvestment: number;
-  maxInvestment?: number;
+  interestRate: string; // String for form inputs
+  minInvestment: string; // String for form inputs
+  maxInvestment: string; // String for form inputs
 }
-
-interface InvestmentRound {
-  id: string;
-  companyId: string;
-  companyName: string;
-  title: string;
-  description: string;
-  sharePrice: number;
-  totalShares: number;
-  availableShares: number;
-  soldShares: number;
-  investmentOptions: InvestmentOption[];
-  status: 'upcoming' | 'active' | 'closed' | 'matured' | 'paid_out';
-  totalInvestmentAmount: number;
-  createdAt: string;
-}
-
-interface Company {
-  id: string;
-  name: string;
-  type: string;
-  location: string;
-  hasActiveRound: boolean;
-}
-
-// Mock data for investment rounds (we'll integrate this later)
-const mockInvestmentRounds: InvestmentRound[] = [
-  {
-    id: "1",
-    companyId: "1",
-    companyName: "TechCorp Solutions",
-    title: "Series A Expansion Round",
-    description: "Expanding tech operations globally",
-    sharePrice: 50,
-    totalShares: 10000,
-    availableShares: 7500,
-    soldShares: 2500,
-    investmentOptions: [
-      { duration: 3, interestRate: 8, minInvestment: 1000 },
-      { duration: 6, interestRate: 10, minInvestment: 1000 },
-      { duration: 12, interestRate: 12, minInvestment: 1000 },
-      { duration: 24, interestRate: 15, minInvestment: 1000 }
-    ],
-    status: "active",
-    totalInvestmentAmount: 125000,
-    createdAt: "2025-09-01"
-  },
-  {
-    id: "2",
-    companyId: "3",
-    companyName: "HealthFirst Inc",
-    title: "Medical Equipment Funding",
-    description: "New medical equipment acquisition",
-    sharePrice: 75,
-    totalShares: 5000,
-    availableShares: 3000,
-    soldShares: 2000,
-    investmentOptions: [
-      { duration: 6, interestRate: 9, minInvestment: 2000 },
-      { duration: 12, interestRate: 11, minInvestment: 2000 },
-      { duration: 24, interestRate: 14, minInvestment: 2000 }
-    ],
-    status: "active",
-    totalInvestmentAmount: 150000,
-    createdAt: "2025-08-15"
-  }
-];
 
 const InvestmentManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'period' | 'rounds'>('period');
   const [showCreatePeriod, setShowCreatePeriod] = useState(false);
   const [showEditPeriod, setShowEditPeriod] = useState(false);
   const [showCreateRound, setShowCreateRound] = useState(false);
-  const [selectedCompany, setSelectedCompany] = useState<string>('');
+  const [showEditRound, setShowEditRound] = useState(false);
+  const [selectedRound, setSelectedRound] = useState<ApiInvestmentRound | null>(null);
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [loadingRounds, setLoadingRounds] = useState(false);
+  const [loadingCompanies, setLoadingCompanies] = useState(false);
   
   // State for global period data
   const [currentPeriod, setCurrentPeriod] = useState<GlobalInvestmentPeriod | null>(null);
   const [periodStats, setPeriodStats] = useState<GlobalPeriodStats | null>(null);
+  const [investmentRounds, setInvestmentRounds] = useState<ApiInvestmentRound[]>([]);
+  const [companies, setCompanies] = useState<any[]>([]);
   
   // Form states
   const [periodForm, setPeriodForm] = useState({
@@ -125,14 +61,22 @@ const InvestmentManagement: React.FC = () => {
     totalShares: '',
     investmentOptions: [
       { duration: 3 as const, interestRate: '', minInvestment: '', maxInvestment: '' }
-    ]
+    ] as InvestmentOptionForm[]
   });
 
   // Load data on component mount
   useEffect(() => {
     loadCurrentPeriod();
     loadPeriodStats();
+    loadCompanies();
   }, []);
+
+  // Load investment rounds when tab changes to rounds or when current period changes
+  useEffect(() => {
+    if (activeTab === 'rounds' && currentPeriod) {
+      loadInvestmentRounds();
+    }
+  }, [activeTab, currentPeriod]);
 
   // Load current global period
   const loadCurrentPeriod = async () => {
@@ -172,6 +116,42 @@ const InvestmentManagement: React.FC = () => {
       // Don't show error for stats as it's not critical
     } finally {
       setStatsLoading(false);
+    }
+  };
+
+  // Load investment rounds for current period
+  const loadInvestmentRounds = async () => {
+    if (!currentPeriod) return;
+    
+    try {
+      setLoadingRounds(true);
+      const response = await getInvestmentRounds({
+        globalPeriodId: currentPeriod._id
+      });
+      if (response.success) {
+        setInvestmentRounds(response.data);
+      }
+    } catch (error: any) {
+      console.error('Error loading investment rounds:', error);
+      toast.error('Failed to load investment rounds');
+    } finally {
+      setLoadingRounds(false);
+    }
+  };
+
+  // Load companies
+  const loadCompanies = async () => {
+    try {
+      setLoadingCompanies(true);
+      const response = await fetchCompanies();
+      if (response.success) {
+        setCompanies(response.data);
+      }
+    } catch (error: any) {
+      console.error('Error loading companies:', error);
+      // Don't show error for companies as it's not critical during initial load
+    } finally {
+      setLoadingCompanies(false);
     }
   };
 
@@ -238,13 +218,153 @@ const InvestmentManagement: React.FC = () => {
     }
   };
 
-  // Mock companies data (we'll integrate this later)
-  const mockCompanies: Company[] = [
-    { id: "1", name: "TechCorp Solutions", type: "Technology", location: "New York", hasActiveRound: true },
-    { id: "2", name: "GreenEnergy Ltd", type: "Energy", location: "California", hasActiveRound: false },
-    { id: "3", name: "HealthFirst Inc", type: "Healthcare", location: "Texas", hasActiveRound: true },
-    { id: "4", name: "EduTech Innovations", type: "Education", location: "Florida", hasActiveRound: false },
-  ];
+  // Handle create investment round
+  const handleCreateRound = async () => {
+    try {
+      if (!currentPeriod) {
+        toast.error('No active global period found');
+        return;
+      }
+
+      if (!roundForm.companyId || !roundForm.title || !roundForm.sharePrice || !roundForm.totalShares) {
+        toast.error('Please fill in all required fields');
+        return;
+      }
+
+      // Validate investment options
+      for (const option of roundForm.investmentOptions) {
+        if (!option.interestRate || !option.minInvestment) {
+          toast.error('Please fill in all investment option fields');
+          return;
+        }
+      }
+
+      setLoading(true);
+
+      // Convert form data to API format
+      const roundData: CreateInvestmentRoundData = {
+        companyId: roundForm.companyId,
+        title: roundForm.title,
+        description: roundForm.description,
+        sharePrice: parseFloat(roundForm.sharePrice),
+        totalShares: parseInt(roundForm.totalShares),
+        investmentOptions: roundForm.investmentOptions.map(option => ({
+          duration: option.duration,
+          interestRate: parseFloat(option.interestRate),
+          minInvestment: parseFloat(option.minInvestment),
+          maxInvestment: option.maxInvestment ? parseFloat(option.maxInvestment) : undefined
+        }))
+      };
+
+      const response = await createInvestmentRound(roundData);
+
+      if (response.success) {
+        toast.success('Investment round created successfully!');
+        setShowCreateRound(false);
+        setRoundForm({
+          companyId: '',
+          title: '',
+          description: '',
+          sharePrice: '',
+          totalShares: '',
+          investmentOptions: [
+            { duration: 3 as const, interestRate: '', minInvestment: '', maxInvestment: '' }
+          ]
+        });
+        loadInvestmentRounds();
+      }
+    } catch (error: any) {
+      console.error('Error creating investment round:', error);
+      toast.error(error.response?.data?.message || 'Failed to create investment round');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle edit round button click
+  const handleEditRound = (round: ApiInvestmentRound) => {
+    setSelectedRound(round);
+    setRoundForm({
+      companyId: round.companyId,
+      title: round.title,
+      description: round.description || '',
+      sharePrice: round.sharePrice.toString(),
+      totalShares: round.totalShares.toString(),
+      investmentOptions: round.investmentOptions.map(option => ({
+        duration: option.duration,
+        interestRate: option.interestRate.toString(),
+        minInvestment: option.minInvestment.toString(),
+        maxInvestment: option.maxInvestment?.toString() || ''
+      }))
+    });
+    setShowEditRound(true);
+  };
+
+  // Handle update investment round
+  const handleUpdateRound = async () => {
+    try {
+      if (!selectedRound) {
+        toast.error('No round selected');
+        return;
+      }
+
+      if (!roundForm.title || !roundForm.sharePrice || !roundForm.totalShares) {
+        toast.error('Please fill in all required fields');
+        return;
+      }
+
+      setLoading(true);
+
+      const updateData = {
+        title: roundForm.title,
+        description: roundForm.description,
+        sharePrice: parseFloat(roundForm.sharePrice),
+        totalShares: parseInt(roundForm.totalShares),
+        investmentOptions: roundForm.investmentOptions.map(option => ({
+          duration: option.duration,
+          interestRate: parseFloat(option.interestRate),
+          minInvestment: parseFloat(option.minInvestment),
+          maxInvestment: option.maxInvestment ? parseFloat(option.maxInvestment) : undefined
+        }))
+      };
+
+      const response = await updateInvestmentRound(selectedRound._id, updateData);
+
+      if (response.success) {
+        toast.success('Investment round updated successfully!');
+        setShowEditRound(false);
+        setSelectedRound(null);
+        loadInvestmentRounds();
+      }
+    } catch (error: any) {
+      console.error('Error updating investment round:', error);
+      toast.error(error.response?.data?.message || 'Failed to update investment round');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle delete investment round
+  const handleDeleteRound = async (roundId: string) => {
+    try {
+      if (!window.confirm('Are you sure you want to delete this investment round?')) {
+        return;
+      }
+
+      setLoading(true);
+      const response = await deleteInvestmentRound(roundId);
+
+      if (response.success) {
+        toast.success('Investment round deleted successfully!');
+        loadInvestmentRounds();
+      }
+    } catch (error: any) {
+      console.error('Error deleting investment round:', error);
+      toast.error(error.response?.data?.message || 'Failed to delete investment round');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -560,7 +680,7 @@ const InvestmentManagement: React.FC = () => {
                   <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '500' }}>Active Companies</h3>
                 </div>
                 <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-                  {mockInvestmentRounds.length}
+                  {investmentRounds.length}
                 </p>
               </div>
 
@@ -577,7 +697,7 @@ const InvestmentManagement: React.FC = () => {
                   <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '500' }}>Total Investment</h3>
                 </div>
                 <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-                  ${mockInvestmentRounds.reduce((sum, round) => sum + round.totalInvestmentAmount, 0).toLocaleString()}
+                  ${investmentRounds.reduce((sum: number, round: ApiInvestmentRound) => sum + round.totalInvestmentAmount, 0).toLocaleString()}
                 </p>
               </div>
 
@@ -594,7 +714,7 @@ const InvestmentManagement: React.FC = () => {
                   <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '500' }}>Shares Sold</h3>
                 </div>
                 <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-                  {mockInvestmentRounds.reduce((sum, round) => sum + round.soldShares, 0).toLocaleString()}
+                  {investmentRounds.reduce((sum: number, round: ApiInvestmentRound) => sum + round.soldShares, 0).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -638,129 +758,154 @@ const InvestmentManagement: React.FC = () => {
 
           {/* Investment Rounds List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {mockInvestmentRounds.map((round) => (
-              <div
-                key={round.id}
-                style={{
-                  background: '#1e293b',
-                  borderRadius: '12px',
-                  padding: '24px',
-                  border: '1px solid #334155'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-                  <div>
-                    <h4 style={{ fontSize: '18px', fontWeight: '600', margin: '0 0 8px 0' }}>
-                      {round.title}
-                    </h4>
-                    <p style={{ color: '#94a3b8', margin: '0 0 8px 0' }}>
-                      {round.companyName} • {round.description}
-                    </p>
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      background: getStatusColor(round.status),
-                      color: '#fff',
-                      padding: '4px 12px',
-                      borderRadius: '20px',
-                      fontSize: '12px',
-                      fontWeight: '500'
-                    }}>
-                      {round.status.toUpperCase()}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                      style={{
-                        background: '#475569',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '6px',
-                        color: '#fff',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Eye style={{ width: '16px', height: '16px' }} />
-                    </button>
-                    <button
-                      style={{
-                        background: '#3b82f6',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '6px',
-                        color: '#fff',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Edit style={{ width: '16px', height: '16px' }} />
-                    </button>
-                    <button
-                      style={{
-                        background: '#ef4444',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '6px',
-                        color: '#fff',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Trash2 style={{ width: '16px', height: '16px' }} />
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px', marginBottom: '20px' }}>
-                  <div>
-                    <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Share Price</h5>
-                    <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.sharePrice}</p>
-                  </div>
-                  <div>
-                    <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Shares</h5>
-                    <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>{round.totalShares.toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Available</h5>
-                    <p style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#10b981' }}>{round.availableShares.toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Sold</h5>
-                    <p style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#f59e0b' }}>{round.soldShares.toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Invested</h5>
-                    <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.totalInvestmentAmount.toLocaleString()}</p>
-                  </div>
-                </div>
-
-                {/* Investment Options */}
-                <div>
-                  <h5 style={{ color: '#94a3b8', fontSize: '14px', margin: '0 0 12px 0' }}>Investment Options</h5>
-                  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                    {round.investmentOptions.map((option, index) => (
-                      <div
-                        key={index}
-                        style={{
-                          background: '#334155',
-                          borderRadius: '8px',
-                          padding: '12px 16px',
-                          minWidth: '120px'
-                        }}
-                      >
-                        <div style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>
-                          {option.duration} months
-                        </div>
-                        <div style={{ fontSize: '14px', color: '#10b981' }}>
-                          {option.interestRate}% APR
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>
-                          Min: ${option.minInvestment.toLocaleString()}
+            {loadingRounds ? (
+              <div style={{ textAlign: 'center', padding: '40px' }}>
+                <p style={{ color: '#94a3b8' }}>Loading investment rounds...</p>
+              </div>
+            ) : investmentRounds.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px' }}>
+                <Building style={{ width: '48px', height: '48px', color: '#64748b', margin: '0 auto 16px' }} />
+                <p style={{ color: '#94a3b8', margin: '0 0 8px 0' }}>No investment rounds yet</p>
+                <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+                  Create your first investment round to get started
+                </p>
+              </div>
+            ) : (
+              investmentRounds.map((round) => {
+                // Find company name from companies list
+                const company = companies.find(c => c._id === round.companyId);
+                const companyName = company?.name || 'Unknown Company';
+                
+                return (
+                  <div
+                    key={round._id}
+                    style={{
+                      background: '#1e293b',
+                      borderRadius: '12px',
+                      padding: '24px',
+                      border: '1px solid #334155'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+                      <div>
+                        <h4 style={{ fontSize: '18px', fontWeight: '600', margin: '0 0 8px 0' }}>
+                          {round.title}
+                        </h4>
+                        <p style={{ color: '#94a3b8', margin: '0 0 8px 0' }}>
+                          {companyName} • {round.description}
+                        </p>
+                        <div style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          background: getStatusColor(round.status),
+                          color: '#fff',
+                          padding: '4px 12px',
+                          borderRadius: '20px',
+                          fontSize: '12px',
+                          fontWeight: '500'
+                        }}>
+                          {round.status.toUpperCase()}
                         </div>
                       </div>
-                    ))}
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          style={{
+                            background: '#475569',
+                            border: 'none',
+                            borderRadius: '6px',
+                            padding: '6px',
+                            color: '#fff',
+                            cursor: 'pointer'
+                          }}
+                          title="View Details"
+                        >
+                          <Eye style={{ width: '16px', height: '16px' }} />
+                        </button>
+                        <button
+                          onClick={() => handleEditRound(round)}
+                          style={{
+                            background: '#3b82f6',
+                            border: 'none',
+                            borderRadius: '6px',
+                            padding: '6px',
+                            color: '#fff',
+                            cursor: 'pointer'
+                          }}
+                          title="Edit Round"
+                        >
+                          <Edit style={{ width: '16px', height: '16px' }} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteRound(round._id)}
+                          style={{
+                            background: '#ef4444',
+                            border: 'none',
+                            borderRadius: '6px',
+                            padding: '6px',
+                            color: '#fff',
+                            cursor: 'pointer'
+                          }}
+                          title="Delete Round"
+                        >
+                          <Trash2 style={{ width: '16px', height: '16px' }} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px', marginBottom: '20px' }}>
+                      <div>
+                        <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Share Price</h5>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.sharePrice}</p>
+                      </div>
+                      <div>
+                        <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Shares</h5>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>{round.totalShares.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Available</h5>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#10b981' }}>{round.availableShares.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Sold</h5>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600', color: '#f59e0b' }}>{round.soldShares.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Invested</h5>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.totalInvestmentAmount.toLocaleString()}</p>
+                      </div>
+                    </div>
+
+                    {/* Investment Options */}
+                    <div>
+                      <h5 style={{ color: '#94a3b8', fontSize: '14px', margin: '0 0 12px 0' }}>Investment Options</h5>
+                      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                        {round.investmentOptions.map((option, index) => (
+                          <div
+                            key={index}
+                            style={{
+                              background: '#334155',
+                              borderRadius: '8px',
+                              padding: '12px 16px',
+                              minWidth: '120px'
+                            }}
+                          >
+                            <div style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>
+                              {option.duration} months
+                            </div>
+                            <div style={{ fontSize: '14px', color: '#10b981' }}>
+                              {option.interestRate}% APR
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>
+                              Min: ${option.minInvestment.toLocaleString()}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                );
+              })
+            )}
           </div>
 
           {/* Companies without rounds */}
@@ -772,46 +917,57 @@ const InvestmentManagement: React.FC = () => {
             border: '1px solid #334155'
           }}>
             <h4 style={{ fontSize: '16px', fontWeight: '600', margin: '0 0 16px 0' }}>
-              Companies Available for Investment Rounds
+              Available Companies
             </h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
-              {mockCompanies.filter(company => !company.hasActiveRound).map((company) => (
-                <div
-                  key={company.id}
-                  style={{
-                    background: '#334155',
-                    borderRadius: '8px',
-                    padding: '16px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center'
-                  }}
-                >
-                  <div>
-                    <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: '600' }}>{company.name}</h5>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>{company.type}</p>
-                    <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>{company.location}</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setSelectedCompany(company.id);
-                      setShowCreateRound(true);
-                    }}
+            {loadingCompanies ? (
+              <div style={{ textAlign: 'center', padding: '20px' }}>
+                <p style={{ color: '#94a3b8' }}>Loading companies...</p>
+              </div>
+            ) : companies.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '20px' }}>
+                <p style={{ color: '#94a3b8' }}>No companies available</p>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
+                {companies.map((company) => (
+                  <div
+                    key={company._id}
                     style={{
-                      background: '#10b981',
-                      border: 'none',
-                      borderRadius: '6px',
-                      padding: '6px 12px',
-                      color: '#fff',
-                      cursor: 'pointer',
-                      fontSize: '12px'
+                      background: '#334155',
+                      borderRadius: '8px',
+                      padding: '16px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
                     }}
                   >
-                    Create Round
-                  </button>
-                </div>
-              ))}
-            </div>
+                    <div>
+                      <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: '600' }}>{company.name}</h5>
+                      <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94a3b8' }}>
+                        {company.description || 'No description'}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setRoundForm(prev => ({ ...prev, companyId: company._id }));
+                        setShowCreateRound(true);
+                      }}
+                      style={{
+                        background: '#10b981',
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '6px 12px',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        fontSize: '12px'
+                      }}
+                    >
+                      Create Round
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1032,9 +1188,9 @@ const InvestmentManagement: React.FC = () => {
                   }}
                 >
                   <option value="">Select a company</option>
-                  {mockCompanies.map((company) => (
-                    <option key={company.id} value={company.id}>
-                      {company.name} - {company.type}
+                  {companies.map((company) => (
+                    <option key={company._id} value={company._id}>
+                      {company.name}
                     </option>
                   ))}
                 </select>
@@ -1289,7 +1445,16 @@ const InvestmentManagement: React.FC = () => {
               <button
                 onClick={() => {
                   setShowCreateRound(false);
-                  setSelectedCompany('');
+                  setRoundForm({
+                    companyId: '',
+                    title: '',
+                    description: '',
+                    sharePrice: '',
+                    totalShares: '',
+                    investmentOptions: [
+                      { duration: 3 as const, interestRate: '', minInvestment: '', maxInvestment: '' }
+                    ]
+                  });
                 }}
                 style={{
                   background: 'transparent',
@@ -1303,17 +1468,322 @@ const InvestmentManagement: React.FC = () => {
                 Cancel
               </button>
               <button
+                onClick={handleCreateRound}
+                disabled={loading}
                 style={{
-                  background: '#10b981',
+                  background: loading ? '#64748b' : '#10b981',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '10px 20px',
                   color: '#fff',
-                  cursor: 'pointer',
+                  cursor: loading ? 'not-allowed' : 'pointer',
                   fontWeight: '500'
                 }}
               >
-                Create Round
+                {loading ? 'Creating...' : 'Create Round'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Investment Round Modal */}
+      {showEditRound && selectedRound && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#1e293b',
+            borderRadius: '12px',
+            padding: '24px',
+            width: '90%',
+            maxWidth: '700px',
+            border: '1px solid #334155',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h3 style={{ fontSize: '20px', fontWeight: '600', margin: '0 0 20px 0' }}>
+              Edit Investment Round
+            </h3>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
+                    Round Title
+                  </label>
+                  <input
+                    type="text"
+                    value={roundForm.title}
+                    onChange={(e) => setRoundForm(prev => ({ ...prev, title: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      background: '#334155',
+                      border: '1px solid #475569',
+                      borderRadius: '8px',
+                      color: '#fff',
+                      fontSize: '14px',
+                      boxSizing: 'border-box'
+                    }}
+                    placeholder="e.g., Series A Expansion"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
+                    Share Price ($)
+                  </label>
+                  <input
+                    type="number"
+                    value={roundForm.sharePrice}
+                    onChange={(e) => setRoundForm(prev => ({ ...prev, sharePrice: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      background: '#334155',
+                      border: '1px solid #475569',
+                      borderRadius: '8px',
+                      color: '#fff',
+                      fontSize: '14px',
+                      boxSizing: 'border-box'
+                    }}
+                    placeholder="50.00"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
+                  Description
+                </label>
+                <textarea
+                  value={roundForm.description}
+                  onChange={(e) => setRoundForm(prev => ({ ...prev, description: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    background: '#334155',
+                    border: '1px solid #475569',
+                    borderRadius: '8px',
+                    color: '#fff',
+                    fontSize: '14px',
+                    boxSizing: 'border-box',
+                    resize: 'vertical',
+                    minHeight: '80px'
+                  }}
+                  placeholder="Brief description of the investment round..."
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
+                  Total Shares
+                </label>
+                <input
+                  type="number"
+                  value={roundForm.totalShares}
+                  onChange={(e) => setRoundForm(prev => ({ ...prev, totalShares: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    background: '#334155',
+                    border: '1px solid #475569',
+                    borderRadius: '8px',
+                    color: '#fff',
+                    fontSize: '14px',
+                    boxSizing: 'border-box'
+                  }}
+                  placeholder="10000"
+                />
+              </div>
+
+              {/* Investment Options */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                  <label style={{ fontSize: '14px', color: '#94a3b8' }}>
+                    Investment Options
+                  </label>
+                  <button
+                    onClick={addInvestmentOption}
+                    style={{
+                      background: '#3b82f6',
+                      border: 'none',
+                      borderRadius: '6px',
+                      padding: '6px 12px',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      fontSize: '12px'
+                    }}
+                  >
+                    Add Option
+                  </button>
+                </div>
+                
+                {roundForm.investmentOptions.map((option, index) => (
+                  <div key={index} style={{
+                    background: '#334155',
+                    borderRadius: '8px',
+                    padding: '16px',
+                    marginBottom: '12px',
+                    border: '1px solid #475569'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '600' }}>
+                        Investment Option {index + 1}
+                      </h4>
+                      {roundForm.investmentOptions.length > 1 && (
+                        <button
+                          onClick={() => removeInvestmentOption(index)}
+                          style={{
+                            background: '#ef4444',
+                            border: 'none',
+                            borderRadius: '4px',
+                            padding: '4px 8px',
+                            color: '#fff',
+                            cursor: 'pointer',
+                            fontSize: '12px'
+                          }}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px' }}>
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
+                          Duration (months)
+                        </label>
+                        <select
+                          value={option.duration}
+                          onChange={(e) => updateInvestmentOption(index, 'duration', parseInt(e.target.value) as 3 | 6 | 12 | 24)}
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            background: '#1e293b',
+                            border: '1px solid #475569',
+                            borderRadius: '4px',
+                            color: '#fff',
+                            fontSize: '12px'
+                          }}
+                        >
+                          <option value={3}>3 months</option>
+                          <option value={6}>6 months</option>
+                          <option value={12}>12 months</option>
+                          <option value={24}>24 months</option>
+                        </select>
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
+                          Interest Rate (%)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={option.interestRate}
+                          onChange={(e) => updateInvestmentOption(index, 'interestRate', e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            background: '#1e293b',
+                            border: '1px solid #475569',
+                            borderRadius: '4px',
+                            color: '#fff',
+                            fontSize: '12px'
+                          }}
+                          placeholder="8.5"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
+                          Min Investment ($)
+                        </label>
+                        <input
+                          type="number"
+                          value={option.minInvestment}
+                          onChange={(e) => updateInvestmentOption(index, 'minInvestment', e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            background: '#1e293b',
+                            border: '1px solid #475569',
+                            borderRadius: '4px',
+                            color: '#fff',
+                            fontSize: '12px'
+                          }}
+                          placeholder="1000"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
+                          Max Investment ($)
+                        </label>
+                        <input
+                          type="number"
+                          value={option.maxInvestment}
+                          onChange={(e) => updateInvestmentOption(index, 'maxInvestment', e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            background: '#1e293b',
+                            border: '1px solid #475569',
+                            borderRadius: '4px',
+                            color: '#fff',
+                            fontSize: '12px'
+                          }}
+                          placeholder="Optional"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => {
+                  setShowEditRound(false);
+                  setSelectedRound(null);
+                }}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #475569',
+                  borderRadius: '8px',
+                  padding: '10px 20px',
+                  color: '#94a3b8',
+                  cursor: 'pointer'
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUpdateRound}
+                disabled={loading}
+                style={{
+                  background: loading ? '#64748b' : '#3b82f6',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '10px 20px',
+                  color: '#fff',
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                {loading ? 'Updating...' : 'Update Round'}
               </button>
             </div>
           </div>
