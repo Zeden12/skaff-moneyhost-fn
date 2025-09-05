@@ -9,7 +9,12 @@ export interface InvestmentOption {
 
 export interface InvestmentRound {
   _id: string;
-  companyId: string;
+  companyId: {
+    _id: string;
+    name: string;
+    type: string;
+    location: string;
+  };
   globalPeriodId: string;
   title: string;
   description?: string;

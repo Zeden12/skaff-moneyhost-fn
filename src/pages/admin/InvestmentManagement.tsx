@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Calendar, TrendingUp, Building, Edit, Eye, Trash2, DollarSign, Users, Target } from "lucide-react";
+import { Plus, Calendar, TrendingUp, Building, Edit, Trash2, DollarSign, Users, Target } from "lucide-react";
 import { toast } from "sonner";
 import { 
   getActiveGlobalPeriod, 
@@ -33,7 +33,9 @@ const InvestmentManagement: React.FC = () => {
   const [showEditPeriod, setShowEditPeriod] = useState(false);
   const [showCreateRound, setShowCreateRound] = useState(false);
   const [showEditRound, setShowEditRound] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedRound, setSelectedRound] = useState<ApiInvestmentRound | null>(null);
+  const [roundToDelete, setRoundToDelete] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [loadingRounds, setLoadingRounds] = useState(false);
@@ -285,7 +287,7 @@ const InvestmentManagement: React.FC = () => {
   const handleEditRound = (round: ApiInvestmentRound) => {
     setSelectedRound(round);
     setRoundForm({
-      companyId: round.companyId,
+      companyId: round.companyId._id,
       title: round.title,
       description: round.description || '',
       sharePrice: round.sharePrice.toString(),
@@ -345,15 +347,16 @@ const InvestmentManagement: React.FC = () => {
   };
 
   // Handle delete investment round
-  const handleDeleteRound = async (roundId: string) => {
+  const confirmDeleteRound = (id: string) => {
+    setRoundToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteRound = async () => {
+    if (!roundToDelete) return;
     try {
-      if (!window.confirm('Are you sure you want to delete this investment round?')) {
-        return;
-      }
-
       setLoading(true);
-      const response = await deleteInvestmentRound(roundId);
-
+      const response = await deleteInvestmentRound(roundToDelete);
       if (response.success) {
         toast.success('Investment round deleted successfully!');
         loadInvestmentRounds();
@@ -363,6 +366,8 @@ const InvestmentManagement: React.FC = () => {
       toast.error(error.response?.data?.message || 'Failed to delete investment round');
     } finally {
       setLoading(false);
+      setShowDeleteModal(false);
+      setRoundToDelete(null);
     }
   };
 
@@ -772,9 +777,6 @@ const InvestmentManagement: React.FC = () => {
               </div>
             ) : (
               investmentRounds.map((round) => {
-                // Find company name from companies list
-                const company = companies.find(c => c._id === round.companyId);
-                const companyName = company?.name || 'Unknown Company';
                 
                 return (
                   <div
@@ -792,7 +794,7 @@ const InvestmentManagement: React.FC = () => {
                           {round.title}
                         </h4>
                         <p style={{ color: '#94a3b8', margin: '0 0 8px 0' }}>
-                          {companyName} • {round.description}
+                          {round.companyId.name} • {round.description}
                         </p>
                         <div style={{
                           display: 'inline-flex',
@@ -809,19 +811,6 @@ const InvestmentManagement: React.FC = () => {
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
                         <button
-                          style={{
-                            background: '#475569',
-                            border: 'none',
-                            borderRadius: '6px',
-                            padding: '6px',
-                            color: '#fff',
-                            cursor: 'pointer'
-                          }}
-                          title="View Details"
-                        >
-                          <Eye style={{ width: '16px', height: '16px' }} />
-                        </button>
-                        <button
                           onClick={() => handleEditRound(round)}
                           style={{
                             background: '#3b82f6',
@@ -836,7 +825,7 @@ const InvestmentManagement: React.FC = () => {
                           <Edit style={{ width: '16px', height: '16px' }} />
                         </button>
                         <button
-                          onClick={() => handleDeleteRound(round._id)}
+                          onClick={() => confirmDeleteRound(round._id)}
                           style={{
                             background: '#ef4444',
                             border: 'none',
@@ -1784,6 +1773,48 @@ const InvestmentManagement: React.FC = () => {
                 }}
               >
                 {loading ? 'Updating...' : 'Update Round'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation Delete Modal */}
+      {showDeleteModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.7)', display: 'flex',
+          alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        }}>
+          <div style={{
+            background: '#1e293b', padding: '24px', borderRadius: '12px',
+            width: '90%', maxWidth: '400px', border: '1px solid #334155'
+          }}>
+            <h3 style={{ color: '#fff', marginBottom: '16px' }}>Confirm Deletion</h3>
+            <p style={{ color: '#94a3b8', marginBottom: '24px' }}>
+              Are you sure you want to delete this investment round? This action cannot be undone.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                style={{
+                  background: 'transparent', border: '1px solid #475569',
+                  borderRadius: '8px', padding: '10px 20px', color: '#94a3b8',
+                  cursor: 'pointer'
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteRound}
+                disabled={loading}
+                style={{
+                  background: '#ef4444', border: 'none',
+                  borderRadius: '8px', padding: '10px 20px',
+                  color: '#fff', cursor: loading ? 'not-allowed' : 'pointer'
+                }}
+              >
+                {loading ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </div>
