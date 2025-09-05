@@ -42,6 +42,7 @@ import UserWallet from "./pages/user/Wallet";
 import Transfer from "./pages/user/Transfer";
 import UserAppeal from "./pages/user/Appeal";
 import VipRoom from "./pages/user/VipRoom";
+import InvestmentOpportunities from "./pages/user/InvestmentOpportunities";
 
 import "./App.css";
 
@@ -92,6 +93,7 @@ function App() {
 
             <Route path="/user" element={<UserLayout />}>
               <Route path="dashboard" element={<UserDashboard />} />
+              <Route path="investments" element={<InvestmentOpportunities />} />
               <Route path="shares" element={<UserShares />} />
               <Route path="wallet" element={<UserWallet />} />
               <Route path="transfer" element={<Transfer />} />
