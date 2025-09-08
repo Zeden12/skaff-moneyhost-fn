@@ -22,13 +22,11 @@ interface OpportunityCardProps {
     status: string;
   };
   onInvest: (opportunity: any) => void;
-  onCalculate: (opportunity: any) => void;
 }
 
 const OpportunityCard: React.FC<OpportunityCardProps> = ({ 
   opportunity, 
-  onInvest, 
-  onCalculate 
+  onInvest
 }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -143,90 +141,94 @@ const OpportunityCard: React.FC<OpportunityCardProps> = ({
         </div>
       </div>
 
-      {/* Investment Options */}
+      {/* Investment Plans */}
       <div style={{ marginBottom: '20px' }}>
-        <h4 style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 12px 0', textTransform: 'uppercase' }}>
-          Investment Terms
+        <h4 style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 16px 0', textTransform: 'uppercase' }}>
+          Available Investment Plans
         </h4>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          {opportunity.investmentOptions.map((option, index) => (
-            <div
-              key={index}
-              style={{
-                background: '#334155',
-                borderRadius: '8px',
-                padding: '12px 16px',
-                minWidth: '120px',
-                textAlign: 'center'
-              }}
-            >
-              <div style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>
-                {option.duration} months
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+          {opportunity.investmentOptions.map((option, index) => {
+            const nextPayoutDate = new Date();
+            nextPayoutDate.setMonth(nextPayoutDate.getMonth() + 1);
+            
+            return (
+              <div
+                key={index}
+                style={{
+                  background: '#334155',
+                  borderRadius: '12px',
+                  padding: '16px',
+                  border: '1px solid #475569',
+                  transition: 'all 0.2s ease',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#10b981';
+                  e.currentTarget.style.background = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#475569';
+                  e.currentTarget.style.background = '#334155';
+                }}
+                onClick={() => onInvest({ opportunity, plan: option })}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '18px', fontWeight: '600', marginBottom: '4px' }}>
+                      {option.duration} Months
+                    </div>
+                    <div style={{ fontSize: '16px', color: '#10b981', fontWeight: '600' }}>
+                      {option.interestRate}% APR
+                    </div>
+                  </div>
+                  <ArrowRight style={{ width: '16px', height: '16px', color: '#64748b' }} />
+                </div>
+                
+                <div style={{ marginBottom: '12px' }}>
+                  <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '4px' }}>
+                    Minimum Investment
+                  </div>
+                  <div style={{ fontSize: '14px', fontWeight: '500' }}>
+                    ${option.minInvestment.toLocaleString()}
+                  </div>
+                </div>
+
+                <div style={{ 
+                  borderTop: '1px solid #475569', 
+                  paddingTop: '12px',
+                  fontSize: '12px',
+                  color: '#94a3b8'
+                }}>
+                  <div style={{ marginBottom: '4px' }}>
+                    ✓ Monthly interest payouts
+                  </div>
+                  <div style={{ marginBottom: '4px' }}>
+                    ✓ First payout: {nextPayoutDate.toLocaleDateString()}
+                  </div>
+                  <div>
+                    ✓ Principal returned at maturity
+                  </div>
+                </div>
               </div>
-              <div style={{ fontSize: '14px', color: '#10b981', fontWeight: '500' }}>
-                {option.interestRate}% APR
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div style={{ display: 'flex', gap: '12px' }}>
-        <button
-          onClick={() => onCalculate(opportunity)}
-          style={{
-            flex: 1,
-            background: 'transparent',
-            border: '1px solid #475569',
-            borderRadius: '8px',
-            padding: '12px 20px',
-            color: '#94a3b8',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '500',
-            transition: 'all 0.2s ease'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = '#64748b';
-            e.currentTarget.style.color = '#fff';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = '#475569';
-            e.currentTarget.style.color = '#94a3b8';
-          }}
-        >
-          Calculate Returns
-        </button>
-        
-        <button
-          onClick={() => onInvest(opportunity)}
-          style={{
-            flex: 1,
-            background: '#10b981',
-            border: 'none',
-            borderRadius: '8px',
-            padding: '12px 20px',
-            color: '#fff',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '500',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            transition: 'all 0.2s ease'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#059669';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = '#10b981';
-          }}
-        >
-          Invest Now
-          <ArrowRight style={{ width: '16px', height: '16px' }} />
-        </button>
+      {/* Quick Action */}
+      <div style={{ 
+        background: '#0f172a', 
+        borderRadius: '8px', 
+        padding: '12px 16px',
+        border: '1px solid #334155',
+        textAlign: 'center'
+      }}>
+        <p style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 4px 0' }}>
+          Click any plan above to start investing
+        </p>
+        <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+          Secure • Guaranteed Returns • Monthly Payouts
+        </p>
       </div>
     </div>
   );
