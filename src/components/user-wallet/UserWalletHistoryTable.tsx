@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
-import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
 import { getUserTransactions } from "../../api/userTransactions";
 import { getCurrentUser } from "../../api/auth";
+import TailwindTable from "../common/TailwindTable";
 
 interface Transaction {
   _id: string;
@@ -32,12 +32,23 @@ interface Transaction {
 interface UserWalletHistoryTableProps {
   type?: "all" | "sent" | "received";
   currentUserId?: string;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  total?: number;
 }
 
 const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
   type = "all",
   currentUserId,
+  page,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  total,
 }) => {
+  const safeTotal = total ?? 0;
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +101,11 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     }
     return true;
   });
+
+  const paginatedTransactions = filteredTransactions.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -193,11 +209,9 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
             <DollarSign size={16} color="#10b981" />
           );
         return (
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="flex items-center gap-2">
             {icon}
-            <span style={{ textTransform: "capitalize" }}>
-              {transactionType}
-            </span>
+            <span className="capitalize">{transactionType}</span>
           </div>
         );
       },
@@ -222,7 +236,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
         : "Receiver",
       align: "left",
       render: (_: React.ReactNode, transaction: Transaction) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="flex items-center gap-1.5 max-w-[220px] overflow-hidden text-ellipsis whitespace-nowrap">
           <User size={14} color="#94a3b8" />
           {getOtherParty(transaction)}
         </div>
@@ -233,15 +247,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       label: "Description",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span
-          style={{
-            maxWidth: "200px",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            display: "block",
-          }}
-        >
+        <span className="block max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap">
           {String(value)}
         </span>
       ),
@@ -251,7 +257,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       label: "Date",
       align: "left",
       render: (value: React.ReactNode) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="flex items-center gap-1.5 max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap">
           <Calendar size={14} color="#94a3b8" />
           {formatDate(String(value))}
         </div>
@@ -263,14 +269,10 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       align: "center",
       render: (value: React.ReactNode) => (
         <span
+          className={`capitalize font-medium text-[12px] px-3 py-1 rounded-full`}
           style={{
             background: getStatusColor(String(value)) + "20",
             color: getStatusColor(String(value)),
-            padding: "4px 12px",
-            borderRadius: 20,
-            fontSize: 12,
-            fontWeight: 500,
-            textTransform: "capitalize",
           }}
         >
           {String(value)}
@@ -282,7 +284,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       label: "Reference",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span style={{ color: "#94a3b8", fontSize: 12 }}>{String(value)}</span>
+        <span className="text-slate-400 text-xs">{String(value)}</span>
       ),
     },
   ];
@@ -317,45 +319,30 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
 
   if (loading) {
     return (
-      <div
-        style={{
-          background: "#1e293b",
-          borderRadius: 12,
-          padding: 24,
-          border: "1px solid #334155",
-          textAlign: "center",
-          color: "#94a3b8",
-        }}
-      >
-        Loading transactions...
+      <div>
+        <TailwindTable
+          columns={columns}
+          data={paginatedTransactions}
+          actions={actions}
+          emptyMessage={
+            loading ? "Loading..." : error || "No transactions found"
+          }
+          compact
+        />
+        <div className="text-center text-slate-400 mt-4">
+          Loading transactions...
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div
-        style={{
-          background: "#1e293b",
-          borderRadius: 12,
-          padding: 24,
-          border: "1px solid #334155",
-          textAlign: "center",
-          color: "#ef4444",
-        }}
-      >
+      <div className="bg-[#1e293b] rounded-xl p-6 border border-[#334155] text-center text-red-500">
         {error}
         <button
           onClick={fetchTransactions}
-          style={{
-            marginLeft: 16,
-            background: "#2563eb",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            padding: "8px 16px",
-            cursor: "pointer",
-          }}
+          className="ml-4 bg-blue-600 text-white rounded px-4 py-2 font-semibold"
         >
           Retry
         </button>
@@ -365,93 +352,74 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
 
   return (
     <>
-      <ReusableTable
+      <TailwindTable
         title={getTitle()}
         columns={columns}
-        data={filteredTransactions}
+        data={paginatedTransactions}
         actions={actions}
         emptyMessage="No transactions found"
         showSearch={true}
         searchPlaceholder="Search transactions..."
-        maxHeight="500px"
         compact={true}
       />
-
+      <div className="flex items-center gap-3 mt-6 justify-end">
+        <span className="text-slate-400 text-[15px]">
+          Displaying {(page - 1) * pageSize + 1}-
+          {Math.min(page * pageSize, safeTotal)} of {safeTotal}
+        </span>
+        <button
+          onClick={() => onPageChange(page - 1)}
+          disabled={page === 1}
+          className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
+            page === 1
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white cursor-pointer"
+          }`}
+        >
+          &#60;
+        </button>
+        <button
+          onClick={() => onPageChange(page + 1)}
+          disabled={page * pageSize >= safeTotal}
+          className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
+            page * pageSize >= safeTotal
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white cursor-pointer"
+          }`}
+        >
+          &#62;
+        </button>
+        <select
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          className="px-3 py-1.5 rounded-md bg-[#23263a] text-white border border-[#334155]"
+        >
+          {[5, 10, 20].map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
+      </div>
       {/* Transaction Detail Modal */}
       {showModal && selectedTransaction && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.8)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: 20,
-          }}
-        >
-          <div
-            style={{
-              background: "#1e293b",
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 500,
-              width: "100%",
-              border: "1px solid #334155",
-              maxHeight: "90vh",
-              overflowY: "auto",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 24,
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: 20,
-                  fontWeight: 600,
-                  color: "#fff",
-                  margin: 0,
-                }}
-              >
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[1000] p-5">
+          <div className="bg-[#1e293b] rounded-xl p-6 max-w-[500px] w-full border border-[#334155] max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-white text-xl font-semibold m-0">
                 Transaction Details
               </h3>
               <button
                 onClick={closeModal}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#94a3b8",
-                  cursor: "pointer",
-                  fontSize: 24,
-                  padding: 0,
-                }}
+                className="bg-none border-none text-slate-400 cursor-pointer text-2xl p-0"
               >
                 ×
               </button>
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>Type</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div className="flex flex-col gap-4">
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">Type</span>
+                <div className="flex items-center gap-2">
                   <DollarSign
                     size={16}
                     color={
@@ -460,147 +428,61 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
                         : "#10b981"
                     }
                   />
-                  <span
-                    style={{
-                      color: "#fff",
-                      fontWeight: 500,
-                      textTransform: "capitalize",
-                    }}
-                  >
+                  <span className="text-white font-medium capitalize">
                     {getTransactionType(selectedTransaction)}
                   </span>
                 </div>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>Amount</span>
-                <span style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">Amount</span>
+                <span className="text-white font-semibold text-lg">
                   ${selectedTransaction.amount.toLocaleString()}
                 </span>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>From</span>
-                <span style={{ color: "#fff", fontWeight: 500 }}>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">From</span>
+                <span className="text-white font-medium">
                   {selectedTransaction.senderUserId.firstName}{" "}
                   {selectedTransaction.senderUserId.lastName}
                 </span>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>To</span>
-                <span style={{ color: "#fff", fontWeight: 500 }}>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">To</span>
+                <span className="text-white font-medium">
                   {selectedTransaction.receiverUserId.firstName}{" "}
                   {selectedTransaction.receiverUserId.lastName}
                 </span>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>Date</span>
-                <span style={{ color: "#fff", fontWeight: 500 }}>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">Date</span>
+                <span className="text-white font-medium">
                   {formatDate(selectedTransaction.completedAt)}
                 </span>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>Status</span>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">Status</span>
                 <span
+                  className={`capitalize font-medium text-[12px] px-3 py-1 rounded-full`}
                   style={{
                     background:
                       getStatusColor(selectedTransaction.status) + "20",
                     color: getStatusColor(selectedTransaction.status),
-                    padding: "4px 12px",
-                    borderRadius: 20,
-                    fontSize: 12,
-                    fontWeight: 500,
-                    textTransform: "capitalize",
                   }}
                 >
                   {selectedTransaction.status}
                 </span>
               </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span style={{ color: "#94a3b8", fontSize: 14 }}>
-                  Reference
-                </span>
-                <span style={{ color: "#fff", fontWeight: 500, fontSize: 13 }}>
+              <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm">Reference</span>
+                <span className="text-white font-medium text-[13px]">
                   {selectedTransaction.transactionReference}
                 </span>
               </div>
-
-              <div
-                style={{
-                  padding: "16px",
-                  background: "#334155",
-                  borderRadius: 8,
-                }}
-              >
-                <span
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 8,
-                  }}
-                >
+              <div className="p-4 bg-[#334155] rounded-lg">
+                <span className="text-slate-400 text-sm block mb-2">
                   Description
                 </span>
-                <span style={{ color: "#fff", fontSize: 14 }}>
+                <span className="text-white text-sm">
                   {selectedTransaction.description}
                 </span>
               </div>

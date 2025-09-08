@@ -14,20 +14,18 @@ export interface StatCardData {
 const StatCards: React.FC = () => {
   const [statCards, setStatCards] = useState<StatCardData[]>([]);
 
-  const {
-    data: sharesData,
-  } = useQuery({
+  const { data: sharesData } = useQuery({
     queryKey: ["sharesStats"],
     queryFn: getSharesStats,
   });
 
-  const formatCurrency = (amount: number) =>
-    `${amount.toLocaleString()} RWF`;
+  const formatCurrency = (amount: number) => `${amount.toLocaleString()} RWF`;
 
   // Build cards when data arrives
   useEffect(() => {
     if (sharesData?.success && sharesData.data) {
-      const { totalSharesOwned, totalInvested, interestEarned } = sharesData.data;
+      const { totalSharesOwned, totalInvested, interestEarned } =
+        sharesData.data;
       setStatCards([
         {
           title: "Total Shares Owned",
@@ -79,13 +77,17 @@ const StatCards: React.FC = () => {
     }
   }, [sharesData]);
 
+  const isMobile =
+    typeof window !== "undefined" ? window.innerWidth <= 600 : false;
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: 24,
-        marginBottom: 28,
+        gridTemplateColumns: isMobile
+          ? "1fr"
+          : "repeat(auto-fit, minmax(160px, 1fr))",
+        gap: isMobile ? 8 : 18,
+        marginBottom: isMobile ? 12 : 24,
       }}
     >
       {statCards.map((card, i) => (

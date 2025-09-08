@@ -8,87 +8,55 @@ const MySharesTable: React.FC<{
   shares: MyShare[];
   onSell?: (share: MyShare) => void;
   onView?: (share: MyShare) => void;
-}> = ({ shares = [], onSell, onView }) => (
-  <div
-    style={{
-      background: "#23263a",
-      borderRadius: 12,
-      padding: 24,
-      border: "1px solid #334155",
-    }}
-  >
-    <h3
-      style={{ color: "#fff", fontSize: 18, fontWeight: 600, marginBottom: 18 }}
-    >
-      My Shares
-    </h3>
-    <table
-      style={{ width: "100%", color: "#d1d5db", borderCollapse: "collapse" }}
-    >
-      <thead>
-        <tr style={{ color: "#94a3b8", fontWeight: 500, fontSize: 15 }}>
-          <th style={{ textAlign: "left", padding: 8 }}>Company</th>
-          <th style={{ textAlign: "left", padding: 8 }}>Shares Owned</th>
-          <th style={{ textAlign: "left", padding: 8 }}>Invested Amount</th>
-          <th style={{ textAlign: "left", padding: 8 }}>Plan</th>
-          <th style={{ textAlign: "left", padding: 8 }}></th>
-        </tr>
-      </thead>
-      <tbody>
-        {(typeof shares !== "undefined" ? shares : []).map((share) => (
-          <tr key={share.id} style={{ borderTop: "1px solid #334155" }}>
-            <td style={{ padding: 8 }}>{share.company}</td>
-            <td style={{ padding: 8 }}>{share.owned}</td>
-            <td style={{ padding: 8 }}>
-              {share.invested.toLocaleString()} RWF
-            </td>
-            <td style={{ padding: 8 }}>
-              {share.plan.duration} @ {share.plan.rate}%
-            </td>
-            <td style={{ padding: 8, display: "flex", gap: 8 }}>
-              <button
-                style={{
-                  background: "#2563eb",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "8px 18px",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  cursor: "pointer",
-                  transition: "background 0.15s",
-                }}
-                onMouseOver={(e) =>
-                  (e.currentTarget.style.background = "#1e40af")
-                }
-                onMouseOut={(e) =>
-                  (e.currentTarget.style.background = "#2563eb")
-                }
-                onClick={() => onSell && onSell(share)}
-              >
-                Sell
-              </button>
-              <button
-                style={{
-                  background: "#23263a",
-                  color: "#60a5fa",
-                  border: "1.5px solid #60a5fa",
-                  borderRadius: 8,
-                  padding: "8px 18px",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  cursor: "pointer",
-                }}
-                onClick={() => onView && onView(share)}
-              >
-                View
-              </button>
-            </td>
+}> = ({ shares = [], onSell, onView }) => {
+  return (
+    <div className="w-full overflow-x-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-900 bg-slate-800 rounded-lg p-3 sm:p-5 border border-slate-700">
+      <h3 className="text-white text-base sm:text-lg font-semibold mb-2 sm:mb-4">
+        My Shares
+      </h3>
+      <table className="min-w-[320px] w-full text-slate-300 border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr className="text-slate-400 font-medium text-xs sm:text-sm">
+            <th className="text-left px-2 py-2">Company</th>
+            <th className="text-left px-2 py-2">Shares Owned</th>
+            <th className="text-left px-2 py-2">Invested Amount</th>
+            <th className="text-left px-2 py-2">Plan</th>
+            <th className="text-left px-2 py-2"></th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
+        </thead>
+        <tbody>
+          {(typeof shares !== "undefined" ? shares : []).map((share) => (
+            <tr key={share.id} className="border-t border-slate-700">
+              <td className="px-2 py-2">{share.company}</td>
+              <td className="px-2 py-2">{share.owned}</td>
+              <td className="px-2 py-2">
+                {share.invested.toLocaleString()} RWF
+              </td>
+              <td className="px-2 py-2">
+                {share.plan.duration} @ {share.plan.rate}%
+              </td>
+              <td className="px-2 py-2">
+                <div className="flex gap-2 sm:gap-3">
+                  <button
+                    className="bg-blue-600 text-white rounded px-2 py-1 sm:px-4 sm:py-2 font-bold text-xs sm:text-sm hover:bg-blue-800 transition"
+                    onClick={() => onSell && onSell(share)}
+                  >
+                    Sell
+                  </button>
+                  <button
+                    className="bg-slate-800 text-blue-400 border border-blue-400 rounded px-2 py-1 sm:px-4 sm:py-2 font-bold text-xs sm:text-sm hover:bg-blue-600 hover:text-white transition"
+                    onClick={() => onView && onView(share)}
+                  >
+                    View
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
 
 export default MySharesTable;

@@ -35,9 +35,9 @@ const AppealStatCards: React.FC = () => {
   ];
 
   return (
-    <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+    <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full">
       {stats.map((stat, idx) => (
-        <div key={idx} style={{ flex: 1, minWidth: 220 }}>
+        <div key={idx} className="flex-1 min-w-[180px]">
           <StatCard {...stat} />
         </div>
       ))}
@@ -45,4 +45,4 @@ const AppealStatCards: React.FC = () => {
   );
 };
 
-export default AppealStatCards; 
+export default AppealStatCards;

@@ -31,39 +31,39 @@ const UserTable: React.FC<UserTableProps> = ({
     { key: "lastName", label: "Last Name", align: "left" },
     { key: "email", label: "Email", align: "left" },
     { key: "phone", label: "Phone", align: "left" },
-    { key: "role", label: "Role", align: "left" },
+    // { key: "role", label: "Role", align: "left" },
     {
       key: "isVerified",
       label: "Verified",
       align: "left",
       render: (v) => (v ? "Yes" : "No"),
     },
-    {
-      key: "isEmailVerified",
-      label: "Email Verified",
-      align: "left",
-      render: (v) => (v ? "Yes" : "No"),
-    },
-    {
-      key: "isBanned",
-      label: "Banned",
-      align: "left",
-      render: (v) => (v ? "Yes" : "No"),
-    },
-    { key: "createdAt", label: "Created At", align: "left" },
-    { key: "updatedAt", label: "Updated At", align: "left" },
+    // {
+    //   key: "isEmailVerified",
+    //   label: "Email Verified",
+    //   align: "left",
+    //   render: (v) => (v ? "Yes" : "No"),
+    // },
+    // {
+    //   key: "isBanned",
+    //   label: "Banned",
+    //   align: "left",
+    //   render: (v) => (v ? "Yes" : "No"),
+    // },
+    // { key: "createdAt", label: "Created At", align: "left" },
+    // { key: "updatedAt", label: "Updated At", align: "left" },
     { key: "profileShareId", label: "Profile Share ID", align: "left" },
     { key: "wallet", label: "Wallet", align: "left" },
-    {
-      key: "emailVerificationToken",
-      label: "Email Verification Token",
-      align: "left",
-    },
-    {
-      key: "emailVerificationTokenExpires",
-      label: "Email Verification Token Expires",
-      align: "left",
-    },
+    // {
+    //   key: "emailVerificationToken",
+    //   label: "Email Verification Token",
+    //   align: "left",
+    // },
+    // {
+    //   key: "emailVerificationTokenExpires",
+    //   label: "Email Verification Token Expires",
+    //   align: "left",
+    // },
   ];
 
   const getTableActions = (user: FullUser): TableAction[] => {

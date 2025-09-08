@@ -62,42 +62,17 @@ const AppealHistoryTable: React.FC = () => {
   const totalPages = Math.ceil(filtered.length / pageSize);
 
   return (
-    <div
-      style={{
-        background: "#23263a",
-        borderRadius: 12,
-        padding: 24,
-        border: "1px solid #334155",
-        marginTop: 24,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 18,
-          gap: 12,
-        }}
-      >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600 }}>
-          Appeal History
-        </h3>
-        <div style={{ display: "flex", gap: 8 }}>
+    <div className="bg-[#23263a] rounded-xl p-2 md:p-6 border border-[#334155] mt-4 w-full md:max-w-full md:mx-0 max-w-xs mx-auto overflow-x-auto md:overflow-x-visible">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+        <h3 className="text-white text-lg font-semibold">Appeal History</h3>
+        <div className="flex gap-2 flex-wrap">
           <select
             value={type}
             onChange={(e) => {
               setType(e.target.value);
               setPage(1);
             }}
-            style={{
-              background: "#181c2f",
-              color: "#fff",
-              border: "1px solid #334155",
-              borderRadius: 8,
-              padding: "6px 14px",
-              fontSize: 15,
-            }}
+            className="bg-[#181c2f] text-white border border-[#334155] rounded-lg px-3 py-2 text-base"
           >
             {typeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -111,14 +86,7 @@ const AppealHistoryTable: React.FC = () => {
               setStatus(e.target.value);
               setPage(1);
             }}
-            style={{
-              background: "#181c2f",
-              color: "#fff",
-              border: "1px solid #334155",
-              borderRadius: 8,
-              padding: "6px 14px",
-              fontSize: 15,
-            }}
+            className="bg-[#181c2f] text-white border border-[#334155] rounded-lg px-3 py-2 text-base"
           >
             {statusOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -128,69 +96,50 @@ const AppealHistoryTable: React.FC = () => {
           </select>
         </div>
       </div>
-      <table
-        style={{ width: "100%", color: "#d1d5db", borderCollapse: "collapse" }}
-      >
+      <table className="w-full text-slate-300 border-collapse text-sm">
         <thead>
-          <tr style={{ color: "#94a3b8", fontWeight: 500, fontSize: 15 }}>
-            <th style={{ textAlign: "left", padding: 8 }}>Date</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Type</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Subject</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Status</th>
+          <tr className="text-slate-400 font-medium text-base">
+            <th className="text-left p-2">Date</th>
+            <th className="text-left p-2">Type</th>
+            <th className="text-left p-2">Subject</th>
+            <th className="text-left p-2">Status</th>
           </tr>
         </thead>
         <tbody>
           {paginated.map((a) => (
-            <tr key={a.id} style={{ borderTop: "1px solid #334155" }}>
-              <td style={{ padding: 8 }}>{a.date}</td>
-              <td style={{ padding: 8 }}>{a.type}</td>
-              <td style={{ padding: 8 }}>{a.subject}</td>
-              <td style={{ padding: 8 }}>{a.status}</td>
+            <tr key={a.id} className="border-t border-[#334155]">
+              <td className="p-2 whitespace-nowrap">{a.date}</td>
+              <td className="p-2 whitespace-nowrap">{a.type}</td>
+              <td className="p-2 whitespace-nowrap">{a.subject}</td>
+              <td className="p-2 whitespace-nowrap">{a.status}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {/* Pagination */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          marginTop: 16,
-          gap: 8,
-        }}
-      >
+      <div className="flex justify-end items-center gap-2 mt-4 flex-wrap">
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          style={{
-            background: "#181c2f",
-            color: page === 1 ? "#64748b" : "#fff",
-            border: "1px solid #334155",
-            borderRadius: 8,
-            padding: "6px 16px",
-            fontWeight: 500,
-            fontSize: 15,
-            cursor: page === 1 ? "not-allowed" : "pointer",
-          }}
+          className={`bg-[#181c2f] border border-[#334155] rounded-md px-2 py-1 font-medium text-sm md:text-base transition-colors ${
+            page === 1
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white hover:bg-[#23263a] cursor-pointer"
+          }`}
         >
           Prev
         </button>
-        <span style={{ color: "#fff", alignSelf: "center" }}>
+        <span className="text-white mx-1 md:mx-2 text-sm md:text-base">
           Page {page} of {totalPages}
         </span>
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           disabled={page === totalPages}
-          style={{
-            background: "#181c2f",
-            color: page === totalPages ? "#64748b" : "#fff",
-            border: "1px solid #334155",
-            borderRadius: 8,
-            padding: "6px 16px",
-            fontWeight: 500,
-            fontSize: 15,
-            cursor: page === totalPages ? "not-allowed" : "pointer",
-          }}
+          className={`bg-[#181c2f] border border-[#334155] rounded-md px-2 py-1 font-medium text-sm md:text-base transition-colors ${
+            page === totalPages
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white hover:bg-[#23263a] cursor-pointer"
+          }`}
         >
           Next
         </button>

@@ -27,10 +27,19 @@ const UserDepositStatCards: React.FC = () => {
     },
   ];
 
+  const isMobile =
+    typeof window !== "undefined" ? window.innerWidth <= 600 : false;
   return (
-    <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+    <div style={{ display: "flex", gap: isMobile ? 8 : 18, flexWrap: "wrap" }}>
       {stats.map((stat, idx) => (
-        <div key={idx} style={{ flex: 1, minWidth: 220 }}>
+        <div
+          key={idx}
+          style={{
+            flex: 1,
+            minWidth: isMobile ? 120 : 180,
+            maxWidth: isMobile ? 160 : 220,
+          }}
+        >
           <StatCard {...stat} />
         </div>
       ))}

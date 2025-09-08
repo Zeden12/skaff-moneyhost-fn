@@ -43,14 +43,15 @@ const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 const Users: React.FC = () => {
   // Use React Query for users
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const {
     data: apiData = { data: [], total: 0, page: 1, limit: 10, totalPages: 1 },
     isLoading,
     isError,
-  } = useQuery({
-    queryKey: ["admin-users"],
-    queryFn: getAllUsers,
-  });
+  } = useQuery(["admin-users", page, pageSize], () =>
+    getAllUsers(page, pageSize)
+  );
   // Map API data to FullUser[]
   const users: FullUser[] = useMemo(() => {
     type ApiUser = {
@@ -79,17 +80,18 @@ const Users: React.FC = () => {
       email: u.email,
       phone: u.phone,
       password: u.password,
-      role: u.role,
-      isVerified: u.isVerified,
-      isEmailVerified: u.isEmailVerified,
-      isBanned: u.isBanned,
-      createdAt: u.createdAt,
-      updatedAt: u.updatedAt,
+      // role: u.role,
+      // isVerified: u.isVerified,
+      // isEmailVerified: u.isEmailVerified,
+      // isBanned: u.isBanned,
+      // createdAt: u.createdAt,
+      // updatedAt: u.updatedAt,
       profileShareId: u.profileShareId,
-      wallet: u.wallet,
+      // wallet: u.wallet,
       emailVerificationToken: u.emailVerificationToken,
       emailVerificationTokenExpires: u.emailVerificationTokenExpires,
       __v: u.__v,
+      status: u.isBanned ? "disabled" : u.isVerified ? "approved" : "pending",
     }));
   }, [apiData]);
   // Mutations for admin actions
@@ -152,8 +154,8 @@ const Users: React.FC = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+  // const [page, setPage] = useState(1);
+  // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Filtering logic
   const filteredUsers = useMemo(() => {

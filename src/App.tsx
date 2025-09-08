@@ -1,3 +1,4 @@
+import TailwindTest from "./pages/TailwindTest";
 // import React from "react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
@@ -42,7 +43,7 @@ import Transfer from "./pages/user/Transfer";
 import UserAppeal from "./pages/user/Appeal";
 import VipRoom from "./pages/user/VipRoom";
 
-import "./App.css";
+// import "./App.css";
 
 function App() {
   return (
@@ -97,6 +98,7 @@ function App() {
               <Route path="vip-room" element={<VipRoom />} />
               <Route index element={<UserDashboard />} />
             </Route>
+            <Route path="/tailwind-test" element={<TailwindTest />} />
           </Routes>
         </div>
       </Router>
