@@ -21,8 +21,6 @@ export interface PendingUser {
 export async function fetchPendingVerificationUsers(): Promise<PendingUser[]> {
   const res = await axios.get(`${API_URL}/api/user/pending`, { withCredentials: true });
   const payload = res.data;
-  // API may return data in different shapes: array directly, { users: [...] }, or { data: [...] }
-  // Determine raw list of pending users
   let rawList: any[] = [];
   if (Array.isArray(payload)) {
     rawList = payload;

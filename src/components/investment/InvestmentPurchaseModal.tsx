@@ -10,8 +10,10 @@ interface InvestmentPurchaseModalProps {
   opportunity: {
     id: string;
     companyName: string;
+    companyId: string;
     roundTitle: string;
     sharePrice: number;
+    availableShares: number;
   };
   selectedPlan: {
     duration: number;
@@ -49,6 +51,15 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
     }
     
     setAmount(numericValue);
+    const investmentAmount = parseFloat(numericValue) || 0;
+    const sharesCount = Math.floor(investmentAmount / opportunity.sharePrice);
+    if (sharesCount > opportunity.availableShares) {
+      setError(
+        `Cannot purchase ${sharesCount.toLocaleString()} shares; only ${opportunity.availableShares.toLocaleString()} available.`
+      );
+    } else {
+      setError(undefined);
+    }
   };
 
   const getSharesCount = () => {
@@ -64,14 +75,25 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
 
   const isValidAmount = () => {
     const investmentAmount = parseFloat(amount) || 0;
-    return investmentAmount >= selectedPlan.minInvestment && 
-           investmentAmount <= selectedPlan.maxInvestment &&
-           investmentAmount > 0;
+    const sharesCount = getSharesCount();
+    return (
+      investmentAmount >= selectedPlan.minInvestment &&
+      investmentAmount <= selectedPlan.maxInvestment &&
+      investmentAmount > 0 &&
+      sharesCount <= opportunity.availableShares
+    );
   };
 
   const handleProceedToOTP = () => {
     if (!isValidAmount()) {
-      setError(`Investment amount must be between $${selectedPlan.minInvestment.toLocaleString()} and $${selectedPlan.maxInvestment.toLocaleString()}`);
+      const sharesCount = getSharesCount();
+      if (sharesCount > opportunity.availableShares) {
+        setError(`Cannot purchase ${sharesCount.toLocaleString()} shares; only ${opportunity.availableShares.toLocaleString()} available.`);
+      } else {
+        setError(
+          `Investment amount must be between $${selectedPlan.minInvestment.toLocaleString()} and $${selectedPlan.maxInvestment.toLocaleString()}`
+        );
+      }
       return;
     }
     setError(undefined);
@@ -85,7 +107,7 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
 
     try {
       await purchaseShares({
-        companyId: opportunity.id,
+        companyId: opportunity.companyId,
         investmentDuration: selectedPlan.duration,
         investmentAmount: parseFloat(amount)
       });

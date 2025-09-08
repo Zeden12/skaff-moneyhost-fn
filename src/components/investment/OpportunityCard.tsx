@@ -227,7 +227,7 @@ const OpportunityCard: React.FC<OpportunityCardProps> = ({
           Click any plan above to start investing
         </p>
         <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
-          Secure • Guaranteed Returns • Monthly Payouts
+          Secure • Guaranteed Returns • Flexible Plans
         </p>
       </div>
     </div>

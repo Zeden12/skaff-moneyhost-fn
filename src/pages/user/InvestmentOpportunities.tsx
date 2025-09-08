@@ -333,9 +333,11 @@ const InvestmentOpportunities: React.FC = () => {
           onSuccess={handleInvestmentSuccess}
           opportunity={{
             id: selectedOpportunity._id,
+            companyId: selectedOpportunity.companyId._id,
             companyName: selectedOpportunity.companyId.name,
             roundTitle: selectedOpportunity.roundTitle,
-            sharePrice: selectedOpportunity.sharePrice
+            sharePrice: selectedOpportunity.sharePrice,
+            availableShares: selectedOpportunity.availableShares
           }}
           selectedPlan={selectedPlan}
         />

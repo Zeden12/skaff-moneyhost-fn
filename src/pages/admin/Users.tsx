@@ -22,7 +22,7 @@ const Users: React.FC = () => {
   // Use React Query for users
   const queryClient = useQueryClient();
   const {
-    data: apiData = { data: [], total: 0, page: 1, limit: 10, totalPages: 1 },
+    data: apiData = [],
     isLoading,
     isError,
   } = useQuery({
@@ -56,7 +56,7 @@ const Users: React.FC = () => {
       emailVerificationTokenExpires?: string;
       __v?: number;
     };
-    return (apiData.data || []).map((u: ApiUser) => ({
+    return (apiData || []).map((u: ApiUser) => ({
       id: u._id,
       firstName: u.firstName,
       lastName: u.lastName,
