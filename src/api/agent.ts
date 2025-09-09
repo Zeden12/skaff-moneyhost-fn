@@ -80,7 +80,7 @@ export async function getActiveAgents(): Promise<{
   email: string;
   user: string;
 }[]> {
-  const res = await axios.get(`${BASE_URL}/api/agent`, { withCredentials: true });
+  const res = await api.get(`/api/agent`, { withCredentials: true });
   const raw = res.data.data as any[];
   return raw.map((a) => ({
     _id: a._id,

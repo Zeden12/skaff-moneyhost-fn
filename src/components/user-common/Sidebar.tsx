@@ -6,6 +6,7 @@ import {
   DollarSign,
   Repeat,
   Star,
+  TrendingUp,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -35,6 +36,7 @@ const Sidebar: React.FC = () => {
   // TODO: Add logic for VIP Room visibility
   const menuItems: MenuItem[] = [
     { icon: Home, label: "Dashboard", path: "/user/dashboard" },
+    { icon: TrendingUp, label: "Investment Opportunities", path: "/user/investments" },
     { icon: BarChart2, label: "Shares", path: "/user/shares" },
     { icon: DollarSign, label: "Wallet", path: "/user/wallet" },
     { icon: Repeat, label: "Transfer Funds", path: "/user/transfer" },

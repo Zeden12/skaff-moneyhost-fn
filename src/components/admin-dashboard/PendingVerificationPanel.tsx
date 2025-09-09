@@ -1,9 +1,6 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import {
-  fetchPendingVerificationUsers,
-  PendingUser,
-} from "../../api/pendingVerification";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchPendingVerificationUsers, PendingUser } from "../../api/pendingVerification";
 import { MoreHorizontal } from "lucide-react";
 import UserVerificationModal from "../admin-common/UserVerificationModal";
 import { useResponsive } from "../../hooks/useResponsive";
@@ -13,10 +10,12 @@ interface PendingVerificationPanelProps {
   title: string;
 }
 
-const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
-  title,
-}) => {
+const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({ title }) => {
   const [selectedUser, setSelectedUser] = useState<PendingUser | null>(null);
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
+  const { isMobile, isTablet } = useResponsive();
+
+  const queryClient = useQueryClient();
   const {
     data: users = [],
     isLoading,
@@ -26,8 +25,8 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
     queryKey: ["pending-verification-users"],
     queryFn: fetchPendingVerificationUsers,
   });
-  const [showVerificationModal, setShowVerificationModal] = useState(false);
-  const { isMobile, isTablet } = useResponsive();
+  // Ensure users is always an array for safe mapping
+  const safeUsers = Array.isArray(users) ? users : [];
 
   const padding = isMobile ? 6 : isTablet ? 10 : 12;
   const headerFontSize = isMobile ? 11 : isTablet ? 13 : 14;
@@ -36,20 +35,24 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
   const userFontSize = isMobile ? 10 : isTablet ? 11 : 12;
   const gap = isMobile ? 4 : isTablet ? 6 : 8;
 
-  // Removed manual fetch, now using TanStack Query
-
+  // Handle when a user is clicked to open verification modal
   const handleUserClick = (user: PendingUser) => {
     setSelectedUser(user);
     setShowVerificationModal(true);
   };
 
-  const handleVerify = (userId: string) => {
-    console.log("User verified:", userId);
-
+  const handleVerify = async (userId: string) => {
+    // After OTP confirmation, invalidate and refetch pending users
+    await queryClient.invalidateQueries(["pending-verification-users"]);
+    setShowVerificationModal(false);
+    setSelectedUser(null);
   };
 
-  const handleReject = (userId: string, reason: string) => {
-    console.log("User rejected:", userId, "Reason:", reason);
+  const handleReject = async (userId: string, reason: string) => {
+    // After OTP confirmation, invalidate and refetch pending users
+    await queryClient.invalidateQueries(["pending-verification-users"]);
+    setShowVerificationModal(false);
+    setSelectedUser(null);
   };
 
   const handleCloseModal = () => {
@@ -121,8 +124,12 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
             </div>
           ) : isError ? (
             <div style={{ color: "#ef4444" }}>{String(error)}</div>
+          ) : safeUsers.length === 0 ? (
+            <div style={{ color: "#94a3b8", textAlign: "center" }}>
+              No pending verification requests
+            </div>
           ) : (
-            users.map((user, index) => (
+            safeUsers.map((user, index) => (
               <div
                 key={index}
                 style={{
