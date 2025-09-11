@@ -63,14 +63,16 @@ export async function approveWithdrawalAdmin(
   return res.data;
 }
 /**
- * Reject a pending withdrawal as admin (no OTP required)
+ * Reject a pending withdrawal as admin with OTP
  */
 export async function rejectWithdrawalAdmin(
-  withdrawalId: string
+  withdrawalId: string,
+  otp: string
 ): Promise<ApiResponse<any>> {
   const res = await api.post<ApiResponse<any>>(
-    `/api/withdrawal/${withdrawalId}/reject`,
-    {}
+    `/api/withdrawal/${withdrawalId}/reject-admin`,
+    { otp },
+    { withCredentials: true }
   );
   return res.data;
 }
