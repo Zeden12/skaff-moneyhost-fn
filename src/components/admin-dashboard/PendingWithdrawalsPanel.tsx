@@ -1,32 +1,53 @@
 import React, { useState } from "react";
 import WithdrawalApprovalModal from "../admin-common/WithdrawalApprovalModal";
 import { useResponsive } from "../../hooks/useResponsive";
+import { useQuery } from "@tanstack/react-query";
+import { getAdminPendingWithdrawals } from "../../api/withdrawal";
 
 type WithdrawalRequest = {
-  id: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
-  agentId: string;
+  _id: string;
+  id?: string;
+  userId?: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  companyId?: {
+    _id: string;
+    name: string;
+    email: string;
+  };
+  agentUserId: string;
   agentName: string;
+  agentEmail: string;
+  agentBranch?: string;
+  agentLocation?: string;
   amount: number;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  updatedAt: string;
 };
 
 type PendingWithdrawalsPanelProps = {
   title: string;
-  withdrawals: WithdrawalRequest[];
 };
 
-const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
-  title,
-  withdrawals,
-}) => {
+const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title }) => {
   const [selectedWithdrawal, setSelectedWithdrawal] =
     useState<WithdrawalRequest | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
+  // Fetch pending withdrawals for admin
+  const { data, isLoading, isError, error } = useQuery(
+    ["admin-pending-withdrawals"],
+    () => getAdminPendingWithdrawals(1, 10)
+  );
+  // actual list is in data.data: ApiResponse<any> => data.data
+  const rawList = data?.data ?? [];
+  const safeList: WithdrawalRequest[] = Array.isArray(rawList)
+    ? rawList
+    : [];
 
   const padding = isMobile ? 8 : isTablet ? 12 : 16;
   const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
@@ -48,11 +69,6 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
   const handleReject = (withdrawalId: string) => {
     console.log("Withdrawal rejected:", withdrawalId);
     // Here you would update the withdrawal status
-  };
-
-  const handleCloseModal = () => {
-    setShowApprovalModal(false);
-    setSelectedWithdrawal(null);
   };
 
   return (
@@ -79,7 +95,13 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
           {title}
         </h3>
 
-        {withdrawals.length === 0 ? (
+        {isLoading ? (
+          <div style={{ color: "#94a3b8", textAlign: "center" }}>
+            Loading pending withdrawals...
+          </div>
+        ) : isError ? (
+          <div style={{ color: "#ef4444" }}>{String(error)}</div>
+        ) : safeList.length === 0 ? (
           <div
             style={{
               color: "#94a3b8",
@@ -93,9 +115,9 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
           <div
             style={{ display: "flex", flexDirection: "column", gap: cardGap }}
           >
-            {withdrawals.slice(0, 5).map((withdrawal) => (
+            {safeList.slice(0, 5).map((withdrawal) => (
               <div
-                key={withdrawal.id}
+                key={withdrawal._id || withdrawal.id}
                 style={{
                   background: "#23263a",
                   borderRadius: 8,
@@ -116,18 +138,56 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                     marginBottom: 8,
                   }}
                 >
-                  <div
-                    style={{
-                      fontWeight: 600,
-                      color: "#fff",
-                      fontSize: cardFontSize,
-                    }}
-                  >
-                    {withdrawal.userName}
+                  <div>
+                    {/* User/Company Badge */}
+                    <div style={{ marginBottom: 6 }}>
+                      {withdrawal.userId ? (
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            background: "#1e40af",
+                            color: "#fff",
+                          }}
+                        >
+                          USER
+                        </span>
+                      ) : withdrawal.companyId ? (
+                        <span
+                          style={{
+                            display: "inline-block",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            background: "#7c3aed",
+                            color: "#fff",
+                          }}
+                        >
+                          COMPANY
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        color: "#fff",
+                        fontSize: cardFontSize,
+                      }}
+                    >
+                      {withdrawal.userId 
+                        ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}`
+                        : withdrawal.companyId 
+                        ? withdrawal.companyId.name
+                        : 'Unknown'}
+                    </div>
                   </div>
                   <div
                     style={{
@@ -154,7 +214,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
               </div>
             ))}
 
-            {withdrawals.length > 5 && (
+            {safeList.length > 5 && (
               <div style={{ textAlign: "center", marginTop: 8 }}>
                 <span
                   style={{
@@ -163,7 +223,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
                     cursor: "pointer",
                   }}
                 >
-                  View all {withdrawals.length} withdrawals
+                  View all {safeList.length} withdrawals
                 </span>
               </div>
             )}
@@ -172,12 +232,15 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
       </div>
 
       {/* Withdrawal Approval Modal */}
-      {showApprovalModal && selectedWithdrawal && (
+            {showApprovalModal && selectedWithdrawal && (
         <WithdrawalApprovalModal
-          withdrawal={selectedWithdrawal}
+          withdrawal={{
+            ...selectedWithdrawal,
+            id: selectedWithdrawal._id || selectedWithdrawal.id || selectedWithdrawal._id,
+          }}
           onApprove={handleApprove}
           onReject={handleReject}
-          onClose={handleCloseModal}
+          onClose={() => setShowApprovalModal(false)}
         />
       )}
     </>

@@ -408,14 +408,7 @@ const Users: React.FC = () => {
   return (
     <div style={containerStyle}>
       <h1 style={headerStyle}>User Management</h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Total Money Held"
           value={`$${totalMoney.toLocaleString()}`}
@@ -449,10 +442,7 @@ const Users: React.FC = () => {
         <UserFilters onFilter={setFilters} />
       </div>
       {pageSizeSelector}
-      <div
-        className="admin-user-table-scroll"
-        style={{ width: "100%", overflowX: "auto" }}
-      >
+      <div className="admin-user-table-scroll w-full overflow-x-auto">
         {isLoading ? (
           <div
             style={{
@@ -487,15 +477,19 @@ const Users: React.FC = () => {
             No users found.
           </div>
         ) : (
-          <UserTable
-            users={paginatedUsers}
-            onViewProfile={handleViewProfile}
-            onApprove={handleApprove}
-            onDisable={handleDisable}
-            onEnable={handleEnable}
-            onDelete={handleDelete}
-            onBan={handleBan}
-          />
+           <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <UserTable
+                users={paginatedUsers}
+                onViewProfile={handleViewProfile}
+                onApprove={handleApprove}
+                onDisable={handleDisable}
+                onEnable={handleEnable}
+                onDelete={handleDelete}
+                onBan={handleBan}
+              />
+            </div>
+          </div>
         )}
       </div>
       {pagination}
