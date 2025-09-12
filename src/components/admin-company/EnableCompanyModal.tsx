@@ -36,95 +36,36 @@ const EnableCompanyModal: React.FC<EnableCompanyModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 340,
-          color: "#fff",
-          maxWidth: 400,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-        }}
-      >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="relative bg-slate-800 rounded-lg px-2 py-3 w-full max-w-xs text-white shadow-xl text-xs">
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 22,
-            cursor: "pointer",
-          }}
+          className="absolute top-2 right-2 text-white text-lg hover:text-green-400 focus:outline-none"
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
-          Enable Company
-        </h2>
+        <h2 className="text-base font-bold mb-2">Enable Company</h2>
         {submitted ? (
-          <div
-            style={{
-              color: "#10b981",
-              fontWeight: 700,
-              fontSize: 18,
-              textAlign: "center",
-              margin: "24px 0",
-            }}
-          >
+          <div className="text-green-500 font-bold text-sm text-center my-6">
             Company enabled! (mock)
           </div>
         ) : (
           <form onSubmit={handleEnable}>
-            <div style={{ marginBottom: 18 }}>
+            <div className="mb-3">
               Are you sure you want to <b>enable</b> <b>{company.name}</b> (
               {company.email})?
             </div>
-            <div
-              style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
-            >
+            <div className="flex gap-2 justify-end mt-2">
               <button
                 type="button"
                 onClick={onClose}
-                style={{
-                  padding: "8px 18px",
-                  background: "#334155",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                }}
+                className="px-2 py-1 bg-slate-700 text-white rounded font-medium text-xs hover:bg-slate-600"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                style={{
-                  padding: "8px 18px",
-                  background: "#10b981",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                }}
+                className="px-2 py-1 bg-green-600 text-white rounded font-medium text-xs hover:bg-green-500"
               >
                 Enable
               </button>

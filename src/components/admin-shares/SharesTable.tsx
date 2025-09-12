@@ -31,10 +31,6 @@ type SharesTableProps = {
   onSetSellingPrice?: (share: Share) => void;
 };
 
-const statusColors: Record<string, string> = {
-  enabled: "#10b981",
-  disabled: "#ef4444",
-};
 
 const SharesTable: React.FC<SharesTableProps> = ({
   shares,
@@ -108,14 +104,9 @@ const SharesTable: React.FC<SharesTableProps> = ({
       align: "left",
       render: (value: React.ReactNode) => {
         const status = typeof value === "string" ? value : String(value);
+        const color = status === "enabled" ? "text-green-500" : "text-red-500";
         return (
-          <span
-            style={{
-              color: statusColors[status],
-              fontWeight: 600,
-              fontSize: 12,
-            }}
-          >
+          <span className={`${color} font-semibold text-xs`}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
         );
@@ -127,7 +118,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
     {
       label: "View",
       onClick: (share: Share) => onViewProfile(share),
-      backgroundColor: "#3b82f6",
+      backgroundColor: "bg-blue-500",
       icon: <Eye size={10} />,
     },
   ];
@@ -137,7 +128,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
     tableActions.push({
       label: "Plans",
       onClick: (share: Share) => onViewPlans(share),
-      backgroundColor: "#8b5cf6",
+      backgroundColor: "bg-purple-500",
       icon: <Calendar size={10} />,
     });
   }
@@ -149,7 +140,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
     onClick: (share: Share) =>
       share.status === "enabled" ? onDisable(share) : onEnable(share),
     backgroundColor: (share: Share) =>
-      share.status === "enabled" ? "#ef4444" : "#10b981",
+      share.status === "enabled" ? "bg-red-500" : "bg-green-500",
     icon: <Power size={10} />,
   });
 
@@ -158,7 +149,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
     tableActions.push({
       label: "Set Price",
       onClick: (share: Share) => onSetSellingPrice(share),
-      backgroundColor: "#f59e0b",
+      backgroundColor: "bg-yellow-500",
       icon: <DollarSign size={10} />,
     });
   }
@@ -170,7 +161,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
       setSelectedShare(share);
       setShowDeleteModal(true);
     },
-    backgroundColor: "#dc2626",
+    backgroundColor: "bg-red-600",
     icon: <Trash2 size={10} />,
   });
 

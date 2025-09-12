@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { Search,User, Building, X } from "lucide-react";
+
+const buttonBase: React.CSSProperties = {
+  borderRadius: 8,
+  padding: "8px 24px",
+  fontWeight: 600,
+  fontSize: 15,
+  border: "none",
+  cursor: "pointer",
+  transition: "background 0.2s",
+};
+import { Search, User, Building, X } from "lucide-react";
 
 interface WalletTransaction {
   id: string;
@@ -20,17 +30,7 @@ interface WalletActivityTableProps {
   transactions: WalletTransaction[];
 }
 
-// Base button styles
-const buttonBase = {
-  padding: "8px 16px",
-  borderRadius: 6,
-  border: "none",
-  fontSize: 14,
-  fontWeight: 500,
-  cursor: "pointer",
-  transition: "background 0.2s",
-  marginRight: 8,
-};
+// ...existing code...
 
 const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
   transactions,
@@ -113,91 +113,29 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
 
   return (
     <>
-      <div
-        style={{
-          background: "#1e293b",
-          borderRadius: 12,
-          padding: 24,
-          border: "1px solid #334155",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 24,
-            flexWrap: "wrap",
-            gap: 16,
-          }}
-        >
-          <h2
-            style={{
-              fontSize: 20,
-              fontWeight: 600,
-              color: "#fff",
-              margin: 0,
-            }}
-          >
+      <div className="bg-slate-800 rounded-xl p-6 border border-slate-700">
+        <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4 flex-wrap">
+          <h2 className="text-xl font-semibold text-white m-0">
             Wallet Activity
           </h2>
-
           {/* Search and Filters */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
-            <div
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <Search
-                size={16}
-                style={{
-                  position: "absolute",
-                  left: 12,
-                  color: "#94a3b8",
-                }}
-              />
+            <div className="relative flex items-center">
+              <Search size={16} className="absolute left-3 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search transactions..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  background: "#0f172a",
-                  border: "1px solid #334155",
-                  borderRadius: 8,
-                  padding: "8px 12px 8px 36px",
-                  color: "#fff",
-                  fontSize: 14,
-                  width: 200,
-                  outline: "none",
-                }}
+                className="bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-white text-sm w-44 outline-none"
               />
             </div>
-
             {/* Type Filter */}
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              style={{
-                background: "#0f172a",
-                border: "1px solid #334155",
-                borderRadius: 8,
-                padding: "8px 12px",
-                color: "#fff",
-                fontSize: 14,
-                outline: "none",
-              }}
+              className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none"
             >
               <option value="all">All Types</option>
               <option value="transfer_fee">Transfer Fee</option>
@@ -205,40 +143,22 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
               <option value="interest_reserved">Interest Reserved</option>
               <option value="other_income">Other Income</option>
             </select>
-
             {/* Status Filter */}
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              style={{
-                background: "#0f172a",
-                border: "1px solid #334155",
-                borderRadius: 8,
-                padding: "8px 12px",
-                color: "#fff",
-                fontSize: 14,
-                outline: "none",
-              }}
+              className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none"
             >
               <option value="all">All Status</option>
               <option value="success">Success</option>
               <option value="pending">Pending</option>
               <option value="failed">Failed</option>
             </select>
-
             {/* Source Filter */}
             <select
               value={selectedSource}
               onChange={(e) => setSelectedSource(e.target.value)}
-              style={{
-                background: "#0f172a",
-                border: "1px solid #334155",
-                borderRadius: 8,
-                padding: "8px 12px",
-                color: "#fff",
-                fontSize: 14,
-                outline: "none",
-              }}
+              className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm outline-none"
             >
               <option value="all">All Sources</option>
               <option value="user">User</option>
@@ -246,105 +166,27 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
             </select>
           </div>
         </div>
-
         {/* Table */}
-        <div
-          style={{
-            overflowX: "auto",
-            borderRadius: 8,
-            border: "1px solid #334155",
-          }}
-        >
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: 14,
-            }}
-          >
+        <div className="overflow-x-auto rounded-lg border border-slate-700">
+          <table className="min-w-full text-sm">
             <thead>
-              <tr
-                style={{
-                  background: "#0f172a",
-                  borderBottom: "1px solid #334155",
-                }}
-              >
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+              <tr className="bg-slate-900 border-b border-slate-700">
+                <th className="px-4 py-3 text-left text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Date
                 </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+                <th className="px-4 py-3 text-left text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Amount
                 </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+                <th className="px-4 py-3 text-left text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Type
                 </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+                <th className="px-4 py-3 text-left text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Source
                 </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "left",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+                <th className="px-4 py-3 text-left text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Status
                 </th>
-                <th
-                  style={{
-                    padding: "12px 16px",
-                    textAlign: "center",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
-                  }}
-                >
+                <th className="px-4 py-3 text-center text-slate-400 font-medium text-xs uppercase tracking-wide">
                   Actions
                 </th>
               </tr>
@@ -353,87 +195,37 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
               {filteredTransactions.map((transaction) => (
                 <tr
                   key={transaction.id}
-                  style={{
-                    borderBottom: "1px solid #334155",
-                    transition: "background 0.2s",
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.background = "#0f172a";
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                  }}
+                  className="border-b border-slate-700 hover:bg-slate-900 transition-colors"
                 >
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                      color: "#94a3b8",
-                      fontSize: 13,
-                    }}
-                  >
+                  <td className="px-4 py-3 text-slate-400 text-xs">
                     {formatDate(transaction.date)}
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                      color: "#fff",
-                      fontWeight: 600,
-                    }}
-                  >
+                  <td className="px-4 py-3 text-white font-semibold">
                     {formatCurrency(transaction.amount)}
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                      color: "#cbd5e1",
-                    }}
-                  >
+                  <td className="px-4 py-3 text-slate-300">
                     {getTypeLabel(transaction.type)}
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                      color: "#cbd5e1",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                    }}
-                  >
+                  <td className="px-4 py-3 text-slate-300 flex items-center gap-1">
                     {getSourceIcon(transaction.source)}
                     {transaction.source.charAt(0).toUpperCase() +
                       transaction.source.slice(1)}
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                    }}
-                  >
+                  <td className="px-4 py-3">
                     <span
+                      className={`px-2 py-1 rounded text-xs font-medium capitalize`}
                       style={{
                         background: `${getStatusColor(transaction.status)}20`,
                         color: getStatusColor(transaction.status),
-                        padding: "4px 8px",
-                        borderRadius: 6,
-                        fontSize: 12,
-                        fontWeight: 500,
-                        textTransform: "capitalize",
                       }}
                     >
                       {transaction.status}
                     </span>
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 16px",
-                      textAlign: "center",
-                    }}
-                  >
+                  <td className="px-4 py-3 text-center">
                     <button
-                      style={{
-                        ...buttonBase,
-                        background: "#3b82f6",
-                        color: "#fff",
-                      }}
+                      className="rounded px-3 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer bg-blue-600 text-white shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                      style={{ border: "none" }}
                       onClick={() => handleViewDetails(transaction)}
                     >
                       View
@@ -444,15 +236,8 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
             </tbody>
           </table>
         </div>
-
         {filteredTransactions.length === 0 && (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "40px 20px",
-              color: "#94a3b8",
-            }}
-          >
+          <div className="text-center py-10 text-slate-400">
             No transactions found matching your filters.
           </div>
         )}

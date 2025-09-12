@@ -57,137 +57,47 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
   ];
 
   return (
-    <div
-      style={{
-        background: "#1e293b",
-        borderRadius: 8,
-        padding: 16,
-        border: "1px solid #334155",
-        marginBottom: 16,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 16,
-        }}
-      >
-        <h2
-          style={{
-            fontSize: 18,
-            fontWeight: 600,
-            color: "#fff",
-            margin: 0,
-          }}
-        >
+    <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
+        <h2 className="text-lg font-semibold text-white m-0">
           Admin Wallet Overview
         </h2>
-        <div
-          style={{
-            background: "#0f172a",
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "1px solid #334155",
-          }}
-        >
-          <span style={{ color: "#94a3b8", fontSize: 12, fontWeight: 500 }}>
+        <div className="bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 flex flex-col items-center">
+          <span className="text-slate-400 text-xs font-medium">
             Total Balance
           </span>
-          <div
-            style={{
-              color: "#fff",
-              fontSize: 18,
-              fontWeight: 700,
-              marginTop: 2,
-            }}
-          >
+          <div className="text-white text-lg font-bold mt-0.5">
             {formatCurrency(totalBalance)}
           </div>
         </div>
       </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: 12,
-        }}
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {statCards.map((card, index) => (
           <div
             key={index}
-            style={{
-              background: "var(--surface-3, #1e293b)",
-              borderRadius: 8,
-              padding: 16,
-              border: "1px solid #334155",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              height: "100%",
-              width: "100%",
-              maxWidth: "100%",
-              boxSizing: "border-box",
-            }}
+            className="bg-slate-800 rounded-lg p-4 border border-slate-700 flex flex-col justify-between h-full w-full max-w-full box-border"
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 12,
-              }}
-            >
-              <h3
-                style={{
-                  color: "#94a3b8",
-                  fontSize: 12,
-                  fontWeight: 500,
-                  margin: 0,
-                }}
-              >
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-slate-400 text-xs font-medium m-0">
                 {card.title}
               </h3>
               <button
-                style={{
-                  color: "#94a3b8",
-                  background: "transparent",
-                  border: "none",
-                  outline: "none",
-                  padding: 0,
-                  margin: 0,
-                  cursor: "pointer",
-                  borderRadius: 4,
-                  transition: "color 0.2s",
-                }}
-                onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
-                onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
+                className="text-slate-400 hover:text-white bg-transparent border-none outline-none p-0 m-0 cursor-pointer rounded transition-colors"
+                type="button"
               >
                 <MoreHorizontal style={{ width: 16, height: 16 }} />
               </button>
             </div>
-            <div style={{ marginBottom: 12 }}>
-              <div
-                style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: "#fff",
-                  marginBottom: 4,
-                }}
-              >
+            <div className="mb-3">
+              <div className="text-xl font-bold text-white mb-1">
                 {card.value}
               </div>
               <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  fontSize: 12,
-                  color: card.isPositive ? "#4ade80" : "#f87171",
-                }}
+                className={`flex items-center text-xs ${
+                  card.isPositive ? "text-green-400" : "text-red-400"
+                }`}
               >
-                <span style={{ marginRight: 4 }}>
+                <span className="mr-1">
                   {card.isPositive ? "\u2197" : "\u2198"}
                 </span>
                 {card.change}
@@ -195,22 +105,12 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
             </div>
             {/* Visual Accent Bar */}
             <div
-              style={{
-                width: "100%",
-                height: 6,
-                borderRadius: 6,
-                background: card.chartColor,
-                opacity: 0.3,
-              }}
+              className="w-full h-1.5 rounded bg-opacity-30"
+              style={{ background: card.chartColor }}
             >
               <div
-                style={{
-                  height: 6,
-                  borderRadius: 6,
-                  width: "60%",
-                  background: card.chartColor,
-                  opacity: 0.8,
-                }}
+                className="h-1.5 rounded w-3/5 bg-opacity-80"
+                style={{ background: card.chartColor }}
               ></div>
             </div>
           </div>

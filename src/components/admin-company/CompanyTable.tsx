@@ -16,11 +16,6 @@ type CompanyTableProps = {
   onDelete: (company: AdminCompany) => void;
 };
 
-const statusColors: Record<string, string> = {
-  enabled: "#10b981",
-  disabled: "#ef4444",
-};
-
 const CompanyTable: React.FC<CompanyTableProps> = ({
   companies,
   onViewProfile,
@@ -67,14 +62,10 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
       align: "left",
       render: (value: React.ReactNode) => {
         const status = typeof value === "string" ? value : String(value);
+        const colorClass =
+          status === "enabled" ? "text-green-500" : "text-red-500";
         return (
-          <span
-            style={{
-              color: statusColors[status],
-              fontWeight: 600,
-              fontSize: 12,
-            }}
-          >
+          <span className={`${colorClass} font-semibold text-xs`}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
         );

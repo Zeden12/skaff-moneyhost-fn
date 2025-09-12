@@ -2,114 +2,105 @@ import React from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import StatCards from "./StatCards";
-import BalanceCard from "./BalanceCard";
 import Chart from "./Chart";
-import PendingWithdrawalsTable from "./PendingWithdrawalsTable";
+import PendingTable from "../../components/agent-pending/PendingTable";
+import { useQuery } from "@tanstack/react-query";
+import { getAgentPendingWithdrawals } from "../../api/withdrawal";
 import PendingDepositsCard from "./PendingDepositsCard";
 import ScrollToTop from "./ScrollToTop";
+import { fetchAgentDashboard, AgentDashboardData } from "../../api/agent";
 
 const AgentDashboard: React.FC = () => {
-  // Mock balance data for the agent
-  const balanceData = {
-    currentBalance: 1250000,
-    totalDeposits: 3500000,
-    totalWithdrawals: 2250000,
-    todayDeposits: 450000,
-    todayWithdrawals: 300000,
-  };
+  const [dashboardData, setDashboardData] =
+    React.useState<AgentDashboardData | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
-  // Responsive styles for grid layout
   React.useEffect(() => {
-    const styleSheet = document.createElement("style");
-    styleSheet.innerHTML = `
-      @media (max-width: 1200px) {
-        .agent-dashboard-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
-        .agent-dashboard-main { gap: 24px !important; }
-        .agent-dashboard-stat-row { grid-template-columns: 1fr !important; gap: 24px !important; }
-        .agent-dashboard-bottom-row { grid-template-columns: 1fr !important; gap: 24px !important; }
-        .agent-dashboard-right { flex-direction: row !important; gap: 24px !important; }
-      }
-      @media (max-width: 700px) {
-        .agent-dashboard-grid { padding: 12px !important; gap: 12px !important; }
-        .agent-dashboard-main { gap: 12px !important; }
-        .agent-dashboard-stat-row { gap: 12px !important; }
-        .agent-dashboard-bottom-row { gap: 12px !important; }
-        .agent-dashboard-right { gap: 12px !important; }
-      }
-    `;
-    styleSheet.id = "agent-dashboard-responsive-style";
-    if (!document.head.querySelector("#agent-dashboard-responsive-style")) {
-      document.head.appendChild(styleSheet);
-    }
-    return () => {
-      if (document.head.querySelector("#agent-dashboard-responsive-style")) {
-        document.head.removeChild(styleSheet);
-      }
-    };
+    fetchAgentDashboard()
+      .then((data) => {
+        setDashboardData(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
-  const dashboardGridStyle: React.CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: "2fr 1fr",
-    gap: 20,
-    padding: "16px 16px 0 16px",
-    minHeight: "100vh",
-    background: "#0f172a",
-  };
-  const mainColStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: 20,
-  };
-  const bottomRowStyle: React.CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 20,
-  };
-  const rightColStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: 20,
-  };
+  // Pending withdrawals table state
+  const [pendingPage, setPendingPage] = React.useState(1);
+  const pendingRowsPerPage = 5;
+  const pendingQuery = useQuery(
+    ["agentDashboardPendingWithdrawals", pendingPage],
+    () => getAgentPendingWithdrawals(pendingPage, pendingRowsPerPage),
+    {
+      keepPreviousData: true,
+    }
+  );
+  const pendingItems = pendingQuery.data?.data?.data || [];
+  const pendingTableData = pendingItems.map((item: any) => ({
+    user: item.userId?.firstName
+      ? `${item.userId.firstName} ${item.userId.lastName}`
+      : item.companyId?.name || "Unknown",
+    amount: `${item.amount.toLocaleString()} rwf`,
+    date: new Date(item.createdAt).toLocaleDateString(),
+    userId: item.userId ? item.userId._id : item.companyId?._id,
+    time: `${new Date(item.createdAt).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    })} – ${new Date(item.createdAt).toLocaleTimeString("en-US")}`,
+    type: "Withdrawal",
+    id: item._id,
+  }));
+
+  // ...existing code...
 
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        width: "100vw",
-        background: "#0f172a",
-      }}
-    >
+    <div className="flex min-h-screen w-full bg-slate-900">
       <Sidebar />
-      <main
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "100vh",
-        }}
-      >
+      <main className="flex-1 flex flex-col min-h-screen">
         <Header />
-        <div className="agent-dashboard-grid" style={dashboardGridStyle}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6 w-full">
           {/* Left Main Content */}
-          <div className="agent-dashboard-main" style={mainColStyle}>
+          <div className="flex flex-col gap-6 col-span-2">
             {/* Stats Cards Row */}
-            <StatCards />
+            {loading ? (
+              <div className="text-white">Loading dashboard...</div>
+            ) : error ? (
+              <div className="text-red-500">Error: {error}</div>
+            ) : dashboardData ? (
+              <div className="w-full flex flex-col lg:flex-row gap-4 lg:gap-6 mb-6">
+                <StatCards
+                  totalDeposits={dashboardData.totalDeposits}
+                  totalWithdrawals={dashboardData.totalWithdrawals}
+                  usersServed={dashboardData.usersServed}
+                  cardClassName="w-full lg:w-64"
+                />
+              </div>
+            ) : null}
             {/* Chart */}
             <Chart />
             {/* Bottom Row: (You can add more agent-specific panels here) */}
-            <div className="agent-dashboard-bottom-row" style={bottomRowStyle}>
-              {/* For now, just repeat Chart or add more agent widgets if needed */}
-              {/* <Chart /> */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Placeholder for future widgets */}
             </div>
           </div>
           {/* Right Sidebar Panels */}
-          <div className="agent-dashboard-right" style={rightColStyle}>
-            <BalanceCard balanceData={balanceData} />
+          <div className="flex flex-col gap-6">
+            {/* You may want to update BalanceCard to use dashboardData if needed */}
+            {/* <BalanceCard balanceData={dashboardData} /> */}
             <PendingDepositsCard />
-            <PendingWithdrawalsTable />
+            <PendingTable
+              data={pendingTableData}
+              page={pendingPage}
+              rowsPerPage={pendingRowsPerPage}
+              total={pendingQuery.data?.data?.total || 0}
+              onPageChange={setPendingPage}
+              onServe={() => {}}
+              showTypeColumn={true}
+            />
           </div>
         </div>
         <ScrollToTop />

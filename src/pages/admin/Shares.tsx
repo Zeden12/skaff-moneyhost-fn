@@ -164,20 +164,10 @@ const Shares: React.FC = () => {
 
   // Page size selector
   const pageSizeSelector = (
-    <div
-      className="admin-page-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 0 16px 0",
-        justifyContent: "flex-end",
-      }}
-    >
+    <div className="flex items-center gap-2 my-2 justify-end w-full">
       <label
-        className="admin-page-size-label"
         htmlFor="page-size"
-        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
+        className="text-slate-400 text-xs md:text-sm ml-2"
       >
         Rows per page:
       </label>
@@ -185,16 +175,7 @@ const Shares: React.FC = () => {
         id="page-size"
         value={pageSize}
         onChange={(e) => setPageSize(Number(e.target.value))}
-        style={{
-          padding: "8px 12px",
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 15,
-          marginLeft: 8,
-          minWidth: 80,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white text-xs md:text-sm ml-2 min-w-[80px]"
       >
         {PAGE_SIZE_OPTIONS.map((opt) => (
           <option key={opt} value={opt}>
@@ -207,28 +188,15 @@ const Shares: React.FC = () => {
 
   // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-3 justify-center items-center my-5">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-1 rounded border-none font-semibold text-xs md:text-sm ${
+          page === 1
+            ? "bg-slate-700 text-white cursor-not-allowed"
+            : "bg-blue-600 text-white cursor-pointer"
+        }`}
       >
         Prev
       </button>
@@ -236,16 +204,13 @@ const Shares: React.FC = () => {
         <button
           key={i}
           onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
+          className={`px-3 py-1 rounded border-none text-xs md:text-sm font-${
+            page === i + 1 ? "bold" : "medium"
+          } ${
+            page === i + 1
+              ? "bg-blue-500 text-white"
+              : "bg-slate-800 text-slate-400"
+          } cursor-pointer mx-1`}
         >
           {i + 1}
         </button>
@@ -253,15 +218,11 @@ const Shares: React.FC = () => {
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-1 rounded border-none font-semibold text-xs md:text-sm ${
+          page === totalPages
+            ? "bg-slate-700 text-white cursor-not-allowed"
+            : "bg-blue-600 text-white cursor-pointer"
+        }`}
       >
         Next
       </button>
@@ -269,32 +230,9 @@ const Shares: React.FC = () => {
   );
 
   return (
-    <div
-      style={{
-        padding: 16,
-        background: "#181c2f",
-        minHeight: "100vh",
-        boxSizing: "border-box",
-      }}
-    >
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 24,
-        }}
-      >
-        Shares
-      </h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
+    <div className="p-4 bg-slate-900 min-h-screen box-border">
+      <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">Shares</h1>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <StatCard
           title="Total Companies"
           value={totalShares.toString()}
@@ -310,64 +248,38 @@ const Shares: React.FC = () => {
           chartColor="#3b82f6"
         />
       </div>
-      <div style={{ display: "flex", gap: 16, marginBottom: 24 }}>
+      <div className="flex flex-col md:flex-row gap-4 mb-6 w-full">
         <button
           onClick={() => setShowCreate(true)}
-          style={{
-            padding: "10px 24px",
-            background: "#2563eb",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            fontWeight: 600,
-            fontSize: 16,
-            cursor: "pointer",
-          }}
+          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Add Share
         </button>
         <button
           onClick={() => setShowSpecifyValue(true)}
-          style={{
-            padding: "10px 24px",
-            background: "#1e40af",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            fontWeight: 600,
-            fontSize: 16,
-            cursor: "pointer",
-          }}
+          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-900 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-800"
         >
           Specify Share Value
         </button>
         <button
           onClick={handleOpenSetSellingPriceModal}
-          style={{
-            padding: "10px 24px",
-            background: "#2563eb",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            fontWeight: 600,
-            fontSize: 16,
-            cursor: "pointer",
-          }}
+          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Set Selling Price
         </button>
       </div>
       {pageSizeSelector}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <SharesTable
-          shares={paginatedShares}
-          onViewProfile={handleViewProfile}
-          onViewPlans={handleViewPlans}
-          onEnable={handleEnable}
-          onDisable={handleDisable}
-          onDelete={handleDelete}
-          // Removed onSetSellingPrice from here
-        />
+      <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+          <SharesTable
+            shares={paginatedShares}
+            onViewProfile={handleViewProfile}
+            onViewPlans={handleViewPlans}
+            onEnable={handleEnable}
+            onDisable={handleDisable}
+            onDelete={handleDelete}
+          />
+        </div>
       </div>
       {pagination}
       {showProfile && selectedShare && (
@@ -400,66 +312,22 @@ const Shares: React.FC = () => {
         />
       )}
       {showSelectShareModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 1000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              background: "#23263a",
-              borderRadius: 12,
-              padding: 32,
-              minWidth: 340,
-              color: "#fff",
-              maxWidth: 400,
-              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-              position: "relative",
-            }}
-          >
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-60">
+          <div className="bg-slate-800 rounded-xl p-8 min-w-[260px] max-w-md w-full text-white shadow-lg relative">
             <button
               onClick={() => setShowSelectShareModal(false)}
-              style={{
-                position: "absolute",
-                top: 16,
-                right: 16,
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: 22,
-                cursor: "pointer",
-              }}
+              className="absolute top-3 right-3 bg-none border-none text-white text-xl cursor-pointer"
             >
               &times;
             </button>
-            <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
-              Select Share/Company
-            </h2>
+            <h2 className="text-lg font-bold mb-6">Select Share/Company</h2>
             <select
               value={selectedShareForSelling ? selectedShareForSelling.id : ""}
               onChange={(e) => {
                 const found = shares.find((s) => s.id === e.target.value);
                 setSelectedShareForSelling(found || null);
               }}
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 20,
-              }}
+              className="w-full px-3 py-2 rounded border border-slate-700 bg-slate-900 text-white text-sm mb-5 outline-none"
             >
               <option value="" disabled>
                 Select a share/company
@@ -470,19 +338,10 @@ const Shares: React.FC = () => {
                 </option>
               ))}
             </select>
-            <div
-              style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
-            >
+            <div className="flex gap-4 justify-end">
               <button
                 onClick={() => setShowSelectShareModal(false)}
-                style={{
-                  padding: "8px 18px",
-                  background: "#334155",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                }}
+                className="px-5 py-2 bg-slate-700 text-white rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
@@ -494,14 +353,11 @@ const Shares: React.FC = () => {
                   }
                 }}
                 disabled={!selectedShareForSelling}
-                style={{
-                  padding: "8px 18px",
-                  background: selectedShareForSelling ? "#2563eb" : "#334155",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: selectedShareForSelling ? "pointer" : "not-allowed",
-                }}
+                className={`px-5 py-2 rounded-lg text-white ${
+                  selectedShareForSelling
+                    ? "bg-blue-600 cursor-pointer"
+                    : "bg-slate-700 cursor-not-allowed"
+                }`}
               >
                 Next
               </button>

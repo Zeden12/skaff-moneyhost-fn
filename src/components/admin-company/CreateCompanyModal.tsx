@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { createCompany } from "../../api/company";
+import { AdminCompany } from "../../types/AdminCompany";
 
 type CreateCompanyModalProps = {
-  onCreate: (company: any) => void;
+  onCreate: (company: AdminCompany) => void;
   onClose: () => void;
 };
 
@@ -39,212 +40,120 @@ const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 340,
-          color: "#fff",
-          maxWidth: 400,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-        }}
-      >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="relative bg-slate-800 rounded-lg px-2 py-3 w-full max-w-xs text-white shadow-xl text-xs">
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 22,
-            cursor: "pointer",
-          }}
+          className="absolute top-2 right-2 text-white text-lg hover:text-blue-400 focus:outline-none"
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
-          Create Company
-        </h2>
+        <h2 className="text-base font-bold mb-2">Create Company</h2>
         <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Company Name
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. Acme Corp"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 6,
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Unique and required.
+          <div className="space-y-2">
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">
+                Company Name
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Acme Corp"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-1"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                Unique and required.
+              </div>
             </div>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>Email</label>
-            <input
-              type="email"
-              placeholder="e.g. contact@acme.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 6,
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Used for communication and login if needed.
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">Email</label>
+              <input
+                type="email"
+                placeholder="e.g. contact@acme.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-1"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                Used for communication and login if needed.
+              </div>
             </div>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Phone Number (optional)
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. +1234567890"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 6,
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Optional, for reference.
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">
+                Phone Number (optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. +1234567890"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-1"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                Optional, for reference.
+              </div>
             </div>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Initial Deposit / Held Money
-            </label>
-            <input
-              type="number"
-              placeholder="e.g. 10000"
-              value={balance}
-              onChange={(e) => setBalance(Number(e.target.value))}
-              min={0}
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 6,
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              The company's starting capital.
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">
+                Initial Deposit / Held Money
+              </label>
+              <input
+                type="number"
+                placeholder="e.g. 10000"
+                value={balance}
+                onChange={(e) => setBalance(Number(e.target.value))}
+                min={0}
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-1"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                The company's starting capital.
+              </div>
             </div>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Company Description
-            </label>
-            <textarea
-              placeholder="Brief info about the company"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 6,
-                minHeight: 60,
-                resize: "vertical",
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Brief info about the company.
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">
+                Company Description
+              </label>
+              <textarea
+                placeholder="Brief info about the company"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-1 min-h-[40px] resize-y"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                Brief info about the company.
+              </div>
             </div>
-            <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Initial Number of Shares
-            </label>
-            <input
-              type="number"
-              placeholder="e.g. 1000"
-              value={shares}
-              onChange={(e) => setShares(Number(e.target.value))}
-              min={0}
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-              }}
-            />
-            <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Used to pre-allocate shares (can be 0).
+            <div>
+              <label className="block text-slate-400 text-xs mb-1">
+                Initial Number of Shares
+              </label>
+              <input
+                type="number"
+                placeholder="e.g. 1000"
+                value={shares}
+                onChange={(e) => setShares(Number(e.target.value))}
+                min={0}
+                className="w-full px-2 py-1 rounded border border-slate-700 bg-slate-900 text-white text-xs"
+              />
+              <div className="text-slate-500 text-[10px] mb-1">
+                Used to pre-allocate shares (can be 0).
+              </div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+          <div className="flex gap-2 justify-end mt-4">
             <button
               type="button"
               onClick={onClose}
-              style={{
-                padding: "8px 18px",
-                background: "#334155",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                cursor: "pointer",
-              }}
+              className="px-2 py-1 bg-slate-700 text-white rounded font-medium text-xs hover:bg-slate-600"
             >
               Cancel
             </button>
             <button
               type="submit"
-              style={{
-                padding: "8px 18px",
-                background: "#3b82f6",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                cursor: "pointer",
-              }}
+              className="px-2 py-1 bg-blue-600 text-white rounded font-medium text-xs hover:bg-blue-500"
             >
               Create
             </button>

@@ -271,7 +271,7 @@ const Wallet: React.FC<WalletProps> = () => {
       label: "Date",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span style={{ color: "#94a3b8", fontSize: 13 }}>
+        <span className="text-slate-400 text-xs sm:text-sm">
           {formatDate(String(value))}
         </span>
       ),
@@ -281,7 +281,7 @@ const Wallet: React.FC<WalletProps> = () => {
       label: "Amount",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span style={{ color: "#fff", fontWeight: 600 }}>
+        <span className="text-white font-semibold text-sm sm:text-base">
           {formatCurrency(Number(value))}
         </span>
       ),
@@ -291,7 +291,7 @@ const Wallet: React.FC<WalletProps> = () => {
       label: "Type",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span style={{ color: "#cbd5e1" }}>{getTypeLabel(String(value))}</span>
+        <span className="text-slate-300 text-sm hidden sm:inline">{getTypeLabel(String(value))}</span>
       ),
     },
     {
@@ -299,16 +299,9 @@ const Wallet: React.FC<WalletProps> = () => {
       label: "Source",
       align: "left",
       render: (value: React.ReactNode) => (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            color: "#cbd5e1",
-          }}
-        >
+        <div className="hidden md:flex items-center gap-2 text-slate-300 text-sm">
           {getSourceIcon(String(value))}
-          {String(value).charAt(0).toUpperCase() + String(value).slice(1)}
+          <span className="capitalize">{String(value)}</span>
         </div>
       ),
     },
@@ -318,14 +311,10 @@ const Wallet: React.FC<WalletProps> = () => {
       align: "left",
       render: (value: React.ReactNode) => (
         <span
+          className="px-2 py-1 rounded text-xs font-medium capitalize"
           style={{
             background: `${getStatusColor(String(value))}20`,
             color: getStatusColor(String(value)),
-            padding: "4px 8px",
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 500,
-            textTransform: "capitalize",
           }}
         >
           {String(value)}
@@ -347,20 +336,10 @@ const Wallet: React.FC<WalletProps> = () => {
 
   // Page size selector
   const pageSizeSelector = (
-    <div
-      className="admin-page-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 0 16px 0",
-        justifyContent: "flex-end",
-      }}
-    >
+    <div className="flex items-center justify-end gap-2 my-4">
       <label
-        className="admin-page-size-label"
         htmlFor="page-size"
-        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
+        className="text-slate-400 text-sm"
       >
         Rows per page:
       </label>
@@ -368,16 +347,7 @@ const Wallet: React.FC<WalletProps> = () => {
         id="page-size"
         value={pageSize}
         onChange={(e) => setPageSize(Number(e.target.value))}
-        style={{
-          padding: "8px 12px",
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 15,
-          marginLeft: 8,
-          minWidth: 80,
-        }}
+        className="px-3 py-2 rounded-md border border-slate-600 bg-slate-800 text-white text-sm min-w-16"
       >
         {PAGE_SIZE_OPTIONS.map((opt) => (
           <option key={opt} value={opt}>
@@ -390,61 +360,43 @@ const Wallet: React.FC<WalletProps> = () => {
 
   // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-3 justify-center items-center my-5 flex-wrap">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
+          page === 1 
+            ? 'bg-slate-600 cursor-not-allowed' 
+            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+        }`}
       >
         Prev
       </button>
-      {Array.from({ length: totalPages }, (_, i) => (
-        <button
-          key={i}
-          onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
-        >
-          {i + 1}
-        </button>
-      ))}
+      
+      <div className="flex gap-1 flex-wrap">
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i}
+            onClick={() => setPage(i + 1)}
+            className={`px-2 sm:px-3 py-2 rounded-md font-medium text-sm ${
+              page === i + 1
+                ? 'bg-blue-500 text-white font-bold'
+                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+            } cursor-pointer`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+      
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
+          page === totalPages 
+            ? 'bg-slate-600 cursor-not-allowed' 
+            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+        }`}
       >
         Next
       </button>
@@ -452,27 +404,9 @@ const Wallet: React.FC<WalletProps> = () => {
   );
 
   return (
-    <div
-      style={{
-        padding: 16,
-        background: "#181c2f",
-        minHeight: "100vh",
-        boxSizing: "border-box",
-      }}
-    >
-      <div
-        style={{
-          marginBottom: 24,
-        }}
-      >
-        <h1
-          style={{
-            fontSize: 28,
-            fontWeight: 700,
-            color: "#fff",
-            margin: "0 0 8px 0",
-          }}
-        >
+    <div className="p-4 bg-slate-900 min-h-screen">
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
           Admin Wallet
         </h1>
       </div>
@@ -486,149 +420,150 @@ const Wallet: React.FC<WalletProps> = () => {
       />
 
       {/* Pending Withdrawals Table */}
-      <div
-        style={{
-          marginTop: 16,
-          background: "#23263a",
-          borderRadius: 8,
-          padding: 16,
-          border: "1px solid #334155",
-        }}
-      >
-        <h3 style={{ color: "#fff", marginBottom: 12 }}>Pending Withdrawals</h3>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: 8,
-                  borderBottom: "1px solid #334155",
-                  color: "#94a3b8",
-                }}
-              >
-                Name
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: 8,
-                  borderBottom: "1px solid #334155",
-                  color: "#94a3b8",
-                }}
-              >
-                Email
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: 8,
-                  borderBottom: "1px solid #334155",
-                  color: "#94a3b8",
-                }}
-              >
-                Amount
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: 8,
-                  borderBottom: "1px solid #334155",
-                  color: "#94a3b8",
-                }}
-              >
-                Date
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: 8,
-                  borderBottom: "1px solid #334155",
-                  color: "#94a3b8",
-                }}
-              >
-                Action
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {pendingLoading ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  style={{ textAlign: "center", padding: 16, color: "#94a3b8" }}
-                >
-                  Loading...
-                </td>
-              </tr>
-            ) : pendingRes &&
-              pendingRes.success &&
-              pendingRes.data.data.length > 0 ? (
-              pendingRes.data.data.map((item: PendingWithdrawal) => (
-                <tr key={item._id}>
-                  <td style={{ padding: 8, color: "#fff" }}>
-                    {item.userId
-                      ? `${item.userId.firstName} ${item.userId.lastName}`
-                      : item.companyId?.name}
-                  </td>
-                  <td style={{ padding: 8, color: "#fff" }}>
-                    {item.userId?.email || item.companyId?.email}
-                  </td>
-                  <td style={{ padding: 8, color: "#fff" }}>
-                    {formatCurrency(item.amount)}
-                  </td>
-                  <td style={{ padding: 8, color: "#fff" }}>
-                    {new Date(item.createdAt ?? "").toLocaleDateString()}
-                  </td>
-                  <td style={{ padding: 8 }}>
-                    <button
-                      style={{
-                        background: "#2563eb",
-                        color: "#fff",
-                        border: "none",
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        cursor: "pointer",
-                        marginRight: 8,
-                      }}
-                      onClick={() => handleConfirm(item)}
-                    >
-                      Confirm
-                    </button>
-                    <button
-                      onClick={() => {
-                        setSelectedPending(item);
-                        setShowPendingModal(true);
-                      }}
-                      style={{
-                        background: "#10b981",
-                        color: "#fff",
-                        border: "none",
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        cursor: "pointer",
-                      }}
-                    >
-                      View
-                    </button>
-                  </td>
+      <div className="mt-4 bg-slate-800 rounded-lg p-4 border border-slate-600">
+        <h3 className="text-white text-lg font-semibold mb-3">Pending Withdrawals</h3>
+        
+        {/* Mobile-first responsive table */}
+        <div className="overflow-x-auto">
+          <div className="min-w-full">
+            {/* Desktop Table */}
+            <table className="w-full border-collapse hidden md:table">
+              <thead>
+                <tr>
+                  <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
+                    Name
+                  </th>
+                  <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
+                    Email
+                  </th>
+                  <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
+                    Amount
+                  </th>
+                  <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
+                    Date
+                  </th>
+                  <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
+                    Action
+                  </th>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={5}
-                  style={{ textAlign: "center", padding: 16, color: "#94a3b8" }}
-                >
+              </thead>
+              <tbody>
+                {pendingLoading ? (
+                  <tr>
+                    <td colSpan={5} className="text-center p-4 text-slate-400">
+                      Loading...
+                    </td>
+                  </tr>
+                ) : pendingRes &&
+                  pendingRes.success &&
+                  pendingRes.data.data.length > 0 ? (
+                  pendingRes.data.data.map((item: PendingWithdrawal) => (
+                    <tr key={item._id} className="hover:bg-slate-700">
+                      <td className="p-2 text-white text-sm">
+                        {item.userId
+                          ? `${item.userId.firstName} ${item.userId.lastName}`
+                          : item.companyId?.name}
+                      </td>
+                      <td className="p-2 text-white text-sm">
+                        {item.userId?.email || item.companyId?.email}
+                      </td>
+                      <td className="p-2 text-white text-sm">
+                        {formatCurrency(item.amount)}
+                      </td>
+                      <td className="p-2 text-white text-sm">
+                        {new Date(item.createdAt ?? "").toLocaleDateString()}
+                      </td>
+                      <td className="p-2">
+                        <div className="flex gap-2">
+                          <button
+                            className="bg-blue-600 hover:bg-blue-700 text-white border-none px-3 py-2 rounded-md cursor-pointer text-sm"
+                            onClick={() => handleConfirm(item)}
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedPending(item);
+                              setShowPendingModal(true);
+                            }}
+                            className="bg-green-600 hover:bg-green-700 text-white border-none px-3 py-2 rounded-md cursor-pointer text-sm"
+                          >
+                            View
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="text-center p-4 text-slate-400">
+                      No pending withdrawals
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            {/* Mobile Cards */}
+            <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {pendingLoading ? (
+                <div className="col-span-full text-center p-4 text-slate-400">Loading...</div>
+              ) : pendingRes &&
+                pendingRes.success &&
+                pendingRes.data.data.length > 0 ? (
+                pendingRes.data.data.map((item: PendingWithdrawal) => (
+                  <div
+                    key={item._id}
+                    className="bg-slate-700 rounded-lg p-4 space-y-2"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-white font-medium text-sm truncate">
+                          {item.userId
+                            ? `${item.userId.firstName} ${item.userId.lastName}`
+                            : item.companyId?.name}
+                        </div>
+                        <div className="text-slate-400 text-xs truncate">
+                          {item.userId?.email || item.companyId?.email}
+                        </div>
+                      </div>
+                      <div className="text-white font-semibold text-sm ml-2">
+                        {formatCurrency(item.amount)}
+                      </div>
+                    </div>
+                    <div className="text-slate-400 text-xs">
+                      {new Date(item.createdAt ?? "").toLocaleDateString()}
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                      <button
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-none px-2 py-2 rounded-md cursor-pointer text-xs"
+                        onClick={() => handleConfirm(item)}
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSelectedPending(item);
+                          setShowPendingModal(true);
+                        }}
+                        className="flex-1 bg-green-600 hover:bg-green-700 text-white border-none px-2 py-2 rounded-md cursor-pointer text-xs"
+                      >
+                        View
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center p-4 text-slate-400">
                   No pending withdrawals
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div style={{ marginTop: 24 }}>
+      <div className="mt-6">
         {pageSizeSelector}
         <ReusableTable
           title="Wallet Activity"
@@ -645,175 +580,83 @@ const Wallet: React.FC<WalletProps> = () => {
       {/* Transaction Details Modal */}
       {showDetailsModal && selectedTransaction && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
           onClick={closeDetailsModal}
         >
           <div
-            style={{
-              background: "#1e293b",
-              borderRadius: 12,
-              padding: 24,
-              minWidth: 500,
-              maxWidth: 600,
-              color: "#fff",
-              position: "relative",
-            }}
+            className="bg-slate-800 rounded-xl p-6 w-full max-w-md sm:max-w-lg text-white relative max-h-screen overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 20,
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-lg sm:text-xl font-semibold">
                 Transaction Details
               </h2>
               <button
                 onClick={closeDetailsModal}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#94a3b8",
-                  fontSize: 24,
-                  cursor: "pointer",
-                  padding: 0,
-                  width: 30,
-                  height: 30,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                className="bg-none border-none text-slate-400 text-2xl cursor-pointer p-0 w-8 h-8 flex items-center justify-center hover:text-white"
               >
                 ×
               </button>
             </div>
 
-            <div style={{ display: "grid", gap: 16 }}>
+            <div className="grid gap-4">
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Reference
                 </label>
-                <span style={{ color: "#fff", fontWeight: 500 }}>
+                <span className="text-white font-medium text-sm sm:text-base">
                   {selectedTransaction.reference}
                 </span>
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Date & Time
                 </label>
-                <span style={{ color: "#fff" }}>
+                <span className="text-white text-sm sm:text-base">
                   {formatDate(selectedTransaction.date)}
                 </span>
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Amount
                 </label>
-                <span style={{ color: "#fff", fontWeight: 600, fontSize: 18 }}>
+                <span className="text-white font-semibold text-lg">
                   {formatCurrency(selectedTransaction.amount)}
                 </span>
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Type
                 </label>
-                <span style={{ color: "#fff" }}>
+                <span className="text-white text-sm sm:text-base">
                   {getTypeLabel(selectedTransaction.type)}
                 </span>
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Source
                 </label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    color: "#fff",
-                  }}
-                >
+                <div className="flex items-center gap-2 text-white">
                   {getSourceIcon(selectedTransaction.source)}
-                  {selectedTransaction.source.charAt(0).toUpperCase() +
-                    selectedTransaction.source.slice(1)}
+                  <span className="capitalize text-sm sm:text-base">
+                    {selectedTransaction.source}
+                  </span>
                 </div>
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Status
                 </label>
                 <span
+                  className="px-3 py-1 rounded-md text-sm font-medium capitalize"
                   style={{
-                    background: `${getStatusColor(
-                      selectedTransaction.status
-                    )}20`,
+                    background: `${getStatusColor(selectedTransaction.status)}20`,
                     color: getStatusColor(selectedTransaction.status),
-                    padding: "6px 12px",
-                    borderRadius: 6,
-                    fontSize: 14,
-                    fontWeight: 500,
-                    textTransform: "capitalize",
                   }}
                 >
                   {selectedTransaction.status}
@@ -821,17 +664,10 @@ const Wallet: React.FC<WalletProps> = () => {
               </div>
 
               <div>
-                <label
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    display: "block",
-                    marginBottom: 4,
-                  }}
-                >
+                <label className="text-slate-400 text-sm block mb-1">
                   Description
                 </label>
-                <span style={{ color: "#cbd5e1" }}>
+                <span className="text-slate-300 text-sm">
                   {selectedTransaction.description}
                 </span>
               </div>
@@ -839,100 +675,72 @@ const Wallet: React.FC<WalletProps> = () => {
           </div>
         </div>
       )}
-
+    
       {/* Pending Withdrawal Details Modal */}
       {showPendingModal && selectedPending && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4"
           onClick={() => setShowPendingModal(false)}
         >
           <div
-            style={{
-              background: "#1e293b",
-              borderRadius: 12,
-              padding: 24,
-              minWidth: 400,
-              maxWidth: 500,
-              color: "#fff",
-              position: "relative",
-            }}
+            className="bg-slate-800 rounded-xl p-6 w-full max-w-md sm:max-w-lg text-white relative max-h-screen overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 20,
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-lg sm:text-xl font-semibold">
                 Withdrawal Details
               </h2>
               <button
                 onClick={() => setShowPendingModal(false)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#94a3b8",
-                  fontSize: 24,
-                  cursor: "pointer",
-                  padding: 0,
-                  width: 30,
-                  height: 30,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                className="bg-none border-none text-slate-400 text-2xl cursor-pointer p-0 w-8 h-8 flex items-center justify-center hover:text-white"
               >
                 ×
               </button>
             </div>
 
-            <div style={{ display: "grid", gap: 12 }}>
-              {/* Agent Details */}
+            <div className="grid gap-3 text-sm">
               <div>
-                <strong>Agent Name:</strong> {selectedPending.agentName}
+                <strong className="text-slate-300">Agent Name:</strong>
+                <span className="text-white ml-2">{selectedPending.agentName}</span>
               </div>
               <div>
-                <strong>Agent Email:</strong> {selectedPending.agentEmail}
+                <strong className="text-slate-300">Agent Email:</strong>
+                <span className="text-white ml-2">{selectedPending.agentEmail}</span>
               </div>
               <div>
-                <strong>Agent Branch:</strong> {selectedPending.agentBranch}
-              </div>
-              {/* Requested By */}
-              <div>
-                <strong>Name:</strong>{" "}
-                {selectedPending.userId
-                  ? `${selectedPending.userId.firstName} ${selectedPending.userId.lastName}`
-                  : selectedPending.companyId?.name}
+                <strong className="text-slate-300">Agent Branch:</strong>
+                <span className="text-white ml-2">{selectedPending.agentBranch}</span>
               </div>
               <div>
-                <strong>Email:</strong>{" "}
-                {selectedPending.userId?.email ||
-                  selectedPending.companyId?.email}
+                <strong className="text-slate-300">Name:</strong>
+                <span className="text-white ml-2">
+                  {selectedPending.userId
+                    ? `${selectedPending.userId.firstName} ${selectedPending.userId.lastName}`
+                    : selectedPending.companyId?.name}
+                </span>
               </div>
               <div>
-                <strong>Amount:</strong>{" "}
-                {formatCurrency(selectedPending.amount)}
+                <strong className="text-slate-300">Email:</strong>
+                <span className="text-white ml-2">
+                  {selectedPending.userId?.email ||
+                    selectedPending.companyId?.email}
+                </span>
               </div>
               <div>
-                <strong>Requested At:</strong>{" "}
-                {new Date(selectedPending.createdAt ?? "").toLocaleString()}
+                <strong className="text-slate-300">Amount:</strong>
+                <span className="text-white ml-2 font-semibold">
+                  {formatCurrency(selectedPending.amount)}
+                </span>
               </div>
               <div>
-                <strong>Status:</strong> {selectedPending.status}
+                <strong className="text-slate-300">Requested At:</strong>
+                <span className="text-white ml-2">
+                  {new Date(selectedPending.createdAt ?? "").toLocaleString()}
+                </span>
+              </div>
+              <div>
+                <strong className="text-slate-300">Status:</strong>
+                <span className="text-white ml-2 capitalize">{selectedPending.status}</span>
               </div>
             </div>
           </div>
@@ -941,94 +749,38 @@ const Wallet: React.FC<WalletProps> = () => {
 
       {/* OTP Modal */}
       {otpModalOpen && pendingToConfirm && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0, 0, 0, 0.35)",
-            zIndex: 1000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              background: "#22396a",
-              borderRadius: 14,
-              padding: 32,
-              minWidth: 320,
-              maxWidth: 400,
-              width: "95vw",
-              boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 18,
-            }}
-          >
-            <div
-              style={{
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: 22,
-                marginBottom: 2,
-              }}
-            >
+        <div className="fixed inset-0 w-full h-full bg-black bg-opacity-35 z-50 flex items-center justify-center p-4">
+          <div className="bg-slate-700 rounded-2xl p-6 sm:p-8 w-full max-w-sm sm:max-w-md shadow-2xl flex flex-col gap-4">
+            <div className="text-white font-bold text-xl sm:text-2xl mb-1">
               OTP Verification
             </div>
-            <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
+            <div className="text-slate-300 text-sm mb-2">
               Please enter the OTP to confirm the withdrawal for{" "}
               {pendingToConfirm.userId?.firstName ||
                 pendingToConfirm.companyId?.name}
               .
             </div>
-            <div
-              style={{
-                background: "#181c2f",
-                borderRadius: 10,
-                padding: 18,
-                marginBottom: 8,
-              }}
-            >
-              <div
-                style={{
-                  color: "#fff",
-                  fontWeight: 600,
-                  fontSize: 16,
-                  marginBottom: 10,
-                }}
-              >
+            <div className="bg-slate-900 rounded-lg p-4 sm:p-5 mb-2">
+              <div className="text-white font-semibold mb-2">
                 Withdrawal Details
               </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  rowGap: 8,
-                  columnGap: 12,
-                  fontSize: 14,
-                  color: "#cbd5e1",
-                }}
-              >
-                <div>Agent</div>
-                <div style={{ fontWeight: 500 }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-300">
+                <div>Agent:</div>
+                <div className="font-medium text-white">
                   {pendingToConfirm.agentName}
                 </div>
-                <div>Amount</div>
-                <div style={{ fontWeight: 500 }}>
+                <div>Amount:</div>
+                <div className="font-medium text-white">
                   {formatCurrency(pendingToConfirm.amount)}
                 </div>
-                <div>Requested At</div>
-                <div style={{ fontWeight: 500 }}>
+                <div>Requested At:</div>
+                <div className="font-medium text-white">
                   {new Date(pendingToConfirm.createdAt ?? "").toLocaleString()}
                 </div>
               </div>
             </div>
             <div>
-              <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
+              <div className="text-slate-300 text-sm mb-2">
                 Enter OTP:
               </div>
               <input
@@ -1037,42 +789,21 @@ const Wallet: React.FC<WalletProps> = () => {
                 onChange={(e) => setOtpValue(e.target.value)}
                 placeholder="Enter 6-digit OTP"
                 maxLength={6}
-                style={{
-                  width: "100%",
-                  borderRadius: 8,
-                  background: "#22396a",
-                  color: "#fff",
-                  border: "1px solid #cbd5e1",
-                  padding: 12,
-                  fontSize: 16,
-                  textAlign: "center",
-                  letterSpacing: "2px",
-                }}
+                className="w-full rounded-lg bg-slate-700 text-white border border-slate-300 p-3 text-base text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {otpError && (
-                <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
+                <div className="text-red-400 text-xs mt-1">
                   {otpError}
                 </div>
               )}
             </div>
-            <div
-              style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
-            >
+            <div className="flex gap-4 justify-end">
               <button
                 onClick={() => {
                   setOtpModalOpen(false);
                   setOtpError("");
                 }}
-                style={{
-                  background: "none",
-                  border: "1.5px solid #cbd5e1",
-                  color: "#cbd5e1",
-                  borderRadius: 8,
-                  padding: "8px 24px",
-                  fontWeight: 600,
-                  fontSize: 15,
-                  cursor: "pointer",
-                }}
+                className="bg-transparent border-2 border-slate-300 text-slate-300 rounded-lg px-6 py-2 font-semibold text-sm cursor-pointer hover:bg-slate-600"
               >
                 Cancel
               </button>
@@ -1084,16 +815,7 @@ const Wallet: React.FC<WalletProps> = () => {
                     handleOtpConfirm(otpValue);
                   }
                 }}
-                style={{
-                  background: "#10b981",
-                  border: "none",
-                  color: "#fff",
-                  borderRadius: 8,
-                  padding: "8px 24px",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  cursor: "pointer",
-                }}
+                className="bg-green-600 hover:bg-green-700 border-none text-white rounded-lg px-6 py-2 font-bold text-sm cursor-pointer"
               >
                 Verify & Confirm
               </button>

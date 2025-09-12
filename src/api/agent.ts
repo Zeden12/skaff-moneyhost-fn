@@ -89,3 +89,19 @@ export async function getActiveAgents(): Promise<{
     user: a.user as string,
   }));
 }
+/**
+ * Fetch agent dashboard data
+ */
+export interface AgentDashboardData {
+  totalDeposits: number;
+  totalWithdrawals: number;
+  usersServed: number;
+}
+
+export async function fetchAgentDashboard(): Promise<AgentDashboardData> {
+  const res = await api.get("/api/agent/dashboard");
+  if (res.data.success && res.data.data) {
+    return res.data.data;
+  }
+  throw new Error(res.data.message || "Failed to fetch dashboard data");
+}

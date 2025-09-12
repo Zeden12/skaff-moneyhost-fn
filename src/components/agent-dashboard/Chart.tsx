@@ -12,12 +12,16 @@ const Chart: React.FC = () => {
     { name: "Jun", value: 130000, previousValue: 120000 },
   ];
   return (
-    <AreaChart
-      title="WITHDRAWAL TREND"
-      data={data}
-      months={["Jan", "Feb", "Mar", "Apr", "May", "Jun"]}
-      selectedMonth={"Jun"}
-    />
+    <div className="w-full max-w-full overflow-x-auto md:overflow-x-visible">
+      <div className="min-w-[340px] md:min-w-0 md:w-full">
+        <AreaChart
+          title="WITHDRAWAL TREND"
+          data={data}
+          months={["Jan", "Feb", "Mar", "Apr", "May", "Jun"]}
+          selectedMonth={"Jun"}
+        />
+      </div>
+    </div>
   );
 };
 

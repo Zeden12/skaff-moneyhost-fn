@@ -75,77 +75,28 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#23263a",
-          borderRadius: 12,
-          padding: 24,
-          minWidth: 340,
-          color: "#fff",
-          maxWidth: 400,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-        }}
-      >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="relative bg-slate-800 rounded-lg px-4 py-4 w-full max-w-xs text-white shadow-xl text-xs">
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 18,
-            cursor: "pointer",
-          }}
+          className="absolute top-2 right-2 text-white text-lg hover:text-green-400 focus:outline-none"
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 13, fontWeight: 700, marginBottom: 16 }}>
-          Create Agent
-        </h2>
+        <h2 className="text-base font-bold mb-2">Create Agent</h2>
         <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: 16 }}>
+          <div className="mb-3">
             <input
               type="text"
               placeholder="Branch Name"
               value={branchName}
               onChange={(e) => setBranchName(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 10,
-              }}
+              className="w-full px-2 py-2 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-2"
             />
-
-            {error && (
-              <div style={{ color: "#ef4444", marginBottom: 10 }}>{error}</div>
-            )}
+            {error && <div className="text-red-500 mb-2">{error}</div>}
             {successMsg && (
-              <div style={{ color: "#10b981", marginBottom: 10 }}>
-                {successMsg}
-              </div>
+              <div className="text-green-500 mb-2">{successMsg}</div>
             )}
             <input
               type="email"
@@ -153,16 +104,7 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 10,
-              }}
+              className="w-full px-2 py-2 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-2"
             />
             <input
               type="text"
@@ -170,16 +112,7 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-                marginBottom: 10,
-              }}
+              className="w-full px-2 py-2 rounded border border-slate-700 bg-slate-900 text-white text-xs mb-2"
             />
             <input
               type="tel"
@@ -187,43 +120,25 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: 10,
-                borderRadius: 6,
-                border: "1px solid #334155",
-                background: "#181c2f",
-                color: "#fff",
-                fontSize: 16,
-              }}
+              className="w-full px-2 py-2 rounded border border-slate-700 bg-slate-900 text-white text-xs"
             />
           </div>
-          <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+          <div className="flex gap-2 justify-end mt-2">
             <button
               type="button"
               onClick={onClose}
-              style={{
-                padding: "8px 18px",
-                background: "#334155",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                cursor: "pointer",
-              }}
+              className="px-2 py-1 bg-slate-700 text-white rounded font-medium text-xs hover:bg-slate-600"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              style={{
-                padding: "8px 18px",
-                background: loading ? "#334155" : "#3b82f6",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                cursor: loading ? "not-allowed" : "pointer",
-              }}
+              className={`px-2 py-1 rounded font-medium text-xs text-white ${
+                loading
+                  ? "bg-slate-700 cursor-not-allowed"
+                  : "bg-blue-600 hover:bg-blue-500 cursor-pointer"
+              }`}
             >
               {loading ? "Creating..." : "Create"}
             </button>

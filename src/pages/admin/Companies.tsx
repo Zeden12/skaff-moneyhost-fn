@@ -288,85 +288,82 @@ const Companies: React.FC = () => {
       >
         Companies
       </h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
-        <StatCard
-          title="Total Companies"
-          value={totalCompanies.toString()}
-          change=""
-          isPositive={true}
-          chartColor="#2563eb"
-        />
-        <StatCard
-          title="Total Money Held"
-          value={`Rwf ${totalMoney.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#1e40af"
-        />
-        <StatCard
-          title="Money Earned from Shares"
-          value={`Rwf ${totalMoneyEarned.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#3b82f6"
-        />
-        <StatCard
-          title="Total Company Savings"
-          value={`Rwf ${totalSavings.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#2563eb"
-        />
-        <StatCard
-          title="Total Company Expenses"
-          value={`Rwf ${totalExpenses.toLocaleString()}`}
-          change=""
-          isPositive={false}
-          chartColor="#1e40af"
-        />
-        <StatCard
-          title="Total Available Shares"
-          value={totalAvailableShares.toLocaleString()}
-          change=""
-          isPositive={true}
-          chartColor="#3b82f6"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Total Companies"
+            value={totalCompanies.toString()}
+            change=""
+            isPositive={true}
+            chartColor="#2563eb"
+          />
+        </div>
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Total Money Held"
+            value={`Rwf ${totalMoney.toLocaleString()}`}
+            change=""
+            isPositive={true}
+            chartColor="#1e40af"
+          />
+        </div>
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Money Earned from Shares"
+            value={`Rwf ${totalMoneyEarned.toLocaleString()}`}
+            change=""
+            isPositive={true}
+            chartColor="#3b82f6"
+          />
+        </div>
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Total Company Savings"
+            value={`Rwf ${totalSavings.toLocaleString()}`}
+            change=""
+            isPositive={true}
+            chartColor="#2563eb"
+          />
+        </div>
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Total Company Expenses"
+            value={`Rwf ${totalExpenses.toLocaleString()}`}
+            change=""
+            isPositive={false}
+            chartColor="#1e40af"
+          />
+        </div>
+        <div className="w-full max-w-[180px] mx-auto">
+          <StatCard
+            title="Total Available Shares"
+            value={totalAvailableShares.toLocaleString()}
+            change=""
+            isPositive={true}
+            chartColor="#3b82f6"
+          />
+        </div>
       </div>
       <button
-        style={{
-          marginBottom: 20,
-          background: "#3b82f6",
-          color: "#fff",
-          padding: "10px 24px",
-          borderRadius: 8,
-          border: "none",
-          fontWeight: 600,
-          fontSize: 16,
-          cursor: "pointer",
-        }}
+        className="mb-5 bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold text-base cursor-pointer"
         onClick={() => setShowCreate(true)}
       >
         + Create Company
       </button>
-      <div style={{ marginBottom: 16 }}>
+      <div className="mb-4">
         <CompanyFilters onFilter={setFilters} />
       </div>
       {pageSizeSelector}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <CompanyTable
-          companies={paginatedCompanies}
-          onViewProfile={handleViewProfile}
-          onEnable={handleEnable}
-          onDisable={handleDisable}
-          onDelete={handleDelete}
-        />
+      <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+          <CompanyTable
+            companies={paginatedCompanies}
+            onViewProfile={handleViewProfile}
+            onEnable={handleEnable}
+            onDisable={handleDisable}
+            onDelete={handleDelete}
+          />
+        </div>
       </div>
       {pagination}
       {showProfile && selectedCompany && (

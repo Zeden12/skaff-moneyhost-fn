@@ -18,7 +18,7 @@ const SharesFilters: React.FC<SharesFiltersProps> = ({ onFilter }) => {
   };
 
   return (
-    <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+    <div className="flex flex-col md:flex-row gap-4 mb-4 w-full">
       <input
         type="text"
         placeholder="Search by name"
@@ -27,14 +27,7 @@ const SharesFilters: React.FC<SharesFiltersProps> = ({ onFilter }) => {
           setName(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 140,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white min-w-[120px] md:min-w-[140px] text-xs md:text-sm outline-none"
       />
       <input
         type="text"
@@ -44,14 +37,7 @@ const SharesFilters: React.FC<SharesFiltersProps> = ({ onFilter }) => {
           setCompany(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 160,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white min-w-[120px] md:min-w-[160px] text-xs md:text-sm outline-none"
       />
       <select
         value={status}
@@ -59,14 +45,7 @@ const SharesFilters: React.FC<SharesFiltersProps> = ({ onFilter }) => {
           setStatus(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 120,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white min-w-[120px] text-xs md:text-sm outline-none"
       >
         <option value="">All Statuses</option>
         <option value="enabled">Enabled</option>
