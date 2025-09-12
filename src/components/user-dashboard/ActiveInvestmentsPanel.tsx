@@ -1,84 +1,72 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getActiveInvestments, ActiveInvestmentsResponse } from "../../api/wallet";
+import {
+  getActiveInvestments,
+  ActiveInvestmentsResponse,
+} from "../../api/wallet";
 
 const ActiveInvestmentsPanel: React.FC = () => {
   const { data, isLoading, isError } = useQuery<ActiveInvestmentsResponse>(
     ["activeInvestments"],
+
     getActiveInvestments
   );
   const investments = data?.success ? data.data : [];
-
   return (
-    <div
-      style={{
-        background: "#23263a",
-        borderRadius: 12,
-        padding: 24,
-        marginBottom: 24,
-        border: "1px solid #334155",
-      }}
-    >
-      <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, marginBottom: 16 }}>
+    <div className="bg-slate-800 rounded-xl p-4 md:p-6 mb-4 md:mb-6 border border-slate-700 w-full max-w-full">
+      <h3 className="text-white text-lg md:text-xl font-semibold mb-3 flex items-center">
         Active Investments
-        <span
-          style={{
-            display: "inline-block",
-            padding: "2px 10px",
-            borderRadius: 8,
-            fontSize: 12,
-            fontWeight: 600,
-            background: "#1e40af",
-            color: "#fff",
-            marginLeft: 8,
-          }}
-        >
+        <span className="inline-block px-2 py-1 rounded bg-blue-800 text-white text-xs md:text-sm font-semibold ml-2">
           {isLoading ? "–" : investments.length}
         </span>
       </h3>
-      <table style={{ width: "100%", color: "#d1d5db", borderCollapse: "collapse" }}>
-        <thead>
-          <tr style={{ color: "#94a3b8", fontWeight: 500, fontSize: 14 }}>
-            <th style={{ textAlign: "left", padding: 8 }}>Company</th>
-            <th style={{ textAlign: "right", padding: 8 }}>Shares</th>
-            <th style={{ textAlign: "right", padding: 8 }}>Price/Share</th>
-            <th style={{ textAlign: "center", padding: 8 }}>Next Payout</th>
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading && (
-            <tr>
-              <td colSpan={4} style={{ padding: 8, textAlign: "center" }}>
-                Loading active investments...
-              </td>
+      <div className="w-full overflow-x-auto">
+        <table className="min-w-[320px] w-full text-slate-300 border-collapse text-xs md:text-sm">
+          <thead>
+            <tr className="text-slate-400 font-medium text-xs md:text-sm">
+              <th className="text-left px-2 py-2">Company</th>
+              <th className="text-right px-2 py-2">Shares</th>
+              <th className="text-right px-2 py-2">Price/Share</th>
+              <th className="text-center px-2 py-2">Next Payout</th>
             </tr>
-          )}
-          {isError && (
-            <tr>
-              <td colSpan={4} style={{ padding: 8, textAlign: "center", color: "#f87171" }}>
-                Failed to load active investments.
-              </td>
-            </tr>
-          )}
-          {!isLoading && !isError && investments.length === 0 && (
-            <tr>
-              <td colSpan={4} style={{ padding: 8, textAlign: "center" }}>
-                No active investments.
-              </td>
-            </tr>
-          )}
-          {!isLoading && !isError && investments.map((inv, i) => (
-            <tr key={i} style={{ borderTop: "1px solid #334155" }}>
-              <td style={{ padding: 8 }}>{inv.company}</td>
-              <td style={{ padding: 8, textAlign: "right" }}>{inv.shares}</td>
-              <td style={{ padding: 8, textAlign: "right" }}>
-                {inv.price.toLocaleString()} RWF
-              </td>
-              <td style={{ padding: 8, textAlign: "center" }}>{inv.nextPayout}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {isLoading && (
+              <tr>
+                <td colSpan={4} className="px-2 py-2 text-center">
+                  Loading active investments...
+                </td>
+              </tr>
+            )}
+            {isError && (
+              <tr>
+                <td colSpan={4} className="px-2 py-2 text-center text-red-400">
+                  Failed to load active investments.
+                </td>
+              </tr>
+            )}
+            {!isLoading && !isError && investments.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-2 py-2 text-center">
+                  No active investments.
+                </td>
+              </tr>
+            )}
+            {!isLoading &&
+              !isError &&
+              investments.map((inv, i) => (
+                <tr key={i} className="border-t border-slate-700">
+                  <td className="px-2 py-2">{inv.company}</td>
+                  <td className="px-2 py-2 text-right">{inv.shares}</td>
+                  <td className="px-2 py-2 text-right">
+                    {inv.price.toLocaleString()} RWF
+                  </td>
+                  <td className="px-2 py-2 text-center">{inv.nextPayout}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

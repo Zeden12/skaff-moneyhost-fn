@@ -2,39 +2,56 @@ import React, { useState, useMemo } from "react";
 import UserTable from "../../components/admin-users/UserTable";
 import UserFilters from "../../components/admin-users/UserFilters";
 import UserProfileModal from "../../components/admin-users/UserProfileModal";
-import UserVerificationModal from "../../components/admin-common/UserVerificationModal";
+import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
 import DisableUserModal from "../../components/admin-users/DisableUserModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
+// import axios from "axios"; // Removed unused import
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllUsers,
   deleteUserByAdmin,
   banUser,
   unbanUser,
-  getUserStats,
+  // getAllAgents,
+  // getAllBannedUsers,
 } from "../../api/users";
+// const API_URL = import.meta.env.VITE_API_URL; // Removed unused
 import type { AdminUser } from "../../types/AdminUser";
 import type { FullUser } from "../../types/User";
+
+// ...existing code...
+
+// Mock user data (replace with API integration later)
+// ...existing code...
+
+// Add mock investments for demo
+const mockInvestments = [
+  { userId: "1", amount: 1000 },
+  { userId: "2", amount: 2000 },
+  { userId: "3", amount: 0 },
+  { userId: "4", amount: 1500 },
+  { userId: "5", amount: 500 },
+  { userId: "6", amount: 1200 },
+  { userId: "7", amount: 0 },
+  { userId: "8", amount: 800 },
+  { userId: "9", amount: 0 },
+  { userId: "10", amount: 3000 },
+];
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
 const Users: React.FC = () => {
   // Use React Query for users
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const {
-    data: apiData = [],
+    data: apiData = { data: [], total: 0, page: 1, limit: 10, totalPages: 1 },
     isLoading,
     isError,
-  } = useQuery({
-    queryKey: ["admin-users"],
-    queryFn: getAllUsers,
-  });
-
-  // Fetch user statistics
-  const { data: statsData, isLoading: statsLoading } = useQuery({
-    queryKey: ["user-stats"],
-    queryFn: getUserStats,
-  });
+  } = useQuery(["admin-users", page, pageSize], () =>
+    getAllUsers(page, pageSize)
+  );
   // Map API data to FullUser[]
   const users: FullUser[] = useMemo(() => {
     type ApiUser = {
@@ -56,24 +73,25 @@ const Users: React.FC = () => {
       emailVerificationTokenExpires?: string;
       __v?: number;
     };
-    return (apiData || []).map((u: ApiUser) => ({
+    return (apiData.data || []).map((u: ApiUser) => ({
       id: u._id,
       firstName: u.firstName,
       lastName: u.lastName,
       email: u.email,
       phone: u.phone,
       password: u.password,
-      role: u.role,
-      isVerified: u.isVerified,
-      isEmailVerified: u.isEmailVerified,
-      isBanned: u.isBanned,
-      createdAt: u.createdAt,
-      updatedAt: u.updatedAt,
+      // role: u.role,
+      // isVerified: u.isVerified,
+      // isEmailVerified: u.isEmailVerified,
+      // isBanned: u.isBanned,
+      // createdAt: u.createdAt,
+      // updatedAt: u.updatedAt,
       profileShareId: u.profileShareId,
-      wallet: u.wallet,
+      // wallet: u.wallet,
       emailVerificationToken: u.emailVerificationToken,
       emailVerificationTokenExpires: u.emailVerificationTokenExpires,
       __v: u.__v,
+      status: u.isBanned ? "disabled" : u.isVerified ? "approved" : "pending",
     }));
   }, [apiData]);
   // Mutations for admin actions
@@ -110,14 +128,14 @@ const Users: React.FC = () => {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
-    balance: 0, // This could be populated from wallet data if needed
+    balance: 0,
     status: user.isBanned
       ? "disabled"
       : user.isVerified
       ? "approved"
       : "pending",
-    sellRequests: 0, // This could be populated from actual data if needed
-    soldShares: 0, // This could be populated from actual data if needed
+    sellRequests: 0,
+    soldShares: 0,
     phone: user.phone,
   });
 
@@ -129,40 +147,19 @@ const Users: React.FC = () => {
   const handleUnban = (user: FullUser) =>
     unbanUserMutation.mutate(mapFullUserToAdminUser(user));
 
+  // For endpoints not provided, keep mock data
+  // ...existing code for mockInvestments, filters, etc...
   const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
-  const [showVerification, setShowVerification] = useState(false);
+  const [showApprove, setShowApprove] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
-
-  // Convert FullUser to the format expected by UserVerificationModal
-  const convertToVerificationUser = (user: FullUser) => ({
-    id: user.id,
-    name: `${user.firstName} ${user.lastName}`,
-    email: user.email,
-    phoneNumber: user.phone,
-    verificationStatus: user.isBanned ? "rejected" as const : user.isVerified ? "verified" as const : "pending" as const,
-    documents: [],
-    createdAt: user.createdAt,
-  });
-
-  // User verification handlers
-  const handleVerifyUser = (userId: string) => {
-    console.log("User verified:", userId);
-    queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-    queryClient.invalidateQueries({ queryKey: ["user-stats"] });
-  };
-
-  const handleRejectUser = (userId: string, reason: string) => {
-    console.log("User rejected:", userId, reason);
-    queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-    queryClient.invalidateQueries({ queryKey: ["user-stats"] });
-  };
+  // const [page, setPage] = useState(1);
+  // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
   // Filtering logic
   const filteredUsers = useMemo(() => {
+    // Use FullUser objects directly
     return Array.isArray(users)
       ? users.filter((user: FullUser) => {
           const nameMatch = `${user.firstName} ${user.lastName}`
@@ -171,15 +168,15 @@ const Users: React.FC = () => {
           const emailMatch = user.email
             .toLowerCase()
             .includes(filters.email.toLowerCase());
-          
-          // Improved status filtering
+          // If you want to filter by status, you can add a computed status property to FullUser
+          // For now, just check isBanned/isVerified for demo
           const statusMatch = filters.status
             ? (filters.status === "disabled" && user.isBanned) ||
-              (filters.status === "approved" && user.isVerified && !user.isBanned) ||
-              (filters.status === "pending" && !user.isVerified && !user.isBanned) ||
-              (filters.status === "rejected" && !user.isVerified && user.isBanned)
+              (filters.status === "approved" && user.isVerified) ||
+              (filters.status === "pending" &&
+                !user.isVerified &&
+                !user.isBanned)
             : true;
-            
           return nameMatch && emailMatch && statusMatch;
         })
       : [];
@@ -201,27 +198,26 @@ const Users: React.FC = () => {
     setSelectedUser(user);
     setShowProfile(true);
   };
-  
   const handleApprove = (user: FullUser) => {
     setSelectedUser(user);
-    setShowVerification(true);
+    setShowApprove(true);
   };
-  
   const handleDisable = (user: FullUser) => {
     setSelectedUser(user);
     setShowDisable(true);
   };
-  
   const handleCloseModal = () => {
     setShowProfile(false);
-    setShowVerification(false);
+    setShowApprove(false);
     setShowDisable(false);
     setSelectedUser(null);
   };
-  
   const handleEnable = (user: FullUser) => {
     handleUnban(user);
   };
+  // const handleDelete = (user: any) => {
+  // handleDelete(user);
+  // };
 
   // Responsive styles
   const containerStyle: React.CSSProperties = {
@@ -384,83 +380,69 @@ const Users: React.FC = () => {
     </div>
   );
 
-  // Stat calculations using real data
-  const stats = statsData?.data || {};
-  const totalMoney = stats.totalMoney || 0;
-  const totalShares = stats.totalShares || 0;
-  const totalUsers = stats.totalUsers || 0;
-  const totalInvestment = stats.totalInvestment || 0;
+  // Stat calculations
+  const totalMoney = users.reduce((sum: number, u: FullUser) => {
+    const adminUser = mapFullUserToAdminUser(u);
+    return (
+      sum + (typeof adminUser.balance === "number" ? adminUser.balance : 0)
+    );
+  }, 0);
+  // For demo, mock total shares as sum of (balance / 10)
+  const totalShares = users.reduce((sum: number, u: FullUser) => {
+    const adminUser = mapFullUserToAdminUser(u);
+    return (
+      sum +
+      Math.floor(
+        (typeof adminUser.balance === "number" ? adminUser.balance : 0) / 10
+      )
+    );
+  }, 0);
+  // Placeholder for third stat
+  const thirdStat = users.length;
+  // Total investment (sum of all investments)
+  const totalInvestment = mockInvestments.reduce(
+    (sum: number, inv: { userId: string; amount: number }) => sum + inv.amount,
+    0
+  );
 
   return (
     <div style={containerStyle}>
       <h1 style={headerStyle}>User Management</h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
-        {statsLoading ? (
-          <div style={{ color: "#94a3b8", textAlign: "center", gridColumn: "1 / -1", padding: 32 }}>
-            Loading statistics...
-          </div>
-        ) : (
-          <>
-            <StatCard
-              title="Total Users"
-              value={totalUsers.toString()}
-              change=""
-              isPositive={true}
-              chartColor="#3b82f6"
-            />
-            <StatCard
-              title="Verified Users"
-              value={(stats.verifiedUsers || 0).toString()}
-              change=""
-              isPositive={true}
-              chartColor="#10b981"
-            />
-            <StatCard
-              title="Pending Verification"
-              value={(stats.pendingUsers || 0).toString()}
-              change=""
-              isPositive={true}
-              chartColor="#f59e0b"
-            />
-            <StatCard
-              title="Total Money Held"
-              value={`$${totalMoney.toLocaleString()}`}
-              change=""
-              isPositive={true}
-              chartColor="#2563eb"
-            />
-            <StatCard
-              title="Total Investment"
-              value={`$${totalInvestment.toLocaleString()}`}
-              change=""
-              isPositive={true}
-              chartColor="#f59e42"
-            />
-            <StatCard
-              title="Total Shares Bought"
-              value={totalShares.toLocaleString()}
-              change=""
-              isPositive={true}
-              chartColor="#1e40af"
-            />
-          </>
-        )}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard
+          title="Total Money Held"
+          value={`$${totalMoney.toLocaleString()}`}
+          change=""
+          isPositive={true}
+          chartColor="#2563eb"
+        />
+        <StatCard
+          title="Total Shares Bought"
+          value={totalShares.toLocaleString()}
+          change=""
+          isPositive={true}
+          chartColor="#1e40af"
+        />
+        <StatCard
+          title="Total Users"
+          value={thirdStat.toString()}
+          change=""
+          isPositive={true}
+          chartColor="#3b82f6"
+        />
+        <StatCard
+          title="Total Investment"
+          value={`$${totalInvestment.toLocaleString()}`}
+          change=""
+          isPositive={true}
+          chartColor="#f59e42"
+        />
       </div>
       <div className="admin-user-filters" style={filterWrapperStyle}>
         <UserFilters onFilter={setFilters} />
       </div>
       {pageSizeSelector}
-      <div
-        className="admin-user-table-scroll"
-        style={{ width: "100%", overflowX: "auto" }}
-      >
+      <div className="admin-user-table-scroll w-full overflow-x-auto">
         {isLoading ? (
           <div
             style={{
@@ -495,28 +477,27 @@ const Users: React.FC = () => {
             No users found.
           </div>
         ) : (
-          <UserTable
-            users={paginatedUsers}
-            onViewProfile={handleViewProfile}
-            onApprove={handleApprove}
-            onDisable={handleDisable}
-            onEnable={handleEnable}
-            onDelete={handleDelete}
-            onBan={handleBan}
-          />
+           <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <UserTable
+                users={paginatedUsers}
+                onViewProfile={handleViewProfile}
+                onApprove={handleApprove}
+                onDisable={handleDisable}
+                onEnable={handleEnable}
+                onDelete={handleDelete}
+                onBan={handleBan}
+              />
+            </div>
+          </div>
         )}
       </div>
       {pagination}
       {showProfile && selectedUser && (
         <UserProfileModal user={selectedUser} onClose={handleCloseModal} />
       )}
-      {showVerification && selectedUser && (
-        <UserVerificationModal 
-          user={convertToVerificationUser(selectedUser)} 
-          onVerify={handleVerifyUser}
-          onReject={handleRejectUser}
-          onClose={handleCloseModal} 
-        />
+      {showApprove && selectedUser && (
+        <ApproveUserModal user={selectedUser} onClose={handleCloseModal} />
       )}
       {showDisable && selectedUser && (
         <DisableUserModal user={selectedUser} onClose={handleCloseModal} />

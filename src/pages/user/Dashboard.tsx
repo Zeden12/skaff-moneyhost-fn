@@ -9,8 +9,7 @@ import UpcomingPayoutsPanel from "../../components/user-dashboard/UpcomingPayout
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
-import { useResponsive } from "../../hooks/useResponsive";
-import { useQuery } from "@tanstack/react-query";
+// import { useResponsive } from "../../hooks/useResponsive";
 
 import { SharePriceData } from "../../types/SharePriceData";
 
@@ -38,64 +37,73 @@ const shareTrendsData: ShareTrendsWidgetData = {
 };
 
 const UserDashboard: React.FC = () => {
-  const { isMobile, isTablet, isDesktop } = useResponsive();
-
-  const dashboardGridStyle: React.CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
-    gap: isMobile ? 12 : isTablet ? 16 : 20,
-    padding: isMobile ? "8px 8px 0 8px" : "16px 16px 0 16px",
-    minHeight: "100vh",
-    background: "#181c2f",
-    width: "100%",
-    maxWidth: "100%",
-    overflowX: "hidden",
-  };
-
-  const mainColStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: isMobile ? 12 : isTablet ? 16 : 20,
-    width: "100%",
-    maxWidth: "100%",
-  };
-
-  const rightColStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: isMobile ? 12 : isTablet ? 16 : 20,
-    width: "100%",
-    maxWidth: "100%",
-  };
-
+  // return (
+  //   <div className="bg-slate-900 min-h-screen w-full max-w-6xl mx-auto px-2 sm:px-6 flex flex-col gap-4">
+  //     <h1 className="text-white font-bold mb-0 text-lg sm:text-2xl">
   return (
-    <div className="dashboard-grid container" style={dashboardGridStyle}>
-      {/* Main Content */}
-      <div className="dashboard-main main-content" style={mainColStyle}>
-        <h1
-          style={{
-            color: "#fff",
-            fontSize: isMobile ? 20 : isTablet ? 22 : 24,
-            fontWeight: 700,
-            marginBottom: 0,
-          }}
-        >
-          Dashboard
-        </h1>
-        <DashboardStatCards />
-        <QuickActions />
-        <AreaChart title="Share Prices" data={sharePriceData} />
-        <ShareTrendsWidget data={shareTrendsData} />
-        <InterestTrendsChart />
-      </div>
-      {/* Right Sidebar Panels */}
-      <div className="dashboard-right flex flex-col" style={rightColStyle}>
-        <RecentActivityTable />
-        <ActiveInvestmentsPanel />
-        <UpcomingPayoutsPanel />
+    <div className="bg-slate-900 min-h-screen w-full max-w-6xl mx-auto px-2 sm:px-6 flex flex-col gap-4">
+      <h1 className="text-white font-bold mb-0 text-lg sm:text-2xl">
+        Dashboard
+      </h1>
+      <div className="flex flex-col md:grid md:grid-cols-3 gap-4">
+        <div className="md:col-span-2 flex flex-col gap-4">
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <DashboardStatCards
+                compact={true}
+                gap={4}
+                padding={4}
+                fontSize={14}
+              />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <QuickActions compact={true} />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <AreaChart title="Share Prices" data={sharePriceData} />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <ShareTrendsWidget data={shareTrendsData} />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <InterestTrendsChart />
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 md:col-span-1">
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <RecentActivityTable />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <ActiveInvestmentsPanel />
+            </div>
+          </div>
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+              <UpcomingPayoutsPanel />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
+  {
+    /* </div>
+      </div>
+    </div>
+  ); */
+  }
 };
 
 export default UserDashboard;

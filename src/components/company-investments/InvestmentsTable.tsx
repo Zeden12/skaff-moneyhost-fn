@@ -1,7 +1,6 @@
 import React from "react";
-import { Eye } from "lucide-react";
-import ReusableTable from "../common/ReusableTable";
-import { TableColumn, TableAction } from "../../types/Table";
+// import { Eye } from "lucide-react";
+// import { TableColumn, TableAction } from "../../types/Table";
 
 export interface Investment {
   id: string;
@@ -14,98 +13,100 @@ export interface Investment {
   totalInterestPaid?: number;
   nextPayout?: string | null;
   status: string;
-  raw: any; // full investment object for modal
-};
+  raw?: Investment; // full investment object for modal
+}
 
 type Props = {
   investments: Investment[];
-  onView: (investment: any) => void;
+  onView: (investment: Investment) => void;
 };
 
 const InvestmentsTable: React.FC<Props> = ({ investments, onView }) => {
-  const columns: TableColumn<Investment>[] = [
-    {
-      key: "investor",
-      label: "Investor",
-      align: "left",
-      render: (value: React.ReactNode, row: Investment) => {
-        const name = typeof value === "string" ? value : String(value);
-        return (
-          <div>
-            {name}{" "}
-            <span style={{ color: "#94a3b8", fontSize: 12 }}>
-              ({row.email})
-            </span>
-          </div>
-        );
-      },
-    },
-    {
-      key: "shareName",
-      label: "Share Name",
-      align: "left",
-    },
-    {
-      key: "amountInvested",
-      label: "Amount Invested",
-      align: "right",
-      render: (value: React.ReactNode) => {
-        const num = typeof value === "number" ? value : Number(value);
-        return `RWF ${isNaN(num) ? "-" : num.toLocaleString()}`;
-      },
-    },
-    {
-      key: "sharesOwned",
-      label: "Shares Owned",
-      align: "right",
-    },
-    {
-      key: "dateInvested",
-      label: "Date Invested",
-      align: "left",
-      render: (value: React.ReactNode) => {
-        const dateStr = typeof value === "string" ? value : String(value);
-        const date = new Date(dateStr);
-        return isNaN(date.getTime()) ? "-" : date.toLocaleString();
-      },
-    },
-    {
-      key: "interestEarned",
-      label: "Interest Earned",
-      align: "right",
-      render: (value: React.ReactNode) => {
-        const num = typeof value === "number" ? value : Number(value);
-        return num ? `RWF ${num.toLocaleString()}` : "-";
-      },
-    },
-    {
-      key: "nextPayout",
-      label: "Next Payout",
-      align: "left",
-      render: (value: React.ReactNode) => {
-        const dateStr = typeof value === "string" ? value : String(value);
-        if (!dateStr || dateStr === "null") return "-";
-        const date = new Date(dateStr);
-        return isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
-      },
-    },
-  ];
+  // const columns: TableColumn<Investment>[] = [
+  //   {
+  //     key: "investor",
+  //     label: "Investor",
+  //     align: "left",
+  //     render: (value: React.ReactNode, row: Investment) => {
+  //       const name = typeof value === "string" ? value : String(value);
+  //       return (
+  //         <div>
+  //           {name}{" "}
+  //           <span style={{ color: "#94a3b8", fontSize: 12 }}>
+  //             ({row.email})
+  //           </span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     key: "shareName",
+  //     label: "Share Name",
+  //     align: "left",
+  //   },
+  //   {
+  //     key: "amountInvested",
+  //     label: "Amount Invested",
+  //     align: "right",
+  //     render: (value: React.ReactNode) => {
+  //       const num = typeof value === "number" ? value : Number(value);
+  //       return `RWF ${isNaN(num) ? "-" : num.toLocaleString()}`;
+  //     },
+  //   },
+  //   {
+  //     key: "sharesOwned",
+  //     label: "Shares Owned",
+  //     align: "right",
+  //   },
+  //   {
+  //     key: "dateInvested",
+  //     label: "Date Invested",
+  //     align: "left",
+  //     render: (value: React.ReactNode) => {
+  //       const dateStr = typeof value === "string" ? value : String(value);
+  //       const date = new Date(dateStr);
+  //       return isNaN(date.getTime()) ? "-" : date.toLocaleString();
+  //     },
+  //   },
+  //   {
+  //     key: "interestEarned",
+  //     label: "Interest Earned",
+  //     align: "right",
+  //     render: (value: React.ReactNode) => {
+  //       const num = typeof value === "number" ? value : Number(value);
+  //       return num ? `RWF ${num.toLocaleString()}` : "-";
+  //     },
+  //   },
+  //   {
+  //     key: "nextPayout",
+  //     label: "Next Payout",
+  //     align: "left",
+  //     render: (value: React.ReactNode) => {
+  //       const dateStr = typeof value === "string" ? value : String(value);
+  //       if (!dateStr || dateStr === "null") return "-";
+  //       const date = new Date(dateStr);
+  //       return isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+  //     },
+  //   },
+  // ];
 
-  const actions: TableAction<Investment>[] = [
-    {
-      label: "View",
-      onClick: onView,
-      color: "#fff",
-      backgroundColor: "#2563eb",
-      icon: <Eye size={16} />,
-    },
-  ];
+  // const actions: TableAction<Investment>[] = [
+  //   {
+  //     label: "View",
+  //     onClick: onView,
+  //     color: "#fff",
+  //     backgroundColor: "#2563eb",
+  //     icon: <Eye size={16} />,
+  //   },
+  // ];
 
   return (
     <table style={{ width: "100%", borderCollapse: "collapse", color: "#fff" }}>
       <thead>
         <tr style={{ background: "#1e293b" }}>
-          <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>Investor</th>
+          <th style={{ padding: 10, textAlign: "left", fontSize: 13 }}>
+            Investor
+          </th>
           <th style={{ padding: 12, textAlign: "left" }}>Share Price</th>
           <th style={{ padding: 12, textAlign: "right" }}>Amount Invested</th>
           <th style={{ padding: 12, textAlign: "right" }}>Shares Owned</th>

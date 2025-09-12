@@ -1,80 +1,50 @@
 import React from "react";
-import { useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ShoppingCart, DollarSign, Repeat } from "lucide-react";
 
 const actions = [
   {
     label: "Buy Shares",
-    icon: <ShoppingCart size={22} />,
+    icon: <ShoppingCart />,
     to: "/user/shares",
     color: "#2563eb",
   },
   {
     label: "Sell Shares",
-    icon: <DollarSign size={22} />,
+    icon: <DollarSign />,
     to: "/user/shares?tab=my",
-    color: "#3b82f6", // Changed to a blue shade
+    color: "#3b82f6",
   },
   {
     label: "Transfer Funds",
-    icon: <Repeat size={22} />,
+    icon: <Repeat />,
     to: "/user/transfer",
     color: "#a78bfa",
   },
 ];
 
-const QuickActions: React.FC = () => {
+const QuickActions = ({ compact = false }) => {
   const navigate = useNavigate();
   return (
-    <div
-      style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}
-    >
+    <div className="w-full grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap gap-2 sm:gap-4 my-2 items-stretch">
       <button
         onClick={() => navigate("/user/wallet")}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          background: "#10b981",
-          color: "#fff",
-          border: "none",
-          borderRadius: 12,
-          padding: "12px 24px",
-          fontWeight: 700,
-          fontSize: 15,
-          cursor: "pointer",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-          transition: "background 0.2s, box-shadow 0.2s",
-          outline: "none",
-        }}
-        onMouseOver={(e) => (e.currentTarget.style.background = "#059669")}
-        onMouseOut={(e) => (e.currentTarget.style.background = "#10b981")}
+        className="flex items-center justify-center font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg px-2 py-2 sm:px-4 sm:py-3 shadow transition-all duration-200 w-full sm:w-auto mb-2 sm:mb-0 text-sm sm:text-base"
       >
-        <DollarSign size={22} />
+        <DollarSign size={compact ? 16 : 22} className="mr-2" />
         Deposit
       </button>
       {actions.map((action) => (
         <button
           key={action.label}
           onClick={() => navigate(action.to)}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            background: action.color,
-            color: "#fff",
-            border: "none",
-            borderRadius: 12,
-            padding: "12px 24px",
-            fontWeight: 700,
-            fontSize: 15,
-            cursor: "pointer",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-            transition: "background 0.2s, box-shadow 0.2s",
-            outline: "none",
-          }}
+          className="flex items-center justify-center font-semibold text-white rounded-lg px-2 py-2 sm:px-4 sm:py-3 shadow transition-all duration-200 w-full sm:w-auto mb-2 sm:mb-0 text-sm sm:text-base"
+          style={{ background: action.color }}
         >
-          {action.icon}
+          {React.cloneElement(action.icon, {
+            size: compact ? 16 : 22,
+            className: "mr-2",
+          })}
           {action.label}
         </button>
       ))}

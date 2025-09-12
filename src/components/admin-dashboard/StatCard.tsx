@@ -2,12 +2,16 @@ import React from "react";
 import { MoreHorizontal } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
 
-interface StatCardProps {
+export interface StatCardProps {
   title: string;
   value: string;
   change: string;
   isPositive: boolean;
   chartColor: string;
+  compact?: boolean;
+  gap?: number;
+  padding?: number;
+  fontSize?: number;
 }
 
 const StatCard: React.FC<StatCardProps> = ({

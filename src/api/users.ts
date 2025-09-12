@@ -1,10 +1,13 @@
 
 import axios from "axios";
 
-export async function getAllUsers() {
+export async function getAllUsers(page = 1, limit = 10) {
   const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.get(`${API_URL}/api/user/users`, { withCredentials: true });
-  return res.data.data;
+  const res = await axios.get(`${API_URL}/api/user/users`, {
+    params: { page, limit },
+    withCredentials: true,
+  });
+  return res.data;
 }
 
 export async function deleteUserByAdmin(id: string) {

@@ -53,14 +53,20 @@ const UserDepositsTable: React.FC = () => {
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
   const totalPages = Math.ceil(filtered.length / pageSize);
 
+  const isMobile =
+    typeof window !== "undefined" ? window.innerWidth <= 600 : false;
   return (
     <div
       style={{
         background: "#23263a",
-        borderRadius: 12,
-        padding: 24,
+        borderRadius: isMobile ? 8 : 12,
+        padding: isMobile ? 10 : 18,
         border: "1px solid #334155",
-        marginTop: 24,
+        marginTop: isMobile ? 12 : 24,
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "auto",
+        WebkitOverflowScrolling: "touch",
       }}
     >
       <div
@@ -68,10 +74,16 @@ const UserDepositsTable: React.FC = () => {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 18,
+          marginBottom: isMobile ? 8 : 14,
         }}
       >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600 }}>
+        <h3
+          style={{
+            color: "#fff",
+            fontSize: isMobile ? 14 : 17,
+            fontWeight: 600,
+          }}
+        >
           Deposit History
         </h3>
         <select
@@ -84,9 +96,9 @@ const UserDepositsTable: React.FC = () => {
             background: "#181c2f",
             color: "#fff",
             border: "1px solid #334155",
-            borderRadius: 8,
-            padding: "6px 14px",
-            fontSize: 15,
+            borderRadius: isMobile ? 6 : 8,
+            padding: isMobile ? "4px 8px" : "6px 14px",
+            fontSize: isMobile ? 12 : 15,
           }}
         >
           {statusOptions.map((opt) => (
@@ -96,54 +108,84 @@ const UserDepositsTable: React.FC = () => {
           ))}
         </select>
       </div>
-      <table
-        style={{ width: "100%", color: "#d1d5db", borderCollapse: "collapse" }}
+      <div
+        style={{
+          width: "100%",
+          overflowX: "auto",
+          WebkitOverflowScrolling: "touch",
+        }}
       >
-        <thead>
-          <tr style={{ color: "#94a3b8", fontWeight: 500, fontSize: 15 }}>
-            <th style={{ textAlign: "left", padding: 8 }}>Date</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Amount</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Method</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {paginated.map((d) => (
-            <tr key={d.id} style={{ borderTop: "1px solid #334155" }}>
-              <td style={{ padding: 8 }}>{d.date}</td>
-              <td style={{ padding: 8 }}>{d.amount.toLocaleString()} RWF</td>
-              <td style={{ padding: 8 }}>{d.method}</td>
-              <td style={{ padding: 8 }}>
-                <button
-                  style={{
-                    background: "#3b82f6",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "6px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    cursor: "pointer",
-                  }}
-                  onClick={() => {
-                    setSelected(d);
-                    setShowDetails(true);
-                  }}
-                >
-                  View Details
-                </button>
-              </td>
+        <table
+          style={{
+            minWidth: isMobile ? 400 : 600,
+            width: "100%",
+            color: "#d1d5db",
+            borderCollapse: "collapse",
+            fontSize: isMobile ? 12 : 15,
+          }}
+        >
+          <thead>
+            <tr
+              style={{
+                color: "#94a3b8",
+                fontWeight: 500,
+                fontSize: isMobile ? 11 : 15,
+              }}
+            >
+              <th style={{ textAlign: "left", padding: isMobile ? 4 : 8 }}>
+                Date
+              </th>
+              <th style={{ textAlign: "left", padding: isMobile ? 4 : 8 }}>
+                Amount
+              </th>
+              <th style={{ textAlign: "left", padding: isMobile ? 4 : 8 }}>
+                Method
+              </th>
+              <th style={{ textAlign: "left", padding: isMobile ? 4 : 8 }}>
+                Action
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {paginated.map((d) => (
+              <tr key={d.id} style={{ borderTop: "1px solid #334155" }}>
+                <td style={{ padding: isMobile ? 4 : 8 }}>{d.date}</td>
+                <td style={{ padding: isMobile ? 4 : 8 }}>
+                  {d.amount.toLocaleString()} RWF
+                </td>
+                <td style={{ padding: isMobile ? 4 : 8 }}>{d.method}</td>
+                <td style={{ padding: isMobile ? 4 : 8 }}>
+                  <button
+                    style={{
+                      background: "#3b82f6",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: isMobile ? 6 : 8,
+                      padding: isMobile ? "4px 10px" : "6px 18px",
+                      fontWeight: 600,
+                      fontSize: isMobile ? 12 : 15,
+                      cursor: "pointer",
+                    }}
+                    onClick={() => {
+                      setSelected(d);
+                      setShowDetails(true);
+                    }}
+                  >
+                    View Details
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {/* Pagination */}
       <div
         style={{
           display: "flex",
           justifyContent: "flex-end",
-          marginTop: 16,
-          gap: 8,
+          marginTop: isMobile ? 8 : 16,
+          gap: isMobile ? 4 : 8,
         }}
       >
         <button
@@ -153,10 +195,10 @@ const UserDepositsTable: React.FC = () => {
             background: "#181c2f",
             color: page === 1 ? "#64748b" : "#fff",
             border: "1px solid #334155",
-            borderRadius: 8,
-            padding: "6px 16px",
+            borderRadius: isMobile ? 6 : 8,
+            padding: isMobile ? "4px 10px" : "6px 16px",
             fontWeight: 500,
-            fontSize: 15,
+            fontSize: isMobile ? 12 : 15,
             cursor: page === 1 ? "not-allowed" : "pointer",
           }}
         >

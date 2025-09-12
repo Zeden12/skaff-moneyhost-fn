@@ -51,13 +51,59 @@ const mockActivities: Activity[] = [
 
 const RecentActivityTable: React.FC = () => {
   const [activities, setActivities] = useState<Activity[]>(mockActivities);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const {
-    data: activityData,
-  } = useQuery({
+  const { data: activityData } = useQuery({
     queryKey: ["recentActivity"],
     queryFn: getRecentActivity,
   });
+
+  // Add CSS for custom scrollbar
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = `
+      .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: #4b5563 #1f2937;
+      }
+      
+      .custom-scrollbar::-webkit-scrollbar {
+        height: ${isMobile ? '6px' : '8px'};
+      }
+      
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: #1f2937;
+        border-radius: 4px;
+      }
+      
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 4px;
+      }
+      
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-corner {
+        background: #1f2937;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, [isMobile]);
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
 
   // Update activities when data arrives
   useEffect(() => {
@@ -67,112 +113,203 @@ const RecentActivityTable: React.FC = () => {
   }, [activityData]);
 
   const typeIcon = (type: string) => {
+    const iconSize = isMobile ? 12 : 14;
+    const iconStyle = { marginRight: isMobile ? 2 : 3 };
+
     switch (type) {
       case "Invest":
         return (
-          <TrendingUp size={16} color="#2563eb" style={{ marginRight: 4 }} />
+          <TrendingUp size={iconSize} color="#2563eb" style={iconStyle} />
         );
       case "Interest":
-        return <Star size={16} color="#f59e0b" style={{ marginRight: 4 }} />;
+        return <Star size={iconSize} color="#f59e0b" style={iconStyle} />;
       case "Withdraw":
         return (
-          <ArrowDownLeft size={16} color="#ef4444" style={{ marginRight: 4 }} />
+          <ArrowDownLeft size={iconSize} color="#ef4444" style={iconStyle} />
         );
       case "Transfer":
         return (
-          <ArrowUpRight size={16} color="#10b981" style={{ marginRight: 4 }} />
+          <ArrowUpRight size={iconSize} color="#10b981" style={iconStyle} />
         );
       default:
         return (
-          <DollarSign size={16} color="#94a3b8" style={{ marginRight: 4 }} />
+          <DollarSign size={iconSize} color="#94a3b8" style={iconStyle} />
         );
     }
   };
 
-  const badgeStyle = {
-    display: "inline-block",
-    padding: "2px 10px",
-    borderRadius: 8,
-    fontSize: 12,
-    fontWeight: 600,
-    background: "#23263a",
-    color: "#60a5fa",
-    marginRight: 8,
+  // Responsive styles
+  const styles = {
+    container: {
+      background: "#23263a",
+      borderRadius: isMobile ? 6 : 8,
+      padding: isMobile ? 8 : 12,
+      marginBottom: isMobile ? 6 : 10,
+      marginTop: isMobile ? 6 : 10,
+      border: "1px solid #334155",
+      width: "100%",
+      maxWidth: "100%",
+    },
+    header: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: isMobile ? 6 : 8,
+    },
+    title: {
+      color: "#fff",
+      fontSize: isMobile ? 12 : 14,
+      fontWeight: 600,
+      margin: 0,
+    },
+    badge: {
+      display: "inline-block",
+      padding: isMobile ? "1px 4px" : "2px 6px",
+      borderRadius: 4,
+      fontSize: isMobile ? 8 : 10,
+      fontWeight: 600,
+      background: "#1e40af",
+      color: "#fff",
+      marginLeft: 4,
+    },
+    scrollContainer: {
+      width: "100%",
+      overflowX: "auto" as const,
+      overflowY: "hidden" as const,
+      WebkitOverflowScrolling: "touch" as const,
+      scrollbarWidth: "thin" as const,
+      scrollbarColor: "#4b5563 #1f2937",
+      border: "1px solid #334155",
+      borderRadius: 4,
+    },
+    table: {
+      minWidth: isMobile ? 600 : 800,
+      width: "max-content",
+      color: "#d1d5db",
+      borderCollapse: "collapse" as const,
+      fontSize: isMobile ? 10 : 12,
+      tableLayout: "fixed" as const,
+    },
+    thead: {
+      color: "#94a3b8",
+      fontWeight: 500,
+      fontSize: isMobile ? 9 : 11,
+    },
+    th: {
+      textAlign: "left" as const,
+      padding: isMobile ? "6px 8px" : "8px 12px",
+      borderBottom: "1px solid #334155",
+      whiteSpace: "nowrap" as const,
+    },
+    td: {
+      padding: isMobile ? "6px 8px" : "8px 12px",
+      borderTop: "1px solid #334155",
+      verticalAlign: "middle" as const,
+    },
+    typeColumn: {
+      width: isMobile ? 90 : 120,
+      minWidth: isMobile ? 90 : 120,
+    },
+    typeCell: {
+      display: "flex",
+      alignItems: "center",
+      gap: isMobile ? 2 : 4,
+    },
+    typeBadge: {
+      display: "inline-block",
+      padding: isMobile ? "1px 3px" : "2px 5px",
+      borderRadius: 3,
+      fontSize: isMobile ? 8 : 9,
+      fontWeight: 500,
+      background: "#23263a",
+      color: "#60a5fa",
+      border: "1px solid #334155",
+      whiteSpace: "nowrap" as const,
+    },
+    descriptionColumn: {
+      width: isMobile ? 140 : 200,
+      minWidth: isMobile ? 140 : 200,
+    },
+    descriptionCell: {
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap" as const,
+    },
+    amountColumn: {
+      width: isMobile ? 100 : 120,
+      minWidth: isMobile ? 100 : 120,
+    },
+    amountCell: {
+      fontWeight: 500,
+      whiteSpace: "nowrap" as const,
+      textAlign: "right" as const,
+    },
+    dateColumn: {
+      width: isMobile ? 80 : 100,
+      minWidth: isMobile ? 80 : 100,
+    },
+    dateCell: {
+      whiteSpace: "nowrap" as const,
+      fontSize: isMobile ? 9 : 11,
+    },
   };
 
   return (
-    <div
-      style={{
-        background: "#23263a",
-        borderRadius: 12,
-        padding: 24,
-        marginBottom: 24,
-        border: "1px solid #334155",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 18,
-        }}
-      >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <h3 style={styles.title}>
           Recent Activity
-          <span
-            style={{
-              ...badgeStyle,
-              background: "#1e40af",
-              color: "#fff",
-              marginLeft: 8,
-            }}
-          >
+          <span style={styles.badge}>
             {activities.length}
           </span>
         </h3>
       </div>
-      <table
-        style={{ width: "100%", color: "#d1d5db", borderCollapse: "collapse" }}
+      
+      <div 
+        style={styles.scrollContainer}
+        className="custom-scrollbar"
       >
-        <thead>
-          <tr style={{ color: "#94a3b8", fontWeight: 500, fontSize: 15 }}>
-            <th style={{ textAlign: "left", padding: 8 }}>Type</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Description</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Amount</th>
-            <th style={{ textAlign: "left", padding: 8 }}>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {activities.map((a, i) => (
-            <tr key={i} style={{ borderTop: "1px solid #334155" }}>
-              <td
-                style={{
-                  padding: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                {typeIcon(a.type)}
-                <span
-                  style={{
-                    ...badgeStyle,
-                    background: "#23263a",
-                    color: "#60a5fa",
-                    marginRight: 0,
-                  }}
-                >
-                  {a.type}
-                </span>
-              </td>
-              <td style={{ padding: 8 }}>{a.description}</td>
-              <td style={{ padding: 8 }}>{a.amount}</td>
-              <td style={{ padding: 8 }}>{a.date}</td>
+        <table style={styles.table}>
+          <colgroup>
+            <col style={styles.typeColumn} />
+            <col style={styles.descriptionColumn} />
+            <col style={styles.amountColumn} />
+            <col style={styles.dateColumn} />
+          </colgroup>
+          <thead>
+            <tr style={styles.thead}>
+              <th style={styles.th}>Type</th>
+              <th style={styles.th}>Description</th>
+              <th style={styles.th}>Amount</th>
+              <th style={styles.th}>Date</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {activities.map((activity, index) => (
+              <tr key={index}>
+                <td style={{ ...styles.td, ...styles.typeCell }}>
+                  {typeIcon(activity.type)}
+                  <span style={styles.typeBadge}>
+                    {activity.type}
+                  </span>
+                </td>
+                <td 
+                  style={{ ...styles.td, ...styles.descriptionCell }}
+                  title={activity.description}
+                >
+                  {activity.description}
+                </td>
+                <td style={{ ...styles.td, ...styles.amountCell }}>
+                  {activity.amount}
+                </td>
+                <td style={{ ...styles.td, ...styles.dateCell }}>
+                  {activity.date}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

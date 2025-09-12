@@ -5,19 +5,10 @@ import AppealHistoryTable from "../../components/user-appeal/AppealHistoryTable"
 
 const Appeal: React.FC = () => {
   return (
-    <div style={{ padding: 32 }}>
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 28,
-        }}
-      >
-        Appeals
-      </h1>
+    <div className="p-4 md:p-8 w-full max-w-4xl mx-auto">
+      <h1 className="text-white text-xl md:text-2xl font-bold mb-5">Appeals</h1>
       <AppealStatCards />
-      <div style={{ marginTop: 32 }}>
+      <div className="mt-6 w-full flex flex-col gap-6">
         <AppealForm />
         <AppealHistoryTable />
       </div>

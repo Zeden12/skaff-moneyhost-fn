@@ -1,6 +1,6 @@
 import React from "react";
 import { Eye, ShoppingCart } from "lucide-react";
-import ReusableTable from "../common/ReusableTable";
+import TailwindTable from "../common/TailwindTable";
 import { TableColumn, TableAction } from "../../types/Table";
 
 import { Plan } from "../../types/UserShare";
@@ -12,10 +12,10 @@ interface SharesTableProps {
   onView?: (share: ShareOpportunity) => void;
 }
 
-const SharesTable: React.FC<SharesTableProps> = ({ 
-  data = [], 
-  onInvest, 
-  onView 
+const SharesTable: React.FC<SharesTableProps> = ({
+  data = [],
+  onInvest,
+  onView,
 }) => {
   const [selectedPlans, setSelectedPlans] = React.useState<
     Record<string, Plan>
@@ -61,15 +61,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
               [row.id]: { duration, rate: parseFloat(rate) },
             }));
           }}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 4,
-            border: "1px solid #334155",
-            background: "#23263a",
-            color: "#fff",
-            fontSize: 11,
-            outline: "none",
-          }}
+          className="px-3 py-1 rounded border border-[#334155] bg-[#23263a] text-white text-xs focus:outline-none"
         >
           <option value="">Select Plan</option>
           {(row.plans as Plan[]).map((plan, idx) => (
@@ -82,43 +74,41 @@ const SharesTable: React.FC<SharesTableProps> = ({
     },
   ];
 
-  const actions = (share: ShareOpportunity): TableAction[] => {
-    const actionList: TableAction[] = [];
+  // ...existing code...
 
-    if (onView) {
-      actionList.push({
-        label: "View",
-        onClick: () => onView(share),
-        backgroundColor: "#3b82f6",
-        icon: <Eye size={10} />,
-      });
-    }
+  // ...existing code...
 
-    if (onInvest) {
-      actionList.push({
-        label: "Invest",
-        onClick: () => {
-          const selectedPlan = selectedPlans[share.id];
-          if (selectedPlan) {
-            // Find the index of the selected plan in share.plans
-            const idx = share.plans.findIndex(
-              (plan) =>
-                plan.duration === selectedPlan.duration &&
-                plan.rate === selectedPlan.rate
-            );
-            onInvest({ ...share, selectedPlanIdx: idx });
-          }
-        },
-        backgroundColor: "#10b981",
-        icon: <ShoppingCart size={10} />,
-      });
-    }
-
-    return actionList;
-  };
+  const actions = (
+    share: ShareOpportunity
+  ): TableAction<ShareOpportunity>[] => [
+    {
+      label: "View",
+      onClick: () => {
+        if (onView) onView(share);
+      },
+      backgroundColor: "#3b82f6",
+      icon: <Eye size={10} />,
+    },
+    {
+      label: "Invest",
+      onClick: () => {
+        const selectedPlan = selectedPlans[share.id];
+        if (selectedPlan) {
+          const idx = share.plans.findIndex(
+            (plan) =>
+              plan.duration === selectedPlan.duration &&
+              plan.rate === selectedPlan.rate
+          );
+          if (onInvest) onInvest({ ...share, selectedPlanIdx: idx });
+        }
+      },
+      backgroundColor: "#10b981",
+      icon: <ShoppingCart size={10} />,
+    },
+  ];
 
   return (
-    <ReusableTable
+    <TailwindTable
       title="Available Shares"
       columns={columns}
       data={data}
