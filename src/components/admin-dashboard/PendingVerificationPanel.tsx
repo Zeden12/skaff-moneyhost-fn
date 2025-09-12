@@ -41,14 +41,14 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({ tit
     setShowVerificationModal(true);
   };
 
-  const handleVerify = async (userId: string) => {
+  const handleVerify = async (_userId: string) => {
     // After OTP confirmation, invalidate and refetch pending users
     await queryClient.invalidateQueries(["pending-verification-users"]);
     setShowVerificationModal(false);
     setSelectedUser(null);
   };
 
-  const handleReject = async (userId: string, reason: string) => {
+  const handleReject = async (_userId: string, _reason: string) => {
     // After OTP confirmation, invalidate and refetch pending users
     await queryClient.invalidateQueries(["pending-verification-users"]);
     setShowVerificationModal(false);

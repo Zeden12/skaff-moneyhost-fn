@@ -90,42 +90,6 @@ const sharePriceData = [
   { name: "Company I", value: 185, previousValue: 155 },
 ];
 
-const pendingWithdrawals = [
-  {
-    id: "w1",
-    userId: "1",
-    userName: "John Doe",
-    userEmail: "john@example.com",
-    agentId: "a1",
-    agentName: "Agent Branch A",
-    amount: 500,
-    status: "pending" as const,
-    createdAt: "2024-06-15T10:30:00Z",
-  },
-  {
-    id: "w2",
-    userId: "2",
-    userName: "Alice Smith",
-    userEmail: "alice@example.com",
-    agentId: "a2",
-    agentName: "Agent Branch B",
-    amount: 1200,
-    status: "pending" as const,
-    createdAt: "2024-06-15T09:15:00Z",
-  },
-  {
-    id: "w3",
-    userId: "3",
-    userName: "Bob Brown",
-    userEmail: "bob@example.com",
-    agentId: "a1",
-    agentName: "Agent Branch A",
-    amount: 750,
-    status: "pending" as const,
-    createdAt: "2024-06-15T08:45:00Z",
-  },
-];
-
 const userActivities = [
   { label: "New Users", color: "#2563eb", percentage: 85 },
   { label: "Approved verifications", color: "#1e40af", percentage: 70 },
@@ -296,7 +260,6 @@ const AdminDashboard: React.FC = () => {
             <PendingVerificationPanel title="Pending Verification Requests" />
             <PendingWithdrawalsPanel
               title="Pending Withdrawal Requests"
-              withdrawals={pendingWithdrawals}
             />
             <PendingSellRequestsPanel
               title="Pending Sell Requests"
@@ -323,7 +286,6 @@ const AdminDashboard: React.FC = () => {
         <PendingVerificationPanel title="Pending Verification Requests" />
         <PendingWithdrawalsPanel
           title="Pending Withdrawal Requests"
-          withdrawals={pendingWithdrawals}
         />
         <PendingSellRequestsPanel
           title="Pending Sell Requests"
