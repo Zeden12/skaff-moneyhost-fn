@@ -14,20 +14,40 @@ type ShareProfileModalProps = {
   onClose: () => void;
 };
 
-const ShareProfileModal: React.FC<ShareProfileModalProps> = ({ share, onClose }) => {
+const ShareProfileModal: React.FC<ShareProfileModalProps> = ({
+  share,
+  onClose,
+}) => {
   return (
-    <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#23263a", borderRadius: 12, padding: 32, minWidth: 340, color: "#fff", maxWidth: 480, boxShadow: "0 4px 24px rgba(0,0,0,0.18)", position: "relative" }}>
-        <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", color: "#fff", fontSize: 22, cursor: "pointer" }}>&times;</button>
-        <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>Share Profile</h2>
-        <div style={{ marginBottom: 10 }}><b>Name:</b> {share.name}</div>
-        <div style={{ marginBottom: 10 }}><b>Company:</b> {share.company}</div>
-        <div style={{ marginBottom: 10 }}><b>Value:</b> ${share.value.toLocaleString()}</div>
-        <div style={{ marginBottom: 10 }}><b>Status:</b> {share.status}</div>
-        <div style={{ marginBottom: 10 }}><b>Transactions:</b> {share.transactions}</div>
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-60">
+      <div className="bg-slate-800 rounded-xl p-6 min-w-[260px] max-w-md w-full text-white shadow-lg relative">
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 bg-none border-none text-white text-xl cursor-pointer"
+        >
+          &times;
+        </button>
+        <h2 className="text-lg md:text-xl font-bold mb-4">Share Profile</h2>
+        <div className="mb-2">
+          <span className="font-semibold">Name:</span> {share.name}
+        </div>
+        <div className="mb-2">
+          <span className="font-semibold">Company:</span> {share.company}
+        </div>
+        <div className="mb-2">
+          <span className="font-semibold">Value:</span> $
+          {share.value.toLocaleString()}
+        </div>
+        <div className="mb-2">
+          <span className="font-semibold">Status:</span> {share.status}
+        </div>
+        <div className="mb-2">
+          <span className="font-semibold">Transactions:</span>{" "}
+          {share.transactions}
+        </div>
       </div>
     </div>
   );
 };
 
-export default ShareProfileModal; 
+export default ShareProfileModal;

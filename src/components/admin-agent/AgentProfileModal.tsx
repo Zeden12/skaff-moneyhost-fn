@@ -80,87 +80,26 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
 
   return (
     <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: "rgba(0, 0, 0, 0.8)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 1000,
-        padding: 20,
-      }}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70 p-4"
       onClick={onClose}
     >
       <div
-        style={{
-          background: "#1e293b",
-          borderRadius: 12,
-          padding: 0,
-          maxWidth: 800,
-          width: "100%",
-          maxHeight: "90vh",
-          overflow: "hidden",
-          border: "1px solid #334155",
-        }}
+        className="bg-slate-900 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden border border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "24px 24px 0 24px",
-            borderBottom: "1px solid #334155",
-            paddingBottom: 20,
-          }}
-        >
+        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-700">
           <div>
-            <h2
-              style={{
-                color: "#fff",
-                fontSize: 24,
-                fontWeight: 700,
-                margin: 0,
-                marginBottom: 4,
-              }}
-            >
+            <h2 className="text-white text-xl md:text-2xl font-bold mb-1">
               {minimal ? "Agent Profile" : "Agent Profile & Balance"}
             </h2>
-            <p
-              style={{
-                color: "#94a3b8",
-                fontSize: 14,
-                margin: 0,
-              }}
-            >
+            <p className="text-slate-400 text-xs md:text-sm m-0">
               {agent.name} ({agent.email})
             </p>
           </div>
           <button
             onClick={onClose}
-            style={{
-              background: "none",
-              color: "#94a3b8",
-              cursor: "pointer",
-              padding: 8,
-              borderRadius: 6,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.background = "#334155";
-              e.currentTarget.style.color = "#fff";
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.background = "none";
-              e.currentTarget.style.color = "#94a3b8";
-            }}
+            className="bg-none text-slate-400 hover:bg-slate-700 hover:text-white cursor-pointer p-2 rounded flex items-center justify-center"
           >
             <svg width="20" height="20" viewBox="0 0 20 20">
               <path
@@ -171,129 +110,56 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
           </button>
         </div>
 
-        <div
-          style={{
-            padding: "24px 24px 0 24px",
-            maxHeight: "calc(90vh - 100px)",
-            overflowY: "auto",
-          }}
-        >
+        <div className="px-6 pt-6 pb-0 max-h-[calc(90vh-100px)] overflow-y-auto">
           {/* Profile Information */}
-          <div
-            style={{
-              background: "#23263a",
-              borderRadius: 8,
-              padding: 20,
-              marginBottom: 24,
-              border: "1px solid #334155",
-            }}
-          >
-            <h3
-              style={{
-                color: "#fff",
-                fontSize: 18,
-                fontWeight: 600,
-                margin: "0 0 18px 0",
-              }}
-            >
+          <div className="bg-slate-800 rounded-lg p-4 mb-6 border border-slate-700">
+            <h3 className="text-white text-base font-semibold mb-4">
               Profile Information
             </h3>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 22,
-                width: "100%",
-              }}
-            >
+            <div className="flex flex-col gap-5 w-full">
               <div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    marginBottom: 4,
-                  }}
-                >
+                <div className="text-slate-400 text-xs font-medium mb-1">
                   Name
                 </div>
-                <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
-                  {agent.name}
-                </div>
+                <div className="text-white text-sm font-bold">{agent.name}</div>
               </div>
               <div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    marginBottom: 4,
-                  }}
-                >
+                <div className="text-slate-400 text-xs font-medium mb-1">
                   Email
                 </div>
-                <div
-                  style={{ color: "#60a5fa", fontSize: 16, fontWeight: 700 }}
-                >
+                <div className="text-blue-400 text-sm font-bold">
                   {agent.email}
                 </div>
               </div>
               <div>
-                <div
-                  style={{
-                    color: "#94a3b8",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    marginBottom: 4,
-                  }}
-                >
+                <div className="text-slate-400 text-xs font-medium mb-1">
                   Location
                 </div>
-                <div
-                  style={{ color: "#a78bfa", fontSize: 16, fontWeight: 600 }}
-                >
+                <div className="text-purple-400 text-sm font-semibold">
                   {agent.location}
                 </div>
               </div>
               {minimal && agent.phone && (
                 <div>
-                  <div
-                    style={{
-                      color: "#94a3b8",
-                      fontSize: 14,
-                      fontWeight: 500,
-                      marginBottom: 4,
-                    }}
-                  >
+                  <div className="text-slate-400 text-xs font-medium mb-1">
                     Phone
                   </div>
-                  <div style={{ color: "#fff", fontSize: 16, fontWeight: 700 }}>
+                  <div className="text-white text-sm font-bold">
                     {agent.phone}
                   </div>
                 </div>
               )}
             </div>
             <div
-              style={{
-                display: "flex",
-                flexDirection: minimal ? "row" : "column",
-                gap: minimal ? 12 : 0,
-                marginTop: minimal ? 18 : 0,
-                justifyContent: minimal ? "flex-end" : undefined,
-              }}
+              className={
+                minimal
+                  ? "flex flex-row gap-3 mt-4 justify-end"
+                  : "flex flex-col gap-0 mt-0"
+              }
             >
               {minimal && (
                 <button
-                  style={{
-                    background: "#2563eb",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "10px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    cursor: "pointer",
-                  }}
+                  className="bg-blue-600 text-white rounded px-4 py-2 font-semibold text-xs md:text-sm hover:bg-blue-500"
                   onClick={() => setShowEditProfile(true)}
                 >
                   Edit Profile
@@ -301,16 +167,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
               )}
               {canChangePassword && (
                 <button
-                  style={{
-                    background: "#2563eb",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "10px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    cursor: "pointer",
-                  }}
+                  className="bg-blue-600 text-white rounded px-4 py-2 font-semibold text-xs md:text-sm hover:bg-blue-500"
                   onClick={() => setShowChangePass(true)}
                 >
                   Change Password
@@ -318,123 +175,58 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
               )}
             </div>
             {showChangePass && (
-              <div
-                style={{
-                  position: "fixed",
-                  top: 0,
-                  left: 0,
-                  width: "100vw",
-                  height: "100vh",
-                  background: "rgba(0,0,0,0.5)",
-                  zIndex: 3000,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <div
-                  style={{
-                    background: "#23263a",
-                    borderRadius: 16,
-                    padding: 32,
-                    minWidth: 340,
-                    color: "#fff",
-                    maxWidth: 400,
-                    boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-                    position: "relative",
-                  }}
-                >
+              <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black bg-opacity-50">
+                <div className="bg-slate-800 rounded-xl p-8 min-w-[340px] max-w-[400px] w-full text-white shadow-lg relative">
                   <button
                     onClick={() => setShowChangePass(false)}
-                    style={{
-                      position: "absolute",
-                      top: 16,
-                      right: 16,
-                      background: "none",
-                      border: "none",
-                      color: "#fff",
-                      fontSize: 22,
-                      cursor: "pointer",
-                    }}
+                    className="absolute top-2 right-2 text-slate-400 hover:text-white p-2 rounded"
                   >
-                    &times;
+                    <svg width="20" height="20" viewBox="0 0 20 20">
+                      <path
+                        d="M10 8.586l4.95-4.95 1.414 1.414L11.414 10l4.95 4.95-1.414 1.414L10 11.414l-4.95 4.95-1.414-1.414L8.586 10l-4.95-4.95L5.05 3.636 10 8.586z"
+                        fill="currentColor"
+                      />
+                    </svg>
                   </button>
-                  <h2
-                    style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}
+                  <form
+                    onSubmit={handleChangePassword}
+                    className="flex flex-col gap-3"
                   >
-                    Change Password
-                  </h2>
-                  <form onSubmit={handleChangePassword}>
+                    <label className="text-xs text-slate-400 font-medium">
+                      New Password
+                    </label>
                     <input
                       type="password"
-                      placeholder="New password"
+                      className="bg-slate-700 text-white rounded px-3 py-2 text-xs md:text-sm outline-none border border-slate-600 focus:border-blue-500"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: 12,
-                        borderRadius: 8,
-                        background: "#1e293b",
-                        border: "1px solid #334155",
-                        color: "#fff",
-                        marginBottom: 10,
-                        fontSize: 15,
-                      }}
+                      minLength={6}
                       required
+                      placeholder="Enter new password"
                     />
+                    <label className="text-xs text-slate-400 font-medium">
+                      Confirm Password
+                    </label>
                     <input
                       type="password"
-                      placeholder="Confirm new password"
+                      className="bg-slate-700 text-white rounded px-3 py-2 text-xs md:text-sm outline-none border border-slate-600 focus:border-blue-500"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: 12,
-                        borderRadius: 8,
-                        background: "#1e293b",
-                        border: "1px solid #334155",
-                        color: "#fff",
-                        marginBottom: 10,
-                        fontSize: 15,
-                      }}
+                      minLength={6}
                       required
+                      placeholder="Confirm new password"
                     />
                     {error && (
-                      <div
-                        style={{
-                          color: "#ef4444",
-                          fontSize: 13,
-                          marginBottom: 8,
-                        }}
-                      >
-                        {error}
-                      </div>
+                      <div className="text-red-500 text-xs mt-1">{error}</div>
                     )}
                     {success && (
-                      <div
-                        style={{
-                          color: "#10b981",
-                          fontWeight: 600,
-                          fontSize: 16,
-                          marginBottom: 8,
-                        }}
-                      >
+                      <div className="text-green-500 text-xs mt-1">
                         Password changed successfully!
                       </div>
                     )}
                     <button
                       type="submit"
-                      style={{
-                        background: "#2563eb",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 8,
-                        padding: "10px 18px",
-                        fontWeight: 600,
-                        fontSize: 15,
-                        cursor: "pointer",
-                        width: "100%",
-                      }}
+                      className="bg-blue-600 text-white rounded px-4 py-2 font-semibold text-xs md:text-sm hover:bg-blue-500 w-full mt-2"
                     >
                       Save Password
                     </button>

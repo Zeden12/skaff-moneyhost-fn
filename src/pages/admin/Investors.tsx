@@ -80,28 +80,15 @@ const Investors: React.FC = () => {
   // Pagination controls
   const totalPages = data?.totalPages || 1;
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-2 justify-center items-center my-5">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-3 py-1 rounded bg-${
+          page === 1 ? "slate-700" : "blue-600"
+        } text-white font-semibold ${
+          page === 1 ? "cursor-not-allowed" : "cursor-pointer"
+        }`}
       >
         Prev
       </button>
@@ -109,16 +96,11 @@ const Investors: React.FC = () => {
         <button
           key={i}
           onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
+          className={`px-2 py-1 rounded ${
+            page === i + 1
+              ? "bg-blue-500 text-white font-bold"
+              : "bg-slate-800 text-slate-400 font-medium"
+          } cursor-pointer mx-0.5`}
         >
           {i + 1}
         </button>
@@ -126,15 +108,11 @@ const Investors: React.FC = () => {
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-3 py-1 rounded bg-${
+          page === totalPages ? "slate-700" : "blue-600"
+        } text-white font-semibold ${
+          page === totalPages ? "cursor-not-allowed" : "cursor-pointer"
+        }`}
       >
         Next
       </button>
@@ -142,32 +120,11 @@ const Investors: React.FC = () => {
   );
 
   return (
-    <div
-      style={{
-        padding: 16,
-        background: "#181c2f",
-        minHeight: "100vh",
-        boxSizing: "border-box",
-      }}
-    >
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 24,
-        }}
-      >
+    <div className="p-4 bg-slate-900 min-h-screen box-border">
+      <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">
         Investors
       </h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Total Investors"
           value={data?.total?.toString() || "0"}
@@ -201,14 +158,18 @@ const Investors: React.FC = () => {
           chartColor="#f59e42"
         />
       </div>
-      <ReusableTable
-        columns={columns}
-        data={investors}
-        actions={actions}
-        emptyMessage="No investors found."
-        showSearch={true}
-        searchPlaceholder="Search investors..."
-      />
+      <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+          <ReusableTable
+            columns={columns}
+            data={investors}
+            actions={actions}
+            emptyMessage="No investors found."
+            showSearch={true}
+            searchPlaceholder="Search investors..."
+          />
+        </div>
+      </div>
       {pagination}
       {showInvestorDetail && selectedInvestor && (
         <InvestorDetailModal

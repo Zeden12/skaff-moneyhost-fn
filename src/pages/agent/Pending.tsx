@@ -5,7 +5,10 @@ import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
 import { useQuery } from "@tanstack/react-query";
 import { getAgentPendingDeposits, approveDeposit } from "../../api/deposit";
-import { getAgentPendingWithdrawals, approveWithdrawal } from "../../api/withdrawal";
+import {
+  getAgentPendingWithdrawals,
+  approveWithdrawal,
+} from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import { toast } from "sonner";
 
@@ -13,22 +16,24 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   if (!open) return null;
-        const handleSubmit = async () => {
-          if (!otp) {
-            setError("Please enter the OTP.");
-            return;
-          }
-          try {
-            // verify OTP with backend
-            await verifyOtp('general', otp);
-            onConfirm(otp);
-            setOtp("");
-            setError("");
-          } catch (err: any) {
-            console.error('OTP verification failed:', err);
-            toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
-          }
-        };
+  const handleSubmit = async () => {
+    if (!otp) {
+      setError("Please enter the OTP.");
+      return;
+    }
+    try {
+      // verify OTP with backend
+      await verifyOtp("general", otp);
+      onConfirm(otp);
+      setOtp("");
+      setError("");
+    } catch (err: any) {
+      console.error("OTP verification failed:", err);
+      toast.error(
+        err?.response?.data?.message || "Invalid OTP. Please try again."
+      );
+    }
+  };
   return (
     <div
       style={{
@@ -196,13 +201,15 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
     }
     try {
       // verify withdrawal OTP
-      await verifyOtp('withdrawal', otp);
+      await verifyOtp("withdrawal", otp);
       onConfirm(otp);
       setOtp("");
       setError("");
     } catch (err: any) {
-      console.error('OTP verification failed:', err);
-      toast.error(err?.response?.data?.message || 'Invalid OTP. Please try again.');
+      console.error("OTP verification failed:", err);
+      toast.error(
+        err?.response?.data?.message || "Invalid OTP. Please try again."
+      );
     }
   };
   return (
@@ -391,22 +398,30 @@ const Pending: React.FC = () => {
     ...withdrawalItems.map((item: any) => ({
       user: item.userId?.firstName
         ? `${item.userId.firstName} ${item.userId.lastName}`
-        : item.companyId?.name || 'Unknown',
+        : item.companyId?.name || "Unknown",
       amount: `${item.amount.toLocaleString()} rwf`,
       date: new Date(item.createdAt).toLocaleDateString(),
       userId: item.userId ? item.userId._id : item.companyId?._id,
-      time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
+      time: `${new Date(item.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })} – ${new Date(item.createdAt).toLocaleTimeString("en-US")}`,
       type: "Withdrawal",
       id: item._id,
     })),
     ...depositItems.map((item: any) => ({
       user: item.userId?.firstName
         ? `${item.userId.firstName} ${item.userId.lastName}`
-        : item.companyId?.name || 'Unknown',
+        : item.companyId?.name || "Unknown",
       amount: `${item.amount.toLocaleString()} rwf`,
       date: new Date(item.createdAt).toLocaleDateString(),
       userId: item.userId ? item.userId._id : item.companyId?._id,
-      time: `${new Date(item.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} – ${new Date(item.createdAt).toLocaleTimeString('en-US')}`,
+      time: `${new Date(item.createdAt).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })} – ${new Date(item.createdAt).toLocaleTimeString("en-US")}`,
       type: "Deposit",
       id: item._id,
     })),
@@ -436,20 +451,20 @@ const Pending: React.FC = () => {
     try {
       if (row.type === "Deposit") {
         // trigger OTP generation for deposit approval
-        await generateOtp('general');
-        toast.success('OTP sent for deposit confirmation');
+        await generateOtp("general");
+        toast.success("OTP sent for deposit confirmation");
         setSelected(row);
         setDepositModalOpen(true);
       } else {
         // trigger OTP generation for withdrawal approval
-        await generateOtp('withdrawal');
-        toast.success('OTP sent for withdrawal confirmation');
+        await generateOtp("withdrawal");
+        toast.success("OTP sent for withdrawal confirmation");
         setSelected(row);
         setWithdrawalModalOpen(true);
       }
     } catch (error: any) {
-  console.error('Error generating OTP:', error);
-  toast.error(error?.response?.data?.message || 'Failed to generate OTP');
+      console.error("Error generating OTP:", error);
+      toast.error(error?.response?.data?.message || "Failed to generate OTP");
     }
   };
   const handleDepositModalClose = () => {
@@ -468,8 +483,10 @@ const Pending: React.FC = () => {
       await depositQuery.refetch();
       toast.success(`Deposit confirmed successfully for ${selected.user}!`);
     } catch (error: any) {
-      console.error('Error approving deposit:', error);
-      toast.error(error?.response?.data?.message || 'Failed to confirm deposit');
+      console.error("Error approving deposit:", error);
+      toast.error(
+        error?.response?.data?.message || "Failed to confirm deposit"
+      );
     } finally {
       setDepositModalOpen(false);
       setSelected(null);
@@ -479,10 +496,14 @@ const Pending: React.FC = () => {
     try {
       await approveWithdrawal(selected.id, otp);
       await withdrawalQuery.refetch();
-      toast.success(`Withdrawal served successfully for ${selected.user || selected.name}!`);
+      toast.success(
+        `Withdrawal served successfully for ${selected.user || selected.name}!`
+      );
     } catch (error: any) {
-      console.error('Error approving withdrawal:', error);
-      toast.error(error?.response?.data?.message || 'Failed to confirm withdrawal');
+      console.error("Error approving withdrawal:", error);
+      toast.error(
+        error?.response?.data?.message || "Failed to confirm withdrawal"
+      );
     } finally {
       setWithdrawalModalOpen(false);
       setSelected(null);
@@ -503,112 +524,65 @@ const Pending: React.FC = () => {
         onConfirm={handleWithdrawalModalConfirm}
         details={selected || {}}
       />
-      <div
-        style={{
-          display: "flex",
-          minHeight: "100vh",
-          width: "100vw",
-          background: "#0f172a",
-        }}
-      >
+      <div className="flex min-h-screen w-full bg-slate-900">
         <Sidebar />
-        <main
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            minHeight: "100vh",
-          }}
-        >
+        <main className="flex-1 flex flex-col min-h-screen">
           <Header />
-        <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
-          <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-            <h2
-              style={{
-                color: "#fff",
-                fontSize: 32,
-                fontWeight: 700,
-                marginBottom: 32,
-                }}
-              >
+          <div className="w-full px-2 sm:px-6 py-4">
+            <div className="max-w-6xl mx-auto">
+              <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
                 Pending Transactions
               </h2>
-              <div style={{ display: "flex", gap: 16, marginBottom: 24 }}>
+              <div className="flex flex-wrap gap-3 mb-6">
                 <button
                   onClick={() => setTypeFilter("Withdrawal")}
-                  style={{
-                    padding: "10px 24px",
-                    background:
-                      typeFilter === "Withdrawal" ? "#2563eb" : "#23263a",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    fontWeight: 600,
-                    fontSize: 16,
-                    cursor: "pointer",
-                    boxShadow:
-                      typeFilter === "Withdrawal"
-                        ? "0 2px 8px #2563eb33"
-                        : undefined,
-                    transition: "background 0.2s, box-shadow 0.2s",
-                  }}
+                  className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
+                    typeFilter === "Withdrawal"
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-800 text-white"
+                  }`}
                 >
                   View Pending Withdrawals
                 </button>
                 <button
                   onClick={() => setTypeFilter("Deposit")}
-                  style={{
-                    padding: "10px 24px",
-                    background:
-                      typeFilter === "Deposit" ? "#10b981" : "#23263a",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    fontWeight: 600,
-                    fontSize: 16,
-                    cursor: "pointer",
-                    boxShadow:
-                      typeFilter === "Deposit"
-                        ? "0 2px 8px #10b98133"
-                        : undefined,
-                    transition: "background 0.2s, box-shadow 0.2s",
-                  }}
+                  className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
+                    typeFilter === "Deposit"
+                      ? "bg-green-500 text-white"
+                      : "bg-slate-800 text-white"
+                  }`}
                 >
                   View Pending Deposits
                 </button>
                 <button
                   onClick={() => setTypeFilter(null)}
-                  style={{
-                    padding: "10px 24px",
-                    background: !typeFilter ? "#334155" : "#23263a",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    fontWeight: 600,
-                    fontSize: 16,
-                    cursor: "pointer",
-                    transition: "background 0.2s",
-                  }}
+                  className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
+                    !typeFilter
+                      ? "bg-slate-700 text-white"
+                      : "bg-slate-800 text-white"
+                  }`}
                 >
                   Show All
                 </button>
               </div>
-            <PendingFilters
-              search={search}
-              onSearchChange={setSearch}
-              dateRange={dateRange}
-              onDateRangeChange={setDateRange}
-            />
-            <PendingTable
-              data={paged}
-              page={page}
-              rowsPerPage={rowsPerPage}
-              total={filtered.length}
-              onPageChange={setPage}
-              onServe={handleServe}
-                showTypeColumn={true}
-            />
-          </div>
+              <PendingFilters
+                search={search}
+                onSearchChange={setSearch}
+                dateRange={dateRange}
+                onDateRangeChange={setDateRange}
+              />
+              <div className="w-full overflow-x-auto">
+                <PendingTable
+                  data={paged}
+                  page={page}
+                  rowsPerPage={rowsPerPage}
+                  total={filtered.length}
+                  onPageChange={setPage}
+                  onServe={handleServe}
+                  showTypeColumn={true}
+                />
+              </div>
+            </div>
           </div>
         </main>
       </div>

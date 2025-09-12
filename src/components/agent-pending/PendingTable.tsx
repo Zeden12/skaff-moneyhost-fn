@@ -2,8 +2,10 @@ import React from "react";
 
 type PendingRow = {
   user: string;
+  userId: string;
   amount: string;
   date: string;
+  time: string;
   type?: string;
 };
 
@@ -28,55 +30,43 @@ const PendingTable: React.FC<Props> = ({
 }) => {
   const totalPages = Math.ceil(total / rowsPerPage);
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table
-        style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}
-      >
+    <div className="w-full overflow-x-auto">
+      <table className="min-w-[900px] w-full border-collapse text-xs md:text-sm">
         <thead>
-          <tr style={{ color: "#fff", fontWeight: 600, fontSize: 16 }}>
-            <th style={{ textAlign: "left", padding: 12 }}>User</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Amount</th>
-            <th style={{ textAlign: "left", padding: 12 }}>Date</th>
-            {showTypeColumn && (
-              <th style={{ textAlign: "left", padding: 12 }}>Type</th>
-            )}
-            <th style={{ textAlign: "left", padding: 12 }}>Action</th>
+          <tr className="text-white font-semibold text-base border-b border-slate-700">
+            <th className="text-left px-3 py-2">User</th>
+            <th className="text-left px-3 py-2">User ID</th>
+            <th className="text-left px-3 py-2">Amount</th>
+            <th className="text-left px-3 py-2">Date</th>
+            <th className="text-left px-3 py-2">Time</th>
+            {showTypeColumn && <th className="text-left px-3 py-2">Type</th>}
+            <th className="text-left px-3 py-2">Action</th>
           </tr>
         </thead>
         <tbody>
           {data.length === 0 ? (
             <tr>
               <td
-                colSpan={showTypeColumn ? 5 : 4}
-                style={{ color: "#94a3b8", textAlign: "center", padding: 24 }}
+                colSpan={showTypeColumn ? 7 : 6}
+                className="text-slate-400 text-center py-6"
               >
                 No pending transactions found.
               </td>
             </tr>
           ) : (
             data.map((row, i) => (
-              <tr
-                key={i}
-                style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}
-              >
-                <td style={{ padding: 12 }}>{row.user}</td>
-                <td style={{ padding: 12 }}>{row.amount}</td>
-                <td style={{ padding: 12 }}>{row.date}</td>
-                {showTypeColumn && <td style={{ padding: 12 }}>{row.type}</td>}
-                <td style={{ padding: 12 }}>
+              <tr key={i} className="border-t border-slate-700 text-slate-200">
+                <td className="px-3 py-2">{row.user}</td>
+                <td className="px-3 py-2">{row.userId}</td>
+                <td className="px-3 py-2">{row.amount}</td>
+                <td className="px-3 py-2">{row.date}</td>
+                <td className="px-3 py-2">{row.time}</td>
+                {showTypeColumn && <td className="px-3 py-2">{row.type}</td>}
+                <td className="px-3 py-2">
                   <button
-                    style={{
-                      padding: "8px 18px",
-                      borderRadius: 8,
-                      background:
-                        row.type === "Deposit" ? "#10b981" : "#7c3aed",
-                      color: "#fff",
-                      fontWeight: 600,
-                      fontSize: 15,
-                      border: "none",
-                      cursor: "pointer",
-                      transition: "background 0.2s",
-                    }}
+                    className={`px-4 py-2 rounded font-semibold text-xs md:text-sm transition-colors duration-200 focus:outline-none ${
+                      row.type === "Deposit" ? "bg-green-500" : "bg-violet-600"
+                    } text-white`}
                     onClick={() => onServe(row)}
                   >
                     {row.type === "Deposit" ? "Confirm" : "Serve"}
@@ -88,42 +78,30 @@ const PendingTable: React.FC<Props> = ({
         </tbody>
       </table>
       {/* Pagination */}
-      <div style={{ display: "flex", alignItems: "center", marginTop: 24 }}>
-        <span style={{ color: "#94a3b8", fontSize: 15 }}>
+      <div className="flex items-center mt-6">
+        <span className="text-slate-400 text-sm">
           Displaying {(page - 1) * rowsPerPage + 1}-
           {Math.min(page * rowsPerPage, total)} of {total}
         </span>
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          style={{
-            marginLeft: 16,
-            background: "#23263a",
-            border: "none",
-            color: page === 1 ? "#64748b" : "#fff",
-            borderRadius: 8,
-            padding: "6px 14px",
-            fontSize: 18,
-            cursor: page === 1 ? "not-allowed" : "pointer",
-            transition: "background 0.2s",
-          }}
+          className={`ml-4 bg-slate-800 rounded px-3 py-1 text-lg transition-colors duration-200 ${
+            page === 1
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white cursor-pointer"
+          }`}
         >
           &#60;
         </button>
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
-          style={{
-            marginLeft: 8,
-            background: "#23263a",
-            border: "none",
-            color: page === totalPages ? "#64748b" : "#fff",
-            borderRadius: 8,
-            padding: "6px 14px",
-            fontSize: 18,
-            cursor: page === totalPages ? "not-allowed" : "pointer",
-            transition: "background 0.2s",
-          }}
+          className={`ml-2 bg-slate-800 rounded px-3 py-1 text-lg transition-colors duration-200 ${
+            page === totalPages
+              ? "text-slate-500 cursor-not-allowed"
+              : "text-white cursor-pointer"
+          }`}
         >
           &#62;
         </button>

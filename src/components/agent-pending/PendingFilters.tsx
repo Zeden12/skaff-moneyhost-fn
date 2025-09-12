@@ -20,29 +20,13 @@ const PendingFilters: React.FC<Props> = ({
   const endDate = dateRange.end ? new Date(dateRange.end) : null;
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 16,
-        alignItems: "center",
-        marginBottom: 16,
-      }}
-    >
+    <div className="flex flex-wrap gap-4 items-center mb-4">
       <input
         type="text"
         placeholder="Search user..."
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        style={{
-          padding: "10px 14px",
-          borderRadius: 8,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 16,
-          outline: "none",
-          minWidth: 180,
-        }}
+        className="px-4 py-2 rounded border border-slate-700 bg-slate-800 text-white text-base outline-none min-w-[180px]"
       />
       <DatePicker
         selectsRange

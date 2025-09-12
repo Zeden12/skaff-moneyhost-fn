@@ -29,54 +29,24 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
 }) => {
   const { isMobile } = useResponsive();
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
       <div
-        style={{
-          background: "#23263a",
-          borderRadius: isMobile ? 0 : 12,
-          padding: isMobile ? 12 : 32,
-          minWidth: isMobile ? undefined : 340,
-          color: "#fff",
-          maxWidth: isMobile ? "100vw" : 480,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-          width: isMobile ? "100vw" : undefined,
-        }}
+        className={
+          isMobile
+            ? "relative bg-slate-800 rounded-none px-3 py-2 w-full max-w-full text-white shadow-xl text-xs"
+            : "relative bg-slate-800 rounded-lg px-6 py-6 w-full max-w-lg text-white shadow-xl text-sm"
+        }
       >
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 22,
-            cursor: "pointer",
-          }}
+          className="absolute top-2 right-2 text-white text-lg hover:text-green-400 focus:outline-none"
         >
           &times;
         </button>
         <h2
-          style={{
-            fontSize: isMobile ? 16 : 22,
-            fontWeight: 700,
-            marginBottom: 12,
-          }}
+          className={
+            isMobile ? "text-base font-bold mb-2" : "text-lg font-bold mb-3"
+          }
         >
           Investor Details
         </h2>

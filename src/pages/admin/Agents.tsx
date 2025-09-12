@@ -167,20 +167,10 @@ const Agents: React.FC = () => {
 
   // Page size selector
   const pageSizeSelector = (
-    <div
-      className="admin-page-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 0 16px 0",
-        justifyContent: "flex-end",
-      }}
-    >
+    <div className="flex items-center gap-2 my-2 justify-end">
       <label
-        className="admin-page-size-label"
         htmlFor="page-size"
-        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
+        className="text-slate-400 text-xs md:text-sm ml-2"
       >
         Rows per page:
       </label>
@@ -188,16 +178,7 @@ const Agents: React.FC = () => {
         id="page-size"
         value={pageSize}
         onChange={(e) => setPageSize(Number(e.target.value))}
-        style={{
-          padding: "8px 12px",
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 15,
-          marginLeft: 8,
-          minWidth: 80,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white text-xs md:text-sm ml-2 min-w-[80px]"
       >
         {PAGE_SIZE_OPTIONS.map((opt) => (
           <option key={opt} value={opt}>
@@ -210,28 +191,15 @@ const Agents: React.FC = () => {
 
   // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-3 justify-center items-center my-5">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-1 rounded border-none font-semibold text-xs md:text-sm ${
+          page === 1
+            ? "bg-slate-700 text-white cursor-not-allowed"
+            : "bg-blue-600 text-white cursor-pointer"
+        }`}
       >
         Prev
       </button>
@@ -239,16 +207,13 @@ const Agents: React.FC = () => {
         <button
           key={i}
           onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
+          className={`px-3 py-1 rounded border-none text-xs md:text-sm font-${
+            page === i + 1 ? "bold" : "medium"
+          } ${
+            page === i + 1
+              ? "bg-blue-500 text-white"
+              : "bg-slate-800 text-slate-400"
+          } cursor-pointer mx-1`}
         >
           {i + 1}
         </button>
@@ -256,15 +221,11 @@ const Agents: React.FC = () => {
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-1 rounded border-none font-semibold text-xs md:text-sm ${
+          page === totalPages
+            ? "bg-slate-700 text-white cursor-not-allowed"
+            : "bg-blue-600 text-white cursor-pointer"
+        }`}
       >
         Next
       </button>
@@ -272,32 +233,9 @@ const Agents: React.FC = () => {
   );
 
   return (
-    <div
-      style={{
-        padding: 16,
-        background: "#181c2f",
-        minHeight: "100vh",
-        boxSizing: "border-box",
-      }}
-    >
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 24,
-        }}
-      >
-        Agents
-      </h1>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: 24,
-          marginBottom: 32,
-        }}
-      >
+    <div className="p-4 bg-slate-900 min-h-screen box-border">
+      <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">Agents</h1>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <StatCard
           title="Total Agents"
           value={totalAgents.toString()}
@@ -321,30 +259,22 @@ const Agents: React.FC = () => {
         />
       </div>
       <button
-        style={{
-          marginBottom: 20,
-          background: "#3b82f6",
-          color: "#fff",
-          padding: "10px 24px",
-          borderRadius: 8,
-          border: "none",
-          fontWeight: 600,
-          fontSize: 16,
-          cursor: "pointer",
-        }}
+        className="mb-5 bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold text-sm md:text-base hover:bg-blue-600"
         onClick={() => setShowCreate(true)}
       >
         + Create Agent
       </button>
       {pageSizeSelector}
-      <div style={{ width: "100%", overflowX: "auto" }}>
-        <AgentTable
-          agents={paginatedAgents}
-          onViewProfile={handleViewProfile}
-          onEnable={handleEnable}
-          onDisable={handleDisable}
-          onDelete={handleDelete}
-        />
+      <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+          <AgentTable
+            agents={paginatedAgents}
+            onViewProfile={handleViewProfile}
+            onEnable={handleEnable}
+            onDisable={handleDisable}
+            onDelete={handleDelete}
+          />
+        </div>
       </div>
       {pagination}
       {showProfile && selectedAgent && (

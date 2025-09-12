@@ -28,7 +28,6 @@ const StatCard: React.FC<StatCardProps> = ({
   const valueFontSize = isMobile ? 14 : 16;
   const changeFontSize = isMobile ? 10 : 11;
   const iconSize = isMobile ? 12 : 14;
-  const gap = isMobile ? 4 : 8;
   const accentBarHeight = isMobile ? 3 : 4;
 
   return (
@@ -52,7 +51,6 @@ const StatCard: React.FC<StatCardProps> = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          marginBottom: gap,
         }}
       >
         <h3
@@ -88,7 +86,7 @@ const StatCard: React.FC<StatCardProps> = ({
           <MoreHorizontal style={{ width: iconSize, height: iconSize }} />
         </button>
       </div>
-      <div style={{ marginBottom: gap }}>
+      <div>
         <div
           style={{
             fontSize: valueFontSize,

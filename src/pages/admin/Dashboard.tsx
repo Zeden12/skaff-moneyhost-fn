@@ -10,7 +10,6 @@ import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
 import VipRoomRequestsPanel from "../../components/admin-dashboard/VipRoomRequestsPanel";
-import { useResponsive } from "../../hooks/useResponsive";
 
 // --- Mock Data ---
 const mockInvestments = [
@@ -74,12 +73,16 @@ const statCards = [
     title: "Pending Sell Requests",
     value: `$${(sellingStats.pendingRequests / 1000000).toFixed(1)}M`,
     change: "8.5%",
-    isPositive: true,
+    isPositive: false,
     chartColor: "#f59e0b",
   },
 ];
 
 const sharePriceData = [
+  { name: "Company A", value: 150, previousValue: 120 },
+  { name: "Company B", value: 180, previousValue: 140 },
+  { name: "Company C", value: 220, previousValue: 180 },
+  { name: "Company D", value: 195, previousValue: 160 },
   { name: "Company E", value: 165, previousValue: 135 },
   { name: "Company F", value: 240, previousValue: 200 },
   { name: "Company G", value: 175, previousValue: 145 },
@@ -87,7 +90,41 @@ const sharePriceData = [
   { name: "Company I", value: 185, previousValue: 155 },
 ];
 
-
+const pendingWithdrawals = [
+  {
+    id: "w1",
+    userId: "1",
+    userName: "John Doe",
+    userEmail: "john@example.com",
+    agentId: "a1",
+    agentName: "Agent Branch A",
+    amount: 500,
+    status: "pending" as const,
+    createdAt: "2024-06-15T10:30:00Z",
+  },
+  {
+    id: "w2",
+    userId: "2",
+    userName: "Alice Smith",
+    userEmail: "alice@example.com",
+    agentId: "a2",
+    agentName: "Agent Branch B",
+    amount: 1200,
+    status: "pending" as const,
+    createdAt: "2024-06-15T09:15:00Z",
+  },
+  {
+    id: "w3",
+    userId: "3",
+    userName: "Bob Brown",
+    userEmail: "bob@example.com",
+    agentId: "a1",
+    agentName: "Agent Branch A",
+    amount: 750,
+    status: "pending" as const,
+    createdAt: "2024-06-15T08:45:00Z",
+  },
+];
 
 const userActivities = [
   { label: "New Users", color: "#2563eb", percentage: 85 },
@@ -198,10 +235,6 @@ const initialSellRequests = [
 ];
 
 const AdminDashboard: React.FC = () => {
-  const { isMobile, isTablet, isDesktop } = useResponsive();
-  const statGridColumns = isMobile ? 1 : isTablet ? 2 : 3;
-  const rightColStack = isMobile || isTablet;
-
   const [sellRequests, setSellRequests] = useState(initialSellRequests);
 
   const handleApproveSellRequest = (requestId: string) => {
@@ -230,89 +263,41 @@ const AdminDashboard: React.FC = () => {
     },
   };
 
-  // Responsive styles
-  const dashboardGridStyle: React.CSSProperties = isMobile
-    ? {
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        padding: "8px 6px 0 6px",
-        minHeight: "100vh",
-        background: "#181c2f",
-        width: "100%",
-        maxWidth: "100%",
-        overflowX: "hidden",
-      }
-    : {
-        display: "grid",
-        gridTemplateColumns: isDesktop ? "2fr 1fr" : "1fr",
-        gap: isTablet ? 12 : 16,
-        padding: isTablet ? "16px 12px 0 12px" : "16px 16px 0 16px",
-        minHeight: "100vh",
-        background: "#181c2f",
-        width: "100%",
-        maxWidth: "100%",
-        overflowX: "hidden",
-      };
-
-  const mainColStyle: React.CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    gap: isMobile ? 8 : isTablet ? 12 : 16,
-    width: "100%",
-    maxWidth: "100%",
-  };
-
-  const statRowStyle: React.CSSProperties = {
-    display: "grid",
-    gridTemplateColumns: `repeat(${statGridColumns}, 1fr)`,
-    gap: isMobile ? 6 : isTablet ? 10 : 16,
-    width: "100%",
-    maxWidth: "100%",
-  };
-
-  // For mobile, stack all panels in one column, so rightColStyle is merged into mainCol
-  const rightColStyle: React.CSSProperties = isMobile
-    ? { display: "none" }
-    : {
-        display: "flex",
-        flexDirection: rightColStack ? "column" : "column",
-        gap: isTablet ? 12 : 16,
-        width: "100%",
-        maxWidth: "100%",
-      };
-
-  // For mobile, render all panels in mainCol in order
   return (
-    <div className="dashboard-grid container" style={dashboardGridStyle}>
-      <div className="dashboard-main main-content" style={mainColStyle}>
+    <div className="w-full min-h-screen bg-slate-900 px-2 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Main content (left, spans 2 columns on desktop) */}
+      <div className="flex flex-col gap-6 col-span-1 lg:col-span-2">
         {/* Stats Cards Row */}
-        <div className="dashboard-stat-row grid" style={statRowStyle}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
           {statCards.map((card, index) => (
             <StatCard key={index} {...card} />
           ))}
         </div>
-        <AreaChart title="Share Prices" data={sharePriceData} />
-        <ShareTrendsWidget data={shareTrendsData} />
-        <div
-          className="dashboard-bottom-row grid"
-          style={{
-            width: "100%",
-            maxWidth: "100%",
-            marginBottom: isMobile ? 16 : 0,
-          }}
-        >
-          <RecentPlatformActivityPanel
-            title="Recent Platform Activity"
-            activities={recentActivities}
-          />
+        <div className="w-full overflow-x-auto">
+          <div className="min-w-[340px] md:min-w-0 md:w-full">
+            <AreaChart title="Share Prices" data={sharePriceData} />
+          </div>
         </div>
-        {/* On mobile, render all right panels here in column order */}
-        {isMobile && (
-          <>
-            <PendingVerificationPanel title="Pending Verification Requests" />
-            <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
+        <div className="w-full overflow-x-auto">
+          <div className="min-w-[340px] md:min-w-0 md:w-full">
+            <ShareTrendsWidget data={shareTrendsData} />
+          </div>
+        </div>
+        {/* On mobile/tablet, show right panels below main content */}
+        <div className="block lg:hidden w-full">
+          <div className="w-full mt-6">
+            <RecentPlatformActivityPanel
+              title="Recent Platform Activity"
+              activities={recentActivities}
+            />
+          </div>
+          <div className="flex flex-col gap-6 mt-6">
             <VipRoomRequestsPanel />
+            <PendingVerificationPanel title="Pending Verification Requests" />
+            <PendingWithdrawalsPanel
+              title="Pending Withdrawal Requests"
+              withdrawals={pendingWithdrawals}
+            />
             <PendingSellRequestsPanel
               title="Pending Sell Requests"
               requests={sellRequests}
@@ -323,27 +308,34 @@ const AdminDashboard: React.FC = () => {
               title="User Activity Overview"
               activities={userActivities}
             />
-          </>
-        )}
+          </div>
+        </div>
       </div>
-      {/* On tablet/desktop, keep right panels in sidebar */}
-      {!isMobile && (
-        <div className="dashboard-right flex flex-col" style={rightColStyle}>
-          <PendingVerificationPanel title="Pending Verification Requests" />
-          <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
-          <VipRoomRequestsPanel />
-          <PendingSellRequestsPanel
-            title="Pending Sell Requests"
-            requests={sellRequests}
-            onApprove={handleApproveSellRequest}
-            onReject={handleRejectSellRequest}
-          />
-          <UserActivityOverviewPanel
-            title="User Activity Overview"
-            activities={userActivities}
+      {/* Right sidebar for desktop */}
+      <div className="hidden lg:flex flex-col gap-6">
+        <div className="w-full">
+          <RecentPlatformActivityPanel
+            title="Recent Platform Activity"
+            activities={recentActivities}
           />
         </div>
-      )}
+        <VipRoomRequestsPanel />
+        <PendingVerificationPanel title="Pending Verification Requests" />
+        <PendingWithdrawalsPanel
+          title="Pending Withdrawal Requests"
+          withdrawals={pendingWithdrawals}
+        />
+        <PendingSellRequestsPanel
+          title="Pending Sell Requests"
+          requests={sellRequests}
+          onApprove={handleApproveSellRequest}
+          onReject={handleRejectSellRequest}
+        />
+        <UserActivityOverviewPanel
+          title="User Activity Overview"
+          activities={userActivities}
+        />
+      </div>
     </div>
   );
 };

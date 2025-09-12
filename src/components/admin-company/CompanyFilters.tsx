@@ -14,7 +14,7 @@ const CompanyFilters: React.FC<CompanyFiltersProps> = ({ onFilter }) => {
   };
 
   return (
-    <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+    <div className="flex flex-wrap gap-4 mb-4">
       <input
         type="text"
         placeholder="Search by name"
@@ -23,14 +23,7 @@ const CompanyFilters: React.FC<CompanyFiltersProps> = ({ onFilter }) => {
           setName(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 160,
-        }}
+        className="px-2 py-2 rounded-md border border-slate-700 bg-slate-800 text-white min-w-[140px] w-full sm:w-auto"
       />
       <input
         type="text"
@@ -40,14 +33,7 @@ const CompanyFilters: React.FC<CompanyFiltersProps> = ({ onFilter }) => {
           setEmail(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 180,
-        }}
+        className="px-2 py-2 rounded-md border border-slate-700 bg-slate-800 text-white min-w-[160px] w-full sm:w-auto"
       />
       <select
         value={status}
@@ -55,14 +41,7 @@ const CompanyFilters: React.FC<CompanyFiltersProps> = ({ onFilter }) => {
           setStatus(e.target.value);
           setTimeout(handleChange, 0);
         }}
-        style={{
-          padding: 8,
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          minWidth: 140,
-        }}
+        className="px-2 py-2 rounded-md border border-slate-700 bg-slate-800 text-white min-w-[120px] w-full sm:w-auto"
       >
         <option value="">All Statuses</option>
         <option value="enabled">Enabled</option>

@@ -119,16 +119,18 @@ const AgentTable: React.FC<AgentTableProps> = ({
 
   return (
     <>
-      <ReusableTable
-        title="Agents"
-        columns={columns}
-        data={agents}
-        actions={tableActions}
-        emptyMessage="No agents found"
-        showSearch={true}
-        searchPlaceholder="Search agents..."
-        compact={true}
-      />
+      <div className="w-full overflow-x-auto">
+        <ReusableTable
+          title="Agents"
+          columns={columns}
+          data={agents}
+          actions={tableActions}
+          emptyMessage="No agents found"
+          showSearch={true}
+          searchPlaceholder="Search agents..."
+          compact={true}
+        />
+      </div>
 
       {showDeleteModal && selectedAgent && (
         <DeleteWithReasonOtpModal

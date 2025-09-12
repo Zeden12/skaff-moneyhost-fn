@@ -26,67 +26,35 @@ const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
   onClose,
 }) => {
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#23263a",
-          borderRadius: 12,
-          padding: 32,
-          minWidth: 340,
-          color: "#fff",
-          maxWidth: 480,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-        }}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="relative bg-slate-800 rounded-xl px-6 py-8 w-full max-w-md text-white shadow-xl">
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 22,
-            cursor: "pointer",
-          }}
+          className="absolute top-4 right-4 text-white text-2xl hover:text-blue-400 focus:outline-none"
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>
-          Company Profile
-        </h2>
-        <div style={{ marginBottom: 10 }}>
-          <b>Name:</b> {company.name}
+        <h2 className="text-xl font-bold mb-4">Company Profile</h2>
+        <div className="mb-3">
+          <span className="font-semibold">Name:</span> {company.name}
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <b>Email:</b> {company.email}
+        <div className="mb-3">
+          <span className="font-semibold">Email:</span> {company.email}
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <b>Total Shares:</b> {company.shares?.toLocaleString()}
+        <div className="mb-3">
+          <span className="font-semibold">Total Shares:</span>{" "}
+          {company.shares?.toLocaleString()}
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <b>Available Shares:</b> {company.availableShares?.toLocaleString()}
+        <div className="mb-3">
+          <span className="font-semibold">Available Shares:</span>{" "}
+          {company.availableShares?.toLocaleString()}
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <b>Deposited Money:</b> ${company.depositedMoney?.toLocaleString()}
+        <div className="mb-3">
+          <span className="font-semibold">Deposited Money:</span> $
+          {company.depositedMoney?.toLocaleString()}
         </div>
-        <div style={{ marginBottom: 10 }}>
-          <b>Money Earned from Shares:</b> $
+        <div className="mb-3">
+          <span className="font-semibold">Money Earned from Shares:</span> $
           {company.moneyEarnedFromShares?.toLocaleString()}
         </div>
       </div>

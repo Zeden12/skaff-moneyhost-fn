@@ -140,16 +140,18 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
 
   return (
     <>
-      <ReusableTable
-        title="Investments"
-        columns={columns}
-        data={investments}
-        actions={tableActions}
-        emptyMessage="No investments found"
-        showSearch={true}
-        searchPlaceholder="Search investments..."
-        compact={true}
-      />
+      <div className="w-full overflow-x-auto">
+        <ReusableTable
+          title="Investments"
+          columns={columns}
+          data={investments}
+          actions={tableActions}
+          emptyMessage="No investments found"
+          showSearch={true}
+          searchPlaceholder="Search investments..."
+          compact={true}
+        />
+      </div>
 
       {showDeleteModal && selectedInvestment && (
         <DeleteWithReasonOtpModal
