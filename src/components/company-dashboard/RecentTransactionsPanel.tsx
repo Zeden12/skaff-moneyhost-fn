@@ -5,7 +5,7 @@ interface TransactionData {
   id: string;
   amount: number;
   type: string;
-  direction: 'incoming' | 'outgoing';
+  direction: "incoming" | "outgoing";
   otherParty: {
     name: string;
     email: string;
@@ -42,106 +42,36 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
   };
 
   return (
-    <div
-      style={{
-        background: "var(--surface-3, #1e293b)",
-        borderRadius: 12,
-        padding: 24,
-        border: "1px solid #334155",
-        width: "100%",
-        maxWidth: "100%",
-        boxSizing: "border-box",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 24,
-        }}
-      >
-        <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 600, margin: 0 }}>
-          {title}
-        </h3>
+    <div className="bg-slate-800 rounded-xl p-6 border border-slate-700 w-full max-w-full">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-white text-lg font-semibold m-0">{title}</h3>
         <button
-          style={{
-            color: "#94a3b8",
-            background: "transparent",
-            border: "none",
-            outline: "none",
-            padding: 0,
-            margin: 0,
-            cursor: "pointer",
-            borderRadius: 6,
-            transition: "color 0.2s",
-          }}
-          onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
-          onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
+          className="text-slate-400 hover:text-white bg-transparent border-none outline-none p-0 m-0 cursor-pointer rounded transition-colors"
+          type="button"
         >
           <MoreHorizontal style={{ width: 18, height: 18 }} />
         </button>
       </div>
 
       {transactions.length === 0 ? (
-        <div
-          style={{ color: "#94a3b8", textAlign: "center", padding: "20px 0" }}
-        >
+        <div className="text-slate-400 text-center py-5">
           No recent transactions
         </div>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              fontSize: 14,
-            }}
-          >
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
             <thead>
-              <tr style={{ borderBottom: "1px solid #334155" }}>
-                <th
-                  style={{
-                    textAlign: "left",
-                    padding: "12px 0",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 13,
-                  }}
-                >
+              <tr className="border-b border-slate-700">
+                <th className="text-left py-3 text-slate-400 font-medium">
                   User
                 </th>
-                <th
-                  style={{
-                    textAlign: "left",
-                    padding: "12px 0",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 13,
-                  }}
-                >
+                <th className="text-left py-3 text-slate-400 font-medium">
                   Type
                 </th>
-                <th
-                  style={{
-                    textAlign: "right",
-                    padding: "12px 0",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 13,
-                  }}
-                >
+                <th className="text-right py-3 text-slate-400 font-medium">
                   Amount
                 </th>
-                <th
-                  style={{
-                    textAlign: "left",
-                    padding: "12px 0",
-                    color: "#94a3b8",
-                    fontWeight: 500,
-                    fontSize: 13,
-                  }}
-                >
+                <th className="text-left py-3 text-slate-400 font-medium">
                   Date
                 </th>
               </tr>
@@ -150,80 +80,50 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
               {transactions.map((transaction: TransactionData) => (
                 <tr
                   key={transaction.id}
-                  style={{
-                    borderBottom: "1px solid #334155",
-                    transition: "background 0.2s",
-                  }}
-                  onMouseOver={(e) =>
-                    (e.currentTarget.style.background = "#334155")
-                  }
-                  onMouseOut={(e) =>
-                    (e.currentTarget.style.background = "transparent")
-                  }
+                  className="border-b border-slate-700 hover:bg-slate-700 transition-colors"
                 >
-                  <td
-                    style={{
-                      padding: "12px 0",
-                      color: "#d1d5db",
-                      fontWeight: 500,
-                    }}
-                  >
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
-                    >
+                  <td className="py-3 text-slate-200 font-medium">
+                    <div className="flex items-center gap-2">
                       <div
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: "50%",
-                          background: transaction.direction === 'incoming' ? "#10b981" : "#ef4444",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                          transaction.direction === "incoming"
+                            ? "bg-green-500"
+                            : "bg-red-500"
+                        }`}
                       >
-                        {transaction.direction === 'incoming' ? 
-                          <ArrowDownLeft size={16} color="#fff" /> : 
+                        {transaction.direction === "incoming" ? (
+                          <ArrowDownLeft size={16} color="#fff" />
+                        ) : (
                           <ArrowUpRight size={16} color="#fff" />
-                        }
+                        )}
                       </div>
-                      {transaction.otherParty?.name ?? '-'}
+                      {transaction.otherParty?.name ?? "-"}
                     </div>
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 0",
-                      color: "#94a3b8",
-                    }}
-                  >
-                    <span style={{
-                      padding: "2px 8px",
-                      borderRadius: 12,
-                      fontSize: 12,
-                      background: transaction.type === 'interest_payout' ? "#f59e0b20" : 
-                                 transaction.type === 'investment' ? "#10b98120" : "#64748b20",
-                      color: transaction.type === 'interest_payout' ? "#f59e0b" : 
-                             transaction.type === 'investment' ? "#10b981" : "#64748b"
-                    }}>
-                      {(transaction.type ?? '').replace(/_/g, ' ')}
+                  <td className="py-3">
+                    <span
+                      className={`px-2 py-1 rounded-xl text-xs font-medium ${
+                        transaction.type === "interest_payout"
+                          ? "bg-yellow-100 text-yellow-600"
+                          : transaction.type === "investment"
+                          ? "bg-green-100 text-green-600"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {(transaction.type ?? "").replace(/_/g, " ")}
                     </span>
                   </td>
                   <td
-                    style={{
-                      padding: "12px 0",
-                      color: transaction.direction === 'incoming' ? "#10b981" : "#ef4444",
-                      fontWeight: 600,
-                      textAlign: "right",
-                    }}
+                    className={`py-3 font-semibold text-right ${
+                      transaction.direction === "incoming"
+                        ? "text-green-500"
+                        : "text-red-500"
+                    }`}
                   >
-                    {transaction.direction === 'incoming' ? '+' : '-'}{formatCurrency(transaction.amount)}
+                    {transaction.direction === "incoming" ? "+" : "-"}
+                    {formatCurrency(transaction.amount)}
                   </td>
-                  <td
-                    style={{
-                      padding: "12px 0",
-                      color: "#94a3b8",
-                    }}
-                  >
+                  <td className="py-3 text-slate-400">
                     {formatDate(transaction.date)}
                   </td>
                 </tr>
@@ -234,35 +134,13 @@ const RecentTransactionsPanel: React.FC<RecentTransactionsPanelProps> = ({
       )}
 
       {transactions.length > 0 && (
-        <div
-          style={{
-            marginTop: 16,
-            paddingTop: 16,
-            borderTop: "1px solid #334155",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ color: "#94a3b8", fontSize: 14 }}>
+        <div className="mt-4 pt-4 border-t border-slate-700 flex items-center justify-between">
+          <div className="text-slate-400 text-sm">
             Showing {transactions.length} recent transactions
           </div>
           <button
-            style={{
-              color: "#2563eb",
-              background: "transparent",
-              border: "none",
-              fontSize: 14,
-              fontWeight: 500,
-              cursor: "pointer",
-              padding: "4px 8px",
-              borderRadius: 6,
-              transition: "background 0.2s",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.background = "#1e3a8a")}
-            onMouseOut={(e) =>
-              (e.currentTarget.style.background = "transparent")
-            }
+            className="text-blue-600 bg-transparent border-none text-sm font-medium px-2 py-1 rounded hover:bg-blue-900 transition-colors"
+            type="button"
           >
             View All Transactions
           </button>
