@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from "react";
-import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
-import { getCompanyShares, CompanySharesResponse, InvestmentOption } from "../../api/company/shares";
+import StatCards, {
+  StatCardData,
+} from "../../components/company-dashboard/StatCards";
+import {
+  getCompanyShares,
+  CompanySharesResponse,
+} from "../../api/company/shares";
+import SharesTable from "../../components/company-shares/SharesTable";
 
 const Shares: React.FC = () => {
   const [data, setData] = useState<CompanySharesResponse | null>(null);
@@ -18,53 +24,70 @@ const Shares: React.FC = () => {
   }, []);
 
   if (!data) {
-    return (
-        <div style={{ color: "#fff", padding: 24 }}>Loading shares...</div>
-    );
+    return <div className="text-white p-6 text-center">Loading shares...</div>;
   }
 
-  // Stats cards based on API response
   const cards: StatCardData[] = [
-    { title: "Share Price", value: `RWF ${data.sharePrice.toLocaleString()}`, change: "", isPositive: true, chartColor: "#2563eb" },
-    { title: "Total Shares", value: data.totalShares.toLocaleString(), change: "", isPositive: true, chartColor: "#a78bfa" },
-    { title: "Available Shares", value: data.availableShares.toLocaleString(), change: "", isPositive: true, chartColor: "#10b981" },
-    { title: "Sold Shares", value: data.soldShares.toLocaleString(), change: "", isPositive: false, chartColor: "#fbbf24" },
-    { title: "Total Invested", value: `RWF ${data.totalInvestmentAmount.toLocaleString()}`, change: "", isPositive: true, chartColor: "#f97316" },
+    {
+      title: "Share Price",
+      value: `RWF ${data.sharePrice.toLocaleString()}`,
+      change: "",
+      isPositive: true,
+      chartColor: "#2563eb",
+    },
+    {
+      title: "Total Shares",
+      value: data.totalShares.toLocaleString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#a78bfa",
+    },
+    {
+      title: "Available Shares",
+      value: data.availableShares.toLocaleString(),
+      change: "",
+      isPositive: true,
+      chartColor: "#10b981",
+    },
+    {
+      title: "Sold Shares",
+      value: data.soldShares.toLocaleString(),
+      change: "",
+      isPositive: false,
+      chartColor: "#fbbf24",
+    },
+    {
+      title: "Total Invested",
+      value: `RWF ${data.totalInvestmentAmount.toLocaleString()}`,
+      change: "",
+      isPositive: true,
+      chartColor: "#f97316",
+    },
   ];
 
-  const options: InvestmentOption[] = data.investmentOptions;
+  // Map investmentOptions to CompanyShare objects for the table
+  const sharesData = data.investmentOptions.map((opt) => ({
+    id: opt._id,
+    name: data.title ?? "",
+    pricePerShare: data.sharePrice,
+    interestRate: opt.interestRate,
+    totalShares: data.totalShares,
+    availableShares: data.availableShares,
+    investors: 0,
+    createdAt: new Date().toISOString(),
+    sold: data.soldShares,
+  }));
 
   return (
-      <div style={{ padding: 24, background: "#181c2f" }}>
-        <h1 style={{ color: "#fff", fontSize: 28, fontWeight: 700, marginBottom: 24 }}>
-          Share Offerings
-        </h1>
-        <div style={{ marginBottom: 32 }}>
-          <StatCards cards={cards} />
-        </div>
-        <div style={{ background: "#23263a", border: "1.5px solid #334155", borderRadius: 14, padding: 24 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ color: "#fff", fontWeight: 600 }}>
-                <th style={{ textAlign: "left", padding: 12 }}>Duration (months)</th>
-                <th style={{ textAlign: "left", padding: 12 }}>Interest Rate (%)</th>
-                <th style={{ textAlign: "left", padding: 12 }}>Min Investment</th>
-                <th style={{ textAlign: "left", padding: 12 }}>Max Investment</th>
-              </tr>
-            </thead>
-            <tbody>
-              {options.map((opt) => (
-                <tr key={opt._id} style={{ borderTop: "1px solid #334155", color: "#d1d5db" }}>
-                  <td style={{ padding: 12 }}>{opt.duration}</td>
-                  <td style={{ padding: 12 }}>{opt.interestRate}%</td>
-                  <td style={{ padding: 12 }}>RWF {opt.minInvestment.toLocaleString()}</td>
-                  <td style={{ padding: 12 }}>RWF {opt.maxInvestment.toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className="bg-slate-900 min-h-screen w-full px-4 py-6">
+      <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">
+        Share Offerings
+      </h1>
+      <div className="mb-8">
+        <StatCards cards={cards} />
       </div>
+      <SharesTable shares={sharesData} onView={() => {}} onDelete={() => {}} />
+    </div>
   );
 };
 

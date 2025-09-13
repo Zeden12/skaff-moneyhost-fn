@@ -216,22 +216,14 @@ const Reports: React.FC = () => {
         <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 12 }}>
           Filter by Status
         </div>
-        <div style={{ display: "flex", gap: 12 }}>
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-3">
           {["all", "completed", "pending", "failed"].map((status) => (
             <button
               key={status}
               onClick={() => setFilter(status)}
-              style={{
-                background: filter === status ? "#6366f1" : "#334155",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                padding: "8px 16px",
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: "pointer",
-                textTransform: "capitalize",
-              }}
+              className={`rounded-md px-4 py-2 font-semibold text-sm capitalize transition-colors ${
+                filter === status ? "bg-indigo-500" : "bg-slate-700"
+              } text-white`}
             >
               {status === "all" ? "All Reports" : status}
             </button>

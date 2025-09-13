@@ -87,29 +87,22 @@ const ReportsTable: React.FC<Props> = ({ reports, onDownload, onDelete }) => {
     },
   ];
 
-  const actions = (row: Report): TableAction<Report>[] => {
-    const baseActions: TableAction<Report>[] = [
-      {
-        label: "Delete",
-        onClick: () => onDelete(row.id),
-        color: "#fff",
-        backgroundColor: "#ef4444",
-        icon: <Trash2 size={16} />,
-      },
-    ];
-
-    if (row.downloadUrl) {
-      baseActions.unshift({
-        label: "Download",
-        onClick: onDownload,
-        color: "#fff",
-        backgroundColor: "#3b82f6",
-        icon: <Download size={16} />,
-      });
-    }
-
-    return baseActions;
-  };
+  const actions = (row: Report): TableAction<Report>[] => [
+    {
+      label: "Download",
+      onClick: onDownload,
+      color: "#fff",
+      backgroundColor: "#3b82f6",
+      icon: <Download size={16} />,
+    },
+    {
+      label: "Delete",
+      onClick: () => onDelete(row.id),
+      color: "#fff",
+      backgroundColor: "#ef4444",
+      icon: <Trash2 size={16} />,
+    },
+  ];
 
   return (
     <ReusableTable

@@ -1,16 +1,20 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchPendingVerificationUsers, PendingUser } from "../../api/pendingVerification";
+import {
+  fetchPendingVerificationUsers,
+  PendingUser,
+} from "../../api/pendingVerification";
 import { MoreHorizontal } from "lucide-react";
 import UserVerificationModal from "../admin-common/UserVerificationModal";
 import { useResponsive } from "../../hooks/useResponsive";
-
 
 interface PendingVerificationPanelProps {
   title: string;
 }
 
-const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({ title }) => {
+const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({
+  title,
+}) => {
   const [selectedUser, setSelectedUser] = useState<PendingUser | null>(null);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
@@ -41,14 +45,14 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({ tit
     setShowVerificationModal(true);
   };
 
-  const handleVerify = async (_userId: string) => {
+  const handleVerify = async () => {
     // After OTP confirmation, invalidate and refetch pending users
     await queryClient.invalidateQueries(["pending-verification-users"]);
     setShowVerificationModal(false);
     setSelectedUser(null);
   };
 
-  const handleReject = async (_userId: string, _reason: string) => {
+  const handleReject = async () => {
     // After OTP confirmation, invalidate and refetch pending users
     await queryClient.invalidateQueries(["pending-verification-users"]);
     setShowVerificationModal(false);
@@ -177,15 +181,37 @@ const PendingVerificationPanel: React.FC<PendingVerificationPanelProps> = ({ tit
                       {user.name.charAt(0)}
                     </span>
                   </div>
-                  <span
-                    style={{
-                      color: "#d1d5db",
-                      fontSize: userFontSize,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {user.name}
-                  </span>
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    <span
+                      style={{
+                        color: "#d1d5db",
+                        fontSize: userFontSize,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {user.name}
+                    </span>
+                    <span
+                      style={{ color: "#94a3b8", fontSize: userFontSize - 1 }}
+                    >
+                      {user.email}
+                    </span>
+                    <span
+                      style={{ color: "#94a3b8", fontSize: userFontSize - 2 }}
+                    >
+                      {user.phoneNumber}
+                    </span>
+                    <span
+                      style={{ color: "#facc15", fontSize: userFontSize - 2 }}
+                    >
+                      Status: {user.verificationStatus}
+                    </span>
+                    <span
+                      style={{ color: "#94a3b8", fontSize: userFontSize - 3 }}
+                    >
+                      Joined: {new Date(user.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
                 </div>
                 <div
                   style={{
