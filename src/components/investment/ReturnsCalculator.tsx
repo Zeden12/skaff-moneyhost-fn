@@ -21,7 +21,6 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
   // Calculate returns
   const principal = parseFloat(investmentAmount) || 0;
   const annualRate = selectedOption?.interestRate || 0;
-  const monthlyRate = annualRate / 100 / 12;
   const totalInterest = principal * (annualRate / 100) * (selectedDuration / 12);
   const totalReturn = principal + totalInterest;
   const monthlyPayout = totalInterest / selectedDuration;
