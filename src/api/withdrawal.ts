@@ -6,8 +6,7 @@ import { api, ApiResponse } from './auth';
 export async function submitWithdrawal(amount: number, agentUserId: string): Promise<any> {
 const res = await api.post<ApiResponse<any>>(
     '/api/withdrawal',
-    { amount, agentUserId },
-    { withCredentials: true }
+    { amount, agentUserId }
 );
   return res.data.data;
 }
@@ -33,8 +32,7 @@ export async function approveWithdrawal(
 ): Promise<any> {
   const res = await api.post<ApiResponse<any>>(
     `/api/withdrawal/${withdrawalId}/approve-agent`,
-    { otp },
-    { withCredentials: true }
+    { otp }
   );
   return res.data;
 }
@@ -60,8 +58,7 @@ export async function approveWithdrawalAdmin(
 ): Promise<ApiResponse<any>> {
   const res = await api.post<ApiResponse<any>>(
     `/api/withdrawal/${withdrawalId}/approve-admin`,
-    { otp },
-    { withCredentials: true }
+    { otp }
   );
   return res.data;
 }
@@ -73,8 +70,7 @@ export async function rejectWithdrawalAdmin(
 ): Promise<ApiResponse<any>> {
   const res = await api.post<ApiResponse<any>>(
     `/api/withdrawal/${withdrawalId}/reject`,
-    {},
-    { withCredentials: true }
+    {}
   );
   return res.data;
 }

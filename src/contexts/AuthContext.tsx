@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { User, getCurrentUser } from '@/api/auth';
+import { User, getCurrentUser, logout as apiLogout } from '../api/auth';
 
 interface AuthContextType {
   user: User | null;
@@ -15,9 +15,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     const initUser = async () => {
       try {
+        // Only try to get current user if token exists
+        const token = localStorage.getItem('token');
+        if (!token) {
+          setUser(null);
+          return;
+        }
+        
         const current = await getCurrentUser();
         setUser(current);
       } catch (e) {
+        // If token is invalid, clear it and set user to null
+        localStorage.removeItem('token');
         setUser(null);
       }
     };
@@ -25,6 +34,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const logout = () => {
+    apiLogout(); // Clear token from localStorage
     setUser(null);
   };
 

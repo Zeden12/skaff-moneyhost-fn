@@ -1,8 +1,6 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export async function getUserTransactions() {
-  const res = await axios.get(`${API_URL}/api/wallet/my-transactions`, { withCredentials: true });
+  const res = await api.get(`/api/wallet/my-transactions`);
   return res.data.data.transactions;
 }

@@ -1,7 +1,5 @@
 
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export async function createCompany(data: {
   name: string;
@@ -11,11 +9,11 @@ export async function createCompany(data: {
   balance: number;
   description?: string;
 }) {
-  const res = await axios.post(`${API_URL}/company`, data, { withCredentials: true });
+  const res = await api.post(`/company`, data);
   return res.data;
 }
 
 export async function fetchCompanies() {
-  const res = await axios.get(`${API_URL}/api/company`, { withCredentials: true });
+  const res = await api.get(`/api/company`);
   return res.data;
 }

@@ -17,8 +17,7 @@ export async function approveDeposit(
 ): Promise<any> {
   const res = await api.post<ApiResponse<any>>(
     `/api/deposit/${depositId}/approve`,
-    { otp },
-    { withCredentials: true }
+    { otp }
   );
   return res.data;
 }

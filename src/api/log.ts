@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { api } from './auth';
 
 export interface Log {
   _id: string;
@@ -41,8 +41,7 @@ export const fetchLogs = async (
   actionType = 'User Login',
   performedByRole = 'USER'
 ): Promise<LogsResponse> => {
-  const baseUrl = import.meta.env.VITE_API_URL || '';
-  const url = `${baseUrl}/api/logs?page=${page}&limit=${limit}&actionType=${encodeURIComponent(actionType)}&performedByRole=${encodeURIComponent(performedByRole)}`;
-  const response = await axios.get<LogsResponse>(url, { withCredentials: true });
+  const url = `/api/logs?page=${page}&limit=${limit}&actionType=${encodeURIComponent(actionType)}&performedByRole=${encodeURIComponent(performedByRole)}`;
+  const response = await api.get<LogsResponse>(url);
   return response.data;
 };

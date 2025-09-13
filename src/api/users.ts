@@ -1,56 +1,46 @@
 
-import axios from "axios";
+import { api } from "./auth";
 
 export async function getAllUsers(page = 1, limit = 10) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.get(`${API_URL}/api/user/users`, {
+  const res = await api.get(`/api/user/users`, {
     params: { page, limit },
-    withCredentials: true,
   });
   return res.data;
 }
 
 export async function deleteUserByAdmin(id: string) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  await axios.delete(`${API_URL}/admin/${id}`, { withCredentials: true });
+  await api.delete(`/admin/${id}`);
 }
 
 export async function banUser(id: string) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  await axios.patch(`${API_URL}/admin/ban/${id}`, {}, { withCredentials: true });
+  await api.patch(`/admin/ban/${id}`, {});
 }
 
 export async function unbanUser(id: string) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  await axios.patch(`${API_URL}/admin/unban/${id}`, {}, { withCredentials: true });
+  await api.patch(`/admin/unban/${id}`, {});
 }
 
 export async function getAllAgents() {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.get(`${API_URL}/admin/agents`, { withCredentials: true });
+  const res = await api.get(`/admin/agents`);
   return res.data;
 }
 
 export async function getAllBannedUsers() {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.get(`${API_URL}/admin/banned`, { withCredentials: true });
+  const res = await api.get(`/admin/banned`);
   return res.data;
 }
 
 export async function verifyUser(userId: string) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.patch(`${API_URL}/api/user/verify/${userId}`, {}, { withCredentials: true });
+  const res = await api.patch(`/api/user/verify/${userId}`, {});
   return res.data;
 }
 
 export async function rejectUser(userId: string, reason?: string) {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.patch(`${API_URL}/api/user/reject/${userId}`, { reason }, { withCredentials: true });
+  const res = await api.patch(`/api/user/reject/${userId}`, { reason });
   return res.data;
 }
 
 export async function getUserStats() {
-  const API_URL = import.meta.env.VITE_API_URL;
-  const res = await axios.get(`${API_URL}/api/user/stats`, { withCredentials: true });
+  const res = await api.get(`/api/user/stats`);
   return res.data;
 }

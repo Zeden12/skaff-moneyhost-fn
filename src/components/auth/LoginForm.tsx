@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { toast } from 'sonner';
 import { Link, useNavigate } from "react-router-dom";
-import { logIn } from "@/api/auth";
+import { logIn } from "../../api/auth";
+import { useAuth } from "../../contexts/AuthContext";
 
 const inputStyle = {
   width: "100%",
@@ -39,6 +40,7 @@ const buttonHoverStyle = {
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [inputFocus, setInputFocus] = useState<string | null>(null);
@@ -50,6 +52,8 @@ const LoginForm: React.FC = () => {
     setLoading(true);
     try {
       const { user } = await logIn({ email, password });
+      // Set user in context
+      setUser(user);
       // Show a welcome toast on successful login
       toast.success(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
       if (user.role === 'admin') {
