@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import axios from "axios";
+import { api } from "../api/auth";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
 import { useNavigate } from "react-router-dom";
 
 const RegisterAgent: React.FC = () => {
@@ -42,8 +41,8 @@ const RegisterAgent: React.FC = () => {
     setError("");
     setLoading(true);
     try {
-      const res = await axios.post(
-        `${BASE_URL}/api/auth/register-agent`,
+      const res = await api.post(
+        `/api/auth/register-agent`,
         {
           firstName,
           lastName,
@@ -53,7 +52,6 @@ const RegisterAgent: React.FC = () => {
         },
         {
           params: { agentId, token },
-          withCredentials: true,
         }
       );
       if (res.data.success) {

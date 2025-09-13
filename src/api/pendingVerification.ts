@@ -1,6 +1,4 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export interface PendingUser {
   id: string;
@@ -19,7 +17,7 @@ export interface PendingUser {
 }
 
 export async function fetchPendingVerificationUsers(): Promise<PendingUser[]> {
-  const res = await axios.get(`${API_URL}/api/user/pending`, { withCredentials: true });
+  const res = await api.get(`/api/user/pending`);
   const payload = res.data;
   let rawList: any[] = [];
   if (Array.isArray(payload)) {

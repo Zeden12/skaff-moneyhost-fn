@@ -1,8 +1,6 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export async function fetchInvestmentOpportunities(params?: { page?: number; limit?: number }) {
-  const res = await axios.get(`${API_URL}/api/investments/opportunities`, { params, withCredentials: true });
+  const res = await api.get(`/api/investments/opportunities`, { params });
   return res.data;
 }

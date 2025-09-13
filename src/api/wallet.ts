@@ -1,6 +1,4 @@
-import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./auth";
 
 export interface WalletOverviewResponse {
   success: boolean;
@@ -70,9 +68,8 @@ export interface UpcomingPayoutsResponse {
  * Fetch wallet overview for authenticated user or company
  */
 export async function getWalletOverview(): Promise<WalletOverviewResponse> {
-  const res = await axios.get<WalletOverviewResponse>(
-    `${API_URL}/api/wallet/my-wallet/overview`,
-    { withCredentials: true }
+  const res = await api.get<WalletOverviewResponse>(
+    `/api/wallet/my-wallet/overview`
   );
   return res.data;
 }
@@ -81,9 +78,8 @@ export async function getWalletOverview(): Promise<WalletOverviewResponse> {
  * Fetch dashboard statistics for authenticated user
  */
 export async function getDashboardStats(): Promise<DashboardStatsResponse> {
-  const res = await axios.get<DashboardStatsResponse>(
-    `${API_URL}/api/wallet/dashboard-stats`,
-    { withCredentials: true }
+  const res = await api.get<DashboardStatsResponse>(
+    `/api/wallet/dashboard-stats`
   );
   return res.data;
 }
@@ -92,9 +88,8 @@ export async function getDashboardStats(): Promise<DashboardStatsResponse> {
  * Fetch shares statistics for authenticated user
  */
 export async function getSharesStats(): Promise<SharesStatsResponse> {
-  const res = await axios.get<SharesStatsResponse>(
-    `${API_URL}/api/wallet/shares-stats`,
-    { withCredentials: true }
+  const res = await api.get<SharesStatsResponse>(
+    `/api/wallet/shares-stats`
   );
   return res.data;
 }
@@ -103,9 +98,8 @@ export async function getSharesStats(): Promise<SharesStatsResponse> {
  * Fetch recent activity for authenticated user
  */
 export async function getRecentActivity(): Promise<RecentActivityResponse> {
-  const res = await axios.get<RecentActivityResponse>(
-    `${API_URL}/api/wallet/recent-activity`,
-    { withCredentials: true }
+  const res = await api.get<RecentActivityResponse>(
+    `/api/wallet/recent-activity`
   );
   return res.data;
 }
@@ -114,9 +108,8 @@ export async function getRecentActivity(): Promise<RecentActivityResponse> {
  * Fetch active investments for authenticated user
  */
 export async function getActiveInvestments(): Promise<ActiveInvestmentsResponse> {
-  const res = await axios.get<ActiveInvestmentsResponse>(
-    `${API_URL}/api/wallet/active-investments`,
-    { withCredentials: true }
+  const res = await api.get<ActiveInvestmentsResponse>(
+    `/api/wallet/active-investments`
   );
   return res.data;
 }
@@ -125,9 +118,8 @@ export async function getActiveInvestments(): Promise<ActiveInvestmentsResponse>
  * Fetch upcoming payouts for authenticated user
  */
 export async function getUpcomingPayouts(): Promise<UpcomingPayoutsResponse> {
-  const res = await axios.get<UpcomingPayoutsResponse>(
-    `${API_URL}/api/wallet/upcoming-payouts`,
-    { withCredentials: true }
+  const res = await api.get<UpcomingPayoutsResponse>(
+    `/api/wallet/upcoming-payouts`
   );
   return res.data;
 }

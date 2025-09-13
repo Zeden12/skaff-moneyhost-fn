@@ -24,7 +24,6 @@ const API_URL = import.meta.env.VITE_API_URL as string
 
 export const api: AxiosInstance = axios.create({
   baseURL: API_URL,
-  withCredentials: true,
 })
 
 api.interceptors.request.use((config) => {
@@ -60,9 +59,13 @@ export async function logIn(data: {
   password: string
   userType?: 'user' | 'company'
 }): Promise<AuthPayload> {
-  const res = await api.post<ApiResponse<AuthPayload>>( '/api/auth/login', data, {
-    withCredentials: true,
-  })
+  const res = await api.post<ApiResponse<AuthPayload>>('/api/auth/login', data)
+  
+  // Store token in localStorage on successful login
+  if (res.data.data.token) {
+    localStorage.setItem('token', res.data.data.token)
+  }
+  
   return res.data.data
 }
 
@@ -73,9 +76,13 @@ export async function logInCompany(data: {
   email: string
   password: string
 }): Promise<AuthPayload> {
-  const res = await api.post<ApiResponse<AuthPayload>>( '/api/auth/login', { ...data, userType: 'company' }, {
-    withCredentials: true,
-  })
+  const res = await api.post<ApiResponse<AuthPayload>>('/api/auth/login', { ...data, userType: 'company' })
+  
+  // Store token in localStorage on successful login
+  if (res.data.data.token) {
+    localStorage.setItem('token', res.data.data.token)
+  }
+  
   return res.data.data
 }
 
@@ -86,4 +93,11 @@ export async function getCurrentUser(): Promise<User> {
   const res = await api.get<ApiResponse<User>>('/api/auth/me')
   console.log("Current user data:", res.data.data)
   return res.data.data
+}
+
+/**
+ * Logout function - clears token from localStorage
+ */
+export function logout(): void {
+  localStorage.removeItem('token')
 }
