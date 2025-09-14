@@ -10,74 +10,10 @@ import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
 import VipRoomRequestsPanel from "../../components/admin-dashboard/VipRoomRequestsPanel";
+import { useQuery } from "@tanstack/react-query";
+import { getAdminDashboardStats } from "../../api/admin-dashboard";
 
-// --- Mock Data ---
-const mockInvestments = [
-  { id: "i1", value: 1000 },
-  { id: "i2", value: 2000 },
-  { id: "i3", value: 1500 },
-  { id: "i4", value: 600 },
-  { id: "i5", value: 3000 },
-  { id: "i6", value: 2500 },
-  { id: "i7", value: 5000 },
-  { id: "i8", value: 800 },
-  { id: "i9", value: 1200 },
-  { id: "i10", value: 400 },
-];
-const totalInvested = mockInvestments.reduce((sum, inv) => sum + inv.value, 0);
-
-const sellingStats = {
-  totalSellRequests: 12500000, // $12.5M
-  approvedSales: 11300000, // $11.3M
-  rejectedSales: 1200000, // $1.2M
-  pendingRequests: 1500000, // $1.5M
-};
-
-const statCards = [
-  {
-    title: "Total Balance",
-    value: "$ 19,750",
-    change: "11.94%",
-    isPositive: true,
-    chartColor: "#2563eb",
-  },
-  {
-    title: "Total Expense",
-    value: "$ 11,375",
-    change: "19.91%",
-    isPositive: false,
-    chartColor: "#1e40af",
-  },
-  {
-    title: "Total Amount Invested",
-    value: `$${totalInvested.toLocaleString()}`,
-    change: "21.17%",
-    isPositive: true,
-    chartColor: "#3b82f6",
-  },
-  {
-    title: "Total Sell Requests",
-    value: `$${(sellingStats.totalSellRequests / 1000000).toFixed(1)}M`,
-    change: "15.2%",
-    isPositive: true,
-    chartColor: "#2563eb",
-  },
-  {
-    title: "Approved Sales",
-    value: `$${(sellingStats.approvedSales / 1000000).toFixed(1)}M`,
-    change: "12.8%",
-    isPositive: true,
-    chartColor: "#10b981",
-  },
-  {
-    title: "Pending Sell Requests",
-    value: `$${(sellingStats.pendingRequests / 1000000).toFixed(1)}M`,
-    change: "8.5%",
-    isPositive: false,
-    chartColor: "#f59e0b",
-  },
-];
-
+// --- Mock Data for charts and activities ---
 const sharePriceData = [
   { name: "Company A", value: 150, previousValue: 120 },
   { name: "Company B", value: 180, previousValue: 140 },
@@ -199,7 +135,93 @@ const initialSellRequests = [
 ];
 
 const AdminDashboard: React.FC = () => {
+  // Fetch real admin dashboard statistics
+  const { data: dashboardStats, isLoading: statsLoading, error: statsError } = useQuery({
+    queryKey: ['adminDashboardStats'],
+    queryFn: getAdminDashboardStats,
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
   const [sellRequests, setSellRequests] = useState(initialSellRequests);
+
+  // Format currency for display as full number
+  const formatCurrency = (amount: number) => `RWF ${amount.toLocaleString()}`;
+
+  // Create stat cards from real data
+  const createStatCards = () => {
+    if (statsLoading) {
+      return [
+        {
+          title: "Loading...",
+          value: "...",
+          change: "0%",
+          isPositive: true,
+          chartColor: "#6b7280",
+        },
+      ];
+    }
+
+    if (statsError || !dashboardStats?.success) {
+      return [
+        {
+          title: "Error",
+          value: "Failed to load",
+          change: "0%",
+          isPositive: false,
+          chartColor: "#ef4444",
+        },
+      ];
+    }
+
+    const stats = dashboardStats.data;
+    
+    return [
+      {
+        title: "Total Platform Balance",
+        value: formatCurrency(stats.totalPlatformBalance.value),
+        change: stats.totalPlatformBalance.change,
+        isPositive: stats.totalPlatformBalance.isPositive,
+        chartColor: "#2563eb",
+      },
+      {
+        title: "Total Active Investments",
+        value: formatCurrency(stats.totalActiveInvestments.value),
+        change: stats.totalActiveInvestments.change,
+        isPositive: stats.totalActiveInvestments.isPositive,
+        chartColor: "#10b981",
+      },
+      {
+        title: "Pending Withdrawals Value",
+        value: formatCurrency(stats.pendingWithdrawalsValue.value),
+        change: stats.pendingWithdrawalsValue.change,
+        isPositive: stats.pendingWithdrawalsValue.isPositive,
+        chartColor: "#f59e0b",
+      },
+      {
+        title: "Active Users Count",
+        value: stats.activeUsersCount.value.toLocaleString(),
+        change: stats.activeUsersCount.change,
+        isPositive: stats.activeUsersCount.isPositive,
+        chartColor: "#3b82f6",
+      },
+      {
+        title: "Company Savings Balance",
+        value: formatCurrency(stats.companySavingsBalance.value),
+        change: stats.companySavingsBalance.change,
+        isPositive: stats.companySavingsBalance.isPositive,
+        chartColor: "#8b5cf6",
+      },
+      {
+        title: "Company Balance",
+        value: formatCurrency(stats.companyBalance.value),
+        change: stats.companyBalance.change,
+        isPositive: stats.companyBalance.isPositive,
+        chartColor: "#06b6d4",
+      },
+    ];
+  };
+
+  const statCards = createStatCards();
 
   const handleApproveSellRequest = (requestId: string) => {
     setSellRequests((prev) =>
