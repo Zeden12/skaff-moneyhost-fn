@@ -60,7 +60,10 @@ const AgentDashboard: React.FC = () => {
   return (
     <div className="flex min-h-screen w-full bg-slate-900">
       <Sidebar />
-      <main className="flex-1 flex flex-col min-h-screen">
+      <main className="flex-1 flex flex-col min-h-screen" style={{ 
+        marginLeft: "220px",
+        transition: "margin-left 0.2s"
+      }}>
         <Header />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6 w-full">
           {/* Left Main Content */}

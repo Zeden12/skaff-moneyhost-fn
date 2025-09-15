@@ -77,10 +77,13 @@ const Sidebar: React.FC = () => {
         borderRight: "1.5px solid #23263a",
         display: "flex",
         flexDirection: "column",
-        minHeight: "100vh",
+        height: "100vh",
         boxShadow: "2px 0 8px 0 rgba(0,0,0,0.04)",
         transition: "width 0.2s",
-        position: "relative",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        zIndex: 1000,
       }}
     >
       {/* Collapse/Expand Button */}
@@ -140,7 +143,12 @@ const Sidebar: React.FC = () => {
       </div>
       {/* Main Menu */}
       <nav
-        style={{ flex: 1, padding: collapsed ? "32px 0 0 0" : "32px 0 0 0" }}
+        style={{ 
+          flex: 1, 
+          padding: collapsed ? "32px 0 0 0" : "32px 0 0 0",
+          overflowY: "auto",
+          overflowX: "hidden"
+        }}
       >
         <ul
           style={{
