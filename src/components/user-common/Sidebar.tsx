@@ -11,7 +11,8 @@ import {
   ChevronRight,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface MenuItem {
   icon: React.ElementType;
@@ -22,8 +23,19 @@ interface MenuItem {
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const [hovered, setHovered] = useState<string | null>(null);
   const [collapsed, setCollapsed] = React.useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/auth/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   // Collapse sidebar on small screens
   React.useEffect(() => {
@@ -214,11 +226,16 @@ const Sidebar: React.FC = () => {
         >
           {/* Logout */}
           <li style={{ position: "relative" }}>
-            <a
-              href="#"
+            <button
+              onClick={handleLogout}
               style={{
                 ...getMenuItemStyle(false, hovered === "Log out"),
                 color: hovered === "Log out" ? "#ef4444" : "#94a3b8",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                width: "100%",
+                textAlign: "left",
               }}
               onMouseOver={() => setHovered("Log out")}
               onMouseOut={() => setHovered(null)}
@@ -246,7 +263,7 @@ const Sidebar: React.FC = () => {
                   Log out
                 </span>
               )}
-            </a>
+            </button>
           </li>
         </ul>
       </div>
