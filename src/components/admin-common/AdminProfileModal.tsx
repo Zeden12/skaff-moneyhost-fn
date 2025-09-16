@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getCurrentUser } from "../../api/auth";
+import { useAuth } from "../../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import EditProfileModal from "./EditProfileModal";
 import { Admin } from "../../types/Admin";
 
@@ -18,6 +20,8 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
   minimal = false,
 }) => {
   console.log("Minimal prop:", minimal);
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -373,12 +377,37 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
                       width: "100%",
                       maxWidth: 260,
                       boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
+                      marginBottom: 12,
                     }}
                     onClick={() => setShowChangePass(true)}
                   >
                     Change Password
                   </button>
                 )}
+                
+                {/* Logout Button */}
+                <button
+                  style={{
+                    background: "#ef4444",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "14px 32px",
+                    fontWeight: 700,
+                    fontSize: 17,
+                    cursor: "pointer",
+                    width: "100%",
+                    maxWidth: 260,
+                    boxShadow: "0 1px 4px rgba(60,60,120,0.10)",
+                  }}
+                  onClick={() => {
+                    logout();
+                    onClose();
+                    navigate('/auth/login');
+                  }}
+                >
+                  Logout
+                </button>
               </div>
             </div>
           )}

@@ -11,7 +11,8 @@ import {
   Calendar,
   TrendingUp,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/company/dashboard" },
@@ -32,8 +33,19 @@ const SIDEBAR_COLLAPSED = 80;
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const [hovered, setHovered] = useState<string | null>(null);
   const [collapsed, setCollapsed] = React.useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/auth/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   React.useEffect(() => {
     const check = () => setCollapsed(window.innerWidth <= 900);
@@ -69,10 +81,13 @@ const Sidebar: React.FC = () => {
         borderRight: "1.5px solid #23263a",
         display: "flex",
         flexDirection: "column",
-        minHeight: "100vh",
+        height: "100vh",
         boxShadow: "2px 0 8px 0 rgba(0,0,0,0.04)",
         transition: "width 0.2s",
-        position: "relative",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        zIndex: 1000,
       }}
     >
       {/* Collapse/Expand Button */}
@@ -132,7 +147,12 @@ const Sidebar: React.FC = () => {
       </div>
       {/* Main Menu */}
       <nav
-        style={{ flex: 1, padding: collapsed ? "32px 0 0 0" : "32px 0 0 0" }}
+        style={{ 
+          flex: 1, 
+          padding: collapsed ? "32px 0 0 0" : "32px 0 0 0",
+          overflowY: "auto",
+          overflowX: "hidden"
+        }}
       >
         <ul
           style={{
@@ -206,18 +226,19 @@ const Sidebar: React.FC = () => {
         >
           {/* Logout */}
           <li style={{ position: "relative" }}>
-            <a
-              href="#"
+            <button
               style={{
                 ...getMenuItemStyle(false, hovered === "Log out"),
                 color: hovered === "Log out" ? "#ef4444" : "#94a3b8",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                width: "100%",
+                textAlign: "left",
               }}
               onMouseOver={() => setHovered("Log out")}
               onMouseOut={() => setHovered(null)}
-              onClick={(e) => {
-                e.preventDefault();
-                alert("Logout (placeholder)");
-              }}
+              onClick={handleLogout}
             >
               <LogOut style={{ width: 22, height: 22, marginRight: 0 }} />
               {!collapsed && <span style={{ marginLeft: 2 }}>Log out</span>}
@@ -242,7 +263,7 @@ const Sidebar: React.FC = () => {
                   Log out
                 </span>
               )}
-            </a>
+            </button>
           </li>
         </ul>
       </div>

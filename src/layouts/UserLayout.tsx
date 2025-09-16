@@ -24,7 +24,13 @@ const UserLayout: React.FC = () => {
     <div style={{ minHeight: "100vh", background: "#0f172a", color: "#fff" }}>
       <div style={{ display: "flex" }}>
         <UserSidebar />
-        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        <div style={{ 
+          flex: 1, 
+          display: "flex", 
+          flexDirection: "column", 
+          marginLeft: "220px",
+          transition: "margin-left 0.2s"
+        }}>
           <UserHeader />
           <main style={{ flex: 1, padding: 24, overflowY: "auto" }}>
             <Outlet />

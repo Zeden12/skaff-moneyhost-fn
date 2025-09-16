@@ -23,6 +23,8 @@ const CompanyLayout: React.FC = () => {
             flexDirection: "column",
             minWidth: 0,
             width: "100%",
+            marginLeft: "280px",
+            transition: "margin-left 0.2s",
           }}
         >
           <Header />
