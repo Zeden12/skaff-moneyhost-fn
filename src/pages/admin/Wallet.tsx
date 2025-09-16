@@ -159,17 +159,31 @@ const Wallet: React.FC<WalletProps> = () => {
   const [otpError, setOtpError] = useState("");
   const PENDING_PAGE_SIZE = 10;
 
-  const { data: pendingRes, isLoading: pendingLoading } = useQuery(
+  // Ensure mockTransactions is always an array
+  const safeTransactions = mockTransactions || [];
+
+  const { data: pendingRes, isLoading: pendingLoading, error: pendingError } = useQuery(
     ["adminPendingWithdrawals", pendingPage],
-    () => getAdminPendingWithdrawals(pendingPage, PENDING_PAGE_SIZE)
+    () => getAdminPendingWithdrawals(pendingPage, PENDING_PAGE_SIZE),
+    {
+      onError: (error) => {
+        console.error("Error fetching pending withdrawals:", error);
+      }
+    }
   );
 
+  // Safe access to pending data
+  const pendingData = pendingRes?.data?.data || [];
+
   // Pagination logic
-  const totalPages = Math.ceil(mockTransactions.length / pageSize) || 1;
+  const totalPages = Math.ceil(safeTransactions.length / pageSize) || 1;
   const paginatedTransactions = useMemo(() => {
+    if (safeTransactions.length === 0) {
+      return [];
+    }
     const start = (page - 1) * pageSize;
-    return mockTransactions.slice(start, start + pageSize);
-  }, [page, pageSize]);
+    return safeTransactions.slice(start, start + pageSize);
+  }, [page, pageSize, safeTransactions]);
 
   // Reset page when pageSize changes
   React.useEffect(() => {
@@ -455,11 +469,14 @@ const Wallet: React.FC<WalletProps> = () => {
                       Loading...
                     </td>
                   </tr>
-                ) : pendingRes &&
-                  pendingRes.success &&
-                  Array.isArray(pendingRes.data?.data) &&
-                  pendingRes.data.data.length > 0 ? (
-                  pendingRes.data.data.map((item: PendingWithdrawal) => (
+                ) : pendingError ? (
+                  <tr>
+                    <td colSpan={5} className="text-center p-4 text-red-400">
+                      Error loading pending withdrawals
+                    </td>
+                  </tr>
+                ) : pendingData.length > 0 ? (
+                  pendingData.map((item: PendingWithdrawal) => (
                     <tr key={item._id} className="hover:bg-slate-700">
                       <td className="p-2 text-white text-sm">
                         {item.userId
@@ -509,14 +526,13 @@ const Wallet: React.FC<WalletProps> = () => {
             {/* Mobile Cards */}
             <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {pendingLoading ? (
-                <div className="col-span-full text-center p-4 text-slate-400">
-                  Loading...
+                <div className="col-span-full text-center p-4 text-slate-400">Loading...</div>
+              ) : pendingError ? (
+                <div className="col-span-full text-center p-4 text-red-400">
+                  Error loading pending withdrawals
                 </div>
-              ) : pendingRes &&
-                pendingRes.success &&
-                Array.isArray(pendingRes.data?.data) &&
-                pendingRes.data.data.length > 0 ? (
-                pendingRes.data.data.map((item: PendingWithdrawal) => (
+              ) : pendingData.length > 0 ? (
+                pendingData.map((item: PendingWithdrawal) => (
                   <div
                     key={item._id}
                     className="bg-slate-700 rounded-lg p-4 space-y-2"
