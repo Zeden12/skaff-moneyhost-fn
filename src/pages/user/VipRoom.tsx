@@ -155,63 +155,6 @@ const VipRoom: React.FC = () => {
             </div>
           </div>
         )}
-        {/* Demo controls for switching state (remove in prod) */}
-        <div style={{ marginTop: 32, display: "flex", gap: 8 }}>
-          <button
-            style={{
-              padding: "6px 18px",
-              borderRadius: 8,
-              background: "#334155",
-              color: "#fff",
-              border: "none",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
-            onClick={() => {
-              setIsVip(false);
-              setVipRequestStatus("none");
-            }}
-          >
-            Set NOT VIP
-          </button>
-          <button
-            style={{
-              padding: "6px 18px",
-              borderRadius: 8,
-              background: "#334155",
-              color: "#fff",
-              border: "none",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
-            onClick={() => {
-              setIsVip(false);
-              setVipRequestStatus("pending");
-            }}
-          >
-            Set PENDING
-          </button>
-          <button
-            style={{
-              padding: "6px 18px",
-              borderRadius: 8,
-              background: "#334155",
-              color: "#fff",
-              border: "none",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
-            onClick={() => {
-              setIsVip(true);
-              setVipRequestStatus("approved");
-            }}
-          >
-            Set VIP
-          </button>
-        </div>
       </div>
     );
   }
