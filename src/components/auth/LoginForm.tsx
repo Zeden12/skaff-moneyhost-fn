@@ -40,7 +40,7 @@ const buttonHoverStyle = {
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { setUser, resetSessionTimer } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [inputFocus, setInputFocus] = useState<string | null>(null);
@@ -54,6 +54,8 @@ const LoginForm: React.FC = () => {
       const { user } = await logIn({ email, password });
       // Set user in context
       setUser(user);
+      // Start session timer
+      resetSessionTimer();
       // Show a welcome toast on successful login
       toast.success(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
       if (user.role === 'admin') {
