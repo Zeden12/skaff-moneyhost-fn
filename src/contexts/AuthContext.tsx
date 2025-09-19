@@ -60,10 +60,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     clearTimers();
     warningShownRef.current = false;
 
-    // Set warning timer (9 minutes from now)
+    // Set warning timer (9 minutes from login)
     warningTimerRef.current = setTimeout(showWarning, SESSION_TIMEOUT - WARNING_TIME);
     
-    // Set session expiry timer (10 minutes from now)
+    // Set session expiry timer (10 minutes from login)
     sessionTimerRef.current = setTimeout(handleSessionExpiry, SESSION_TIMEOUT);
   }, [user, clearTimers, showWarning, handleSessionExpiry]);
 
@@ -104,21 +104,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return () => window.removeEventListener('session-expired', handleSessionExpired);
   }, [logout]);
 
-  // Track user activity to reset session timer
+  // Cleanup timers when user logs out
   useEffect(() => {
-    if (!user) return;
-
-    const resetTimer = () => resetSessionTimer();
-    
-    // Reset timer on user interactions
-    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
-    events.forEach(event => document.addEventListener(event, resetTimer, true));
-
-    return () => {
-      events.forEach(event => document.removeEventListener(event, resetTimer, true));
+    if (!user) {
       clearTimers();
-    };
-  }, [user, resetSessionTimer, clearTimers]);
+    }
+  }, [user, clearTimers]);
 
   return (
     <AuthContext.Provider value={{ user, loading, setUser, logout, resetSessionTimer }}>

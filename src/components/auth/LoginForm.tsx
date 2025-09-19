@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { toast } from 'sonner';
 import { Link, useNavigate } from "react-router-dom";
 import { logIn } from "../../api/auth";
 import { useAuth } from "../../contexts/AuthContext";
+import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
 const inputStyle = {
   width: "100%",
@@ -57,7 +57,7 @@ const LoginForm: React.FC = () => {
       // Start session timer
       resetSessionTimer();
       // Show a welcome toast on successful login
-      toast.success(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
+      showSuccessToast(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
       if (user.role === 'admin') {
         navigate('/admin/dashboard');
       } else if (user.role === 'agent') {
@@ -69,7 +69,7 @@ const LoginForm: React.FC = () => {
       }
     } catch (err: any) {
      // Show error toast on login failure
-      toast.error(err.response?.data?.message || err.message);
+      showErrorToast(err);
     } finally {
       setLoading(false);
     }
