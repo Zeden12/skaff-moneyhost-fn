@@ -350,7 +350,7 @@ const Shares: React.FC = () => {
             onFilter={setAvailableFilters}
           />
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[400px] sm:min-w-[320px] sm:max-w-full">
               <SharesTable
                 data={paginatedShares}
                 onInvest={handleInvest}
@@ -365,7 +365,7 @@ const Shares: React.FC = () => {
           <MySharesFilters filters={myFilters} onFilter={setMyFilters} />
 
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[400px] sm:min-w-[320px] sm:max-w-full">
               <MySharesTable
                 shares={mySharesTableData}
                 onSell={handleSell}

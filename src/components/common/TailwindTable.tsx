@@ -68,7 +68,7 @@ function TailwindTable<T extends object>({
       )}
       <div className="w-full overflow-x-auto">
         <table
-          className={`min-w-[700px] sm:min-w-[200px] md:min-w-[600px] w-full text-slate-300 border-collapse ${
+          className={`min-w-[700px] sm:min-w-[320px] md:min-w-[600px] w-full text-slate-300 border-collapse ${
             compact ? "text-xs" : "text-sm"
           }`}
         >

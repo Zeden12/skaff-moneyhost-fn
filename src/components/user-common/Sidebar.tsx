@@ -21,7 +21,17 @@ interface MenuItem {
   visible?: boolean;
 }
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  open?: boolean;
+  onClose?: () => void;
+  onCollapseChange?: (collapsed: boolean) => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({
+  open = true,
+  onClose,
+  onCollapseChange,
+}) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -45,237 +55,147 @@ const Sidebar: React.FC = () => {
     return () => window.removeEventListener("resize", check);
   }, []);
 
+  React.useEffect(() => {
+    if (onCollapseChange) onCollapseChange(collapsed);
+  }, [collapsed, onCollapseChange]);
+
   // TODO: Add logic for VIP Room visibility
   const menuItems: MenuItem[] = [
     { icon: Home, label: "Dashboard", path: "/user/dashboard" },
-    { icon: TrendingUp, label: "Investment Opportunities", path: "/user/investments" },
+    {
+      icon: TrendingUp,
+      label: "Investment Opportunities",
+      path: "/user/investments",
+    },
     { icon: BarChart2, label: "Shares", path: "/user/shares" },
     { icon: DollarSign, label: "Wallet", path: "/user/wallet" },
     { icon: Repeat, label: "Transfer Funds", path: "/user/transfer" },
-    { icon: PieChart, label: "Appeal", path: "/user/appeal" }, // Appeal item added above VIP Room
-    { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true }, // Set visible: false to hide
+    { icon: PieChart, label: "Appeal", path: "/user/appeal" },
+    { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true },
   ];
 
-  const getMenuItemStyle = (active: boolean, hovered: boolean) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: 14,
-    padding: "8px 16px",
-    borderRadius: 10,
-    background: active ? "#23263a" : hovered ? "#23263a" : "none",
-    color: active ? "#fff" : hovered ? "#fff" : "#94a3b8",
-    fontWeight: 500,
-    fontSize: 14,
-    textDecoration: "none",
-    cursor: "pointer",
-    transition: "background 0.2s, color 0.2s",
-    minHeight: 44,
-  });
+  const getMenuItemClass = (active: boolean, hovered: boolean) =>
+    `flex items-center gap-3 px-4 py-2 rounded-lg min-h-[44px] font-medium text-sm no-underline cursor-pointer transition-colors duration-200 select-none ` +
+    (active || hovered
+      ? "bg-[#23263a] text-white"
+      : "text-slate-400 hover:bg-[#23263a] hover:text-white");
 
+  // Overlay for mobile
   return (
-    <aside
-      style={{
-        width: collapsed ? 60 : 220,
-        minWidth: collapsed ? 60 : 220,
-        maxWidth: collapsed ? 60 : 220,
-        boxSizing: "border-box",
-        background: "#181c2f",
-        borderRight: "1.5px solid #23263a",
-        display: "flex",
-        flexDirection: "column",
-        height: "100vh",
-        boxShadow: "2px 0 8px 0 rgba(0,0,0,0.04)",
-        transition: "width 0.2s",
-        position: "fixed",
-        top: 0,
-        left: 0,
-        zIndex: 1000,
-      }}
-    >
-      {/* Collapse/Expand Button */}
-      <button
-        onClick={() => setCollapsed((c) => !c)}
-        style={{
-          position: "absolute",
-          top: 18,
-          right: collapsed ? 12 : -18,
-          zIndex: 2,
-          background: "#23263a",
-          border: "none",
-          borderRadius: 8,
-          width: 36,
-          height: 36,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-          transition: "right 0.2s",
-        }}
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+    <>
+      {/* Overlay background for mobile */}
+      <div
+        className={`fixed inset-0 bg-black/40 z-40 sm:hidden transition-opacity duration-200 ${
+          open ? "block" : "hidden"
+        }`}
+        onClick={onClose}
+      />
+      <aside
+        className={`
+          bg-[#181c2f] border-r border-[#23263a] flex flex-col h-screen shadow-md transition-all duration-200 z-50
+          ${
+            collapsed
+              ? "absolute top-0 left-0 w-16 sm:w-16 lg:w-16 xl:w-16 2xl:w-16"
+              : "fixed top-0 left-0 w-40 sm:w-40 lg:w-40 xl:w-40 2xl:w-40"
+          }
+          sm:static sm:block
+          m-0 p-0
+          ${open ? "block" : "hidden"}
+        `}
+        style={{ maxWidth: collapsed ? 64 : 200 }}
       >
-        {collapsed ? (
-          <ChevronRight style={{ color: "#94a3b8", width: 22, height: 22 }} />
-        ) : (
+        {/* Collapse/Expand Button (desktop only) */}
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className="absolute top-4 right-3 z-10 bg-[#23263a] border-none rounded-lg w-9 h-9 hidden sm:flex items-center justify-center cursor-pointer transition-all duration-200"
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? (
+            <ChevronRight style={{ color: "#94a3b8", width: 22, height: 22 }} />
+          ) : (
+            <ChevronLeft style={{ color: "#94a3b8", width: 22, height: 22 }} />
+          )}
+        </button>
+        {/* Close button for mobile */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-3 z-10 bg-[#23263a] border-none rounded-lg w-9 h-9 flex items-center justify-center cursor-pointer transition-all duration-200 sm:hidden"
+          title="Close sidebar"
+        >
           <ChevronLeft style={{ color: "#94a3b8", width: 22, height: 22 }} />
-        )}
-      </button>
-      {/* Logo */}
-      <div
-        style={{
-          padding: collapsed ? "24px 0 20px 0" : "24px 0 20px 24px",
-          borderBottom: "1.5px solid #23263a",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: collapsed ? "center" : "flex-start",
-        }}
-      >
-        {!collapsed && (
-          <h2
-            style={{
-              fontSize: 18,
-              fontWeight: 700,
-              color: "#fff",
-              letterSpacing: 0.5,
-            }}
-          >
-            Skaff Money Host
-          </h2>
-        )}
-        {collapsed && (
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 18 }}>
-            S
-          </span>
-        )}
-      </div>
-      {/* Main Menu */}
-      <nav
-        style={{ 
-          flex: 1, 
-          padding: collapsed ? "32px 0 0 0" : "32px 0 0 0",
-          overflowY: "auto",
-          overflowX: "hidden"
-        }}
-      >
-        <ul
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-            margin: 0,
-            padding: 0,
-            listStyle: "none",
-          }}
+        </button>
+        {/* Logo */}
+        <div
+          className={`border-b border-[#23263a] flex items-center ${
+            collapsed ? "justify-center px-0 py-6" : "justify-start px-6 py-6"
+          }`}
         >
-          {menuItems
-            .filter((item) => item.visible !== false)
-            .map((item, index) => (
-              <li key={index} style={{ position: "relative" }}>
-                {item.path ? (
-                  <Link
-                    to={item.path}
-                    style={getMenuItemStyle(
-                      location.pathname === item.path,
-                      hovered === item.label
-                    )}
-                    onMouseOver={() => setHovered(item.label)}
-                    onMouseOut={() => setHovered(null)}
-                  >
-                    <item.icon
-                      style={{ width: 22, height: 22, marginRight: 0 }}
-                    />
-                    {!collapsed && (
-                      <span style={{ marginLeft: 2 }}>{item.label}</span>
-                    )}
-                    {/* Tooltip for collapsed mode */}
-                    {collapsed && hovered === item.label && (
-                      <span
-                        style={{
-                          position: "absolute",
-                          left: 60,
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          background: "#23263a",
-                          color: "#fff",
-                          padding: "4px 12px",
-                          borderRadius: 6,
-                          fontSize: 14,
-                          fontWeight: 500,
-                          whiteSpace: "nowrap",
-                          boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                          zIndex: 10,
-                        }}
-                      >
-                        {item.label}
-                      </span>
-                    )}
-                  </Link>
-                ) : null}
-              </li>
-            ))}
-        </ul>
-      </nav>
-      {/* Bottom Menu */}
-      <div
-        style={{
-          padding: "24px 0 0 0",
-          borderTop: "1.5px solid #23263a",
-          marginTop: "auto",
-        }}
-      >
-        <ul
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-            margin: 0,
-            padding: 0,
-            listStyle: "none",
-          }}
-        >
-          {/* Logout */}
-          <li style={{ position: "relative" }}>
-            <button
-              onClick={handleLogout}
-              style={{
-                ...getMenuItemStyle(false, hovered === "Log out"),
-                color: hovered === "Log out" ? "#ef4444" : "#94a3b8",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                width: "100%",
-                textAlign: "left",
-              }}
-              onMouseOver={() => setHovered("Log out")}
-              onMouseOut={() => setHovered(null)}
-            >
-              <LogOut style={{ width: 22, height: 22, marginRight: 0 }} />
-              {!collapsed && <span style={{ marginLeft: 2 }}>Log out</span>}
-              {collapsed && hovered === "Log out" && (
-                <span
-                  style={{
-                    position: "absolute",
-                    left: 60,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "#23263a",
-                    color: "#fff",
-                    padding: "4px 12px",
-                    borderRadius: 6,
-                    fontSize: 14,
-                    fontWeight: 500,
-                    whiteSpace: "nowrap",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                    zIndex: 10,
-                  }}
-                >
-                  Log out
-                </span>
-              )}
-            </button>
-          </li>
-        </ul>
-      </div>
-    </aside>
+          {!collapsed && (
+            <h2 className="text-lg font-bold text-white tracking-wide">
+              Skaff Money Host
+            </h2>
+          )}
+          {collapsed && <span className="text-white font-bold text-lg">S</span>}
+        </div>
+        {/* Main Menu */}
+        <nav className="flex-1 pt-8 overflow-y-auto overflow-x-hidden">
+          <ul className="flex flex-col gap-1 m-0 p-0 list-none">
+            {menuItems
+              .filter((item) => item.visible !== false)
+              .map((item, index) => (
+                <li key={index} className="relative">
+                  {item.path ? (
+                    <Link
+                      to={item.path}
+                      className={getMenuItemClass(
+                        location.pathname === item.path,
+                        hovered === item.label
+                      )}
+                      onMouseOver={() => setHovered(item.label)}
+                      onMouseOut={() => setHovered(null)}
+                    >
+                      <item.icon size={22} className="mr-0" />
+                      {!collapsed && <span className="ml-1">{item.label}</span>}
+                      {/* Tooltip for collapsed mode */}
+                      {collapsed && hovered === item.label && (
+                        <span className="absolute left-[60px] top-1/2 -translate-y-1/2 bg-[#23263a] text-white px-3 py-1 rounded-md text-sm font-medium whitespace-nowrap shadow-md z-10">
+                          {item.label}
+                        </span>
+                      )}
+                    </Link>
+                  ) : null}
+                </li>
+              ))}
+          </ul>
+        </nav>
+        {/* Bottom Menu */}
+        <div className="pt-6 border-t border-[#23263a] mt-auto">
+          <ul className="flex flex-col gap-1 m-0 p-0 list-none">
+            {/* Logout */}
+            <li className="relative">
+              <button
+                onClick={handleLogout}
+                className={
+                  getMenuItemClass(false, hovered === "Log out") +
+                  (hovered === "Log out" ? " text-red-500" : "") +
+                  " w-full text-left bg-none border-none"
+                }
+                onMouseOver={() => setHovered("Log out")}
+                onMouseOut={() => setHovered(null)}
+              >
+                <LogOut size={22} className="mr-0" />
+                {!collapsed && <span className="ml-1">Log out</span>}
+                {collapsed && hovered === "Log out" && (
+                  <span className="absolute left-[60px] top-1/2 -translate-y-1/2 bg-[#23263a] text-white px-3 py-1 rounded-md text-sm font-medium whitespace-nowrap shadow-md z-10">
+                    Log out
+                  </span>
+                )}
+              </button>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </>
   );
 };
 

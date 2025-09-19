@@ -41,14 +41,14 @@ const UserDashboard: React.FC = () => {
   //   <div className="bg-slate-900 min-h-screen w-full max-w-6xl mx-auto px-2 sm:px-6 flex flex-col gap-4">
   //     <h1 className="text-white font-bold mb-0 text-lg sm:text-2xl">
   return (
-    <div className="bg-slate-900 min-h-screen w-full max-w-6xl mx-auto px-2 sm:px-6 flex flex-col gap-4">
+    <div className="bg-slate-900 min-h-screen w-full mx-auto px-1 flex flex-col gap-4">
       <h1 className="text-white font-bold mb-0 text-lg sm:text-2xl">
         Dashboard
       </h1>
       <div className="flex flex-col md:grid md:grid-cols-3 gap-4">
         <div className="md:col-span-2 flex flex-col gap-4">
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <DashboardStatCards
                 compact={true}
                 gap={4}
@@ -58,39 +58,39 @@ const UserDashboard: React.FC = () => {
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <QuickActions compact={true} />
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <AreaChart title="Share Prices" data={sharePriceData} />
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <ShareTrendsWidget data={shareTrendsData} />
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <InterestTrendsChart />
             </div>
           </div>
         </div>
         <div className="flex flex-col gap-4 md:col-span-1">
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <RecentActivityTable />
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <ActiveInvestmentsPanel />
             </div>
           </div>
           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+            <div className="min-w-[320px]">
               <UpcomingPayoutsPanel />
             </div>
           </div>

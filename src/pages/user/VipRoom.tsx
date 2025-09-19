@@ -2,6 +2,8 @@ import React, { useState } from "react";
 
 import { VipSummary, VipLog } from "../../types/VipRoom";
 
+import SendVipMoneyModal from "../../components/SendVipMoneyModal";
+// ...existing code...
 const mockSummary: VipSummary = {
   investmentTotal: 12000000,
   interestEarned: 1800000,
@@ -33,12 +35,8 @@ const VipRoom: React.FC = () => {
   const [vipRequestStatus, setVipRequestStatus] = useState<
     "none" | "pending" | "approved"
   >("none");
-
-  // Handle VIP request
-  const handleRequestVip = () => {
-    // In real app, call POST /vip/request
-    setVipRequestStatus("pending");
-  };
+  // Modal state for Send VIP Money
+  const [showSendVipModal, setShowSendVipModal] = useState(false);
 
   // Pre-approval (not VIP)
   if (!isVip) {
@@ -84,18 +82,10 @@ const VipRoom: React.FC = () => {
               listStyle: "none",
             }}
           >
-            <li style={{ marginBottom: 8 }}>
-              💸 <b>Higher withdrawal/transfer limits</b>
-            </li>
-            <li style={{ marginBottom: 8 }}>
-              📈 <b>Access to exclusive shares</b>
-            </li>
-            <li style={{ marginBottom: 8 }}>
-              🔔 <b>Priority processing</b>
-            </li>
+            {/* ...existing code... */}
           </ul>
         </div>
-        {/* Upgrade Prompt or Pending Status */}
+        {/* Send VIP Money Button and Modal */}
         {vipRequestStatus === "none" && (
           <div
             style={{
@@ -108,7 +98,7 @@ const VipRoom: React.FC = () => {
             }}
           >
             <div style={{ color: "#fff", fontSize: 17, marginBottom: 12 }}>
-              🚪 <b>Do you want to join the VIP Room?</b>
+              🚪 <b>Send VIP Money</b>
             </div>
             <div style={{ color: "#94a3b8", fontSize: 15, marginBottom: 18 }}>
               You’ll be able to transfer or withdraw large amounts with ease.
@@ -124,10 +114,14 @@ const VipRoom: React.FC = () => {
                 fontSize: 16,
                 cursor: "pointer",
               }}
-              onClick={handleRequestVip}
+              onClick={() => setShowSendVipModal(true)}
             >
-              ✅ Request VIP Access
+              💸 Send VIP Money
             </button>
+            <SendVipMoneyModal
+              open={showSendVipModal}
+              onClose={() => setShowSendVipModal(false)}
+            />
           </div>
         )}
         {vipRequestStatus === "pending" && (

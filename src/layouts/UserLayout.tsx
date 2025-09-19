@@ -1,38 +1,56 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
-// TODO: Implement these components
 import UserHeader from "../components/user-common/Header";
 import UserSidebar from "../components/user-common/Sidebar";
+import { Menu as MenuIcon } from "lucide-react";
 import { ChevronUp } from "lucide-react";
+
+// Scroll to top button handler
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 const UserLayout: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 300);
     };
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("resize", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0f172a", color: "#fff" }}>
-      <div style={{ display: "flex" }}>
-        <UserSidebar />
-        <div style={{ 
-          flex: 1, 
-          display: "flex", 
-          flexDirection: "column", 
-          marginLeft: "220px",
-          transition: "margin-left 0.2s"
-        }}>
+    <div className="min-h-screen bg-[#0f172a] text-white">
+      <div className="flex">
+        {/* Sidebar: overlay on mobile, fixed on sm+ */}
+        <div className="z-50">
+          <UserSidebar
+            open={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            onCollapseChange={setSidebarCollapsed}
+          />
+        </div>
+        {/* Main content: margin-left for sidebar only on sm+ */}
+        <div
+          className={`flex-1 flex flex-col w-full ml-0${
+            sidebarCollapsed ? " sidebar-collapsed" : " sidebar-expanded"
+          }`}
+        >
+          {/* Hamburger button for mobile */}
+          <button
+            className="sm:hidden fixed top-4 left-4 z-50 bg-[#23263a] border-none rounded-lg w-10 h-10 flex items-center justify-center cursor-pointer shadow-md"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open sidebar"
+            type="button"
+          >
+            <MenuIcon size={24} color="#fff" />
+          </button>
           <UserHeader />
-          <main style={{ flex: 1, padding: 24, overflowY: "auto" }}>
+          <main className="flex-1 p-4 overflow-y-auto w-full">
             <Outlet />
           </main>
         </div>
@@ -58,20 +76,12 @@ const UserLayout: React.FC = () => {
             transition: "all 0.3s ease",
             zIndex: 1000,
           }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.background = "#1e40af";
-            e.currentTarget.style.transform = "translateY(-2px)";
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.background = "#2563eb";
-            e.currentTarget.style.transform = "translateY(0)";
-          }}
         >
-          <ChevronUp size={24} />
+          <ChevronUp size={28} />
         </button>
       )}
     </div>
   );
 };
 
-export default UserLayout; 
+export default UserLayout;
