@@ -139,118 +139,48 @@ const initialData = [
 
 function AppealDetailsModal({ open, onClose, details }: any) {
   if (!open) return null;
-
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.35)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#22396a",
-          borderRadius: 14,
-          padding: 32,
-          minWidth: 320,
-          maxWidth: 500,
-          width: "95vw",
-          boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-        }}
-      >
-        <div
-          style={{
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 22,
-            marginBottom: 2,
-          }}
-        >
-          Appeal Details
-        </div>
-        <div
-          style={{
-            background: "#181c2f",
-            borderRadius: 10,
-            padding: 18,
-            marginBottom: 8,
-          }}
-        >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              rowGap: 8,
-              columnGap: 12,
-              fontSize: 14,
-              color: "#cbd5e1",
-            }}
-          >
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-[#22396a] rounded-xl p-6 min-w-[320px] max-w-[500px] w-[95vw] shadow-2xl flex flex-col gap-4">
+        <div className="text-white font-bold text-xl mb-1">Appeal Details</div>
+        <div className="bg-[#181c2f] rounded-lg p-4 mb-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 text-[14px] text-slate-300">
             <div>User Name</div>
-            <div style={{ fontWeight: 500 }}>{details.user}</div>
+            <div className="font-medium">{details.user}</div>
             <div>User ID</div>
-            <div style={{ fontWeight: 500 }}>{details.userId}</div>
+            <div className="font-medium">{details.userId}</div>
             <div>Withdrawal amount</div>
-            <div style={{ fontWeight: 500 }}>{details.amount}</div>
+            <div className="font-medium">{details.amount}</div>
             <div>Date of withdrawal</div>
-            <div style={{ fontWeight: 500 }}>{details.date}</div>
+            <div className="font-medium">{details.date}</div>
             <div>Time of withdrawal</div>
-            <div style={{ fontWeight: 500 }}>{details.time}</div>
+            <div className="font-medium">{details.time}</div>
             <div>Issue reported</div>
-            <div style={{ fontWeight: 500 }}>{details.issue}</div>
+            <div className="font-medium">{details.issue}</div>
             <div>Appeal status</div>
-            <div style={{ fontWeight: 500 }}>{details.status}</div>
+            <div className="font-medium">{details.status}</div>
             <div>Current Agent Balance</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.agentBalance.toLocaleString()} rwf
+            <div className="font-medium">
+              {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after withdrawal</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.afterBalance.toLocaleString()} rwf
+            <div className="font-medium">
+              {details.afterBalance?.toLocaleString()} rwf
             </div>
           </div>
-          <div style={{ marginTop: 16 }}>
-            <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
+          <div className="mt-4">
+            <div className="text-slate-300 text-[13px] mb-1.5">
               Issue Description:
             </div>
-            <div
-              style={{
-                background: "#22396a",
-                borderRadius: 8,
-                padding: 12,
-                fontSize: 14,
-                color: "#cbd5e1",
-                lineHeight: 1.5,
-              }}
-            >
+            <div className="bg-[#22396a] rounded-md p-3 text-[14px] text-slate-300 leading-relaxed">
               {details.description}
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <div className="flex justify-end">
           <button
             onClick={onClose}
-            style={{
-              background: "#7c3aed",
-              border: "none",
-              color: "#fff",
-              borderRadius: 8,
-              padding: "8px 24px",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
+            className="bg-violet-600 hover:bg-violet-700 border-none text-white rounded-lg py-2 px-6 font-bold text-[15px] cursor-pointer transition-colors"
           >
             Close
           </button>
@@ -261,6 +191,10 @@ function AppealDetailsModal({ open, onClose, details }: any) {
 }
 
 const Appeal: React.FC = () => {
+  const handleDetailsModalClose = () => {
+    setDetailsModalOpen(false);
+    setSelected(null);
+  };
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState({ start: "", end: "" });
   const [page, setPage] = useState(1);
@@ -291,11 +225,6 @@ const Appeal: React.FC = () => {
     setDetailsModalOpen(true);
   };
 
-  const handleDetailsModalClose = () => {
-    setDetailsModalOpen(false);
-    setSelected(null);
-  };
-
   return (
     <>
       <AppealDetailsModal
@@ -303,42 +232,24 @@ const Appeal: React.FC = () => {
         onClose={handleDetailsModalClose}
         details={selected || {}}
       />
-      <div
-        style={{
-          display: "flex",
-          minHeight: "100vh",
-          width: "100vw",
-          background: "#0f172a",
-        }}
-      >
+      <div className="flex min-h-screen w-full bg-slate-900">
         <Sidebar />
-        <main
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            minHeight: "100vh",
-          }}
-        >
+        <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[220px] md:pl-0 pl-0">
           <Header />
-          <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
-            <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-              <h2
-                style={{
-                  color: "#fff",
-                  fontSize: 32,
-                  fontWeight: 700,
-                  marginBottom: 32,
-                }}
-              >
-                Flagged Withdrawals
-              </h2>
+          <div className="flex flex-col gap-6 p-4 lg:p-6 w-full max-w-6xl mx-auto">
+            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-6">
+              Flagged Withdrawals
+            </h2>
+            <div className="flex flex-col md:flex-row md:items-center gap-2 mb-4">
               <AppealFilters
                 search={search}
                 onSearchChange={setSearch}
                 dateRange={dateRange}
                 onDateRangeChange={setDateRange}
               />
+            </div>
+             <div className="overflow-x-auto w-full sm:w-auto">
+                <div className="min-w-[350px] max-w-xs sm:max-w-full">
               <AppealTable
                 data={paged}
                 page={page}
@@ -347,6 +258,7 @@ const Appeal: React.FC = () => {
                 onPageChange={setPage}
                 onViewAppeal={handleViewAppeal}
               />
+            </div>
             </div>
           </div>
         </main>

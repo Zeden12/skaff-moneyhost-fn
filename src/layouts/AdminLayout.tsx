@@ -4,7 +4,6 @@ import Header from "../components/admin-common/Header";
 import Sidebar from "../components/admin-common/Sidebar";
 import { ChevronUp } from "lucide-react";
 
-//admin sidebar and header layout
 const AdminLayout: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -12,7 +11,6 @@ const AdminLayout: React.FC = () => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 300);
     };
-
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -22,18 +20,12 @@ const AdminLayout: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0f172a", color: "#fff" }}>
-      <div style={{ display: "flex" }}>
+    <div className="min-h-screen bg-[#0f172a] text-white">
+      <div className="flex">
         <Sidebar />
-        <div style={{ 
-          flex: 1, 
-          display: "flex", 
-          flexDirection: "column", 
-          marginLeft: "220px",
-          transition: "margin-left 0.2s"
-        }}>
+        <div className="flex-1 flex flex-col transition-all duration-200 lg:ml-56 ml-0">
           <Header />
-          <main style={{ flex: 1, padding: 24, overflowY: "auto" }}>
+          <main className="flex-1 p-6 overflow-y-auto">
             <Outlet />
           </main>
         </div>
@@ -43,32 +35,7 @@ const AdminLayout: React.FC = () => {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          style={{
-            position: "fixed",
-            bottom: "30px",
-            right: "30px",
-            width: "50px",
-            height: "50px",
-            borderRadius: "50%",
-            background: "#2563eb",
-            border: "none",
-            color: "#fff",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)",
-            transition: "all 0.3s ease",
-            zIndex: 1000,
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.background = "#1e40af";
-            e.currentTarget.style.transform = "translateY(-2px)";
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.background = "#2563eb";
-            e.currentTarget.style.transform = "translateY(0)";
-          }}
+          className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-blue-700 hover:bg-blue-900 border-none text-white flex items-center justify-center shadow-lg z-[1200] transition-all duration-300"
         >
           <ChevronUp size={24} />
         </button>

@@ -232,45 +232,49 @@ const Shares: React.FC = () => {
   return (
     <div className="p-4 bg-slate-900 min-h-screen box-border">
       <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">Shares</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        <StatCard
-          title="Total Companies"
-          value={totalShares.toString()}
-          change=""
-          isPositive={true}
-          chartColor="#2563eb"
-        />
-        <StatCard
-          title="Available Shares"
-          value={totalAvailableShares.toString()}
-          change=""
-          isPositive={true}
-          chartColor="#3b82f6"
-        />
+      <div className="flex flex-row gap-2 mb-8 w-full">
+        <div className="flex-1 min-w-[160px]">
+          <StatCard
+            title="Total Companies"
+            value={totalShares.toString()}
+            change=""
+            isPositive={true}
+            chartColor="#2563eb"
+          />
+        </div>
+        <div className="flex-1 min-w-[160px]">
+          <StatCard
+            title="Available Shares"
+            value={totalAvailableShares.toString()}
+            change=""
+            isPositive={true}
+            chartColor="#3b82f6"
+          />
+        </div>
       </div>
-      <div className="flex flex-col md:flex-row gap-4 mb-6 w-full">
+      <div className="flex flex-row gap-2 mb-6 w-full">
         <button
           onClick={() => setShowCreate(true)}
-          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
+          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Add Share
         </button>
         <button
           onClick={() => setShowSpecifyValue(true)}
-          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-900 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-800"
+          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-900 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-800"
         >
           Specify Share Value
         </button>
         <button
           onClick={handleOpenSetSellingPriceModal}
-          className="w-full md:w-auto px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
+          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Set Selling Price
         </button>
       </div>
       {pageSizeSelector}
       <div className="overflow-x-auto w-full sm:w-auto">
-        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+        <div className="min-w-[370px] max-w-xs sm:max-w-full">
           <SharesTable
             shares={paginatedShares}
             onViewProfile={handleViewProfile}

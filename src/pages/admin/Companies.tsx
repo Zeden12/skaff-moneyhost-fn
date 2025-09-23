@@ -288,8 +288,8 @@ const Companies: React.FC = () => {
       >
         Companies
       </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-        <div className="w-full max-w-[180px] mx-auto">
+      <div className="grid grid-cols-3 gap-3 mb-8 w-full">
+        <div className="w-full">
           <StatCard
             title="Total Companies"
             value={totalCompanies.toString()}
@@ -298,7 +298,7 @@ const Companies: React.FC = () => {
             chartColor="#2563eb"
           />
         </div>
-        <div className="w-full max-w-[180px] mx-auto">
+        <div className="w-full">
           <StatCard
             title="Total Money Held"
             value={`Rwf ${totalMoney.toLocaleString()}`}
@@ -307,7 +307,7 @@ const Companies: React.FC = () => {
             chartColor="#1e40af"
           />
         </div>
-        <div className="w-full max-w-[180px] mx-auto">
+        <div className="w-full">
           <StatCard
             title="Money Earned from Shares"
             value={`Rwf ${totalMoneyEarned.toLocaleString()}`}
@@ -316,7 +316,7 @@ const Companies: React.FC = () => {
             chartColor="#3b82f6"
           />
         </div>
-        <div className="w-full max-w-[180px] mx-auto">
+        <div className="w-full">
           <StatCard
             title="Total Company Savings"
             value={`Rwf ${totalSavings.toLocaleString()}`}
@@ -325,7 +325,7 @@ const Companies: React.FC = () => {
             chartColor="#2563eb"
           />
         </div>
-        <div className="w-full max-w-[180px] mx-auto">
+        <div className="w-full">
           <StatCard
             title="Total Company Expenses"
             value={`Rwf ${totalExpenses.toLocaleString()}`}
@@ -334,7 +334,7 @@ const Companies: React.FC = () => {
             chartColor="#1e40af"
           />
         </div>
-        <div className="w-full max-w-[180px] mx-auto">
+        <div className="w-full">
           <StatCard
             title="Total Available Shares"
             value={totalAvailableShares.toLocaleString()}
@@ -355,7 +355,7 @@ const Companies: React.FC = () => {
       </div>
       {pageSizeSelector}
       <div className="overflow-x-auto w-full sm:w-auto">
-        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+        <div className="min-w-[350px] max-w-xs sm:max-w-full">
           <CompanyTable
             companies={paginatedCompanies}
             onViewProfile={handleViewProfile}

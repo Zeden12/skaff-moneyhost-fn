@@ -235,28 +235,34 @@ const Agents: React.FC = () => {
   return (
     <div className="p-4 bg-slate-900 min-h-screen box-border">
       <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">Agents</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <StatCard
-          title="Total Agents"
-          value={totalAgents.toString()}
-          change=""
-          isPositive={true}
-          chartColor="#2563eb"
-        />
-        <StatCard
-          title="Enabled Agents"
-          value={enabledAgents.toString()}
-          change=""
-          isPositive={true}
-          chartColor="#1e40af"
-        />
-        <StatCard
-          title="Total Money Held"
-          value={`$${totalMoney.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#3b82f6"
-        />
+      <div className="grid grid-cols-3 gap-3 mb-4 w-full">
+        <div className="w-full">
+          <StatCard
+            title="Total Agents"
+            value={totalAgents.toString()}
+            change=""
+            isPositive={true}
+            chartColor="#2563eb"
+          />
+        </div>
+        <div className="w-full">
+          <StatCard
+            title="Enabled Agents"
+            value={enabledAgents.toString()}
+            change=""
+            isPositive={true}
+            chartColor="#1e40af"
+          />
+        </div>
+        <div className="w-full">
+          <StatCard
+            title="Total Money Held"
+            value={`$${totalMoney.toLocaleString()}`}
+            change=""
+            isPositive={true}
+            chartColor="#3b82f6"
+          />
+        </div>
       </div>
       <button
         className="mb-5 bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold text-sm md:text-base hover:bg-blue-600"
@@ -266,7 +272,7 @@ const Agents: React.FC = () => {
       </button>
       {pageSizeSelector}
       <div className="overflow-x-auto w-full sm:w-auto">
-        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+        <div className="min-w-[350px] max-w-xs sm:max-w-full">
           <AgentTable
             agents={paginatedAgents}
             onViewProfile={handleViewProfile}

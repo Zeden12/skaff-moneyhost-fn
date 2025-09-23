@@ -35,71 +35,23 @@ const LogTable: React.FC<Props> = ({ data, onViewDetails }) => {
   };
 
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          background: "#1e293b",
-          borderRadius: 12,
-          overflow: "hidden",
-        }}
-      >
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[900px] border-collapse bg-[#1e293b] rounded-xl overflow-hidden">
         <thead>
-          <tr style={{ background: "#23263a" }}>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
+          <tr className="bg-[#23263a]">
+            <th className="text-left px-4 py-4 text-white font-semibold text-sm min-w-[140px]">
               Action
             </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
+            <th className="text-left px-4 py-4 text-white font-semibold text-sm min-w-[160px]">
               Timestamp
             </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
+            <th className="text-left px-4 py-4 text-white font-semibold text-sm min-w-[180px]">
               Performed By
             </th>
-            <th
-              style={{
-                textAlign: "left",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
+            <th className="text-left px-4 py-4 text-white font-semibold text-sm min-w-[180px]">
               Target
             </th>
-            <th
-              style={{
-                textAlign: "center",
-                padding: "16px",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
+            <th className="text-center px-4 py-4 text-white font-semibold text-sm min-w-[120px]">
               Actions
             </th>
           </tr>
@@ -109,12 +61,7 @@ const LogTable: React.FC<Props> = ({ data, onViewDetails }) => {
             <tr>
               <td
                 colSpan={5}
-                style={{
-                  textAlign: "center",
-                  padding: "40px 16px",
-                  color: "#94a3b8",
-                  fontSize: 16,
-                }}
+                className="text-center py-10 text-slate-400 text-base"
               >
                 No logs found.
               </td>
@@ -123,101 +70,47 @@ const LogTable: React.FC<Props> = ({ data, onViewDetails }) => {
             data.map((log) => (
               <tr
                 key={log.id}
-                style={{
-                  borderTop: "1px solid #334155",
-                  transition: "background 0.2s",
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.background = "#23263a";
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                }}
+                className="border-t border-slate-700 hover:bg-[#23263a] transition-colors"
               >
-                <td style={{ padding: "16px" }}>
-                  <div
-                    style={{ display: "flex", flexDirection: "column", gap: 4 }}
-                  >
+                <td className="px-4 py-4 align-top">
+                  <div className="flex flex-col gap-1">
                     <span
-                      style={{
-                        color: getActionTypeColor(log.actionType),
-                        fontWeight: 600,
-                        fontSize: 14,
-                      }}
+                      style={{ color: getActionTypeColor(log.actionType) }}
+                      className="font-semibold text-sm"
                     >
                       {log.actionType}
                     </span>
-                    <span
-                      style={{
-                        color: "#94a3b8",
-                        fontSize: 13,
-                        lineHeight: 1.4,
-                      }}
-                    >
+                    <span className="text-slate-400 text-xs leading-snug">
                       {log.message}
                     </span>
                   </div>
                 </td>
-                <td style={{ padding: "16px", color: "#cbd5e1", fontSize: 14 }}>
+                <td className="px-4 py-4 align-top text-slate-300 text-sm">
                   {formatDate(log.timestamp)}
                 </td>
-                <td style={{ padding: "16px" }}>
-                  <div
-                    style={{ display: "flex", flexDirection: "column", gap: 2 }}
-                  >
-                    <span style={{ color: "#fff", fontSize: 14 }}>
+                <td className="px-4 py-4 align-top">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-white text-sm">
                       {log.performedBy}
                     </span>
-                    <span
-                      style={{
-                        color: "#60a5fa",
-                        fontSize: 12,
-                        fontWeight: 500,
-                      }}
-                    >
+                    <span className="text-blue-400 text-xs font-medium">
                       {log.performedByRole}
                     </span>
                   </div>
                 </td>
-                <td style={{ padding: "16px" }}>
-                  <div
-                    style={{ display: "flex", flexDirection: "column", gap: 2 }}
-                  >
-                    <span style={{ color: "#fff", fontSize: 14 }}>
-                      {log.target}
-                    </span>
-                    <span
-                      style={{
-                        color: "#a78bfa",
-                        fontSize: 12,
-                        fontWeight: 500,
-                      }}
-                    >
+                <td className="px-4 py-4 align-top">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-white text-sm">{log.target}</span>
+                    <span className="text-purple-300 text-xs font-medium">
                       {log.targetRole}
                     </span>
                   </div>
                 </td>
-                <td style={{ padding: "16px", textAlign: "center" }}>
+                <td className="px-4 py-4 align-top text-center">
                   {onViewDetails && (
                     <button
                       onClick={() => onViewDetails(log)}
-                      style={{
-                        padding: "6px 12px",
-                        background: "#3b82f6",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 6,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        transition: "background 0.2s",
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.background = "#2563eb";
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.background = "#3b82f6";
-                      }}
+                      className="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-xs font-semibold transition-colors"
                     >
                       View Details
                     </button>
