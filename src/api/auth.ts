@@ -112,6 +112,14 @@ export async function getCurrentUser(): Promise<User> {
 }
 
 /**
+ * GET /api/auth/verify-email/:token
+ */
+export async function verifyEmail(token: string): Promise<{ message: string }> {
+  const res = await api.get<ApiResponse<{ message: string }>>(`/api/auth/verify-email/${token}`)
+  return res.data;
+}
+
+/**
  * Logout function - clears token from localStorage
  */
 export function logout(): void {
