@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { toast } from 'sonner';
 import { getActiveAgents } from "../../api/agent";
 import { submitWithdrawal } from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import OtpModal from "../../components/admin-common/OtpModal";
+import { toast } from "sonner";
+import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
 const WithdrawForm: React.FC = () => {
   const [amount, setAmount] = useState("");
@@ -24,12 +25,12 @@ const WithdrawForm: React.FC = () => {
     }
     if (!amount || Number(amount) < 1000) {
       setErrorMsg("Please enter a valid amount (min 1,000 RWF)");
-      toast.error("Please enter a valid amount (min 1,000 RWF)");
+      showErrorToast("Please enter a valid amount (min 1,000 RWF)");
       return;
     }
     if (!selectedAgent) {
       setErrorMsg("Please select an agent");
-      toast.error("Please select an agent");
+      showErrorToast("Please select an agent");
       return;
     }
     setErrorMsg(undefined);

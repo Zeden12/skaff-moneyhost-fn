@@ -11,6 +11,7 @@ import {
 } from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import { toast } from "sonner";
+import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
 function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
@@ -29,9 +30,7 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
       setError("");
     } catch (err: any) {
       console.error("OTP verification failed:", err);
-      toast.error(
-        err?.response?.data?.message || "Invalid OTP. Please try again."
-      );
+      showErrorToast(err);
     }
   };
   return (
@@ -207,9 +206,7 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
       setError("");
     } catch (err: any) {
       console.error("OTP verification failed:", err);
-      toast.error(
-        err?.response?.data?.message || "Invalid OTP. Please try again."
-      );
+      showErrorToast(err);
     }
   };
   return (
@@ -452,13 +449,13 @@ const Pending: React.FC = () => {
       if (row.type === "Deposit") {
         // trigger OTP generation for deposit approval
         await generateOtp("general");
-        toast.success("OTP sent for deposit confirmation");
+        showSuccessToast("Verification code sent for deposit confirmation");
         setSelected(row);
         setDepositModalOpen(true);
       } else {
         // trigger OTP generation for withdrawal approval
         await generateOtp("withdrawal");
-        toast.success("OTP sent for withdrawal confirmation");
+        showSuccessToast("Verification code sent for withdrawal confirmation");
         setSelected(row);
         setWithdrawalModalOpen(true);
       }
