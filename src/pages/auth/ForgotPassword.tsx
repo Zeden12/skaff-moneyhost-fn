@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { forgotPassword } from "../../api/auth";
 
 const inputStyle = {
   width: "100%",
@@ -28,10 +29,23 @@ const buttonStyle = {
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setLoading(true);
+    setError("");
+    
+    try {
+      await forgotPassword(email);
+      setSubmitted(true);
+    } catch (err: any) {
+      console.error('Forgot password error:', err);
+      setError(err.response?.data?.error || 'Failed to send reset link. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -81,6 +95,23 @@ const ForgotPassword: React.FC = () => {
           </div>
         ) : (
           <>
+            {error && (
+              <div
+                style={{
+                  color: "#ef4444",
+                  fontWeight: 500,
+                  fontSize: 14,
+                  textAlign: "center",
+                  marginBottom: 16,
+                  padding: "8px 12px",
+                  background: "rgba(239, 68, 68, 0.1)",
+                  border: "1px solid rgba(239, 68, 68, 0.3)",
+                  borderRadius: 8,
+                }}
+              >
+                {error}
+              </div>
+            )}
             <input
               type="email"
               placeholder="Email"
@@ -88,9 +119,18 @@ const ForgotPassword: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              disabled={loading}
             />
-            <button type="submit" style={buttonStyle}>
-              Send Reset Link
+            <button 
+              type="submit" 
+              style={{
+                ...buttonStyle,
+                background: loading ? "#64748b" : "#2563eb",
+                cursor: loading ? "not-allowed" : "pointer",
+              }}
+              disabled={loading}
+            >
+              {loading ? "Sending..." : "Send Reset Link"}
             </button>
           </>
         )}

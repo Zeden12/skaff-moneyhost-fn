@@ -120,6 +120,30 @@ export async function verifyEmail(token: string): Promise<{ message: string }> {
 }
 
 /**
+ * POST /api/auth/forgot-password
+ */
+export async function forgotPassword(email: string): Promise<{ message: string }> {
+  const res = await api.post<ApiResponse<{ message: string }>>('/api/auth/forgot-password', { email })
+  return res.data;
+}
+
+/**
+ * GET /api/auth/reset-password/:token - Validate reset token
+ */
+export async function validateResetToken(token: string): Promise<{ message: string }> {
+  const res = await api.get<ApiResponse<{ message: string }>>(`/api/auth/reset-password/${token}`)
+  return res.data;
+}
+
+/**
+ * POST /api/auth/reset-password/:token - Reset password with token
+ */
+export async function resetPassword(token: string, password: string, confirmPassword: string): Promise<{ message: string }> {
+  const res = await api.post<ApiResponse<{ message: string }>>(`/api/auth/reset-password/${token}`, { password, confirmPassword })
+  return res.data;
+}
+
+/**
  * Logout function - clears token from localStorage
  */
 export function logout(): void {

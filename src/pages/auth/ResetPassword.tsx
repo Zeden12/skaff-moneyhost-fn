@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { validateResetToken, resetPassword } from "../../api/auth";
 
 const inputStyle = {
   width: "100%",
@@ -26,31 +27,151 @@ const buttonStyle = {
   transition: "background 0.2s",
 };
 
+const linkStyle = {
+  color: "#2563eb",
+  textDecoration: "none",
+  fontSize: 14,
+  textAlign: "center" as const,
+  display: "block",
+};
+
 const ResetPassword: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
+  const { token } = useParams<{ token: string }>();
+  const navigate = useNavigate();
+  
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [verifyingToken, setVerifyingToken] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [tokenValid, setTokenValid] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Verify token on component mount
+  useEffect(() => {
+    const verifyToken = async () => {
+      if (!token) {
+        setError("Invalid reset link");
+        setVerifyingToken(false);
+        return;
+      }
+
+      try {
+        await validateResetToken(token);
+        setTokenValid(true);
+      } catch (err: any) {
+        console.error('Token verification error:', err);
+        setError(err.response?.data?.error || 'Invalid or expired reset link');
+      } finally {
+        setVerifyingToken(false);
+      }
+    };
+
+    verifyToken();
+  }, [token]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    if (!token) {
-      setError("Invalid or missing reset token.");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
+    
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("Passwords do not match");
       return;
     }
-    setSubmitted(true);
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      await resetPassword(token!, password, confirmPassword);
+      setSuccess(true);
+      
+      // Redirect to login after 3 seconds
+      setTimeout(() => {
+        navigate('/auth/login');
+      }, 3000);
+    } catch (err: any) {
+      console.error('Reset password error:', err);
+      setError(err.response?.data?.error || 'Failed to reset password. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (verifyingToken) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#0f172a",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            width: 400,
+            background: "#181c2f",
+            borderRadius: 16,
+            padding: 32,
+            boxShadow: "0 4px 24px rgba(0,0,0,0.12)",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ color: "#fff", fontSize: 16 }}>
+            Verifying reset link...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tokenValid) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#0f172a",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            width: 400,
+            background: "#181c2f",
+            borderRadius: 16,
+            padding: 32,
+            boxShadow: "0 4px 24px rgba(0,0,0,0.12)",
+            textAlign: "center",
+          }}
+        >
+          <h2
+            style={{
+              fontSize: 24,
+              fontWeight: 700,
+              color: "#ef4444",
+              marginBottom: 16,
+            }}
+          >
+            Invalid Reset Link
+          </h2>
+          <p style={{ color: "#d1d5db", marginBottom: 24 }}>
+            {error}
+          </p>
+          <Link to="/forgot-password" style={linkStyle}>
+            Request a new reset link
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -85,59 +206,75 @@ const ResetPassword: React.FC = () => {
         <p style={{ color: "#d1d5db", marginBottom: 24 }}>
           Enter your new password below.
         </p>
-        {error && (
-          <div style={{ color: "#ef4444", fontWeight: 600, marginBottom: 12 }}>
-            {error}
-          </div>
-        )}
-        {submitted ? (
+        
+        {success ? (
           <div
             style={{
               color: "#10b981",
               fontWeight: 600,
               fontSize: 16,
               textAlign: "center",
+              marginBottom: 16,
             }}
           >
-            Your password has been reset! You can now log in with your new
-            password.
+            Password reset successful! Redirecting to login...
           </div>
         ) : (
           <>
+            {error && (
+              <div
+                style={{
+                  color: "#ef4444",
+                  fontWeight: 500,
+                  fontSize: 14,
+                  textAlign: "center",
+                  marginBottom: 16,
+                  padding: "8px 12px",
+                  background: "rgba(239, 68, 68, 0.1)",
+                  border: "1px solid rgba(239, 68, 68, 0.3)",
+                  borderRadius: 8,
+                }}
+              >
+                {error}
+              </div>
+            )}
             <input
               type="password"
-              placeholder="New password"
+              placeholder="New Password"
               style={inputStyle}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              disabled={loading}
+              minLength={6}
             />
             <input
               type="password"
-              placeholder="Confirm new password"
+              placeholder="Confirm New Password"
               style={inputStyle}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
+              disabled={loading}
+              minLength={6}
             />
-            <button
-              type="submit"
+            <button 
+              type="submit" 
               style={{
                 ...buttonStyle,
-                minHeight: 44,
-                minWidth: 44,
-                fontSize: 16,
-                borderRadius: 8,
-                width: "100%",
-                maxWidth: 400,
-                margin: "0 auto",
-                display: "block",
+                background: loading ? "#64748b" : "#2563eb",
+                cursor: loading ? "not-allowed" : "pointer",
               }}
+              disabled={loading}
             >
-              Reset Password
+              {loading ? "Resetting..." : "Reset Password"}
             </button>
           </>
         )}
+        
+        <Link to="/auth/login" style={linkStyle}>
+          Back to Login
+        </Link>
       </form>
     </div>
   );
