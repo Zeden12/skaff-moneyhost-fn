@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { signUp } from "@/api/auth";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
 const inputStyle = {
   width: "100%",
@@ -59,9 +59,10 @@ const SignupForm: React.FC = () => {
     setLoading(true);
     try {
   await signUp(form);
+  showSuccessToast('Account created successfully! Please log in to continue.');
   navigate("/auth/login");
     } catch (err: any) {
-      toast.error(err.response?.data?.message || err.message);
+      showErrorToast(err);
     } finally {
       setLoading(false);
     }

@@ -34,6 +34,22 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Add response interceptor to handle token expiration
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && 
+        (error.response?.data?.code === 'TOKEN_EXPIRED' || 
+         error.response?.data?.error === 'Session expired')) {
+      // Token has expired, clear it and redirect to login
+      localStorage.removeItem('token')
+      // Dispatch a custom event to notify AuthContext
+      window.dispatchEvent(new CustomEvent('session-expired'))
+    }
+    return Promise.reject(error)
+  }
+)
+
 /**
  * POST /api/auth/register
  */
@@ -93,6 +109,14 @@ export async function getCurrentUser(): Promise<User> {
   const res = await api.get<ApiResponse<User>>('/api/auth/me')
   console.log("Current user data:", res.data.data)
   return res.data.data
+}
+
+/**
+ * GET /api/auth/verify-email/:token
+ */
+export async function verifyEmail(token: string): Promise<{ message: string }> {
+  const res = await api.get<ApiResponse<{ message: string }>>(`/api/auth/verify-email/${token}`)
+  return res.data;
 }
 
 /**
