@@ -47,20 +47,10 @@ const Logs: React.FC = () => {
 
   // Page size selector
   const pageSizeSelector = (
-    <div
-      className="admin-page-size-row"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        margin: "8px 0 16px 0",
-        justifyContent: "flex-end",
-      }}
-    >
+    <div className="flex items-center gap-2 my-2 justify-end w-full">
       <label
-        className="admin-page-size-label"
         htmlFor="page-size"
-        style={{ color: "#94a3b8", fontSize: 15, marginLeft: 8 }}
+        className="text-slate-400 text-xs md:text-sm ml-2"
       >
         Rows per page:
       </label>
@@ -68,16 +58,7 @@ const Logs: React.FC = () => {
         id="page-size"
         value={pageSize}
         onChange={(e) => setPageSize(Number(e.target.value))}
-        style={{
-          padding: "8px 12px",
-          borderRadius: 6,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 15,
-          marginLeft: 8,
-          minWidth: 80,
-        }}
+        className="px-3 py-2 rounded border border-slate-700 bg-slate-800 text-white text-xs md:text-sm ml-2 min-w-[80px]"
       >
         {PAGE_SIZE_OPTIONS.map((opt) => (
           <option key={opt} value={opt}>
@@ -87,31 +68,16 @@ const Logs: React.FC = () => {
       </select>
     </div>
   );
-
-  // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-3 justify-center items-center my-5 flex-wrap">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-2 rounded font-semibold text-white text-xs md:text-sm ${
+          page === 1
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+        }`}
       >
         Prev
       </button>
@@ -119,16 +85,11 @@ const Logs: React.FC = () => {
         <button
           key={i}
           onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
+          className={`px-3 py-2 rounded font-medium text-xs md:text-sm ${
+            page === i + 1
+              ? "bg-blue-500 text-white font-bold"
+              : "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white"
+          } cursor-pointer mx-1`}
         >
           {i + 1}
         </button>
@@ -136,15 +97,11 @@ const Logs: React.FC = () => {
       <button
         onClick={() => setPage((p) => Math.min(4, p + 1))}
         disabled={page === 4}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 4 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 4 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-2 rounded font-semibold text-white text-xs md:text-sm ${
+          page === 4
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+        }`}
       >
         Next
       </button>
@@ -152,35 +109,11 @@ const Logs: React.FC = () => {
   );
 
   return (
-    <div
-      style={{
-        padding: 16,
-        background: "#181c2f",
-        minHeight: "100vh",
-        boxSizing: "border-box",
-      }}
-    >
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 24,
-        }}
-      >
+    <div className="p-2 sm:p-4 bg-slate-900 min-h-screen w-full max-w-7xl mx-auto">
+      <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">
         System Logs
       </h1>
-      <div
-        className="admin-user-filters"
-        style={{
-          display: "flex",
-          gap: 16,
-          marginBottom: 8,
-          flexWrap: "wrap",
-          flexDirection: "row",
-          alignItems: "flex-end",
-        }}
-      >
+      <div className="flex flex-wrap gap-4 mb-2 items-end w-full">
         <LogFilters
           onFilter={setFilters}
           actionTypeOptions={ACTION_TYPE_OPTIONS}
@@ -188,10 +121,8 @@ const Logs: React.FC = () => {
         />
       </div>
       {pageSizeSelector}
-      <div
-        className="admin-user-table-scroll"
-        style={{ width: "100%", overflowX: "auto" }}
-      >
+        <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-full max-w-xs sm:max-w-full">
         <LogTable
           page={page}
           limit={pageSize}
@@ -200,75 +131,41 @@ const Logs: React.FC = () => {
           onViewDetails={handleViewDetails}
         />
       </div>
+      </div>
       {pagination}
       {showLogDetails && selectedLog && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 1000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              background: "#23263a",
-              borderRadius: 12,
-              padding: 32,
-              minWidth: 340,
-              color: "#fff",
-              maxWidth: 480,
-              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-              position: "relative",
-            }}
-          >
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-800 rounded-xl p-6 w-full max-w-md sm:max-w-lg text-white relative max-h-screen overflow-y-auto">
             <button
               onClick={handleCloseModal}
-              style={{
-                position: "absolute",
-                top: 16,
-                right: 16,
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: 22,
-                cursor: "pointer",
-              }}
+              className="absolute top-4 right-4 text-white text-2xl hover:text-red-400 cursor-pointer bg-transparent border-none"
             >
-              &times;
+              ×
             </button>
-            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>
-              Log Details
-            </h2>
-            <div style={{ marginBottom: 10 }}>
+            <h2 className="text-lg font-bold mb-4">Log Details</h2>
+            <div className="mb-2">
               <b>Action Type:</b> {selectedLog.actionType}
             </div>
-            <div style={{ marginBottom: 10 }}>
+            <div className="mb-2">
               <b>Timestamp:</b>{" "}
               {new Date(selectedLog.timestamp).toLocaleString()}
             </div>
-            <div style={{ marginBottom: 10 }}>
+            <div className="mb-2">
               <b>Performed By:</b> {selectedLog.performedBy?.email}{" "}
-              <span style={{ color: "#94a3b8" }}>
+              <span className="text-slate-400">
                 ({selectedLog.performedBy?.role})
               </span>
             </div>
-            <div style={{ marginBottom: 10 }}>
+            <div className="mb-2">
               <b>Target:</b> {selectedLog.target?.email}{" "}
-              <span style={{ color: "#94a3b8" }}>
+              <span className="text-slate-400">
                 ({selectedLog.target?.role})
               </span>
             </div>
-            <div style={{ marginBottom: 10 }}>
+            <div className="mb-2">
               <b>Message:</b> {selectedLog.message}
             </div>
-            <div style={{ marginBottom: 10 }}>
+            <div className="mb-2">
               <b>Log ID:</b> {selectedLog._id}
             </div>
           </div>

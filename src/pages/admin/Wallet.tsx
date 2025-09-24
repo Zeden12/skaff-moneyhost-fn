@@ -291,7 +291,9 @@ const Wallet: React.FC<WalletProps> = () => {
       label: "Type",
       align: "left",
       render: (value: React.ReactNode) => (
-        <span className="text-slate-300 text-sm hidden sm:inline">{getTypeLabel(String(value))}</span>
+        <span className="text-slate-300 text-sm hidden sm:inline">
+          {getTypeLabel(String(value))}
+        </span>
       ),
     },
     {
@@ -337,10 +339,7 @@ const Wallet: React.FC<WalletProps> = () => {
   // Page size selector
   const pageSizeSelector = (
     <div className="flex items-center justify-end gap-2 my-4">
-      <label
-        htmlFor="page-size"
-        className="text-slate-400 text-sm"
-      >
+      <label htmlFor="page-size" className="text-slate-400 text-sm">
         Rows per page:
       </label>
       <select
@@ -365,14 +364,14 @@ const Wallet: React.FC<WalletProps> = () => {
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
         className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
-          page === 1 
-            ? 'bg-slate-600 cursor-not-allowed' 
-            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+          page === 1
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
         }`}
       >
         Prev
       </button>
-      
+
       <div className="flex gap-1 flex-wrap">
         {Array.from({ length: totalPages }, (_, i) => (
           <button
@@ -380,22 +379,22 @@ const Wallet: React.FC<WalletProps> = () => {
             onClick={() => setPage(i + 1)}
             className={`px-2 sm:px-3 py-2 rounded-md font-medium text-sm ${
               page === i + 1
-                ? 'bg-blue-500 text-white font-bold'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                ? "bg-blue-500 text-white font-bold"
+                : "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white"
             } cursor-pointer`}
           >
             {i + 1}
           </button>
         ))}
       </div>
-      
+
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
         className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
-          page === totalPages 
-            ? 'bg-slate-600 cursor-not-allowed' 
-            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+          page === totalPages
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
         }`}
       >
         Next
@@ -404,7 +403,7 @@ const Wallet: React.FC<WalletProps> = () => {
   );
 
   return (
-    <div className="p-4 bg-slate-900 min-h-screen">
+    <div className="p-2 sm:p-4 bg-slate-900 min-h-screen w-full max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
           Admin Wallet
@@ -420,14 +419,16 @@ const Wallet: React.FC<WalletProps> = () => {
       />
 
       {/* Pending Withdrawals Table */}
-      <div className="mt-4 bg-slate-800 rounded-lg p-4 border border-slate-600">
-        <h3 className="text-white text-lg font-semibold mb-3">Pending Withdrawals</h3>
-        
+      <div className="mt-4 bg-slate-800 rounded-lg p-2 sm:p-4 border border-slate-600 w-full overflow-x-auto">
+        <h3 className="text-white text-lg font-semibold mb-3">
+          Pending Withdrawals
+        </h3>
+
         {/* Mobile-first responsive table */}
-        <div className="overflow-x-auto">
-          <div className="min-w-full">
+        <div className="overflow-x-auto w-full">
+          <div className="min-w-full w-full">
             {/* Desktop Table */}
-            <table className="w-full border-collapse hidden md:table">
+            <table className="w-full border-collapse hidden md:table text-sm">
               <thead>
                 <tr>
                   <th className="text-left p-2 border-b border-slate-600 text-slate-400 text-sm">
@@ -456,6 +457,7 @@ const Wallet: React.FC<WalletProps> = () => {
                   </tr>
                 ) : pendingRes &&
                   pendingRes.success &&
+                  Array.isArray(pendingRes.data?.data) &&
                   pendingRes.data.data.length > 0 ? (
                   pendingRes.data.data.map((item: PendingWithdrawal) => (
                     <tr key={item._id} className="hover:bg-slate-700">
@@ -505,11 +507,14 @@ const Wallet: React.FC<WalletProps> = () => {
             </table>
 
             {/* Mobile Cards */}
-            <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {pendingLoading ? (
-                <div className="col-span-full text-center p-4 text-slate-400">Loading...</div>
+                <div className="col-span-full text-center p-4 text-slate-400">
+                  Loading...
+                </div>
               ) : pendingRes &&
                 pendingRes.success &&
+                Array.isArray(pendingRes.data?.data) &&
                 pendingRes.data.data.length > 0 ? (
                 pendingRes.data.data.map((item: PendingWithdrawal) => (
                   <div
@@ -655,7 +660,9 @@ const Wallet: React.FC<WalletProps> = () => {
                 <span
                   className="px-3 py-1 rounded-md text-sm font-medium capitalize"
                   style={{
-                    background: `${getStatusColor(selectedTransaction.status)}20`,
+                    background: `${getStatusColor(
+                      selectedTransaction.status
+                    )}20`,
                     color: getStatusColor(selectedTransaction.status),
                   }}
                 >
@@ -675,7 +682,7 @@ const Wallet: React.FC<WalletProps> = () => {
           </div>
         </div>
       )}
-    
+
       {/* Pending Withdrawal Details Modal */}
       {showPendingModal && selectedPending && (
         <div
@@ -701,15 +708,21 @@ const Wallet: React.FC<WalletProps> = () => {
             <div className="grid gap-3 text-sm">
               <div>
                 <strong className="text-slate-300">Agent Name:</strong>
-                <span className="text-white ml-2">{selectedPending.agentName}</span>
+                <span className="text-white ml-2">
+                  {selectedPending.agentName}
+                </span>
               </div>
               <div>
                 <strong className="text-slate-300">Agent Email:</strong>
-                <span className="text-white ml-2">{selectedPending.agentEmail}</span>
+                <span className="text-white ml-2">
+                  {selectedPending.agentEmail}
+                </span>
               </div>
               <div>
                 <strong className="text-slate-300">Agent Branch:</strong>
-                <span className="text-white ml-2">{selectedPending.agentBranch}</span>
+                <span className="text-white ml-2">
+                  {selectedPending.agentBranch}
+                </span>
               </div>
               <div>
                 <strong className="text-slate-300">Name:</strong>
@@ -740,7 +753,9 @@ const Wallet: React.FC<WalletProps> = () => {
               </div>
               <div>
                 <strong className="text-slate-300">Status:</strong>
-                <span className="text-white ml-2 capitalize">{selectedPending.status}</span>
+                <span className="text-white ml-2 capitalize">
+                  {selectedPending.status}
+                </span>
               </div>
             </div>
           </div>
@@ -780,9 +795,7 @@ const Wallet: React.FC<WalletProps> = () => {
               </div>
             </div>
             <div>
-              <div className="text-slate-300 text-sm mb-2">
-                Enter OTP:
-              </div>
+              <div className="text-slate-300 text-sm mb-2">Enter OTP:</div>
               <input
                 type="text"
                 value={otpValue}
@@ -792,9 +805,7 @@ const Wallet: React.FC<WalletProps> = () => {
                 className="w-full rounded-lg bg-slate-700 text-white border border-slate-300 p-3 text-base text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {otpError && (
-                <div className="text-red-400 text-xs mt-1">
-                  {otpError}
-                </div>
+                <div className="text-red-400 text-xs mt-1">{otpError}</div>
               )}
             </div>
             <div className="flex gap-4 justify-end">

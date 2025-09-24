@@ -13,182 +13,6 @@ import { generateOtp, verifyOtp } from "../../api/otp";
 import { toast } from "sonner";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
-function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
-  const [otp, setOtp] = useState("");
-  const [error, setError] = useState("");
-  if (!open) return null;
-  const handleSubmit = async () => {
-    if (!otp) {
-      setError("Please enter the OTP.");
-      return;
-    }
-    try {
-      // verify OTP with backend
-      await verifyOtp("general", otp);
-      onConfirm(otp);
-      setOtp("");
-      setError("");
-    } catch (err: any) {
-      console.error("OTP verification failed:", err);
-      showErrorToast(err);
-    }
-  };
-  return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.35)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#22396a",
-          borderRadius: 14,
-          padding: 32,
-          minWidth: 320,
-          maxWidth: 400,
-          width: "95vw",
-          boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-        }}
-      >
-        <div
-          style={{
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 22,
-            marginBottom: 2,
-          }}
-        >
-          OTP Verification
-        </div>
-        <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
-          Please enter the OTP to confirm the deposit for{" "}
-          {details.user || details.name}.
-        </div>
-        <div
-          style={{
-            background: "#181c2f",
-            borderRadius: 10,
-            padding: 18,
-            marginBottom: 8,
-          }}
-        >
-          <div
-            style={{
-              color: "#fff",
-              fontWeight: 600,
-              fontSize: 16,
-              marginBottom: 10,
-            }}
-          >
-            Deposit Details
-          </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              rowGap: 8,
-              columnGap: 12,
-              fontSize: 14,
-              color: "#cbd5e1",
-            }}
-          >
-            <div>User Name</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.user || details.name}
-            </div>
-            <div>User ID</div>
-            <div style={{ fontWeight: 500 }}>{details.userId}</div>
-            <div>Deposit amount</div>
-            <div style={{ fontWeight: 500 }}>{details.amount}</div>
-            <div>Time requested</div>
-            <div style={{ fontWeight: 500 }}>{details.time}</div>
-            <div>Current Agent Balance</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.agentBalance?.toLocaleString()} rwf
-            </div>
-            <div>Agent Balance after deposit</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.afterBalance?.toLocaleString()} rwf
-            </div>
-          </div>
-        </div>
-        <div>
-          <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
-            Enter OTP:
-          </div>
-          <input
-            type="text"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            placeholder="Enter 6-digit OTP"
-            style={{
-              width: "100%",
-              borderRadius: 8,
-              background: "#22396a",
-              color: "#fff",
-              border: "1px solid #cbd5e1",
-              padding: 12,
-              fontSize: 16,
-              textAlign: "center",
-              letterSpacing: "2px",
-            }}
-            maxLength={6}
-          />
-          {error && (
-            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
-              {error}
-            </div>
-          )}
-        </div>
-        <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
-          <button
-            onClick={onClose}
-            style={{
-              background: "none",
-              border: "1.5px solid #cbd5e1",
-              color: "#cbd5e1",
-              borderRadius: 8,
-              padding: "8px 24px",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            style={{
-              background: "#10b981",
-              border: "none",
-              color: "#fff",
-              borderRadius: 8,
-              padding: "8px 24px",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
-          >
-            Verify & Confirm
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
@@ -210,152 +34,140 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
     }
   };
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.35)",
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#22396a",
-          borderRadius: 14,
-          padding: 32,
-          minWidth: 320,
-          maxWidth: 400,
-          width: "95vw",
-          boxShadow: "0 4px 32px 0 rgba(0,0,0,0.18)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-        }}
-      >
-        <div
-          style={{
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 22,
-            marginBottom: 2,
-          }}
-        >
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
+        <div className="text-white font-bold text-2xl mb-1">
           OTP Verification
         </div>
-        <div style={{ color: "#cbd5e1", fontSize: 14, marginBottom: 10 }}>
+        <div className="text-slate-300 text-sm mb-2">
           Please enter the OTP to serve the withdrawal for{" "}
           {details.user || details.name}.
         </div>
-        <div
-          style={{
-            background: "#181c2f",
-            borderRadius: 10,
-            padding: 18,
-            marginBottom: 8,
-          }}
-        >
-          <div
-            style={{
-              color: "#fff",
-              fontWeight: 600,
-              fontSize: 16,
-              marginBottom: 10,
-            }}
-          >
+        <div className="bg-[#181c2f] rounded-lg p-4 mb-2">
+          <div className="text-white font-semibold text-base mb-2">
             Withdrawal Details
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              rowGap: 8,
-              columnGap: 12,
-              fontSize: 14,
-              color: "#cbd5e1",
-            }}
-          >
+          <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-sm text-slate-300">
             <div>User Name</div>
-            <div style={{ fontWeight: 500 }}>
-              {details.user || details.name}
-            </div>
+            <div className="font-medium">{details.user || details.name}</div>
             <div>User ID</div>
-            <div style={{ fontWeight: 500 }}>{details.userId}</div>
+            <div className="font-medium">{details.userId}</div>
             <div>Withdrawal amount</div>
-            <div style={{ fontWeight: 500 }}>{details.amount}</div>
+            <div className="font-medium">{details.amount}</div>
             <div>Time requested</div>
-            <div style={{ fontWeight: 500 }}>{details.time}</div>
+            <div className="font-medium">{details.time}</div>
             <div>Current Agent Balance</div>
-            <div style={{ fontWeight: 500 }}>
+            <div className="font-medium">
               {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after withdrawal</div>
-            <div style={{ fontWeight: 500 }}>
+            <div className="font-medium">
               {details.afterBalance?.toLocaleString()} rwf
             </div>
           </div>
         </div>
-        <div>
-          <div style={{ color: "#cbd5e1", fontSize: 13, marginBottom: 6 }}>
-            Enter OTP:
-          </div>
-          <input
-            type="text"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            placeholder="Enter 6-digit OTP"
-            style={{
-              width: "100%",
-              borderRadius: 8,
-              background: "#22396a",
-              color: "#fff",
-              border: "1px solid #cbd5e1",
-              padding: 12,
-              fontSize: 16,
-              textAlign: "center",
-              letterSpacing: "2px",
-            }}
-            maxLength={6}
-          />
-          {error && (
-            <div style={{ color: "#ef4444", fontSize: 12, marginTop: 4 }}>
-              {error}
-            </div>
-          )}
-        </div>
-        <div style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+        <div className="text-slate-300 text-xs mb-1">Enter OTP:</div>
+        <input
+          type="text"
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          placeholder="Enter 6-digit OTP"
+          className="w-full rounded-lg bg-[#22396a] text-white border border-slate-300 p-3 text-base text-center tracking-widest outline-none"
+          maxLength={6}
+        />
+        {error && <div className="text-red-500 text-xs mt-1">{error}</div>}
+        <div className="flex gap-4 justify-end mt-2">
           <button
             onClick={onClose}
-            style={{
-              background: "none",
-              border: "1.5px solid #cbd5e1",
-              color: "#cbd5e1",
-              borderRadius: 8,
-              padding: "8px 24px",
-              fontWeight: 600,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
+            className="bg-transparent border border-slate-300 text-slate-300 rounded-lg px-6 py-2 font-semibold text-sm hover:bg-slate-800 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            style={{
-              background: "#6366f1",
-              border: "none",
-              color: "#fff",
-              borderRadius: 8,
-              padding: "8px 24px",
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: "pointer",
-            }}
+            className="bg-indigo-500 border-none text-white rounded-lg px-6 py-2 font-bold text-sm hover:bg-indigo-600 transition-colors"
+          >
+            Verify & Serve
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+  if (!open) return null;
+  const handleSubmit = async () => {
+    if (!otp) {
+      setError("Please enter the OTP.");
+      return;
+    }
+    try {
+      // verify OTP with backend
+      await verifyOtp("general", otp);
+      onConfirm(otp);
+      setOtp("");
+      setError("");
+    } catch (err: any) {
+      console.error("OTP verification failed:", err);
+      showErrorToast(err);
+    }
+  };
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
+        <div className="text-white font-bold text-2xl mb-1">
+          OTP Verification
+        </div>
+        <div className="text-slate-300 text-sm mb-2">
+          Please enter the OTP to serve the withdrawal for{" "}
+          {details.user || details.name}.
+        </div>
+        <div className="bg-[#181c2f] rounded-lg p-4 mb-2">
+          <div className="text-white font-semibold text-base mb-2">
+            Withdrawal Details
+          </div>
+          <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-sm text-slate-300">
+            <div>User Name</div>
+            <div className="font-medium">{details.user || details.name}</div>
+            <div>User ID</div>
+            <div className="font-medium">{details.userId}</div>
+            <div>Withdrawal amount</div>
+            <div className="font-medium">{details.amount}</div>
+            <div>Time requested</div>
+            <div className="font-medium">{details.time}</div>
+            <div>Current Agent Balance</div>
+            <div className="font-medium">
+              {details.agentBalance?.toLocaleString()} rwf
+            </div>
+            <div>Agent Balance after withdrawal</div>
+            <div className="font-medium">
+              {details.afterBalance?.toLocaleString()} rwf
+            </div>
+          </div>
+        </div>
+        <div className="text-slate-300 text-xs mb-1">Enter OTP:</div>
+        <input
+          type="text"
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          placeholder="Enter 6-digit OTP"
+          className="w-full rounded-lg bg-[#22396a] text-white border border-slate-300 p-3 text-base text-center tracking-widest outline-none"
+          maxLength={6}
+        />
+        {error && <div className="text-red-500 text-xs mt-1">{error}</div>}
+        <div className="flex gap-4 justify-end mt-2">
+          <button
+            onClick={onClose}
+            className="bg-transparent border border-slate-300 text-slate-300 rounded-lg px-6 py-2 font-semibold text-sm hover:bg-slate-800 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="bg-indigo-500 border-none text-white rounded-lg px-6 py-2 font-bold text-sm hover:bg-indigo-600 transition-colors"
           >
             Verify & Serve
           </button>
@@ -523,10 +335,10 @@ const Pending: React.FC = () => {
       />
       <div className="flex min-h-screen w-full bg-slate-900">
         <Sidebar />
-        <main className="flex-1 flex flex-col min-h-screen">
+        <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[220px] md:pl-0 pl-0">
           <Header />
-          <div className="w-full px-2 sm:px-6 py-4">
-            <div className="max-w-6xl mx-auto">
+          <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
+            <div className="flex flex-col gap-6">
               <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
                 Pending Transactions
               </h2>
@@ -568,7 +380,8 @@ const Pending: React.FC = () => {
                 dateRange={dateRange}
                 onDateRangeChange={setDateRange}
               />
-              <div className="w-full overflow-x-auto">
+                <div className="overflow-x-auto w-full sm:w-auto">
+                <div className="min-w-[350px] max-w-xs sm:max-w-full">
                 <PendingTable
                   data={paged}
                   page={page}
@@ -578,6 +391,7 @@ const Pending: React.FC = () => {
                   onServe={handleServe}
                   showTypeColumn={true}
                 />
+              </div>
               </div>
             </div>
           </div>

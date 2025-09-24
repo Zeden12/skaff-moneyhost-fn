@@ -12,7 +12,7 @@ const StatCards: React.FC<StatCardsProps> = ({
   totalDeposits,
   totalWithdrawals,
   usersServed,
-  cardClassName = "w-9/12 max-w-xs mx-auto lg:w-64",
+  cardClassName = "w-full max-w-[8.5rem] mx-auto lg:w-36 xl:w-40",
 }) => {
   const statCards = [
     {
@@ -38,7 +38,7 @@ const StatCards: React.FC<StatCardsProps> = ({
     },
   ];
   return (
-    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full">
+    <div className="grid grid-cols-3 gap-4 lg:gap-6 w-full">
       {statCards.map((card, i) => (
         <div key={i} className={cardClassName}>
           <StatCard {...card} />

@@ -18,69 +18,34 @@ const LogDetailsModal: React.FC<LogDetailsModalProps> = ({
 }) => {
   if (!open || !log) return null;
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 2000,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          background: "#23263a",
-          borderRadius: 16,
-          padding: 32,
-          minWidth: 340,
-          color: "#fff",
-          maxWidth: 400,
-          boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-          position: "relative",
-        }}
-      >
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black bg-opacity-60">
+      <div className="relative bg-[#23263a] rounded-2xl p-8 min-w-[320px] max-w-[400px] w-[95vw] text-white shadow-2xl">
         <button
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 16,
-            right: 16,
-            background: "none",
-            border: "none",
-            color: "#fff",
-            fontSize: 22,
-            cursor: "pointer",
-          }}
+          className="absolute top-4 right-4 text-white text-2xl hover:text-red-400 focus:outline-none"
         >
           &times;
         </button>
-        <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}>
-          Log Details
-        </h2>
-        <div style={{ marginBottom: 10 }}>
+        <h2 className="text-xl font-bold mb-4">Log Details</h2>
+        <div className="mb-2">
           <b>Action:</b> {log.actionType}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Timestamp:</b> {new Date(log.timestamp).toLocaleString()}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Performed By:</b> {log.performedBy}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Performed By Role:</b> {log.performedByRole}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Target:</b> {log.target}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Target Role:</b> {log.targetRole}
         </div>
-        <div style={{ marginBottom: 10 }}>
+        <div className="mb-2">
           <b>Message:</b> {log.message}
         </div>
       </div>
@@ -230,28 +195,15 @@ const Logs: React.FC = () => {
 
   // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="flex gap-3 justify-center items-center my-6">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === 1 ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === 1 ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-2 rounded-md font-semibold text-white transition-colors ${
+          page === 1
+            ? "bg-slate-700 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+        }`}
       >
         Prev
       </button>
@@ -259,16 +211,11 @@ const Logs: React.FC = () => {
         <button
           key={i}
           onClick={() => setPage(i + 1)}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            border: "none",
-            background: page === i + 1 ? "#3b82f6" : "#23263a",
-            color: page === i + 1 ? "#fff" : "#94a3b8",
-            fontWeight: page === i + 1 ? 700 : 500,
-            cursor: "pointer",
-            margin: "0 2px",
-          }}
+          className={`px-3 py-2 rounded-md font-semibold transition-colors ${
+            page === i + 1
+              ? "bg-blue-500 text-white"
+              : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+          }`}
         >
           {i + 1}
         </button>
@@ -276,50 +223,24 @@ const Logs: React.FC = () => {
       <button
         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
         disabled={page === totalPages}
-        style={{
-          padding: "6px 14px",
-          borderRadius: 6,
-          border: "none",
-          background: page === totalPages ? "#334155" : "#2563eb",
-          color: "#fff",
-          cursor: page === totalPages ? "not-allowed" : "pointer",
-          fontWeight: 600,
-        }}
+        className={`px-4 py-2 rounded-md font-semibold text-white transition-colors ${
+          page === totalPages
+            ? "bg-slate-700 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+        }`}
       >
         Next
       </button>
     </div>
   );
-
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        width: "100vw",
-        background: "#0f172a",
-      }}
-    >
+    <div className="flex min-h-screen w-full bg-slate-900">
       <Sidebar />
-      <main
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "100vh",
-        }}
-      >
+      <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[220px] md:pl-0 pl-0">
         <Header />
-        <div style={{ padding: 32, width: "100%", boxSizing: "border-box" }}>
-          <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-            <h2
-              style={{
-                color: "#fff",
-                fontSize: 32,
-                fontWeight: 700,
-                marginBottom: 32,
-              }}
-            >
+        <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
+          <div className="flex flex-col gap-6">
+            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
               Agent Logs
             </h2>
             <LogDetailsModal
@@ -332,25 +253,12 @@ const Logs: React.FC = () => {
               actionTypeOptions={ACTION_TYPE_OPTIONS}
               roleOptions={["USER", "COMPANY", "AGENT"]}
             />
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 16,
-                marginBottom: 16,
-              }}
-            >
-              <label style={{ color: "#94a3b8" }}>Rows per page:</label>
+            <div className="flex items-center gap-4 mb-4 flex-wrap">
+              <label className="text-slate-400">Rows per page:</label>
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 6,
-                  background: "#23263a",
-                  color: "#fff",
-                  border: "1px solid #334155",
-                }}
+                className="px-3 py-2 rounded bg-[#23263a] text-white border border-slate-700 focus:outline-none"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>
@@ -359,8 +267,15 @@ const Logs: React.FC = () => {
                 ))}
               </select>
             </div>
-            <LogTable data={paginatedLogs} onViewDetails={handleViewDetails} />
-            {pagination}
+            <div className="overflow-x-auto w-full sm:w-auto">
+              <div className="min-w-[390px] max-w-xs sm:max-w-full">
+                <LogTable
+                  data={paginatedLogs}
+                  onViewDetails={handleViewDetails}
+                />
+                {pagination}
+              </div>
+            </div>
           </div>
         </div>
       </main>

@@ -59,11 +59,9 @@ const AgentDashboard: React.FC = () => {
 
   return (
     <div className="flex min-h-screen w-full bg-slate-900">
+      {/* Sidebar overlays on mobile, static on desktop */}
       <Sidebar />
-      <main className="flex-1 flex flex-col min-h-screen" style={{ 
-        marginLeft: "220px",
-        transition: "margin-left 0.2s"
-      }}>
+      <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[220px] md:pl-0 pl-0">
         <Header />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6 w-full">
           {/* Left Main Content */}

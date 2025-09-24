@@ -20,29 +20,13 @@ const AppealFilters: React.FC<Props> = ({
   const endDate = dateRange.end ? new Date(dateRange.end) : null;
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 16,
-        alignItems: "center",
-        marginBottom: 16,
-      }}
-    >
+    <div className="flex gap-2 items-center mb-0 w-full max-w-xs">
       <input
         type="text"
         placeholder="Search user..."
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        style={{
-          padding: "10px 14px",
-          borderRadius: 8,
-          border: "1px solid #334155",
-          background: "#23263a",
-          color: "#fff",
-          fontSize: 16,
-          outline: "none",
-          minWidth: 180,
-        }}
+        className="px-3 py-2 rounded-md border border-slate-700 bg-[#23263a] text-white text-sm outline-none min-w-[120px] w-32 sm:w-40"
       />
       <DatePicker
         selectsRange
@@ -57,7 +41,7 @@ const AppealFilters: React.FC<Props> = ({
         }}
         isClearable
         placeholderText="Select date range"
-        className="datepicker-dark-input"
+        className="datepicker-dark-input w-32 sm:w-40 text-sm"
         calendarClassName="datepicker-dark-calendar"
       />
     </div>

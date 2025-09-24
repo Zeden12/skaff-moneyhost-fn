@@ -57,25 +57,25 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
   ];
 
   return (
-    <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4">
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-4 gap-4">
+    <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4 w-full">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 w-full">
         <h2 className="text-lg font-semibold text-white m-0">
           Admin Wallet Overview
         </h2>
-        <div className="bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700 flex flex-col items-center">
+        <div className="bg-slate-900 px-4 py-2 rounded-lg border border-slate-700 flex flex-col items-center w-full md:w-auto">
           <span className="text-slate-400 text-xs font-medium">
             Total Balance
           </span>
-          <div className="text-white text-lg font-bold mt-0.5">
+          <div className="text-white text-xl font-bold mt-1">
             {formatCurrency(totalBalance)}
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full">
         {statCards.map((card, index) => (
           <div
             key={index}
-            className="bg-slate-800 rounded-lg p-4 border border-slate-700 flex flex-col justify-between h-full w-full max-w-full box-border"
+            className="bg-slate-700 rounded-lg p-4 border border-slate-600 flex flex-col justify-between h-full w-full min-w-0"
           >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-slate-400 text-xs font-medium m-0">
@@ -103,7 +103,6 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
                 {card.change}
               </div>
             </div>
-            {/* Visual Accent Bar */}
             <div
               className="w-full h-1.5 rounded bg-opacity-30"
               style={{ background: card.chartColor }}

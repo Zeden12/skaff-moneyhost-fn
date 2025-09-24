@@ -251,50 +251,10 @@ const Users: React.FC = () => {
     minWidth: 80,
   };
   // Stack filters vertically on small screens
-  const mediaQuery = `@media (max-width: 600px)`;
-  const styleSheet = document.createElement("style");
-  styleSheet.innerHTML = `
-    ${mediaQuery} {
-      .admin-user-filters {
-        flex-direction: column !important;
-        gap: 8px !important;
-        align-items: stretch !important;
-      }
-      .admin-user-table-scroll {
-        overflow-x: auto !important;
-      }
-      .admin-pagination {
-        flex-direction: column !important;
-        gap: 8px !important;
-        align-items: stretch !important;
-      }
-      .admin-pagination button {
-        width: 100% !important;
-      }
-      .admin-page-size-row {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 8px !important;
-      }
-      .admin-page-size-label {
-        margin-left: 0 !important;
-      }
-    }
-  `;
-  document.head.appendChild(styleSheet);
 
   // Pagination controls
   const pagination = (
-    <div
-      className="admin-pagination"
-      style={{
-        display: "flex",
-        gap: 12,
-        justifyContent: "center",
-        alignItems: "center",
-        margin: "20px 0",
-      }}
-    >
+    <div className="admin-pagination flex flex-row items-center justify-center gap-3 my-4">
       <button
         onClick={() => setPage((p) => Math.max(1, p - 1))}
         disabled={page === 1}
@@ -477,8 +437,8 @@ const Users: React.FC = () => {
             No users found.
           </div>
         ) : (
-           <div className="overflow-x-auto w-full sm:w-auto">
-            <div className="min-w-[320px] max-w-xs sm:max-w-full">
+          <div className="overflow-x-auto w-full sm:w-auto">
+            <div className="min-w-[350px] max-w-xs sm:max-w-full">
               <UserTable
                 users={paginatedUsers}
                 onViewProfile={handleViewProfile}
