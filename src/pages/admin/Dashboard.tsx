@@ -172,7 +172,7 @@ const AdminDashboard: React.FC = () => {
           <div className="flex flex-col gap-6 mt-6">
             <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
             <PendingVerificationPanel title="Pending Verification Requests" />
-            <VipRoomRequestsPanel />
+            {/* <VipRoomRequestsPanel /> */}
             {/* <PendingSellRequestsPanel
               title="Pending Sell Requests"
               requests={sellRequests}
@@ -196,7 +196,7 @@ const AdminDashboard: React.FC = () => {
         </div> */}
         <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
         <PendingVerificationPanel title="Pending Verification Requests" />
-        <VipRoomRequestsPanel />
+        {/* <VipRoomRequestsPanel /> */}
         {/* <PendingSellRequestsPanel
           title="Pending Sell Requests"
           requests={sellRequests}
