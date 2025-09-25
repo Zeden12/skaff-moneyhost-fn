@@ -1,87 +1,42 @@
 import { Link } from "react-router-dom";
-import { useResponsive } from "../../hooks/useResponsive";
+import skaffLogo from "../../assets/images/skaff-logo.jpeg";
 
 const Navbar = () => {
-  const { isMobile, isTablet } = useResponsive();
   return (
-    <nav
-      style={{
-        width: "100%",
-        maxWidth: 1000,
-        margin: "0 auto",
-        padding: isMobile ? "0 8px" : isTablet ? "0 16px" : "0 24px",
-        height: isMobile ? 44 : 56,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        background: "#0f172a",
-        borderBottom: "1px solid #1e293b",
-        boxSizing: "border-box",
-        position: "relative",
-        zIndex: 10,
-        flexWrap: isMobile ? "wrap" : "nowrap",
-      }}
-    >
-      <div
-        style={{
-          color: "#fff",
-          fontWeight: 700,
-          fontSize: isMobile ? 14 : 18,
-          letterSpacing: 1,
-          lineHeight: 1,
-        }}
-      >
-        SKAFF MONEY HOST
-      </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: isMobile ? 8 : 16,
-          flexWrap: isMobile ? "wrap" : "nowrap",
-        }}
-      >
-        <Link
-          to="/auth/login"
-          style={{
-            padding: isMobile ? "5px 10px" : "6px 16px",
-            borderRadius: 6,
-            color: "#fff",
-            background: "transparent",
-            fontWeight: 500,
-            fontSize: isMobile ? 13 : 14,
-            border: "none",
-            outline: "none",
-            cursor: "pointer",
-            marginRight: isMobile ? 4 : 8,
-            transition: "background 0.2s, color 0.2s",
-            textDecoration: "none",
-          }}
-          onMouseOver={(e) => (e.currentTarget.style.background = "#1e293b")}
-          onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
-        >
-          Log In
-        </Link>
-        <Link
-          to="/auth/signup"
-          style={{
-            padding: isMobile ? "5px 10px" : "6px 16px",
-            borderRadius: 6,
-            background: "#fff",
-            color: "#0f172a",
-            fontWeight: 600,
-            fontSize: isMobile ? 13 : 14,
-            border: "none",
-            outline: "none",
-            cursor: "pointer",
-            transition: "background 0.2s, color 0.2s",
-            textDecoration: "none",
-          }}
-          onMouseOver={(e) => (e.currentTarget.style.background = "#e5e7eb")}
-          onMouseOut={(e) => (e.currentTarget.style.background = "#fff")}
-        >
-          Sign up
-        </Link>
+    <nav className="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+       
+          <Link to="/" className="flex items-center group">
+            <div className="relative">
+              <img
+                src={skaffLogo}
+                alt="Skaff Money Host Logo"
+                className="h-8 w-8 md:h-10 md:w-10 object-contain rounded-lg transition-transform duration-300 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-white/10 rounded-lg blur-sm group-hover:blur-md transition-all duration-300"></div>
+            </div>
+            <span className="ml-3 text-xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+              Skaff Money Host
+            </span>
+          </Link>
+
+          {/* Auth Buttons */}
+          <div className="flex items-center space-x-3">
+            <Link
+              to="/auth/login"
+              className="px-4 py-2.5 rounded-lg bg-slate-800/50 backdrop-blur-sm border border-slate-600 font-semibold text-white text-sm transition-all duration-200 hover:bg-slate-700/50 hover:border-slate-500 hover:scale-105 active:scale-95"
+            >
+              Log In
+            </Link>
+            <Link
+              to="/auth/signup"
+              className="px-4 py-2.5 rounded-lg bg-white text-slate-900 font-semibold text-sm transition-all duration-200 hover:bg-slate-200 hover:scale-105 active:scale-95 shadow-lg shadow-black/20"
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
       </div>
     </nav>
   );
