@@ -2,24 +2,24 @@ import React from "react";
 import { MoreHorizontal } from "lucide-react";
 
 interface WalletOverviewProps {
-  totalBalance: number;
-  transferFees: number;
-  withdrawalFees: number;
-  interestReserved: number;
-  otherIncome: number;
+  totalSystemBalance: number;
+  pendingTransactionsCount: number;
+  pendingTransactionsAmount: number;
+  todayTransactionsCount: number;
+  todayTransactionsAmount: number;
 }
 
 const WalletOverview: React.FC<WalletOverviewProps> = ({
-  totalBalance,
-  transferFees,
-  withdrawalFees,
-  interestReserved,
-  otherIncome,
+  totalSystemBalance,
+  pendingTransactionsCount,
+  pendingTransactionsAmount,
+  todayTransactionsCount,
+  todayTransactionsAmount,
 }) => {
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("en-RW", {
       style: "currency",
-      currency: "USD",
+      currency: "RWF",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
@@ -27,38 +27,31 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
 
   const statCards = [
     {
-      title: "Transfer Fees",
-      value: formatCurrency(transferFees),
-      change: "+12.5%",
-      isPositive: true,
-      chartColor: "#10b981",
+      title: "Total System Balance",
+      value: "System Wallet",
+      amount: formatCurrency(totalSystemBalance),
+      description: "Total balance in the system",
+      chartColor: "#3b82f6",
     },
     {
-      title: "Withdrawal Fees",
-      value: formatCurrency(withdrawalFees),
-      change: "+8.2%",
-      isPositive: true,
-      chartColor: "#ef4444",
-    },
-    {
-      title: "Interest Reserved",
-      value: formatCurrency(interestReserved),
-      change: "+15.7%",
-      isPositive: true,
+      title: "Pending Transactions",
+      value: `${pendingTransactionsCount} transactions`,
+      amount: formatCurrency(pendingTransactionsAmount),
+      description: "Pending deposits & withdrawals",
       chartColor: "#f59e0b",
     },
     {
-      title: "Other Income",
-      value: formatCurrency(otherIncome),
-      change: "+5.3%",
-      isPositive: true,
-      chartColor: "#8b5cf6",
+      title: "Today's Volume",
+      value: `${todayTransactionsCount} transactions`,
+      amount: formatCurrency(todayTransactionsAmount),
+      description: "Transactions processed today",
+      chartColor: "#10b981",
     },
   ];
 
   return (
     <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4 w-full">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 w-full">
+      <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-white m-0">
           Admin Wallet Overview
         </h2>
@@ -67,11 +60,11 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
             Total Balance
           </span>
           <div className="text-white text-xl font-bold mt-1">
-            {formatCurrency(totalBalance)}
+            {formatCurrency(totalSystemBalance)}
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         {statCards.map((card, index) => (
           <div
             key={index}
@@ -92,15 +85,11 @@ const WalletOverview: React.FC<WalletOverviewProps> = ({
               <div className="text-xl font-bold text-white mb-1">
                 {card.value}
               </div>
-              <div
-                className={`flex items-center text-xs ${
-                  card.isPositive ? "text-green-400" : "text-red-400"
-                }`}
-              >
-                <span className="mr-1">
-                  {card.isPositive ? "\u2197" : "\u2198"}
-                </span>
-                {card.change}
+              <div className="text-lg font-semibold text-green-400 mb-1">
+                {card.amount}
+              </div>
+              <div className="text-xs text-slate-400">
+                {card.description}
               </div>
             </div>
             <div

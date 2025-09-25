@@ -4,7 +4,7 @@ import { submitWithdrawal } from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import OtpModal from "../../components/admin-common/OtpModal";
 import { toast } from "sonner";
-import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
+import { showErrorToast } from "../../utils/errorHandler";
 
 const WithdrawForm: React.FC = () => {
   const [amount, setAmount] = useState("");

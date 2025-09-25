@@ -7,6 +7,7 @@ export interface User {
   role?: string
   firstName?: string
   lastName?: string
+  phone?: string
 }
 
 export interface AuthPayload {
@@ -21,6 +22,19 @@ export interface ApiResponse<T> {
 }
 
 const API_URL = import.meta.env.VITE_API_URL as string
+
+// Cache for user data
+let userCache: {
+  data: User | null;
+  timestamp: number;
+  promise: Promise<User> | null;
+} = {
+  data: null,
+  timestamp: 0,
+  promise: null,
+};
+
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
 export const api: AxiosInstance = axios.create({
   baseURL: API_URL,
@@ -106,9 +120,48 @@ export async function logInCompany(data: {
  * GET /api/auth/me
  */
 export async function getCurrentUser(): Promise<User> {
-  const res = await api.get<ApiResponse<User>>('/api/auth/me')
-  console.log("Current user data:", res.data.data)
-  return res.data.data
+  const now = Date.now();
+  
+  // Return cached data if it's still valid
+  if (userCache.data && (now - userCache.timestamp) < CACHE_DURATION) {
+    console.log("Returning cached user data");
+    return userCache.data;
+  }
+  
+  // If there's already a request in flight, return that promise
+  if (userCache.promise) {
+    console.log("Request already in flight, waiting for existing promise");
+    return userCache.promise;
+  }
+  
+  // Create new request
+  console.log("Making new API request for user data");
+  userCache.promise = api.get<ApiResponse<User>>('/api/auth/me')
+    .then((res) => {
+      userCache.data = res.data.data;
+      userCache.timestamp = now;
+      userCache.promise = null;
+      console.log("User data fetched and cached:", res.data.data);
+      return res.data.data;
+    })
+    .catch((error) => {
+      userCache.promise = null;
+      // Clear cache on error
+      userCache.data = null;
+      userCache.timestamp = 0;
+      throw error;
+    });
+  
+  return userCache.promise;
+}
+
+/**
+ * Clear user cache - call this on logout or when user data changes
+ */
+export function clearUserCache(): void {
+  userCache.data = null;
+  userCache.timestamp = 0;
+  userCache.promise = null;
 }
 
 /**
@@ -120,8 +173,33 @@ export async function verifyEmail(token: string): Promise<{ message: string }> {
 }
 
 /**
+ * POST /api/auth/forgot-password
+ */
+export async function forgotPassword(email: string): Promise<{ message: string }> {
+  const res = await api.post<ApiResponse<{ message: string }>>('/api/auth/forgot-password', { email })
+  return res.data;
+}
+
+/**
+ * GET /api/auth/reset-password/:token - Validate reset token
+ */
+export async function validateResetToken(token: string): Promise<{ message: string }> {
+  const res = await api.get<ApiResponse<{ message: string }>>(`/api/auth/reset-password/${token}`)
+  return res.data;
+}
+
+/**
+ * POST /api/auth/reset-password/:token - Reset password with token
+ */
+export async function resetPassword(token: string, password: string, confirmPassword: string): Promise<{ message: string }> {
+  const res = await api.post<ApiResponse<{ message: string }>>(`/api/auth/reset-password/${token}`, { password, confirmPassword })
+  return res.data;
+}
+
+/**
  * Logout function - clears token from localStorage
  */
 export function logout(): void {
   localStorage.removeItem('token')
+  clearUserCache(); // Clear user cache on logout
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCurrentUser } from "../../api/auth";
+import { getCurrentUser, User } from "../../api/auth";
 import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
 import AdminProfileModal from "./AdminProfileModal";
 import NotificationBell from "./NotificationBell";
@@ -32,9 +32,13 @@ const Header: React.FC = () => {
     data: user,
     isLoading,
     isError,
-  } = useQuery({
+  } = useQuery<User, Error>({
     queryKey: ["currentUser"],
-    queryFn: getCurrentUser,
+    queryFn: () => getCurrentUser(),
+    staleTime: 5 * 60 * 1000, // 5 minutes - data is considered fresh for 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes - cache data for 10 minutes
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
+    refetchOnMount: false, // Don't refetch on component mount if data exists
   });
 
   const [notifications, setNotifications] =

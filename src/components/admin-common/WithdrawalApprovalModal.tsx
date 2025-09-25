@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import OtpModal from "./OtpModal";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { approveWithdrawalAdmin, rejectWithdrawalAdmin } from "../../api/withdrawal";
+import { toast } from "sonner";
 
 type WithdrawalRequest = {
   id: string;
@@ -41,28 +44,68 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
 }) => {
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [action, setAction] = useState<"approve" | "reject" | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | undefined>(undefined);
 
-  const handleAction = (actionType: "approve" | "reject") => {
+  const handleAction = async (actionType: "approve" | "reject") => {
     setAction(actionType);
-    setShowOtpModal(true);
+    setLoading(true);
+    setOtpError(undefined);
+    
+    try {
+      await generateOtp("withdrawal");
+      setShowOtpModal(true);
+      toast.success("OTP sent successfully");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to generate OTP");
+      setOtpError("Failed to generate OTP");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process the action
-    console.log(`${action} withdrawal confirmed with OTP:`, otp);
-    console.log("Withdrawal data:", withdrawal);
-
+  const handleOtpConfirm = async (otp: string) => {
+    if (!action) return;
+    
+    setOtpLoading(true);
+    setOtpError(undefined);
+    
     const withdrawalId = withdrawal._id || withdrawal.id;
 
-    if (action === "approve") {
-      onApprove(withdrawalId);
-    } else if (action === "reject") {
-      onReject(withdrawalId);
-    }
+    try {
+      // Verify OTP first
+      await verifyOtp("withdrawal", otp);
+      
+      // Process the action based on type
+      if (action === "approve") {
+        await approveWithdrawalAdmin(withdrawalId, otp);
+        toast.success("Withdrawal approved successfully");
+        onApprove(withdrawalId);
+      } else if (action === "reject") {
+        await rejectWithdrawalAdmin(withdrawalId, otp);
+        toast.success("Withdrawal rejected successfully");
+        onReject(withdrawalId);
+      }
 
+      // Close modals and reset state
+      setShowOtpModal(false);
+      setAction(null);
+      onClose();
+      onClose();
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || "Operation failed";
+      toast.error(errorMessage);
+      setOtpError(errorMessage);
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleOtpClose = () => {
     setShowOtpModal(false);
     setAction(null);
-    onClose();
+    setOtpError(undefined);
   };
 
   return (
@@ -178,31 +221,35 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
             >
               <button
                 onClick={() => handleAction("reject")}
+                disabled={loading}
                 style={{
                   padding: "10px 20px",
-                  background: "#ef4444",
+                  background: loading ? "#6b7280" : "#ef4444",
                   color: "#fff",
                   border: "none",
                   borderRadius: 6,
-                  cursor: "pointer",
+                  cursor: loading ? "not-allowed" : "pointer",
                   fontWeight: 600,
+                  opacity: loading ? 0.6 : 1,
                 }}
               >
-                Reject
+                {loading && action === "reject" ? "Processing..." : "Reject"}
               </button>
               <button
                 onClick={() => handleAction("approve")}
+                disabled={loading}
                 style={{
                   padding: "10px 20px",
-                  background: "#10b981",
+                  background: loading ? "#6b7280" : "#10b981",
                   color: "#fff",
                   border: "none",
                   borderRadius: 6,
-                  cursor: "pointer",
+                  cursor: loading ? "not-allowed" : "pointer",
                   fontWeight: 600,
+                  opacity: loading ? 0.6 : 1,
                 }}
               >
-                Approve
+                {loading && action === "approve" ? "Processing..." : "Approve"}
               </button>
             </div>
           )}
@@ -213,7 +260,15 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
       {showOtpModal && (
         <OtpModal
           onConfirm={handleOtpConfirm}
-          onClose={() => setShowOtpModal(false)}
+          onClose={handleOtpClose}
+          loading={otpLoading}
+          error={otpError}
+          title={`${action === "approve" ? "Approve" : "Reject"} Withdrawal`}
+          message={`Please enter the OTP to ${action} the withdrawal of $${withdrawal.amount.toLocaleString()} for ${
+            withdrawal.userId 
+              ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}` 
+              : withdrawal.companyId?.name || "Unknown"
+          }`}
         />
       )}
     </>

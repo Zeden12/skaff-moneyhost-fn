@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode, useRef, useCallback } from 'react';
-import { User, getCurrentUser, logout as apiLogout } from '../api/auth';
+import { User, getCurrentUser, logout as apiLogout, clearUserCache } from '../api/auth';
 import { toast } from 'sonner';
 
 interface AuthContextType {
@@ -37,6 +37,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = useCallback(() => {
     clearTimers();
     apiLogout(); // Clear token from localStorage
+    clearUserCache(); // Clear user cache
     setUser(null);
   }, [clearTimers]);
 

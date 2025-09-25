@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import WithdrawalApprovalModal from "../admin-common/WithdrawalApprovalModal";
 import { useResponsive } from "../../hooks/useResponsive";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAdminPendingWithdrawals } from "../../api/withdrawal";
 
 type WithdrawalRequest = {
@@ -38,6 +38,8 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
     useState<WithdrawalRequest | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
+  const queryClient = useQueryClient();
+  
   // Fetch pending withdrawals for admin
   const { data, isLoading, isError, error } = useQuery(
     ["admin-pending-withdrawals"],
@@ -63,12 +65,14 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
 
   const handleApprove = (withdrawalId: string) => {
     console.log("Withdrawal approved:", withdrawalId);
-    // Here you would update the withdrawal status
+    queryClient.invalidateQueries(["admin-pending-withdrawals"]);
+    setShowApprovalModal(false);
   };
 
   const handleReject = (withdrawalId: string) => {
     console.log("Withdrawal rejected:", withdrawalId);
-    // Here you would update the withdrawal status
+    queryClient.invalidateQueries(["admin-pending-withdrawals"]);
+    setShowApprovalModal(false);
   };
 
   return (
