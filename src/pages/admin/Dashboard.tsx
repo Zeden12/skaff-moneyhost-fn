@@ -9,7 +9,6 @@ import PendingWithdrawalsPanel from "../../components/admin-dashboard/PendingWit
 import ShareTrendsWidget, {
   ShareTrendsWidgetData,
 } from "../../components/ShareTrendsWidget";
-import VipRoomRequestsPanel from "../../components/admin-dashboard/VipRoomRequestsPanel";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminDashboardStats } from "../../api/admin-dashboard";
 
