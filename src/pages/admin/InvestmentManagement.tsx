@@ -182,7 +182,7 @@ const InvestmentManagement: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error creating period:', error);
-      toast.error(error.response?.data?.message || 'Failed to create investment period');
+      toast.error('Failed to create investment period, please try again');
     } finally {
       setLoading(false);
     }
@@ -214,7 +214,7 @@ const InvestmentManagement: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error updating period:', error);
-      toast.error(error.response?.data?.message || 'Failed to update investment period');
+      toast.error('Failed to update investment period, please try again');
     } finally {
       setLoading(false);
     }
@@ -277,7 +277,7 @@ const InvestmentManagement: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error creating investment round:', error);
-      toast.error(error.response?.data?.message || 'Failed to create investment round');
+      toast.error('Failed to create investment round, please try again');
     } finally {
       setLoading(false);
     }
@@ -340,7 +340,7 @@ const InvestmentManagement: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error updating investment round:', error);
-      toast.error(error.response?.data?.message || 'Failed to update investment round');
+      toast.error('Failed to update investment round, please try again');
     } finally {
       setLoading(false);
     }
@@ -363,7 +363,7 @@ const InvestmentManagement: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Error deleting investment round:', error);
-      toast.error(error.response?.data?.message || 'Failed to delete investment round');
+      toast.error('Failed to delete investment round, please try again');
     } finally {
       setLoading(false);
       setShowDeleteModal(false);

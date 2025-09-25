@@ -16,6 +16,7 @@ import Signup from "./pages/auth/Signup";
 import Users from "./pages/admin/Users";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
+import EmailVerification from "./components/EmailVerification";
 import Logs from "./pages/admin/Logs";
 import Companies from "./pages/admin/Companies";
 import Agents from "./pages/admin/Agents";
@@ -67,6 +68,7 @@ function App() {
             <Route path="/auth/signup" element={<Signup />} />
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />
             <Route path="/auth/reset-password" element={<ResetPassword />} />
+            <Route path="/auth/verify-email/:token" element={<EmailVerification />} />
 
             <Route path="/admin" element={
               <ProtectedRoute>
