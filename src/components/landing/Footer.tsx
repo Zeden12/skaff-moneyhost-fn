@@ -1,9 +1,11 @@
-import { Youtube, Instagram, X } from "lucide-react";
+import { Youtube, Instagram, X, Facebook, Linkedin } from "lucide-react";
 
 const iconHoverColors = {
   youtube: "#ef4444", // red-500
   instagram: "#ec4899", // pink-500
   x: "#60a5fa", // blue-400
+  facebook: "#3b82f6", // blue-500
+  linkedin: "#0a66c2", // LinkedIn blue
 };
 
 const Footer = () => (
@@ -63,6 +65,26 @@ const Footer = () => (
           onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
         >
           <Instagram style={{ width: 18, height: 18 }} />
+        </a>
+        <a
+          href="#"
+          style={{ color: "#94a3b8", transition: "color 0.2s" }}
+          onMouseOver={(e) =>
+            (e.currentTarget.style.color = iconHoverColors.facebook)
+          }
+          onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
+        >
+          <Facebook style={{ width: 18, height: 18 }} />
+        </a>
+        <a
+          href="#"
+          style={{ color: "#94a3b8", transition: "color 0.2s" }}
+          onMouseOver={(e) =>
+            (e.currentTarget.style.color = iconHoverColors.linkedin)
+          }
+          onMouseOut={(e) => (e.currentTarget.style.color = "#94a3b8")}
+        >
+          <Linkedin style={{ width: 18, height: 18 }} />
         </a>
         <a
           href="#"

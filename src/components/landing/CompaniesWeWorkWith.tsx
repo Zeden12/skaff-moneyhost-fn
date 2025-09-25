@@ -1,113 +1,169 @@
-import React from "react";
-import { Building2, Factory, Store, ShoppingBag, Truck } from "lucide-react";
+import { useState, useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
+import type { CompanyWeWorkWith } from "../../types/CompanyWeWorkWith";
 
-const companies = [
-  { name: "Company A", icon: <Building2 size={24} color="#60a5fa" /> },
-  { name: "Company B", icon: <Factory size={24} color="#4ade80" /> },
-  { name: "Company C", icon: <Store size={24} color="#a78bfa" /> },
-  { name: "Company D", icon: <ShoppingBag size={24} color="#f59e0b" /> },
-  { name: "Company E", icon: <Truck size={24} color="#ef4444" /> },
+const companies: CompanyWeWorkWith[] = [
+  { name: "Devnex Hi-Tech", logo: "/images/companies/devnex-hi-tech.jpeg" },
+  { name: "In Zoom", logo: "/images/companies/in-zoom.jpeg" },
+  { name: "Savana Films", logo: "/images/companies/savana-films.jpeg" },
+  { name: "Skaff Academy", logo: "/images/companies/skaff-academy.jpeg" },
+  {
+    name: "Skaff Arch Construct",
+    logo: "/images/companies/skaff-arch-construct.jpeg",
+  },
+  { name: "Skaff Arch", logo: "/images/companies/skaff-arch.jpeg" },
+  { name: "Skaff Industry", logo: "/images/companies/skaff-industry.jpeg" },
+  {
+    name: "Skaff Market Place",
+    logo: "/images/companies/skaff-market-place.jpeg",
+  },
+  { name: "Skaff Records", logo: "/images/companies/skaff-records.jpeg" },
+  { name: "Skaff Sport", logo: "/images/companies/skaff-sport.jpeg" },
+  { name: "Skaff TV", logo: "/images/companies/skaff-tv.jpeg" },
 ];
 
 const CompaniesWeWorkWith = () => {
   const { isMobile, isTablet } = useResponsive();
-  let columns = 5;
-  if (isMobile) columns = 2;
-  else if (isTablet) columns = 3;
+  const [showLeftArrow, setShowLeftArrow] = useState(false);
+  const [showRightArrow, setShowRightArrow] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleScroll = () => {
+    if (scrollContainerRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } =
+        scrollContainerRef.current;
+      setShowLeftArrow(scrollLeft > 0);
+      setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  const scroll = (direction: "left" | "right") => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = isMobile ? 200 : isTablet ? 250 : 300;
+      scrollContainerRef.current.scrollBy({
+        left: direction === "right" ? scrollAmount : -scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
-    <section
-      style={{
-        width: "100%",
-        maxWidth: 1000,
-        margin: "0 auto",
-        boxSizing: "border-box",
-        padding: isMobile
-          ? "20px 12px 20px 12px"
-          : isTablet
-          ? "24px 20px 24px 20px"
-          : "32px 24px 32px 24px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        overflowX: "hidden",
-      }}
-    >
-      <h2
-        style={{
-          fontSize: isMobile ? 12 : isTablet ? 16 : 18,
-          fontWeight: 600,
-          color: "#94a3b8",
-          textAlign: "center",
-          marginBottom: isMobile ? 8 : 12,
-          textTransform: "uppercase",
-          letterSpacing: 1,
-        }}
-      >
-        Trusted Partners
-      </h2>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${columns}, 1fr)`,
-          gap: isMobile ? 6 : isTablet ? 12 : 16,
-          justifyContent: "center",
-          alignItems: "center",
-          width: "100%",
-          maxWidth: 600,
-        }}
-      >
-        {companies.map((company, index) => (
-          <div
-            key={company.name}
-            style={{
-              background: "transparent",
-              borderRadius: 6,
-              padding: isMobile
-                ? "8px 4px"
-                : isTablet
-                ? "10px 6px"
-                : "12px 8px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              border: "1px solid #334155",
-              opacity: 0.7,
-              transition: "all 0.3s ease",
-              cursor: "pointer",
-              transform: "translateY(0)",
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.opacity = "1";
-              e.currentTarget.style.transform = "translateY(-4px)";
-              e.currentTarget.style.borderColor = "#60a5fa";
-              e.currentTarget.style.boxShadow =
-                "0 4px 12px rgba(96, 165, 250, 0.2)";
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.opacity = "0.7";
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.borderColor = "#334155";
-              e.currentTarget.style.boxShadow = "none";
-            }}
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div className="text-center mb-8 lg:mb-12">
+        <h2 className="text-xs sm:text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          Companies We Work With
+        </h2>
+        <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+          Collaborating with Skaff Group companies and trusted partners to
+          deliver exceptional results
+        </p>
+      </div>
+
+      <div className="relative">
+        {/* Navigation Arrows */}
+        {showLeftArrow && (
+          <button
+            onClick={() => scroll("left")}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-slate-900/80 backdrop-blur-sm border border-slate-700 rounded-full p-2 shadow-lg hover:bg-slate-800/80 transition-all duration-200 hover:scale-110 active:scale-95"
+            aria-label="Scroll left"
           >
-            <div style={{ marginBottom: 6, transition: "transform 0.3s ease" }}>
-              {React.cloneElement(company.icon, { size: isMobile ? 16 : 20 })}
-            </div>
-            <span
+            <ChevronLeft size={isMobile ? 16 : 20} className="text-white" />
+          </button>
+        )}
+
+        {showRightArrow && (
+          <button
+            onClick={() => scroll("right")}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-slate-900/80 backdrop-blur-sm border border-slate-700 rounded-full p-2 shadow-lg hover:bg-slate-800/80 transition-all duration-200 hover:scale-110 active:scale-95"
+            aria-label="Scroll right"
+          >
+            <ChevronRight size={isMobile ? 16 : 20} className="text-white" />
+          </button>
+        )}
+
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          className="flex overflow-x-auto scrollbar-hide gap-4 sm:gap-6 lg:gap-8 px-2 py-4 mx-auto w-[80vw]"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+          }}
+        >
+          {companies.map((company, index) => (
+            <div
+              key={company.name}
+              className="flex-shrink-0 group relative"
               style={{
-                color: "#64748b",
-                fontSize: isMobile ? 9 : isTablet ? 10 : 11,
-                fontWeight: 500,
-                textAlign: "center",
-                lineHeight: 1.2,
+                width: isMobile ? "120px" : isTablet ? "140px" : "160px",
               }}
             >
-              {`${index + 1}. ${company.name}`}
-            </span>
-          </div>
-        ))}
+              <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-3 sm:p-4 lg:p-5 transition-all duration-300 hover:border-slate-600 hover:bg-slate-700/30 hover:scale-105 hover:shadow-xl hover:shadow-black/20">
+                {/* Company Logo */}
+                <div className="relative mb-2 sm:mb-3">
+                  <div className="aspect-square flex items-center justify-center p-2 bg-white/5 rounded-lg group-hover:bg-white/10 transition-colors duration-300">
+                    <img
+                      src={company.logo}
+                      alt={`${company.name} logo`}
+                      className="w-full h-10 sm:h-12 lg:h-14 object-contain object-center filter grayscale group-hover:grayscale-0 transition-all duration-300"
+                      onError={(e) => {
+                        const img = e.target as HTMLImageElement;
+                        img.style.display = "none";
+                        const fallback = img.parentElement?.querySelector(
+                          ".company-fallback"
+                        ) as HTMLElement | null;
+                        if (fallback) fallback.style.display = "flex";
+                      }}
+                    />
+                    {/* Fallback if image fails to load */}
+                    <div className="company-fallback hidden items-center justify-center w-full h-10 sm:h-12 lg:h-14 text-slate-400 text-xs font-medium text-center p-1">
+                      {company.name.split(" ")[0]}
+                    </div>
+                  </div>
+
+                  {/* Hover Effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </div>
+
+                {/* Company Name */}
+                <div className="text-center">
+                  <span className="text-xs font-medium text-slate-300 group-hover:text-white transition-colors duration-200 line-clamp-2 leading-tight">
+                    {company.name}
+                  </span>
+                </div>
+              </div>
+
+              {/* Number Badge */}
+              <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                <span className="text-[10px] font-bold text-white">
+                  {index + 1}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className="flex justify-center mt-6 space-x-1">
+          {companies.map((_, index) => (
+            <div key={index} className="w-1 h-1 rounded-full bg-slate-600" />
+          ))}
+        </div>
       </div>
+
+      {/* Custom CSS */}
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .line-clamp-2 {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+      `}</style>
     </section>
   );
 };

@@ -6,30 +6,26 @@ const testimonials = [
   {
     quote:
       "Skaff money host makes it so easy to invest and grow my savings. I've never felt more in control of my money.",
-    name: "John Doe",
+    name: "Emmanuel Rwigema",
     title: "Investor",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
   },
   {
     quote:
       "The platform is incredibly user-friendly and the returns have been consistent. I love how easy it is to withdraw my funds.",
-    name: "Sarah Johnson",
+    name: "Grace Uwamahoro",
     title: "Business Owner",
-    avatar: "https://randomuser.me/api/portraits/women/44.jpg",
   },
   {
     quote:
       "I was skeptical at first, but Skaff has exceeded my expectations. The local agent support makes withdrawals so convenient.",
-    name: "Michael Chen",
+    name: "Jean Bosco Habimana",
     title: "Teacher",
-    avatar: "https://randomuser.me/api/portraits/men/22.jpg",
   },
   {
     quote:
       "Finally found an investment platform that actually works for people like me. Simple, secure, and reliable.",
-    name: "Emma Williams",
+    name: "Claude Nshimiyimana",
     title: "Nurse",
-    avatar: "https://randomuser.me/api/portraits/women/68.jpg",
   },
 ];
 
@@ -228,16 +224,6 @@ const TestimonialsSection = () => {
               gap: 12,
             }}
           >
-            <img
-              src={testimonial.avatar}
-              alt={testimonial.name}
-              style={{
-                width: isMobile ? 36 : 48,
-                height: isMobile ? 36 : 48,
-                borderRadius: "50%",
-                objectFit: "cover",
-              }}
-            />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
