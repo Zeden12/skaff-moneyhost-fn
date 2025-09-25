@@ -60,7 +60,7 @@ const HeroSection = () => {
           {/* Stats */}
           <div className="grid grid-cols-3 gap-6 pt-6 border-t border-slate-600/50 max-w-sm mx-auto lg:mx-0">
             <div className="text-center lg:text-left">
-              <div className="text-xl font-bold text-white">$50M+</div>
+              <div className="text-xl font-bold text-white">RWF 50M+</div>
               <div className="text-xs text-slate-400">Assets Managed</div>
             </div>
             <div className="text-center lg:text-left">
