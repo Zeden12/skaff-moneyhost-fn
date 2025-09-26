@@ -1,18 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { validateResetToken, resetPassword } from "../../api/auth";
+import { Eye, EyeOff } from "lucide-react";
 
-const inputStyle = {
-  width: "100%",
-  padding: "12px 16px",
-  borderRadius: 12,
-  background: "#1e293b",
-  border: "1px solid #334155",
-  color: "#fff",
-  outline: "none",
-  marginBottom: 12,
-  fontSize: 16,
-};
 const buttonStyle = {
   width: "100%",
   padding: "12px 0",
@@ -46,6 +36,8 @@ const ResetPassword: React.FC = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [tokenValid, setTokenValid] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Verify token on component mount
   useEffect(() => {
@@ -238,26 +230,84 @@ const ResetPassword: React.FC = () => {
                 {error}
               </div>
             )}
-            <input
-              type="password"
-              placeholder="New Password"
-              style={inputStyle}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={loading}
-              minLength={6}
-            />
-            <input
-              type="password"
-              placeholder="Confirm New Password"
-              style={inputStyle}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              disabled={loading}
-              minLength={6}
-            />
+            <div style={{ position: "relative", marginBottom: 12 }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="New Password"
+                style={{
+                  width: "100%",
+                  padding: "12px 48px 12px 16px",
+                  borderRadius: 12,
+                  background: "#1e293b",
+                  border: "1px solid #334155",
+                  color: "#fff",
+                  outline: "none",
+                  fontSize: 16,
+                }}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={loading}
+                minLength={6}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: "absolute",
+                  right: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  background: "none",
+                  border: "none",
+                  color: "#64748b",
+                  cursor: "pointer",
+                  padding: 4,
+                }}
+                disabled={loading}
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+            <div style={{ position: "relative", marginBottom: 12 }}>
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Confirm New Password"
+                style={{
+                  width: "100%",
+                  padding: "12px 48px 12px 16px",
+                  borderRadius: 12,
+                  background: "#1e293b",
+                  border: "1px solid #334155",
+                  color: "#fff",
+                  outline: "none",
+                  fontSize: 16,
+                }}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                disabled={loading}
+                minLength={6}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={{
+                  position: "absolute",
+                  right: 12,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  background: "none",
+                  border: "none",
+                  color: "#64748b",
+                  cursor: "pointer",
+                  padding: 4,
+                }}
+                disabled={loading}
+              >
+                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
             <button 
               type="submit" 
               style={{

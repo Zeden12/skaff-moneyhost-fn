@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { logIn } from "../../api/auth";
 import { useAuth } from "../../contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
+import { Eye, EyeOff } from "lucide-react";
 
 const inputStyle = {
   width: "100%",
@@ -46,6 +47,7 @@ const LoginForm: React.FC = () => {
   const [inputFocus, setInputFocus] = useState<string | null>(null);
   const [buttonHover, setButtonHover] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,21 +107,40 @@ const LoginForm: React.FC = () => {
         />
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
+            position: "relative",
             marginBottom: 12,
           }}
         >
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
-            style={inputFocus === "password" ? inputFocusStyle : inputStyle}
+            style={{
+              ...inputFocus === "password" ? inputFocusStyle : inputStyle,
+              paddingRight: 48,
+              marginBottom: 0,
+            }}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onFocus={() => setInputFocus("password")}
             onBlur={() => setInputFocus(null)}
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              position: "absolute",
+              right: 12,
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "none",
+              border: "none",
+              color: "#64748b",
+              cursor: "pointer",
+              padding: 4,
+            }}
+          >
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
         </div>
         <div
           style={{

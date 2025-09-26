@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { signUp } from "@/api/auth";
 import { useNavigate } from "react-router-dom";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
+import { Eye, EyeOff } from "lucide-react";
 
 const inputStyle = {
   width: "100%",
@@ -49,6 +50,7 @@ const SignupForm: React.FC = () => {
   const [inputFocus, setInputFocus] = useState<string | null>(null);
   const [buttonHover, setButtonHover] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -124,16 +126,39 @@ const SignupForm: React.FC = () => {
           onFocus={() => setInputFocus("phone")}
           onBlur={() => setInputFocus(null)}
         />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          style={inputFocus === "password" ? inputFocusStyle : inputStyle}
-          value={form.password}
-          onChange={handleChange}
-          onFocus={() => setInputFocus("password")}
-          onBlur={() => setInputFocus(null)}
-        />
+        <div style={{ position: "relative", marginBottom: 12 }}>
+          <input
+            type={showPassword ? "text" : "password"}
+            name="password"
+            placeholder="Password"
+            style={{
+              ...inputFocus === "password" ? inputFocusStyle : inputStyle,
+              paddingRight: 48,
+              marginBottom: 0,
+            }}
+            value={form.password}
+            onChange={handleChange}
+            onFocus={() => setInputFocus("password")}
+            onBlur={() => setInputFocus(null)}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              position: "absolute",
+              right: 12,
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "none",
+              border: "none",
+              color: "#64748b",
+              cursor: "pointer",
+              padding: 4,
+            }}
+          >
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+        </div>
       </div>
       <button
         type="submit"
