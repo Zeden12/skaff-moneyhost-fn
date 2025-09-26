@@ -212,30 +212,30 @@ const UserVerificationModal: React.FC<UserVerificationModalProps> = ({
                   disabled={otpLoading}
                   style={{
                     padding: "10px 20px",
-                    background: "#ef4444",
+                    background: otpLoading ? "#64748b" : "#ef4444",
                     color: "#fff",
                     border: "none",
                     borderRadius: 6,
-                    cursor: "pointer",
+                    cursor: otpLoading ? "not-allowed" : "pointer",
                     fontWeight: 600,
                   }}
                 >
-                  Reject
+                  {otpLoading ? "Generating OTP..." : "Reject"}
                 </button>
                 <button
                   onClick={() => handleAction("verify")}
                   disabled={otpLoading}
                   style={{
                     padding: "10px 20px",
-                    background: "#10b981",
+                    background: otpLoading ? "#64748b" : "#10b981",
                     color: "#fff",
                     border: "none",
                     borderRadius: 6,
-                    cursor: "pointer",
+                    cursor: otpLoading ? "not-allowed" : "pointer",
                     fontWeight: 600,
                   }}
                 >
-                  Verify User
+                  {otpLoading ? "Generating OTP..." : "Verify User"}
                 </button>
               </div>
             </div>

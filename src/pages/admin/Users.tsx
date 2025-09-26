@@ -15,6 +15,7 @@ import {
   // getAllAgents,
   // getAllBannedUsers,
 } from "../../api/users";
+import { getAdminDashboardStats } from "../../api/admin-dashboard";
 // const API_URL = import.meta.env.VITE_API_URL; // Removed unused
 import type { AdminUser } from "../../types/AdminUser";
 import type { FullUser } from "../../types/User";
@@ -25,18 +26,18 @@ import type { FullUser } from "../../types/User";
 // ...existing code...
 
 // Add mock investments for demo
-const mockInvestments = [
-  { userId: "1", amount: 1000 },
-  { userId: "2", amount: 2000 },
-  { userId: "3", amount: 0 },
-  { userId: "4", amount: 1500 },
-  { userId: "5", amount: 500 },
-  { userId: "6", amount: 1200 },
-  { userId: "7", amount: 0 },
-  { userId: "8", amount: 800 },
-  { userId: "9", amount: 0 },
-  { userId: "10", amount: 3000 },
-];
+// const mockInvestments = [
+//   { userId: "1", amount: 1000 },
+//   { userId: "2", amount: 2000 },
+//   { userId: "3", amount: 0 },
+//   { userId: "4", amount: 1500 },
+//   { userId: "5", amount: 500 },
+//   { userId: "6", amount: 1200 },
+//   { userId: "7", amount: 0 },
+//   { userId: "8", amount: 800 },
+//   { userId: "9", amount: 0 },
+//   { userId: "10", amount: 3000 },
+// ];
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -51,6 +52,11 @@ const Users: React.FC = () => {
     isError,
   } = useQuery(["admin-users", page, pageSize], () =>
     getAllUsers(page, pageSize)
+  );
+
+  // Fetch admin dashboard stats
+  const { data: dashboardStats } = useQuery(["admin-dashboard-stats"], () =>
+    getAdminDashboardStats()
   );
   // Map API data to FullUser[]
   const users: FullUser[] = useMemo(() => {
@@ -81,13 +87,13 @@ const Users: React.FC = () => {
       phone: u.phone,
       password: u.password,
       // role: u.role,
-      // isVerified: u.isVerified,
-      // isEmailVerified: u.isEmailVerified,
-      // isBanned: u.isBanned,
+      isVerified: u.isVerified,
+      isEmailVerified: u.isEmailVerified,
+      isBanned: u.isBanned,
       // createdAt: u.createdAt,
       // updatedAt: u.updatedAt,
       profileShareId: u.profileShareId,
-      // wallet: u.wallet,
+      wallet: u.wallet,
       emailVerificationToken: u.emailVerificationToken,
       emailVerificationTokenExpires: u.emailVerificationTokenExpires,
       __v: u.__v,
@@ -340,47 +346,27 @@ const Users: React.FC = () => {
     </div>
   );
 
-  // Stat calculations
-  const totalMoney = users.reduce((sum: number, u: FullUser) => {
-    const adminUser = mapFullUserToAdminUser(u);
-    return (
-      sum + (typeof adminUser.balance === "number" ? adminUser.balance : 0)
-    );
-  }, 0);
-  // For demo, mock total shares as sum of (balance / 10)
-  const totalShares = users.reduce((sum: number, u: FullUser) => {
-    const adminUser = mapFullUserToAdminUser(u);
-    return (
-      sum +
-      Math.floor(
-        (typeof adminUser.balance === "number" ? adminUser.balance : 0) / 10
-      )
-    );
-  }, 0);
-  // Placeholder for third stat
-  const thirdStat = users.length;
-  // Total investment (sum of all investments)
-  const totalInvestment = mockInvestments.reduce(
-    (sum: number, inv: { userId: string; amount: number }) => sum + inv.amount,
-    0
-  );
+  // Stat calculations - using real API data
+  const totalMoney = dashboardStats?.data?.totalPlatformBalance?.value || 0;
+  const totalShares = dashboardStats?.data?.totalActiveInvestments?.value || 0;
+  const thirdStat = users.length; // Total users from API
 
   return (
     <div style={containerStyle}>
       <h1 style={headerStyle}>User Management</h1>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Money Held"
+          title="Total Platform Balance"
           value={`$${totalMoney.toLocaleString()}`}
-          change=""
-          isPositive={true}
+          change={dashboardStats?.data?.totalPlatformBalance?.change || ""}
+          isPositive={dashboardStats?.data?.totalPlatformBalance?.isPositive ?? true}
           chartColor="#2563eb"
         />
         <StatCard
-          title="Total Shares Bought"
+          title="Total Active Investments"
           value={totalShares.toLocaleString()}
-          change=""
-          isPositive={true}
+          change={dashboardStats?.data?.totalActiveInvestments?.change || ""}
+          isPositive={dashboardStats?.data?.totalActiveInvestments?.isPositive ?? true}
           chartColor="#1e40af"
         />
         <StatCard
@@ -389,13 +375,6 @@ const Users: React.FC = () => {
           change=""
           isPositive={true}
           chartColor="#3b82f6"
-        />
-        <StatCard
-          title="Total Investment"
-          value={`$${totalInvestment.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#f59e42"
         />
       </div>
       <div className="admin-user-filters" style={filterWrapperStyle}>
