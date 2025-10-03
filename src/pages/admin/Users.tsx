@@ -1,15 +1,13 @@
 import React, { useState, useMemo } from "react";
 import UserTable from "../../components/admin-users/UserTable";
-import UserFilters from "../../components/admin-users/UserFilters";
+// import UserFilters from "../../components/admin-users/UserFilters";
 import UserProfileModal from "../../components/admin-users/UserProfileModal";
 import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
-import DisableUserModal from "../../components/admin-users/DisableUserModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 // import axios from "axios"; // Removed unused import
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllUsers,
-  deleteUserByAdmin,
   banUser,
   unbanUser,
   // getAllAgents,
@@ -101,21 +99,12 @@ const Users: React.FC = () => {
     }));
   }, [apiData]);
   // Mutations for admin actions
-  const deleteUserMutation = useMutation({
-    mutationFn: async (user: AdminUser) => {
-      await deleteUserByAdmin(user.id);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-    },
-  });
-
   const banUserMutation = useMutation({
     mutationFn: async (user: AdminUser) => {
       await banUser(user.id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
     },
   });
 
@@ -124,7 +113,7 @@ const Users: React.FC = () => {
       await unbanUser(user.id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
     },
   });
 
@@ -145,8 +134,6 @@ const Users: React.FC = () => {
     phone: user.phone,
   });
 
-  const handleDelete = (user: FullUser) =>
-    deleteUserMutation.mutate(mapFullUserToAdminUser(user));
   const handleBan = (user: FullUser) => {
     banUserMutation.mutate(mapFullUserToAdminUser(user));
   };
@@ -155,50 +142,21 @@ const Users: React.FC = () => {
 
   // For endpoints not provided, keep mock data
   // ...existing code for mockInvestments, filters, etc...
-  const [filters, setFilters] = useState({ name: "", email: "", status: "" });
+  // const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
-  const [showDisable, setShowDisable] = useState(false);
   // const [page, setPage] = useState(1);
   // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  // Filtering logic
-  const filteredUsers = useMemo(() => {
-    // Use FullUser objects directly
-    return Array.isArray(users)
-      ? users.filter((user: FullUser) => {
-          const nameMatch = `${user.firstName} ${user.lastName}`
-            .toLowerCase()
-            .includes(filters.name.toLowerCase());
-          const emailMatch = user.email
-            .toLowerCase()
-            .includes(filters.email.toLowerCase());
-          // If you want to filter by status, you can add a computed status property to FullUser
-          // For now, just check isBanned/isVerified for demo
-          const statusMatch = filters.status
-            ? (filters.status === "disabled" && user.isBanned) ||
-              (filters.status === "approved" && user.isVerified) ||
-              (filters.status === "pending" &&
-                !user.isVerified &&
-                !user.isBanned)
-            : true;
-          return nameMatch && emailMatch && statusMatch;
-        })
-      : [];
-  }, [users, filters]);
+  // Pagination logic - use backend pagination data
+  const totalPages = apiData.totalPages || 1;
+  const paginatedUsers = users; // Backend already paginated, just use the mapped users
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredUsers.length / pageSize) || 1;
-  const paginatedUsers = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredUsers.slice(start, start + pageSize);
-  }, [filteredUsers, page, pageSize]);
-
-  // Reset to first page if filter or pageSize changes
+  // Reset to first page if pageSize changes (filters are now server-side)
   React.useEffect(() => {
     setPage(1);
-  }, [filters, pageSize]);
+  }, [pageSize]);
 
   const handleViewProfile = (user: FullUser) => {
     setSelectedUser(user);
@@ -208,18 +166,10 @@ const Users: React.FC = () => {
     setSelectedUser(user);
     setShowApprove(true);
   };
-  const handleDisable = (user: FullUser) => {
-    setSelectedUser(user);
-    setShowDisable(true);
-  };
   const handleCloseModal = () => {
     setShowProfile(false);
     setShowApprove(false);
-    setShowDisable(false);
     setSelectedUser(null);
-  };
-  const handleEnable = (user: FullUser) => {
-    handleUnban(user);
   };
   // const handleDelete = (user: any) => {
   // handleDelete(user);
@@ -378,7 +328,7 @@ const Users: React.FC = () => {
         />
       </div>
       <div className="admin-user-filters" style={filterWrapperStyle}>
-        <UserFilters onFilter={setFilters} />
+        {/* <UserFilters onFilter={setFilters} /> */}
       </div>
       {pageSizeSelector}
       <div className="admin-user-table-scroll w-full overflow-x-auto">
@@ -422,10 +372,8 @@ const Users: React.FC = () => {
                 users={paginatedUsers}
                 onViewProfile={handleViewProfile}
                 onApprove={handleApprove}
-                onDisable={handleDisable}
-                onEnable={handleEnable}
-                onDelete={handleDelete}
                 onBan={handleBan}
+                onUnban={handleUnban}
               />
             </div>
           </div>
@@ -437,9 +385,6 @@ const Users: React.FC = () => {
       )}
       {showApprove && selectedUser && (
         <ApproveUserModal user={selectedUser} onClose={handleCloseModal} />
-      )}
-      {showDisable && selectedUser && (
-        <DisableUserModal user={selectedUser} onClose={handleCloseModal} />
       )}
     </div>
   );
