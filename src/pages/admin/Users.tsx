@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import UserTable from "../../components/admin-users/UserTable";
 // import UserFilters from "../../components/admin-users/UserFilters";
 import UserProfileModal from "../../components/admin-users/UserProfileModal";
-import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
+import OTPModal from "../../components/common/OTPModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 // import axios from "axios"; // Removed unused import
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import {
   getAllUsers,
   banUser,
   unbanUser,
+  verifyUser,
   // getAllAgents,
   // getAllBannedUsers,
 } from "../../api/users";
@@ -17,6 +18,7 @@ import { getAdminDashboardStats } from "../../api/admin-dashboard";
 // const API_URL = import.meta.env.VITE_API_URL; // Removed unused
 import type { AdminUser } from "../../types/AdminUser";
 import type { FullUser } from "../../types/User";
+import { showSuccessToast, showErrorToast } from "../../utils/errorHandler";
 
 // ...existing code...
 
@@ -103,8 +105,12 @@ const Users: React.FC = () => {
     mutationFn: async (user: AdminUser) => {
       await banUser(user.id);
     },
-    onSuccess: () => {
+    onSuccess: (_, user) => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been banned successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
     },
   });
 
@@ -112,8 +118,25 @@ const Users: React.FC = () => {
     mutationFn: async (user: AdminUser) => {
       await unbanUser(user.id);
     },
-    onSuccess: () => {
+    onSuccess: (_, user) => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been unbanned successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
+    },
+  });
+
+  const verifyUserMutation = useMutation({
+    mutationFn: async (user: AdminUser) => {
+      await verifyUser(user.id);
+    },
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been approved successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
     },
   });
 
@@ -135,17 +158,36 @@ const Users: React.FC = () => {
   });
 
   const handleBan = (user: FullUser) => {
-    banUserMutation.mutate(mapFullUserToAdminUser(user));
+    setOtpAction({ type: 'ban', user });
+    setShowOtpModal(true);
   };
-  const handleUnban = (user: FullUser) =>
-    unbanUserMutation.mutate(mapFullUserToAdminUser(user));
+  const handleUnban = (user: FullUser) => {
+    setOtpAction({ type: 'unban', user });
+    setShowOtpModal(true);
+  };
+  const handleOtpSuccess = () => {
+    if (!otpAction) return;
+    
+    const { type, user } = otpAction;
+    if (type === 'ban') {
+      banUserMutation.mutate(mapFullUserToAdminUser(user));
+    } else if (type === 'unban') {
+      unbanUserMutation.mutate(mapFullUserToAdminUser(user));
+    } else if (type === 'approve') {
+      verifyUserMutation.mutate(mapFullUserToAdminUser(user));
+    }
+    
+    setShowOtpModal(false);
+    setOtpAction(null);
+  };
 
   // For endpoints not provided, keep mock data
   // ...existing code for mockInvestments, filters, etc...
   // const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
-  const [showApprove, setShowApprove] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpAction, setOtpAction] = useState<{ type: 'ban' | 'unban' | 'approve', user: FullUser } | null>(null);
   // const [page, setPage] = useState(1);
   // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
@@ -163,12 +205,11 @@ const Users: React.FC = () => {
     setShowProfile(true);
   };
   const handleApprove = (user: FullUser) => {
-    setSelectedUser(user);
-    setShowApprove(true);
+    setOtpAction({ type: 'approve', user });
+    setShowOtpModal(true);
   };
   const handleCloseModal = () => {
     setShowProfile(false);
-    setShowApprove(false);
     setSelectedUser(null);
   };
   // const handleDelete = (user: any) => {
@@ -299,7 +340,7 @@ const Users: React.FC = () => {
   // Stat calculations - using real API data
   const totalMoney = dashboardStats?.data?.totalPlatformBalance?.value || 0;
   const totalShares = dashboardStats?.data?.totalActiveInvestments?.value || 0;
-  const thirdStat = users.length; // Total users from API
+  const thirdStat = apiData.total || 0;
 
   return (
     <div style={containerStyle}>
@@ -383,8 +424,26 @@ const Users: React.FC = () => {
       {showProfile && selectedUser && (
         <UserProfileModal user={selectedUser} onClose={handleCloseModal} />
       )}
-      {showApprove && selectedUser && (
-        <ApproveUserModal user={selectedUser} onClose={handleCloseModal} />
+      {showOtpModal && otpAction && (
+        <OTPModal
+          isOpen={showOtpModal}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpAction(null);
+          }}
+          onSuccess={handleOtpSuccess}
+          title={
+            otpAction.type === 'ban' ? 'Ban User' :
+            otpAction.type === 'unban' ? 'Unban User' :
+            'Approve User'
+          }
+          description={`Please verify your identity with OTP before ${
+            otpAction.type === 'ban' ? 'banning' :
+            otpAction.type === 'unban' ? 'unbanning' :
+            'approving'
+          } ${otpAction.user.firstName} ${otpAction.user.lastName}.`}
+          purpose="general"
+        />
       )}
     </div>
   );
