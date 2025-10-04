@@ -1,23 +1,24 @@
 import React, { useState, useMemo } from "react";
 import UserTable from "../../components/admin-users/UserTable";
-import UserFilters from "../../components/admin-users/UserFilters";
+// import UserFilters from "../../components/admin-users/UserFilters";
 import UserProfileModal from "../../components/admin-users/UserProfileModal";
-import ApproveUserModal from "../../components/admin-users/ApproveUserModal";
-import DisableUserModal from "../../components/admin-users/DisableUserModal";
+import OTPModal from "../../components/common/OTPModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 // import axios from "axios"; // Removed unused import
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getAllUsers,
-  deleteUserByAdmin,
   banUser,
   unbanUser,
+  verifyUser,
   // getAllAgents,
   // getAllBannedUsers,
 } from "../../api/users";
+import { getAdminDashboardStats } from "../../api/admin-dashboard";
 // const API_URL = import.meta.env.VITE_API_URL; // Removed unused
 import type { AdminUser } from "../../types/AdminUser";
 import type { FullUser } from "../../types/User";
+import { showSuccessToast, showErrorToast } from "../../utils/errorHandler";
 
 // ...existing code...
 
@@ -25,18 +26,18 @@ import type { FullUser } from "../../types/User";
 // ...existing code...
 
 // Add mock investments for demo
-const mockInvestments = [
-  { userId: "1", amount: 1000 },
-  { userId: "2", amount: 2000 },
-  { userId: "3", amount: 0 },
-  { userId: "4", amount: 1500 },
-  { userId: "5", amount: 500 },
-  { userId: "6", amount: 1200 },
-  { userId: "7", amount: 0 },
-  { userId: "8", amount: 800 },
-  { userId: "9", amount: 0 },
-  { userId: "10", amount: 3000 },
-];
+// const mockInvestments = [
+//   { userId: "1", amount: 1000 },
+//   { userId: "2", amount: 2000 },
+//   { userId: "3", amount: 0 },
+//   { userId: "4", amount: 1500 },
+//   { userId: "5", amount: 500 },
+//   { userId: "6", amount: 1200 },
+//   { userId: "7", amount: 0 },
+//   { userId: "8", amount: 800 },
+//   { userId: "9", amount: 0 },
+//   { userId: "10", amount: 3000 },
+// ];
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -51,6 +52,11 @@ const Users: React.FC = () => {
     isError,
   } = useQuery(["admin-users", page, pageSize], () =>
     getAllUsers(page, pageSize)
+  );
+
+  // Fetch admin dashboard stats
+  const { data: dashboardStats } = useQuery(["admin-dashboard-stats"], () =>
+    getAdminDashboardStats()
   );
   // Map API data to FullUser[]
   const users: FullUser[] = useMemo(() => {
@@ -81,13 +87,13 @@ const Users: React.FC = () => {
       phone: u.phone,
       password: u.password,
       // role: u.role,
-      // isVerified: u.isVerified,
-      // isEmailVerified: u.isEmailVerified,
-      // isBanned: u.isBanned,
+      isVerified: u.isVerified,
+      isEmailVerified: u.isEmailVerified,
+      isBanned: u.isBanned,
       // createdAt: u.createdAt,
       // updatedAt: u.updatedAt,
       profileShareId: u.profileShareId,
-      // wallet: u.wallet,
+      wallet: u.wallet,
       emailVerificationToken: u.emailVerificationToken,
       emailVerificationTokenExpires: u.emailVerificationTokenExpires,
       __v: u.__v,
@@ -95,21 +101,16 @@ const Users: React.FC = () => {
     }));
   }, [apiData]);
   // Mutations for admin actions
-  const deleteUserMutation = useMutation({
-    mutationFn: async (user: AdminUser) => {
-      await deleteUserByAdmin(user.id);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-    },
-  });
-
   const banUserMutation = useMutation({
     mutationFn: async (user: AdminUser) => {
       await banUser(user.id);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been banned successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
     },
   });
 
@@ -117,8 +118,25 @@ const Users: React.FC = () => {
     mutationFn: async (user: AdminUser) => {
       await unbanUser(user.id);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been unbanned successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
+    },
+  });
+
+  const verifyUserMutation = useMutation({
+    mutationFn: async (user: AdminUser) => {
+      await verifyUser(user.id);
+    },
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
+      showSuccessToast(`User ${user.firstName} ${user.lastName} has been approved successfully.`);
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
     },
   });
 
@@ -139,81 +157,60 @@ const Users: React.FC = () => {
     phone: user.phone,
   });
 
-  const handleDelete = (user: FullUser) =>
-    deleteUserMutation.mutate(mapFullUserToAdminUser(user));
   const handleBan = (user: FullUser) => {
-    banUserMutation.mutate(mapFullUserToAdminUser(user));
+    setOtpAction({ type: 'ban', user });
+    setShowOtpModal(true);
   };
-  const handleUnban = (user: FullUser) =>
-    unbanUserMutation.mutate(mapFullUserToAdminUser(user));
+  const handleUnban = (user: FullUser) => {
+    setOtpAction({ type: 'unban', user });
+    setShowOtpModal(true);
+  };
+  const handleOtpSuccess = () => {
+    if (!otpAction) return;
+    
+    const { type, user } = otpAction;
+    if (type === 'ban') {
+      banUserMutation.mutate(mapFullUserToAdminUser(user));
+    } else if (type === 'unban') {
+      unbanUserMutation.mutate(mapFullUserToAdminUser(user));
+    } else if (type === 'approve') {
+      verifyUserMutation.mutate(mapFullUserToAdminUser(user));
+    }
+    
+    setShowOtpModal(false);
+    setOtpAction(null);
+  };
 
   // For endpoints not provided, keep mock data
   // ...existing code for mockInvestments, filters, etc...
-  const [filters, setFilters] = useState({ name: "", email: "", status: "" });
+  // const [filters, setFilters] = useState({ name: "", email: "", status: "" });
   const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
-  const [showApprove, setShowApprove] = useState(false);
-  const [showDisable, setShowDisable] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpAction, setOtpAction] = useState<{ type: 'ban' | 'unban' | 'approve', user: FullUser } | null>(null);
   // const [page, setPage] = useState(1);
   // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  // Filtering logic
-  const filteredUsers = useMemo(() => {
-    // Use FullUser objects directly
-    return Array.isArray(users)
-      ? users.filter((user: FullUser) => {
-          const nameMatch = `${user.firstName} ${user.lastName}`
-            .toLowerCase()
-            .includes(filters.name.toLowerCase());
-          const emailMatch = user.email
-            .toLowerCase()
-            .includes(filters.email.toLowerCase());
-          // If you want to filter by status, you can add a computed status property to FullUser
-          // For now, just check isBanned/isVerified for demo
-          const statusMatch = filters.status
-            ? (filters.status === "disabled" && user.isBanned) ||
-              (filters.status === "approved" && user.isVerified) ||
-              (filters.status === "pending" &&
-                !user.isVerified &&
-                !user.isBanned)
-            : true;
-          return nameMatch && emailMatch && statusMatch;
-        })
-      : [];
-  }, [users, filters]);
+  // Pagination logic - use backend pagination data
+  const totalPages = apiData.totalPages || 1;
+  const paginatedUsers = users; // Backend already paginated, just use the mapped users
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredUsers.length / pageSize) || 1;
-  const paginatedUsers = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredUsers.slice(start, start + pageSize);
-  }, [filteredUsers, page, pageSize]);
-
-  // Reset to first page if filter or pageSize changes
+  // Reset to first page if pageSize changes (filters are now server-side)
   React.useEffect(() => {
     setPage(1);
-  }, [filters, pageSize]);
+  }, [pageSize]);
 
   const handleViewProfile = (user: FullUser) => {
     setSelectedUser(user);
     setShowProfile(true);
   };
   const handleApprove = (user: FullUser) => {
-    setSelectedUser(user);
-    setShowApprove(true);
-  };
-  const handleDisable = (user: FullUser) => {
-    setSelectedUser(user);
-    setShowDisable(true);
+    setOtpAction({ type: 'approve', user });
+    setShowOtpModal(true);
   };
   const handleCloseModal = () => {
     setShowProfile(false);
-    setShowApprove(false);
-    setShowDisable(false);
     setSelectedUser(null);
-  };
-  const handleEnable = (user: FullUser) => {
-    handleUnban(user);
   };
   // const handleDelete = (user: any) => {
   // handleDelete(user);
@@ -340,47 +337,27 @@ const Users: React.FC = () => {
     </div>
   );
 
-  // Stat calculations
-  const totalMoney = users.reduce((sum: number, u: FullUser) => {
-    const adminUser = mapFullUserToAdminUser(u);
-    return (
-      sum + (typeof adminUser.balance === "number" ? adminUser.balance : 0)
-    );
-  }, 0);
-  // For demo, mock total shares as sum of (balance / 10)
-  const totalShares = users.reduce((sum: number, u: FullUser) => {
-    const adminUser = mapFullUserToAdminUser(u);
-    return (
-      sum +
-      Math.floor(
-        (typeof adminUser.balance === "number" ? adminUser.balance : 0) / 10
-      )
-    );
-  }, 0);
-  // Placeholder for third stat
-  const thirdStat = users.length;
-  // Total investment (sum of all investments)
-  const totalInvestment = mockInvestments.reduce(
-    (sum: number, inv: { userId: string; amount: number }) => sum + inv.amount,
-    0
-  );
+  // Stat calculations - using real API data
+  const totalMoney = dashboardStats?.data?.totalPlatformBalance?.value || 0;
+  const totalShares = dashboardStats?.data?.totalActiveInvestments?.value || 0;
+  const thirdStat = apiData.total || 0;
 
   return (
     <div style={containerStyle}>
       <h1 style={headerStyle}>User Management</h1>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Money Held"
+          title="Total Platform Balance"
           value={`$${totalMoney.toLocaleString()}`}
-          change=""
-          isPositive={true}
+          change={dashboardStats?.data?.totalPlatformBalance?.change || ""}
+          isPositive={dashboardStats?.data?.totalPlatformBalance?.isPositive ?? true}
           chartColor="#2563eb"
         />
         <StatCard
-          title="Total Shares Bought"
+          title="Total Active Investments"
           value={totalShares.toLocaleString()}
-          change=""
-          isPositive={true}
+          change={dashboardStats?.data?.totalActiveInvestments?.change || ""}
+          isPositive={dashboardStats?.data?.totalActiveInvestments?.isPositive ?? true}
           chartColor="#1e40af"
         />
         <StatCard
@@ -390,16 +367,9 @@ const Users: React.FC = () => {
           isPositive={true}
           chartColor="#3b82f6"
         />
-        <StatCard
-          title="Total Investment"
-          value={`$${totalInvestment.toLocaleString()}`}
-          change=""
-          isPositive={true}
-          chartColor="#f59e42"
-        />
       </div>
       <div className="admin-user-filters" style={filterWrapperStyle}>
-        <UserFilters onFilter={setFilters} />
+        {/* <UserFilters onFilter={setFilters} /> */}
       </div>
       {pageSizeSelector}
       <div className="admin-user-table-scroll w-full overflow-x-auto">
@@ -443,10 +413,8 @@ const Users: React.FC = () => {
                 users={paginatedUsers}
                 onViewProfile={handleViewProfile}
                 onApprove={handleApprove}
-                onDisable={handleDisable}
-                onEnable={handleEnable}
-                onDelete={handleDelete}
                 onBan={handleBan}
+                onUnban={handleUnban}
               />
             </div>
           </div>
@@ -456,11 +424,26 @@ const Users: React.FC = () => {
       {showProfile && selectedUser && (
         <UserProfileModal user={selectedUser} onClose={handleCloseModal} />
       )}
-      {showApprove && selectedUser && (
-        <ApproveUserModal user={selectedUser} onClose={handleCloseModal} />
-      )}
-      {showDisable && selectedUser && (
-        <DisableUserModal user={selectedUser} onClose={handleCloseModal} />
+      {showOtpModal && otpAction && (
+        <OTPModal
+          isOpen={showOtpModal}
+          onClose={() => {
+            setShowOtpModal(false);
+            setOtpAction(null);
+          }}
+          onSuccess={handleOtpSuccess}
+          title={
+            otpAction.type === 'ban' ? 'Ban User' :
+            otpAction.type === 'unban' ? 'Unban User' :
+            'Approve User'
+          }
+          description={`Please verify your identity with OTP before ${
+            otpAction.type === 'ban' ? 'banning' :
+            otpAction.type === 'unban' ? 'unbanning' :
+            'approving'
+          } ${otpAction.user.firstName} ${otpAction.user.lastName}.`}
+          purpose="general"
+        />
       )}
     </div>
   );
