@@ -26,7 +26,7 @@ const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 bg-transparent">
       <div className="relative bg-slate-800 rounded-xl px-6 py-8 w-full max-w-md text-white shadow-xl">
         <button
           onClick={onClose}

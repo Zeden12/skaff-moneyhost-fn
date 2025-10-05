@@ -55,18 +55,14 @@ const AgentDashboard: React.FC = () => {
     id: item._id,
   }));
 
-  // ...existing code...
 
   return (
     <div className="flex min-h-screen w-full bg-slate-900">
-      {/* Sidebar overlays on mobile, static on desktop */}
       <Sidebar />
-      <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[220px] md:pl-0 pl-0">
+      <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[10px] md:pl-0 pl-0">
         <Header />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6 w-full">
-          {/* Left Main Content */}
           <div className="flex flex-col gap-6 col-span-2">
-            {/* Stats Cards Row */}
             {loading ? (
               <div className="text-white">Loading dashboard...</div>
             ) : error ? (
@@ -81,17 +77,12 @@ const AgentDashboard: React.FC = () => {
                 />
               </div>
             ) : null}
-            {/* Chart */}
             <Chart />
-            {/* Bottom Row: (You can add more agent-specific panels here) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Placeholder for future widgets */}
             </div>
           </div>
-          {/* Right Sidebar Panels */}
           <div className="flex flex-col gap-6">
-            {/* You may want to update BalanceCard to use dashboardData if needed */}
-            {/* <BalanceCard balanceData={dashboardData} /> */}
+
             <PendingDepositsCard />
             <PendingTable
               data={pendingTableData}

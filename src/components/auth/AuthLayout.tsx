@@ -44,14 +44,11 @@ const imgStyle = {
 
 const AuthLayout: React.FC<AuthLayoutProps> = ({ children, image, alt }) => (
   <div style={containerStyle}>
-    <div style={window.innerWidth >= 768 ? cardStyleMd : cardStyle}>
-      <div style={sideStyle}>{children}</div>
-      <div
-        style={{
-          ...sideStyle,
-          display: window.innerWidth >= 768 ? "flex" : "none",
-        }}
-      >
+    <div className="w-full max-w-4xl flex flex-col md:flex-row bg-[#0f172a] rounded-2xl shadow-xl overflow-hidden">
+      <div className="flex-1 flex items-center justify-center p-8">
+        {children}
+      </div>
+      <div className="hidden md:flex flex-1 items-center justify-center bg-[#0f172a] p-8">
         <img src={image} alt={alt} style={imgStyle} />
       </div>
     </div>

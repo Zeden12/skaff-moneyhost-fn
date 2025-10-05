@@ -1,6 +1,17 @@
 import React, { useState, useMemo } from "react";
 import { AgentApiResponse } from "../../api/agent";
 
+import StatCard from "../../components/admin-dashboard/StatCard";
+import AgentTable from "../../components/admin-agent/AgentTable";
+import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
+import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
+import { createAgent } from "../../api/agent";
+import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
+import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAgents } from "../../api/agent";
+
+
 type AgentWallet = {
   balance?: number;
   [key: string]: unknown;
@@ -15,15 +26,6 @@ type Agent = {
   balance: number;
   phone: string;
 };
-import StatCard from "../../components/admin-dashboard/StatCard";
-import AgentTable from "../../components/admin-agent/AgentTable";
-import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
-import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
-import { createAgent } from "../../api/agent";
-import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
-import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
-import { useQuery } from "@tanstack/react-query";
-import { fetchAgents } from "../../api/agent";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -257,7 +259,7 @@ const Agents: React.FC = () => {
         <div className="w-full">
           <StatCard
             title="Total Money Held"
-            value={`$${totalMoney.toLocaleString()}`}
+            value={`RWF ${totalMoney.toLocaleString()}`}
             change=""
             isPositive={true}
             chartColor="#3b82f6"
@@ -265,7 +267,7 @@ const Agents: React.FC = () => {
         </div>
       </div>
       <button
-        className="mb-5 bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold text-sm md:text-base hover:bg-blue-600"
+        className="bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold text-sm md:text-base hover:bg-blue-600"
         onClick={() => setShowCreate(true)}
       >
         + Create Agent

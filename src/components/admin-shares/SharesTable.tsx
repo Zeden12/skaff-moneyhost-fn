@@ -77,7 +77,7 @@ const SharesTable: React.FC<SharesTableProps> = ({
       align: "left",
       render: (value: React.ReactNode) => {
         const cost = typeof value === "number" ? value : Number(value);
-        return isNaN(cost) ? "$0.00" : `$${cost.toFixed(2)}`;
+        return isNaN(cost) ? "RWF 0.00" : `RWF ${cost.toFixed(2)}`;
       },
     },
     {

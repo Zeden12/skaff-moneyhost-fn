@@ -19,7 +19,7 @@ const ShareProfileModal: React.FC<ShareProfileModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-60">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent bg-opacity-60">
       <div className="bg-slate-800 rounded-xl p-6 min-w-[260px] max-w-md w-full text-white shadow-lg relative">
         <button
           onClick={onClose}
@@ -35,8 +35,8 @@ const ShareProfileModal: React.FC<ShareProfileModalProps> = ({
           <span className="font-semibold">Company:</span> {share.company}
         </div>
         <div className="mb-2">
-          <span className="font-semibold">Value:</span> $
-          {share.value.toLocaleString()}
+         <span className="font-semibold">Value:</span> RWF&nbsp;
+         {share.value.toLocaleString()}
         </div>
         <div className="mb-2">
           <span className="font-semibold">Status:</span> {share.status}

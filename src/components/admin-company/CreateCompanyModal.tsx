@@ -40,7 +40,7 @@ const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-opacity-40 bg-transparent">
       <div className="relative bg-slate-800 rounded-lg px-2 py-3 w-full max-w-xs text-white shadow-xl text-xs">
         <button
           onClick={onClose}

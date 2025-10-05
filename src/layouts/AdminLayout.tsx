@@ -6,6 +6,7 @@ import { ChevronUp } from "lucide-react";
 
 const AdminLayout: React.FC = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,11 +20,15 @@ const AdminLayout: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Sidebar width for large screens
+  const sidebarWidth = collapsed ? "lg:ml-16" : "lg:ml-56";
   return (
     <div className="min-h-screen bg-[#0f172a] text-white">
       <div className="flex">
-        <Sidebar />
-        <div className="flex-1 flex flex-col transition-all duration-200 lg:ml-56 ml-0">
+        <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+        <div
+          className={`flex-1 flex flex-col transition-all duration-200 ${sidebarWidth} ml-0`}
+        >
           <Header />
           <main className="flex-1 p-6 overflow-y-auto">
             <Outlet />

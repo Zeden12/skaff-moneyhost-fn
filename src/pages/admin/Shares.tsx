@@ -252,22 +252,22 @@ const Shares: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex flex-row gap-2 mb-6 w-full">
+      <div className="flex flex-row gap-2  sm:w-full md:w-[55%] lg:w-[70%] mb-4">
         <button
           onClick={() => setShowCreate(true)}
-          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
+          className="flex-1 px-4 py-2 md:px-2 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Add Share
         </button>
         <button
           onClick={() => setShowSpecifyValue(true)}
-          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-900 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-800"
+          className="flex-1  px-2 py-2 md:px-2 md:py-2 bg-blue-900 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-800"
         >
           Specify Share Value
         </button>
         <button
           onClick={handleOpenSetSellingPriceModal}
-          className="flex-1 min-w-[120px] px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
+          className="flex-1  px-2 py-2 md:px-2 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
         >
           Set Selling Price
         </button>
@@ -316,7 +316,7 @@ const Shares: React.FC = () => {
         />
       )}
       {showSelectShareModal && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-60">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-opacity-60 bg-transparent">
           <div className="bg-slate-800 rounded-xl p-8 min-w-[260px] max-w-md w-full text-white shadow-lg relative">
             <button
               onClick={() => setShowSelectShareModal(false)}

@@ -1,75 +1,73 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { z, ZodError } from "zod";
 import { logIn } from "../../api/auth";
 import { useAuth } from "../../contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
-const inputStyle = {
-  width: "100%",
-  padding: "12px 16px",
-  borderRadius: 12,
-  background: "#1e293b",
-  border: "1px solid #334155",
-  color: "#fff",
-  outline: "none",
-  marginBottom: 12,
-  fontSize: 16,
-};
-const inputFocusStyle = {
-  ...inputStyle,
-  border: "1px solid #3b82f6",
-  boxShadow: "0 0 0 2px #3b82f6",
-};
-const buttonStyle = {
-  width: "100%",
-  padding: "12px 0",
-  borderRadius: 12,
-  background: "#2563eb",
-  color: "#fff",
-  fontWeight: 600,
-  fontSize: 16,
-  border: "none",
-  marginBottom: 16,
-  cursor: "pointer",
-  transition: "background 0.2s",
-};
-const buttonHoverStyle = {
-  ...buttonStyle,
-  background: "#1d4ed8",
-};
+const loginSchema = z.object({
+  email: z.string().email({ message: "Invalid email address" }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
+});
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
   const { setUser, resetSessionTimer } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [inputFocus, setInputFocus] = useState<string | null>(null);
-  const [buttonHover, setButtonHover] = useState(false);
+  const [form, setForm] = useState<{ email: string; password: string }>({
+    email: "",
+    password: "",
+  });
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {}
+  );
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const result = loginSchema.safeParse(form);
+    if (!result.success) {
+      const fieldErrors: { email?: string; password?: string } = {};
+      (result.error as ZodError).issues.forEach((err) => {
+        if (err.path[0] === "email") fieldErrors.email = err.message;
+        if (err.path[0] === "password") fieldErrors.password = err.message;
+      });
+      setErrors(fieldErrors);
+      return;
+    }
     setLoading(true);
     try {
-      const { user } = await logIn({ email, password });
-      // Set user in context
+      const { user } = await logIn(form);
       setUser(user);
-      // Start session timer
       resetSessionTimer();
-      // Show a welcome toast on successful login
-      showSuccessToast(`Logged in successfully${user.lastName ? `, ${user.lastName}` : ''}!`);
-      if (user.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (user.role === 'agent') {
-        navigate('/agent/dashboard');
-      } else if (user.role === 'company') {
-        navigate('/company/dashboard');
+      showSuccessToast(
+        `Logged in successfully${user.lastName ? `, ${user.lastName}` : ""}!`
+      );
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (user.role === "agent") {
+        navigate("/agent/dashboard");
+      } else if (user.role === "company") {
+        navigate("/company/dashboard");
       } else {
-        navigate('/user/dashboard');
+        navigate("/user/dashboard");
       }
-    } catch (err: any) {
-     // Show error toast on login failure
-      showErrorToast(err);
+    } catch (err) {
+      showErrorToast(
+        typeof err === "string"
+          ? err
+          : err && typeof err === "object" && "message" in err
+          ? (err as any).message
+          : "Login failed"
+      );
     } finally {
       setLoading(false);
     }
@@ -78,92 +76,113 @@ const LoginForm: React.FC = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      style={{ width: "100%", maxWidth: 400, margin: "0 auto" }}
+      className="w-full max-w-md mx-auto bg-[#181c2f] rounded-2xl p-8 shadow-xl flex flex-col gap-4"
     >
-      <h2
-        style={{
-          fontSize: 24,
-          fontWeight: 700,
-          color: "#fff",
-          marginBottom: 8,
-        }}
-      >
-        Welcome back!
-      </h2>
-      <p style={{ color: "#d1d5db", marginBottom: 24 }}>
-        Choose a way to continue
-      </p>
-      <div style={{ marginBottom: 16 }}>
+      <h2 className="text-2xl font-bold text-white mb-2">Welcome back!</h2>
+      <p className="text-slate-300 mb-4">Sign in to your account</p>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="email" className="text-slate-400 text-sm">
+          Email
+        </label>
         <input
+          id="email"
+          name="email"
           type="email"
-          placeholder="Email"
-          style={inputFocus === "email" ? inputFocusStyle : inputStyle}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onFocus={() => setInputFocus("email")}
-          onBlur={() => setInputFocus(null)}
+          placeholder="Enter your email"
+          className={`px-4 py-3 rounded-lg border outline-none focus:ring-2 focus:ring-blue-500 transition text-base bg-[#181c2f] text-white ${
+            errors.email ? "border-red-500" : "border-slate-700"
+          }`}
+          value={form.email}
+          onChange={handleChange}
+          autoComplete="email"
         />
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 12,
-          }}
-        >
+        {errors.email && (
+          <span className="text-red-500 text-xs mt-1">{errors.email}</span>
+        )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="password" className="text-slate-400 text-sm">
+          Password
+        </label>
+        <div className="relative">
           <input
-            type="password"
-            placeholder="Password"
-            style={inputFocus === "password" ? inputFocusStyle : inputStyle}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onFocus={() => setInputFocus("password")}
-            onBlur={() => setInputFocus(null)}
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter your password"
+            className={`px-4 py-3 rounded-lg border outline-none focus:ring-2 focus:ring-blue-500 transition text-base bg-[#181c2f] text-white w-full ${
+              errors.password ? "border-red-500" : "border-slate-700"
+            }`}
+            value={form.password}
+            onChange={handleChange}
+            autoComplete="current-password"
           />
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginBottom: 16,
-          }}
-        >
-          <Link
-            to="/auth/forgot-password"
-            style={{ color: "#60a5fa", fontSize: 14, textDecoration: "none" }}
-            onMouseOver={(e) =>
-              (e.currentTarget.style.textDecoration = "underline")
-            }
-            onMouseOut={(e) => (e.currentTarget.style.textDecoration = "none")}
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-400 focus:outline-none"
+            aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            Forgot?
-          </Link>
+            {showPassword ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-5.523 0-10-4.477-10-10 0-1.657.336-3.234.938-4.675M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.062-4.675A9.956 9.956 0 0122 9c0 5.523-4.477 10-10 10-.69 0-1.364-.07-2.025-.2M9.88 9.88l4.24 4.24"
+                />
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0zm7-2s-3-5-10-5S2 10 2 10s3 5 10 5 10-5 10-5z"
+                />
+              </svg>
+            )}
+          </button>
         </div>
+        {errors.password && (
+          <span className="text-red-500 text-xs mt-1">{errors.password}</span>
+        )}
+      </div>
+      <div className="flex justify-end mb-2">
+        <Link
+          to="/auth/forgot-password"
+          className="text-blue-400 text-sm hover:underline"
+        >
+          Forgot password?
+        </Link>
       </div>
       <button
         type="submit"
         disabled={loading}
-        style={buttonHover ? buttonHoverStyle : buttonStyle}
-        onMouseOver={() => setButtonHover(true)}
-        onMouseOut={() => setButtonHover(false)}
+        className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base transition disabled:opacity-60 disabled:cursor-not-allowed mb-2"
       >
         {loading ? "Logging in..." : "Log in"}
       </button>
-      <div style={{ textAlign: "center", color: "#94a3b8", fontSize: 14 }}>
+      <div className="text-center text-slate-400 text-sm">
         Don't have an account?{" "}
-        <a
-          href="/auth/signup"
-          style={{ color: "#60a5fa", textDecoration: "none" }}
-          onMouseOver={(e) =>
-            (e.currentTarget.style.textDecoration = "underline")
-          }
-          onMouseOut={(e) => (e.currentTarget.style.textDecoration = "none")}
-        >
+        <Link to="/auth/signup" className="text-blue-400 hover:underline">
           Sign up
-        </a>
+        </Link>
       </div>
     </form>
   );
 };
-
 export default LoginForm;

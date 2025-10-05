@@ -17,9 +17,8 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
   const [description, setDescription] = useState("");
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [shareData, setShareData] = useState<any>(null);
-  const [plans, setPlans] = useState([
-    { duration: '', rate: '' }
-  ]);
+  const [plans, setPlans] = useState([{ duration: '', rate: '' }]);
+  
   const selectedCompany = companies.find((c) => c.id === companyId);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -40,7 +39,6 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
   };
 
   const handleOtpConfirm = (otp: string) => {
-    // Here you would validate OTP and process share creation
     console.log("Share creation confirmed with OTP:", otp);
     console.log("Share data:", shareData);
     onCreate(shareData);
@@ -51,73 +49,32 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
 
   return (
     <>
-      <div
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100vw",
-          height: "100vh",
-          background: "rgba(0,0,0,0.5)",
-          zIndex: 1000,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            background: "#23263a",
-            borderRadius: 12,
-            padding: 32,
-            minWidth: 340,
-            color: "#fff",
-            maxWidth: 400,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-            position: "relative",
-          }}
-        >
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              background: "none",
-              border: "none",
-              color: "#fff",
-              fontSize: 22,
-              cursor: "pointer",
-            }}
-          >
-            &times;
-          </button>
-          <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>
-            Add Share
-          </h2>
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ color: "#94a3b8", fontSize: 14 }}>
+      <div className="fixed inset-0 bg-opacity-50 z-50 flex items-center justify-center p-4 bg-transparent">
+        <div className="bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-xl">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold text-white">Add Share</h2>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-white text-2xl leading-none"
+            >
+              &times;
+            </button>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Company Selection */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">
                 Company Name
               </label>
               <select
                 value={companyId}
                 onChange={(e) => setCompanyId(e.target.value)}
                 required
-                style={{
-                  width: "100%",
-                  padding: 10,
-                  borderRadius: 6,
-                  border: "1px solid #334155",
-                  background: "#181c2f",
-                  color: "#fff",
-                  fontSize: 16,
-                  marginBottom: 10,
-                }}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="" disabled>
-                  Select a company
-                </option>
+                <option value="" disabled>Select a company</option>
                 {companies.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -125,13 +82,15 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
                 ))}
               </select>
               {selectedCompany && (
-                <div
-                  style={{ color: "#64748b", fontSize: 13, marginBottom: 10 }}
-                >
-                  Current Shares: <b>{selectedCompany.shares}</b>
+                <div className="text-gray-400 text-xs mt-1">
+                  Current Shares: <span className="font-medium">{selectedCompany.shares}</span>
                 </div>
               )}
-              <label style={{ color: "#94a3b8", fontSize: 14 }}>
+            </div>
+
+            {/* Shares Input */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">
                 Number of Shares to Add or Remove
               </label>
               <input
@@ -139,171 +98,88 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
                 placeholder="e.g. 100 or -50"
                 value={sharesToAdd}
                 onChange={(e) => setSharesToAdd(Number(e.target.value))}
-                style={{
-                  width: "100%",
-                  padding: 10,
-                  borderRadius: 6,
-                  border: "1px solid #334155",
-                  background: "#181c2f",
-                  color: "#fff",
-                  fontSize: 16,
-                  marginBottom: 10,
-                }}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-                Enter a positive number to add shares, or a negative number to
-                remove shares.
+              <div className="text-gray-400 text-xs mt-1">
+                Enter a positive number to add shares, or a negative number to remove shares.
               </div>
-              <label style={{ color: "#94a3b8", fontSize: 14 }}>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">
                 Description
               </label>
               <textarea
                 placeholder="Optional: Add details about this share change."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: 10,
-                  borderRadius: 6,
-                  border: "1px solid #334155",
-                  background: "#181c2f",
-                  color: "#fff",
-                  fontSize: 16,
-                  marginBottom: 10,
-                  minHeight: 60,
-                  resize: "vertical",
-                }}
+                rows={3}
+                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-vertical"
               />
-
-              {/* Investment Plans Section */}
-              <div style={{ margin: '18px 0 10px 0' }}>
-                <div style={{ fontWeight: 600, color: '#fff', marginBottom: 6 }}>Investment Plans</div>
-                <table style={{ width: '100%', background: '#181c2f', borderRadius: 6, marginBottom: 10 }}>
-                  <thead>
-                    <tr style={{ color: '#94a3b8', fontSize: 14 }}>
-                      <th style={{ padding: 6, textAlign: 'left' }}>Duration</th>
-                      <th style={{ padding: 6, textAlign: 'left' }}>Interest Rate (%)</th>
-                      <th style={{ padding: 6, textAlign: 'center' }}>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {plans.map((plan, idx) => (
-                      <tr key={idx}>
-                        <td style={{ padding: 6 }}>
-                          <select
-                            value={plan.duration}
-                            onChange={e => {
-                              const newPlans = [...plans];
-                              newPlans[idx].duration = e.target.value;
-                              setPlans(newPlans);
-                            }}
-                            required
-                            style={{
-                              width: '100%',
-                              padding: 6,
-                              borderRadius: 4,
-                              border: '1px solid #334155',
-                              background: '#23263a',
-                              color: '#fff',
-                              fontSize: 15,
-                            }}
-                          >
-                            <option value="">Select</option>
-                            <option value="3m">3 Months</option>
-                            <option value="6m">6 Months</option>
-                            <option value="1y">1 Year</option>
-                            <option value="2y">2 Years</option>
-                          </select>
-                        </td>
-                        <td style={{ padding: 6 }}>
-                          <input
-                            type="number"
-                            min={0}
-                            step={0.01}
-                            value={plan.rate}
-                            onChange={e => {
-                              const newPlans = [...plans];
-                              newPlans[idx].rate = e.target.value;
-                              setPlans(newPlans);
-                            }}
-                            placeholder="e.g. 5.5"
-                            style={{
-                              width: '100%',
-                              padding: 6,
-                              borderRadius: 4,
-                              border: '1px solid #334155',
-                              background: '#23263a',
-                              color: '#fff',
-                              fontSize: 15,
-                            }}
-                          />
-                        </td>
-                        <td style={{ padding: 6, textAlign: 'center' }}>
-                          <button
-                            type="button"
-                            onClick={() => setPlans(plans.filter((_, i) => i !== idx))}
-                            disabled={plans.length === 1}
-                            style={{
-                              background: '#ef4444',
-                              color: '#fff',
-                              border: 'none',
-                              borderRadius: 4,
-                              padding: '4px 10px',
-                              cursor: plans.length === 1 ? 'not-allowed' : 'pointer',
-                            }}
-                          >
-                            Remove
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <button
-                  type="button"
-                  onClick={() => setPlans([...plans, { duration: '', rate: '' }])}
-                  style={{
-                    background: '#2563eb',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 6,
-                    padding: '6px 16px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontSize: 15,
-                  }}
-                >
-                  Add Plan
-                </button>
-              </div>
             </div>
-            <div
-              style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}
-            >
+            <div>
+              <div className="text-sm font-semibold text-white mb-2">Investment Plans</div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {plans.map((plan, idx) => (
+                  <div key={idx} className="flex gap-2 items-start p-2 bg-gray-700 rounded-md">
+                    <select
+                      value={plan.duration}
+                      onChange={e => {
+                        const newPlans = [...plans];
+                        newPlans[idx].duration = e.target.value;
+                        setPlans(newPlans);
+                      }}
+                      required
+                      className="flex-1 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    >
+                      <option value="">Select</option>
+                      <option value="3m">3 Months</option>
+                      <option value="6m">6 Months</option>
+                      <option value="1y">1 Year</option>
+                      <option value="2y">2 Years</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      step={0.01}
+                      value={plan.rate}
+                      onChange={e => {
+                        const newPlans = [...plans];
+                        newPlans[idx].rate = e.target.value;
+                        setPlans(newPlans);
+                      }}
+                      placeholder="Rate %"
+                      className="w-20 px-2 py-1 bg-gray-600 border border-gray-500 rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlans(plans.filter((_, i) => i !== idx))}
+                      disabled={plans.length === 1}
+                      className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600 disabled:bg-gray-500 disabled:cursor-not-allowed"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlans([...plans, { duration: '', rate: '' }])}
+                className="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm font-medium hover:bg-blue-700"
+              >
+                + Add Plan
+              </button>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                style={{
-                  padding: "8px 18px",
-                  background: "#334155",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                }}
+                className="px-4 py-2 bg-gray-600 text-white rounded-md text-sm font-medium hover:bg-gray-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                style={{
-                  padding: "8px 18px",
-                  background: "#3b82f6",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                }}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
               >
                 Add Share
               </button>
@@ -311,8 +187,6 @@ const CreateShareModal: React.FC<CreateShareModalProps> = ({
           </form>
         </div>
       </div>
-
-      {/* OTP Modal */}
       {showOtpModal && (
         <OtpModal
           onConfirm={handleOtpConfirm}

@@ -29,7 +29,7 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
 }) => {
   const { isMobile } = useResponsive();
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-transparent bg-opacity-40">
       <div
         className={
           isMobile
@@ -123,7 +123,7 @@ const InvestorDetailModal: React.FC<InvestorDetailModalProps> = ({
                     {inv.shares}
                   </td>
                   <td style={{ padding: 8, textAlign: "right" }}>
-                    ${inv.amount.toLocaleString()}
+                    RWF {inv.amount.toLocaleString()}
                   </td>
                   <td style={{ padding: 8, textAlign: "right" }}>
                     {new Date(inv.date).toLocaleDateString()}

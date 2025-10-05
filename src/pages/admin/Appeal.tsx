@@ -70,81 +70,51 @@ const Appeal: React.FC = () => {
   // Removed unused: handleCloseModal
 
   return (
-    <div style={{ padding: 32 }}>
-      <h1
-        style={{
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          marginBottom: 24,
-        }}
-      >
-        Appeals
-      </h1>
-      <AppealFilters
-        search={search}
-        onSearchChange={setSearch}
-        dateRange={dateRange}
-        onDateRangeChange={setDateRange}
-      />
-      <AppealTable
-        data={paginatedAppeals}
-        page={page}
-        rowsPerPage={rowsPerPage}
-        total={filteredAppeals.length}
-        onPageChange={setPage}
-        onViewAppeal={handleViewAppeal}
-      />
+    <div className="p-2 md:p-6 lg:p-8 bg-slate-900 min-h-screen w-full">
+      <h1 className="text-white text-xl md:text-2xl font-bold mb-6">Appeals</h1>
+      <div className="mb-4">
+        <AppealFilters
+          search={search}
+          onSearchChange={setSearch}
+          dateRange={dateRange}
+          onDateRangeChange={setDateRange}
+        />
+      </div>
+       <div className="overflow-x-auto w-full sm:w-auto">
+        <div className="min-w-full max-w-xs sm:max-w-full">
+        <AppealTable
+          data={paginatedAppeals}
+          page={page}
+          rowsPerPage={rowsPerPage}
+          total={filteredAppeals.length}
+          onPageChange={setPage}
+          onViewAppeal={handleViewAppeal}
+        />
+      </div>
+      </div>
       {showAppealModal && selectedAppeal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              background: "#23263a",
-              color: "#fff",
-              padding: 32,
-              borderRadius: 12,
-              minWidth: 320,
-              boxShadow: "0 2px 16px rgba(0,0,0,0.2)",
-            }}
-          >
-            <h2 style={{ marginBottom: 16 }}>Appeal Details</h2>
-            <div>
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-slate-800 rounded-lg p-4 md:p-6 w-full max-w-xs md:max-w-sm text-white shadow-xl text-xs md:text-sm relative">
+            <h2 className="text-base md:text-lg font-bold mb-3">
+              Appeal Details
+            </h2>
+            <div className="mb-2">
               <strong>User:</strong> {selectedAppeal.user}
             </div>
-            <div>
+            <div className="mb-2">
               <strong>Amount:</strong> {selectedAppeal.amount}
             </div>
-            <div>
+            <div className="mb-2">
               <strong>Date:</strong> {selectedAppeal.date}
             </div>
-            <div>
+            <div className="mb-2">
               <strong>Issue:</strong> {selectedAppeal.issue}
             </div>
-            <div>
+            <div className="mb-2">
               <strong>Status:</strong> {selectedAppeal.status}
             </div>
             <button
-              style={{
-                marginTop: 24,
-                padding: "8px 16px",
-                borderRadius: 6,
-                background: "#3b82f6",
-                color: "#fff",
-                border: "none",
-              }}
+              className="mt-4 px-3 py-2 rounded bg-blue-600 text-white font-semibold text-xs md:text-sm hover:bg-blue-700"
               onClick={() => setShowAppealModal(false)}
             >
               Close
@@ -152,20 +122,14 @@ const Appeal: React.FC = () => {
           </div>
         </div>
       )}
-      <div style={{ marginTop: 24 }}>
-        <label style={{ color: "#94a3b8", marginRight: 8 }}>
+      <div className="mt-6 flex items-center gap-2">
+        <label className="text-slate-400 text-xs md:text-sm">
           Rows per page:
         </label>
         <select
           value={rowsPerPage}
           onChange={(e) => setRowsPerPage(Number(e.target.value))}
-          style={{
-            padding: "6px 12px",
-            borderRadius: 6,
-            background: "#23263a",
-            color: "#fff",
-            border: "1px solid #334155",
-          }}
+          className="px-2 py-1 rounded border border-slate-700 bg-slate-800 text-white text-xs md:text-sm"
         >
           {PAGE_SIZE_OPTIONS.map((size) => (
             <option key={size} value={size}>
