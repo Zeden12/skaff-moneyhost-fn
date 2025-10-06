@@ -3,6 +3,8 @@ import OtpModal from "../admin-common/OtpModal";
 import { X, User } from "lucide-react";
 import { useResponsive } from "../../hooks/useResponsive";
 import type { FullUser } from "../../types/User";
+import { getUserWallet, getUserInvestments, getUserInvestmentSummary } from "../../api/admin";
+import { useQuery } from "@tanstack/react-query";
 
 type UserProfileModalProps = {
   user: FullUser;
@@ -12,36 +14,8 @@ type UserProfileModalProps = {
   minimal?: boolean;
 };
 
-// Enhanced mock data for user details
-const mockUserShares = [
-  {
-    id: "ms1",
-    company: "Company A",
-    owned: 40,
-    invested: 2080000,
-    interest: 5,
-    currentValue: 2184000,
-    profit: 104000,
-  },
-  {
-    id: "ms2",
-    company: "Company B",
-    owned: 25,
-    invested: 1050000,
-    interest: 4,
-    currentValue: 1092000,
-    profit: 42000,
-  },
-  {
-    id: "ms3",
-    company: "Company C",
-    owned: 15,
-    invested: 945000,
-    interest: 6,
-    currentValue: 1001700,
-    profit: 56700,
-  },
-];
+// TODO: Replace with real API calls to get user investments and wallet balance
+// Mock data for development - will be replaced with real API data
 
 const UserProfileModal: React.FC<UserProfileModalProps> = ({
   user,
@@ -58,6 +32,25 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<"overview" | "shares">("overview");
 
   const { isMobile } = useResponsive();
+
+  // Fetch real user data
+  const { data: userWallet } = useQuery({
+    queryKey: ["user-wallet", user.id],
+    queryFn: () => getUserWallet(user.id),
+    enabled: open,
+  });
+
+  const { data: userInvestments = [] } = useQuery({
+    queryKey: ["user-investments", user.id],
+    queryFn: () => getUserInvestments(user.id),
+    enabled: open,
+  });
+
+  const { data: investmentSummary } = useQuery({
+    queryKey: ["user-investment-summary", user.id],
+    queryFn: () => getUserInvestmentSummary(user.id),
+    enabled: open,
+  });
 
   useEffect(() => {
     if (!open) {
@@ -160,22 +153,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
       approved: "#10b981",
       rejected: "#ef4444",
       completed: "#10b981",
+      active: "#10b981",
     };
     return statusColors[status as keyof typeof statusColors] || "#94a3b8";
   };
-
-  const totalInvested = mockUserShares.reduce(
-    (sum, share) => sum + share.invested,
-    0
-  );
-  const totalCurrentValue = mockUserShares.reduce(
-    (sum, share) => sum + share.currentValue,
-    0
-  );
-  const totalProfit = mockUserShares.reduce(
-    (sum, share) => sum + share.profit,
-    0
-  );
 
   if (!open) return null;
 
@@ -461,12 +442,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         marginBottom: 4,
                       }}
                     >
-                      Current Balance
+                      Wallet Balance
                     </div>
                     <div
                       style={{ color: "#fff", fontSize: 10, fontWeight: 700 }}
                     >
-                      {formatCurrency(Number(user.wallet) || 0)}
+                      {userWallet ? formatCurrency(userWallet.availableBalance) : "Loading..."}
                     </div>
                   </div>
                   <div>
@@ -487,7 +468,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      {formatCurrency(totalInvested)}
+                      {investmentSummary ? formatCurrency(investmentSummary.totalInvested) : "Loading..."}
                     </div>
                   </div>
                   <div>
@@ -499,28 +480,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         marginBottom: 4,
                       }}
                     >
-                      Current Value
-                    </div>
-                    <div
-                      style={{
-                        color: "#3b82f6",
-                        fontSize: 10,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {formatCurrency(totalCurrentValue)}
-                    </div>
-                  </div>
-                  <div>
-                    <div
-                      style={{
-                        color: "#94a3b8",
-                        fontSize: 13,
-                        fontWeight: 500,
-                        marginBottom: 4,
-                      }}
-                    >
-                      Total Profit
+                      Total Returns
                     </div>
                     <div
                       style={{
@@ -529,7 +489,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      +{formatCurrency(totalProfit)}
+                      +{investmentSummary ? formatCurrency(investmentSummary.totalProfit) : "Loading..."}
                     </div>
                   </div>
                 </div>
@@ -572,15 +532,15 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   margin: "0 0 18px 0",
                 }}
               >
-                User Shares
+                User Investments
               </h3>
               {isMobile ? (
                 <div
                   style={{ display: "flex", flexDirection: "column", gap: 10 }}
                 >
-                  {mockUserShares.map((share) => (
+                  {userInvestments?.map((investment) => (
                     <div
-                      key={share.id}
+                      key={investment.id}
                       style={{
                         background: "#23263a",
                         borderRadius: 12,
@@ -590,22 +550,22 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       }}
                     >
                       <div style={{ color: "#fff", fontWeight: 600 }}>
-                        {share.company}
+                        {investment.companyName}
                       </div>
                       <div style={{ color: "#cbd5e1" }}>
-                        Shares Owned: {share.owned}
+                        Shares Owned: {investment.sharesOwned}
                       </div>
                       <div style={{ color: "#cbd5e1" }}>
-                        Invested: {formatCurrency(share.invested)}
+                        Invested: {formatCurrency(investment.investedAmount)}
                       </div>
                       <div style={{ color: "#3b82f6", fontWeight: 600 }}>
-                        Current Value: {formatCurrency(share.currentValue)}
+                        Current Value: {formatCurrency(investment.currentValue)}
                       </div>
                       <div style={{ color: "#10b981", fontWeight: 600 }}>
-                        Profit: +{formatCurrency(share.profit)}
+                        Profit: +{formatCurrency(investment.interestEarned)}
                       </div>
                       <div style={{ color: "#cbd5e1" }}>
-                        Interest: {share.interest}%
+                        Status: {investment.status}
                       </div>
                     </div>
                   ))}
@@ -707,9 +667,9 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {mockUserShares.map((share) => (
+                      {userInvestments?.map((investment) => (
                         <tr
-                          key={share.id}
+                          key={investment.id}
                           style={{
                             borderBottom: "1px solid #334155",
                           }}
@@ -722,7 +682,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            {share.company}
+                            {investment.companyName}
                           </td>
                           <td
                             style={{
@@ -731,7 +691,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            {share.owned}
+                            {investment.sharesOwned}
                           </td>
                           <td
                             style={{
@@ -740,7 +700,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            {formatCurrency(share.invested)}
+                            {formatCurrency(investment.investedAmount)}
                           </td>
                           <td
                             style={{
@@ -750,7 +710,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            {formatCurrency(share.currentValue)}
+                            {formatCurrency(investment.currentValue)}
                           </td>
                           <td
                             style={{
@@ -760,7 +720,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            +{formatCurrency(share.profit)}
+                            +{formatCurrency(investment.interestEarned)}
                           </td>
                           <td
                             style={{
@@ -769,7 +729,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                               fontSize: isMobile ? 8 : 10,
                             }}
                           >
-                            {share.interest}%
+                            {investment.status}
                           </td>
                         </tr>
                       ))}

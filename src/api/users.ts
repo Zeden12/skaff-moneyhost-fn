@@ -9,24 +9,24 @@ export async function getAllUsers(page = 1, limit = 10) {
 }
 
 export async function deleteUserByAdmin(id: string) {
-  await api.delete(`/admin/${id}`);
+  await api.delete(`/api/admin/${id}`);
 }
 
 export async function banUser(id: string) {
-  await api.patch(`/admin/ban/${id}`, {});
+  await api.patch(`/api/user/ban/${id}`, {});
 }
 
 export async function unbanUser(id: string) {
-  await api.patch(`/admin/unban/${id}`, {});
+  await api.patch(`/api/user/unban/${id}`, {});
 }
 
 export async function getAllAgents() {
-  const res = await api.get(`/admin/agents`);
+  const res = await api.get(`/api/admin/agents`);
   return res.data;
 }
 
 export async function getAllBannedUsers() {
-  const res = await api.get(`/admin/banned`);
+  const res = await api.get(`/api/admin/banned`);
   return res.data;
 }
 
