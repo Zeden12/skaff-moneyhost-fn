@@ -6,7 +6,6 @@ const Navbar = () => {
     <nav className="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-       
           <Link to="/" className="flex items-center group">
             <div className="relative">
               <img
@@ -16,12 +15,13 @@ const Navbar = () => {
               />
               <div className="absolute inset-0 bg-white/10 rounded-lg blur-sm group-hover:blur-md transition-all duration-300"></div>
             </div>
-            <span className="ml-3 text-xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            {/* Hide text on mobile, show on md+ */}
+            <span className="ml-3 text-xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent hidden md:inline">
               Skaff Money Host
             </span>
           </Link>
 
-          {/* Auth Buttons */}
+          {/* Auth Buttons: hide on mobile, show on md+ */}
           <div className="flex items-center space-x-3">
             <Link
               to="/auth/login"

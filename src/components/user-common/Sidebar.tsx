@@ -14,6 +14,8 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
+import skaffLogo from "../../assets/images/skaff-logo.jpeg";
+
 interface MenuItem {
   icon: React.ElementType;
   label: string;
@@ -107,7 +109,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         {/* Collapse/Expand Button (desktop only) */}
         <button
           onClick={() => setCollapsed((c) => !c)}
-          className="absolute top-4 right-3 z-10 bg-[#23263a] border-none rounded-lg w-9 h-9 hidden sm:flex items-center justify-center cursor-pointer transition-all duration-200"
+          className="absolute top-4 left-3 z-10 bg-[#23263a] border-none rounded-lg w-9 h-9 hidden sm:flex items-center justify-center cursor-pointer transition-all duration-200"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -131,9 +133,13 @@ const Sidebar: React.FC<SidebarProps> = ({
           }`}
         >
           {!collapsed && (
-            <h2 className="text-lg font-bold text-white tracking-wide">
-              Skaff Money Host
-            </h2>
+            <div className="flex items-center">
+              <img
+                src={skaffLogo}
+                alt="Skaff Money Host Logo"
+                className=" h-[60%] w-[60%] object-contain rounded-lg"
+              />
+            </div>
           )}
           {collapsed && <span className="text-white font-bold text-lg">S</span>}
         </div>

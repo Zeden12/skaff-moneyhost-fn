@@ -16,6 +16,8 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
+import skaffLogo from "../../assets/images/skaff-logo.jpeg";
+
 interface MenuItem {
   icon: React.ElementType;
   label: string;
@@ -23,13 +25,15 @@ interface MenuItem {
   path?: string;
 }
 
-const Sidebar: React.FC = () => {
+const Sidebar: React.FC<{
+  collapsed?: boolean;
+  setCollapsed?: (c: boolean) => void;
+}> = ({ collapsed = false, setCollapsed = () => {} }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [hovered, setHovered] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
 
   // Responsive: open/close sidebar on mobile
   useEffect(() => {
@@ -103,7 +107,7 @@ const Sidebar: React.FC = () => {
         {/* Collapse/Expand Button (desktop only) */}
         <button
           className="hidden lg:flex absolute top-4 right-[-18px] z-20 bg-[#23263a] border-none rounded-lg w-9 h-9 items-center justify-center cursor-pointer transition-all"
-          onClick={() => setCollapsed((c) => !c)}
+          onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -120,9 +124,13 @@ const Sidebar: React.FC = () => {
           } py-8`}
         >
           {!collapsed && (
-            <h2 className="text-xl font-bold text-white tracking-wide">
-              Skaff Money Host
-            </h2>
+            <div className="flex items-center gap-2">
+              <img
+                src={skaffLogo}
+                alt="Skaff Money Host Logo"
+                className="h-[60%] w-[60%] object-contain rounded-lg"
+              />
+            </div>
           )}
           {collapsed && <span className="text-white font-bold text-xl">S</span>}
         </div>

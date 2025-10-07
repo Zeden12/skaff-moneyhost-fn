@@ -80,7 +80,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center  bg-opacity-10 p-4 bg-transparent"
       onClick={onClose}
     >
       <div

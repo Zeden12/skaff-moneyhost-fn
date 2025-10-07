@@ -14,6 +14,8 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
+import skaffLogo from "../../assets/images/skaff-logo.jpeg";
+
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/company/dashboard" },
   { icon: BarChart2, label: "Shares", path: "/company/shares" },
@@ -128,16 +130,30 @@ const Sidebar: React.FC = () => {
         }}
       >
         {!collapsed && (
-          <h2
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              color: "#fff",
-              letterSpacing: 0.5,
-            }}
-          >
-            Skaff Money Host
-          </h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <img
+              src={skaffLogo}
+              alt="Skaff Money Host Logo"
+              style={{
+                height: 28,
+                width: 28,
+                objectFit: "contain",
+                borderRadius: 6,
+                marginRight: 4,
+              }}
+            />
+            <h2
+              style={{
+                fontSize: 20,
+                fontWeight: 700,
+                color: "#fff",
+                letterSpacing: 0.5,
+                margin: 0,
+              }}
+            >
+              Skaff Money Host
+            </h2>
+          </div>
         )}
         {collapsed && (
           <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>
@@ -147,11 +163,11 @@ const Sidebar: React.FC = () => {
       </div>
       {/* Main Menu */}
       <nav
-        style={{ 
-          flex: 1, 
+        style={{
+          flex: 1,
           padding: collapsed ? "32px 0 0 0" : "32px 0 0 0",
           overflowY: "auto",
-          overflowX: "hidden"
+          overflowX: "hidden",
         }}
       >
         <ul

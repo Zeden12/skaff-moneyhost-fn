@@ -81,7 +81,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '32px' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8', fontWeight: '500' }}>
-              Investment Amount ($)
+              Investment Amount (RWF)
             </label>
             <input
               type="number"
@@ -103,7 +103,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
             />
             {selectedOption && (
               <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>
-                Min: ${selectedOption.minInvestment.toLocaleString()} 
+                Min: RWF{selectedOption.minInvestment.toLocaleString()} 
                 {selectedOption.maxInvestment && ` • Max: $${selectedOption.maxInvestment.toLocaleString()}`}
               </p>
             )}
@@ -169,7 +169,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
                 <span style={{ fontSize: '12px', color: '#94a3b8', textTransform: 'uppercase' }}>Total Interest</span>
               </div>
               <p style={{ fontSize: '18px', fontWeight: '600', margin: 0, color: '#10b981' }}>
-                ${totalInterest.toLocaleString()}
+                RWF{totalInterest.toLocaleString()}
               </p>
             </div>
           </div>
@@ -178,7 +178,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <span style={{ fontSize: '16px', fontWeight: '500' }}>Total Return</span>
               <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#10b981' }}>
-                ${totalReturn.toLocaleString()}
+                RWF{totalReturn.toLocaleString()}
               </span>
             </div>
             
@@ -224,7 +224,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
             e.currentTarget.style.background = '#10b981';
           }}
         >
-          Proceed to Invest ${principal.toLocaleString()}
+          Proceed to Invest RWF{principal.toLocaleString()}
         </button>
       </div>
     </div>

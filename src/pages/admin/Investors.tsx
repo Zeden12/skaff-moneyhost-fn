@@ -152,14 +152,14 @@ const Investors: React.FC = () => {
         />
         <StatCard
           title="Total Amount Invested"
-          value={`$${totalAmountInvested.toLocaleString()}`}
+          value={`RWF ${totalAmountInvested.toLocaleString()}`}
           change=""
           isPositive={true}
           chartColor="#f59e42"
         />
       </div>
       <div className="overflow-x-auto w-full sm:w-auto">
-        <div className="min-w-[320px] max-w-xs sm:max-w-full">
+        <div className="min-w-[350px] max-w-xs sm:max-w-full">
           <ReusableTable
             columns={columns}
             data={investors}

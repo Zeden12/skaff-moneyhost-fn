@@ -92,7 +92,7 @@ const OpportunityCard: React.FC<OpportunityCardProps> = ({
             <Target style={{ width: '14px', height: '14px', color: '#64748b' }} />
             <span style={{ fontSize: '12px', color: '#94a3b8', textTransform: 'uppercase' }}>Share Price</span>
           </div>
-          <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${opportunity.sharePrice}</p>
+          <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>RWF{opportunity.sharePrice}</p>
         </div>
 
         <div>
@@ -136,7 +136,7 @@ const OpportunityCard: React.FC<OpportunityCardProps> = ({
             Min Investment
           </div>
           <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>
-            ${Math.min(...opportunity.investmentOptions.map(opt => opt.minInvestment)).toLocaleString()}
+            RWF{Math.min(...opportunity.investmentOptions.map(opt => opt.minInvestment)).toLocaleString()}
           </p>
         </div>
       </div>
@@ -189,7 +189,7 @@ const OpportunityCard: React.FC<OpportunityCardProps> = ({
                     Minimum Investment
                   </div>
                   <div style={{ fontSize: '14px', fontWeight: '500' }}>
-                    ${option.minInvestment.toLocaleString()}
+                    RWF{option.minInvestment.toLocaleString()}
                   </div>
                 </div>
 

@@ -7,8 +7,6 @@ import NotificationBell from "../admin-common/NotificationBell";
 import NotificationDropdown from "../admin-common/NotificationDropdown";
 import { mockNotifications, Notification } from "../../types/Notification";
 
-
-
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [showProfileModal, setShowProfileModal] = React.useState(false);
@@ -74,7 +72,6 @@ const Header: React.FC = () => {
           >
             <Search className="w-5 h-5 text-slate-400" />
           </button>
-          {/* Notifications */}
           <NotificationBell
             unreadCount={unreadCount}
             onClick={() => setNotifOpen((o) => !o)}
@@ -104,9 +101,6 @@ const Header: React.FC = () => {
             <div className="w-9 h-9 bg-emerald-500 rounded-full flex items-center justify-center">
               <UserCircle size={22} color="#fff" />
             </div>
-            <span className="text-sm sm:text-base text-slate-200">
-              {user ? user.name ?? user.firstName ?? user.email ?? "" : ""}
-            </span>
             <span className="text-sm sm:text-base text-slate-200">
               {userLoading
                 ? ""

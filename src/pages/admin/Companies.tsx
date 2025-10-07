@@ -350,7 +350,7 @@ const Companies: React.FC = () => {
       >
         + Create Company
       </button>
-      <div className="mb-4">
+      <div>
         <CompanyFilters onFilter={setFilters} />
       </div>
       {pageSizeSelector}
