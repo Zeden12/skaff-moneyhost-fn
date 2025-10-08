@@ -5,13 +5,14 @@ interface StatCardsProps {
   totalDeposits: number;
   totalWithdrawals: number;
   usersServed: number;
-  // cardClassName?: string;
+  cardClassName?: string;
 }
 
 const StatCards: React.FC<StatCardsProps> = ({
   totalDeposits,
   totalWithdrawals,
   usersServed,
+  cardClassName,
 }) => {
   const statCards = [
     {
@@ -37,7 +38,7 @@ const StatCards: React.FC<StatCardsProps> = ({
     },
   ];
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 w-full">
+    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 w-full ${cardClassName || ''}`}>
       {statCards.map((card, i) => (
         <StatCard key={i} {...card} />
       ))}
