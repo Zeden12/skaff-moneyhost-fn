@@ -17,6 +17,10 @@ export interface AgentApiResponse {
   updatedAt: string;
   profileShareId?: string;
   wallet?: string;
+  agentStatus?: 'invited' | 'registered' | 'unknown';
+  branchName?: string;
+  location?: string;
+  agentPhone?: string;
   [key: string]: unknown;
 }
 
@@ -47,11 +51,41 @@ export async function fetchAgents(params: Record<string, string | number> = {}):
   };
 }
 
+export interface AgentInviteDetails {
+  branchName: string;
+  location: string;
+  phone: string;
+  email: string;
+}
+
+export interface AgentStats {
+  totalAgents: number;
+  registeredAgents: number;
+  pendingInvitations: number;
+  expiredInvitations: number;
+}
+
 export interface AgentData {
   branchName: string;
   location: string;
   email: string;
   phone: string;
+}
+
+export async function fetchAgentStats(): Promise<AgentStats> {
+  const res = await api.get('/api/user/agents/stats');
+  if (res.data.success && res.data.data) {
+    return res.data.data;
+  }
+  throw new Error(res.data.message || "Failed to fetch agent statistics");
+}
+
+export async function fetchAgentInviteDetails(agentId: string, token: string): Promise<AgentInviteDetails> {
+  const res = await api.get(`/api/agent/invite-details?agentId=${agentId}&token=${token}`);
+  if (res.data.success && res.data.data) {
+    return res.data.data;
+  }
+  throw new Error(res.data.message || "Failed to fetch invite details");
 }
 
 export async function createAgent(agentData: AgentData) {
@@ -104,4 +138,19 @@ export async function fetchAgentDashboard(): Promise<AgentDashboardData> {
     return res.data.data;
   }
   throw new Error(res.data.message || "Failed to fetch dashboard data");
+}
+
+export interface AgentTransactionStats {
+  totalDepositsProcessed: number;
+  totalWithdrawalsProcessed: number;
+  depositsApproved: number;
+  withdrawalsApproved: number;
+}
+
+export async function fetchAgentTransactionStats(agentId: string): Promise<AgentTransactionStats> {
+  const res = await api.get(`/api/agent/transaction-stats/${agentId}`);
+  if (res.data.success && res.data.data) {
+    return res.data.data;
+  }
+  throw new Error(res.data.message || "Failed to fetch agent transaction statistics");
 }

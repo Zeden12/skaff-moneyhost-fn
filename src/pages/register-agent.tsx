@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/auth";
+import { fetchAgentInviteDetails } from "../api/agent";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -9,6 +10,7 @@ const RegisterAgent: React.FC = () => {
   const agentId = searchParams.get("agentId");
   const token = searchParams.get("token");
   const [loading, setLoading] = useState(false);
+  const [inviteLoading, setInviteLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   type Agent = {
@@ -36,6 +38,28 @@ const RegisterAgent: React.FC = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isAutoFilled, setIsAutoFilled] = useState(false);
+
+  // Fetch invite details on component mount
+  useEffect(() => {
+    const fetchInviteDetails = async () => {
+      if (!agentId || !token) return;
+
+      setInviteLoading(true);
+      try {
+        const inviteDetails = await fetchAgentInviteDetails(agentId, token);
+        setEmail(inviteDetails.email);
+        setPhone(inviteDetails.phone);
+        setIsAutoFilled(true);
+      } catch (err) {
+        console.error("Failed to fetch invite details:", err);
+      } finally {
+        setInviteLoading(false);
+      }
+    };
+
+    fetchInviteDetails();
+  }, [agentId, token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,6 +138,11 @@ const RegisterAgent: React.FC = () => {
         </div>
       ) : (
         <form onSubmit={handleSubmit} style={{ maxWidth: 400 }}>
+          {inviteLoading && (
+            <div style={{ color: "#94a3b8", marginBottom: 16, fontSize: 14 }}>
+              Loading invite details...
+            </div>
+          )}
           <div style={{ marginBottom: 12 }}>
             <input
               type="text"
@@ -155,15 +184,17 @@ const RegisterAgent: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              disabled={isAutoFilled}
               style={{
                 width: "100%",
                 padding: 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
-                background: "#23263a",
-                color: "#fff",
+                background: isAutoFilled ? "#1e293b" : "#23263a",
+                color: isAutoFilled ? "#64748b" : "#fff",
                 fontSize: 16,
                 marginBottom: 8,
+                cursor: isAutoFilled ? "not-allowed" : "text",
               }}
             />
             <input
@@ -172,15 +203,17 @@ const RegisterAgent: React.FC = () => {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
+              disabled={isAutoFilled}
               style={{
                 width: "100%",
                 padding: 10,
                 borderRadius: 6,
                 border: "1px solid #334155",
-                background: "#23263a",
-                color: "#fff",
+                background: isAutoFilled ? "#1e293b" : "#23263a",
+                color: isAutoFilled ? "#64748b" : "#fff",
                 fontSize: 16,
                 marginBottom: 8,
+                cursor: isAutoFilled ? "not-allowed" : "text",
               }}
             />
             <div style={{ position: "relative", marginBottom: 8 }}>

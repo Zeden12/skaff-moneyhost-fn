@@ -4,8 +4,6 @@ import CompanyTable from "../../components/admin-company/CompanyTable";
 import CompanyFilters from "../../components/admin-company/CompanyFilters";
 import CompanyProfileModal from "../../components/admin-company/CompanyProfileModal";
 import CreateCompanyModal from "../../components/admin-company/CreateCompanyModal";
-import EnableCompanyModal from "../../components/admin-company/EnableCompanyModal";
-import DisableCompanyModal from "../../components/admin-company/DisableCompanyModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import { fetchCompanies } from "../../api/company";
 
@@ -19,14 +17,12 @@ const Companies: React.FC = () => {
   );
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-  const [showEnable, setShowEnable] = useState(false);
-  const [showDisable, setShowDisable] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadCompanies = () => {
     setLoading(true);
     fetchCompanies()
       .then((res) => {
@@ -74,6 +70,10 @@ const Companies: React.FC = () => {
       })
       .catch(() => setError("Failed to fetch companies"))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadCompanies();
   }, []);
 
   // Filtering logic
@@ -137,25 +137,12 @@ const Companies: React.FC = () => {
     setSelectedCompany(company);
     setShowProfile(true);
   };
-  const handleEnable = (company: AdminCompany) => {
-    setSelectedCompany(company);
-    setShowEnable(true);
-  };
-  const handleDisable = (company: AdminCompany) => {
-    setSelectedCompany(company);
-    setShowDisable(true);
-  };
-  const handleDelete = (company: AdminCompany) => {
-    setCompanies((prev) => prev.filter((c) => c.id !== company.id));
-  };
-  const handleCreate = (company: AdminCompany) => {
-    setCompanies((prev) => [...prev, company]);
+  const handleCreate = () => {
+    loadCompanies();
     setShowCreate(false);
   };
   const handleCloseModal = () => {
     setShowProfile(false);
-    setShowEnable(false);
-    setShowDisable(false);
     setSelectedCompany(null);
   };
 
@@ -359,9 +346,6 @@ const Companies: React.FC = () => {
           <CompanyTable
             companies={paginatedCompanies}
             onViewProfile={handleViewProfile}
-            onEnable={handleEnable}
-            onDisable={handleDisable}
-            onDelete={handleDelete}
           />
         </div>
       </div>
@@ -376,18 +360,6 @@ const Companies: React.FC = () => {
         <CreateCompanyModal
           onCreate={handleCreate}
           onClose={() => setShowCreate(false)}
-        />
-      )}
-      {showEnable && selectedCompany && (
-        <EnableCompanyModal
-          company={selectedCompany}
-          onClose={handleCloseModal}
-        />
-      )}
-      {showDisable && selectedCompany && (
-        <DisableCompanyModal
-          company={selectedCompany}
-          onClose={handleCloseModal}
         />
       )}
     </div>

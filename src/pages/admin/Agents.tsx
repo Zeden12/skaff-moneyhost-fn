@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { AgentApiResponse } from "../../api/agent";
+import { AgentApiResponse, fetchAgentTransactionStats, AgentTransactionStats } from "../../api/agent";
 
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";
@@ -23,8 +23,10 @@ type Agent = {
   email: string;
   location: string;
   status: "enabled" | "disabled";
+  agentStatus: "invited" | "registered" | "unknown";
   balance: number;
   phone: string;
+  branchName: string;
 };
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
@@ -41,6 +43,7 @@ const Agents: React.FC = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
+  const [agentTransactionStats, setAgentTransactionStats] = useState<AgentTransactionStats | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
@@ -56,6 +59,12 @@ const Agents: React.FC = () => {
         page,
         limit: pageSize,
       }),
+  });
+
+  // Fetch agent statistics
+  const { data: statsData } = useQuery({
+    queryKey: ["agent-stats"],
+    queryFn: () => fetchAgentStats(),
   });
 
   // Map API response to table format
@@ -78,54 +87,36 @@ const Agents: React.FC = () => {
         email: typeof agent.email === "string" ? agent.email : "",
         location: typeof agent.location === "string" ? agent.location : "",
         status: agent.isBanned ? "disabled" : "enabled",
+        agentStatus: agent.agentStatus || "unknown",
         balance: typeof walletObj.balance === "number" ? walletObj.balance : 0,
         phone: typeof agent.phone === "string" ? agent.phone : "",
+        branchName: agent.branchName || "",
       };
     });
   }, [data]);
 
-  // Filtering logic (client-side for now)
-  const filteredAgents = useMemo(() => {
-    return agents.filter((agent) => {
-      const nameMatch = agent.name
-        .toLowerCase()
-        .includes(filters.name.toLowerCase());
-      const emailMatch = agent.email
-        .toLowerCase()
-        .includes(filters.email.toLowerCase());
-      const locationMatch = agent.location
-        .toLowerCase()
-        .includes(filters.location.toLowerCase());
-      const statusMatch = filters.status
-        ? String(agent.status) === String(filters.status)
-        : true;
-      return nameMatch && emailMatch && locationMatch && statusMatch;
-    });
-  }, [agents, filters]);
-
-  // Pagination logic
+    // Pagination logic - use server-side pagination directly
   const totalPages = data?.totalPages || 1;
-  const paginatedAgents = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredAgents.slice(start, start + pageSize);
-  }, [filteredAgents, page, pageSize]);
+  const paginatedAgents = agents; // agents is already paginated from server
 
   React.useEffect(() => {
     setPage(1);
   }, [filters, pageSize]);
 
-  // Stat calculations
-  const totalAgents = data?.total || agents.length;
-  const enabledAgents = agents.filter((a) => a.status === "enabled").length;
-  const totalMoney = agents.reduce(
-    (sum, a) => sum + (typeof a.balance === "number" ? a.balance : 0),
-    0
-  );
-
   // Handlers
-  const handleViewProfile = (agent: Agent) => {
+  const handleViewProfile = async (agent: Agent) => {
     setSelectedAgent(agent);
     setShowProfile(true);
+    setAgentTransactionStats(null);
+
+    try {
+      // Fetch transaction stats for this agent
+      const stats = await fetchAgentTransactionStats(agent.id);
+      setAgentTransactionStats(stats);
+    } catch (error) {
+      console.error('Failed to fetch agent transaction stats:', error);
+      // Continue showing the modal even if stats fail to load
+    }
   };
 
   const handleEnable = (agent: Agent) => {
@@ -165,6 +156,7 @@ const Agents: React.FC = () => {
     setShowEnable(false);
     setShowDisable(false);
     setSelectedAgent(null);
+    setAgentTransactionStats(null);
   };
 
   // Page size selector
@@ -237,11 +229,11 @@ const Agents: React.FC = () => {
   return (
     <div className="p-4 bg-slate-900 min-h-screen box-border">
       <h1 className="text-white text-2xl md:text-3xl font-bold mb-6">Agents</h1>
-      <div className="grid grid-cols-3 gap-3 mb-4 w-full">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 w-full">
         <div className="w-full">
           <StatCard
             title="Total Agents"
-            value={totalAgents.toString()}
+            value={statsData?.totalAgents?.toString() || "0"}
             change=""
             isPositive={true}
             chartColor="#2563eb"
@@ -249,20 +241,29 @@ const Agents: React.FC = () => {
         </div>
         <div className="w-full">
           <StatCard
-            title="Enabled Agents"
-            value={enabledAgents.toString()}
+            title="Registered"
+            value={statsData?.registeredAgents?.toString() || "0"}
             change=""
             isPositive={true}
-            chartColor="#1e40af"
+            chartColor="#10b981"
           />
         </div>
         <div className="w-full">
           <StatCard
-            title="Total Money Held"
-            value={`RWF ${totalMoney.toLocaleString()}`}
+            title="Pending Invites"
+            value={statsData?.pendingInvitations?.toString() || "0"}
             change=""
             isPositive={true}
-            chartColor="#3b82f6"
+            chartColor="#f59e0b"
+          />
+        </div>
+        <div className="w-full">
+          <StatCard
+            title="Expired Invites"
+            value={statsData?.expiredInvitations?.toString() || "0"}
+            change=""
+            isPositive={false}
+            chartColor="#ef4444"
           />
         </div>
       </div>
@@ -286,7 +287,11 @@ const Agents: React.FC = () => {
       </div>
       {pagination}
       {showProfile && selectedAgent && (
-        <AgentProfileModal agent={selectedAgent} onClose={handleCloseModal} />
+        <AgentProfileModal
+          agent={selectedAgent}
+          transactionStats={agentTransactionStats || undefined}
+          onClose={handleCloseModal}
+        />
       )}
       {showCreate && (
         <CreateAgentModal

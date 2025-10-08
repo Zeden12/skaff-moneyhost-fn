@@ -2,18 +2,43 @@ import React from "react";
 import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import EditProfileModal from "../admin-common/EditProfileModal";
 
-type Agent = {
-  id: string;
-  name: string;
+type AgentProfile = {
+  // Backend fields
+  _id?: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
-  location: string;
-  status: "enabled" | "disabled";
+  phone?: string;
+  role?: string;
+  isVerified?: boolean;
+  isEmailVerified?: boolean;
+  isBanned?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  wallet?: string;
+  agentStatus?: 'invited' | 'registered' | 'unknown';
+  branchName?: string;
+  location?: string;
+  agentPhone?: string;
+  // Frontend/computed fields
+  id?: string;
+  name?: string;
+  status?: "enabled" | "disabled";
   balance?: number;
-  phone?: string; // Added phone to the type
+  // Allow additional properties
+  [key: string]: any;
+};
+
+type AgentTransactionStats = {
+  totalDepositsProcessed: number;
+  totalWithdrawalsProcessed: number;
+  depositsApproved: number;
+  withdrawalsApproved: number;
 };
 
 type AgentProfileModalProps = {
-  agent: Agent;
+  agent: AgentProfile;
+  transactionStats?: AgentTransactionStats;
   onClose: () => void;
   canChangePassword?: boolean;
   open?: boolean;
@@ -22,6 +47,7 @@ type AgentProfileModalProps = {
 
 const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
   agent,
+  transactionStats,
   onClose,
   canChangePassword = false,
   open = true,
@@ -35,13 +61,12 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
     }).format(amount);
   };
 
-  // Mock balance data (in real app, this would come from the backend)
-  const balanceData = {
-    currentBalance: agent.balance || 0,
-    totalDeposits: (agent.balance || 0) + 500000,
-    totalWithdrawals: 300000,
-    todayDeposits: 150000,
-    todayWithdrawals: 75000,
+  // Transaction stats from backend
+  const stats = transactionStats || {
+    totalDepositsProcessed: 0,
+    totalWithdrawalsProcessed: 0,
+    depositsApproved: 0,
+    withdrawalsApproved: 0,
   };
 
   const [showChangePass, setShowChangePass] = React.useState(false);
@@ -91,10 +116,10 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-700">
           <div>
             <h2 className="text-white text-xl md:text-2xl font-bold mb-1">
-              {minimal ? "Agent Profile" : "Agent Profile & Balance"}
+              {minimal ? "Agent Profile" : "Agent Profile & Statistics"}
             </h2>
             <p className="text-slate-400 text-xs md:text-sm m-0">
-              {agent.name} ({agent.email})
+              {agent.name || `${agent.firstName || ''} ${agent.lastName || ''}`.trim() || 'Agent'} ({agent.email})
             </p>
           </div>
           <button
@@ -116,12 +141,18 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
             <h3 className="text-white text-base font-semibold mb-4">
               Profile Information
             </h3>
-            <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
               <div>
                 <div className="text-slate-400 text-xs font-medium mb-1">
-                  Name
+                  First Name
                 </div>
-                <div className="text-white text-sm font-bold">{agent.name}</div>
+                <div className="text-white text-sm font-bold">{agent.firstName || (agent.name ? agent.name.split(' ')[0] : 'Not provided')}</div>
+              </div>
+              <div>
+                <div className="text-slate-400 text-xs font-medium mb-1">
+                  Last Name
+                </div>
+                <div className="text-white text-sm font-bold">{agent.lastName || (agent.name ? agent.name.split(' ').slice(1).join(' ') : 'Not provided')}</div>
               </div>
               <div>
                 <div className="text-slate-400 text-xs font-medium mb-1">
@@ -133,19 +164,93 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
               </div>
               <div>
                 <div className="text-slate-400 text-xs font-medium mb-1">
+                  Phone
+                </div>
+                <div className="text-white text-sm font-bold">
+                  {agent.phone || agent.agentPhone || 'Not provided'}
+                </div>
+              </div>
+              <div>
+                <div className="text-slate-400 text-xs font-medium mb-1">
+                  Branch Name
+                </div>
+                <div className="text-purple-400 text-sm font-semibold">
+                  {agent.branchName || 'Not assigned'}
+                </div>
+              </div>
+              <div>
+                <div className="text-slate-400 text-xs font-medium mb-1">
                   Location
                 </div>
                 <div className="text-purple-400 text-sm font-semibold">
-                  {agent.location}
+                  {agent.location || 'Not specified'}
                 </div>
               </div>
-              {minimal && agent.phone && (
+              {agent.role && (
                 <div>
                   <div className="text-slate-400 text-xs font-medium mb-1">
-                    Phone
+                    Role
                   </div>
-                  <div className="text-white text-sm font-bold">
-                    {agent.phone}
+                  <div className="text-green-400 text-sm font-semibold">
+                    {agent.role}
+                  </div>
+                </div>
+              )}
+              {agent.agentStatus && (
+                <div>
+                  <div className="text-slate-400 text-xs font-medium mb-1">
+                    Agent Status
+                  </div>
+                  <div className={`text-sm font-semibold ${
+                    agent.agentStatus === 'registered' ? 'text-green-400' : 'text-yellow-400'
+                  }`}>
+                    {agent.agentStatus.charAt(0).toUpperCase() + agent.agentStatus.slice(1)}
+                  </div>
+                </div>
+              )}
+              {typeof agent.isVerified === 'boolean' && (
+                <div>
+                  <div className="text-slate-400 text-xs font-medium mb-1">
+                    Verification Status
+                  </div>
+                  <div className={`text-sm font-semibold ${
+                    agent.isVerified ? 'text-green-400' : 'text-red-400'
+                  }`}>
+                    {agent.isVerified ? 'Verified' : 'Not Verified'}
+                  </div>
+                </div>
+              )}
+              {typeof agent.isEmailVerified === 'boolean' && (
+                <div>
+                  <div className="text-slate-400 text-xs font-medium mb-1">
+                    Email Verified
+                  </div>
+                  <div className={`text-sm font-semibold ${
+                    agent.isEmailVerified ? 'text-green-400' : 'text-red-400'
+                  }`}>
+                    {agent.isEmailVerified ? 'Verified' : 'Not Verified'}
+                  </div>
+                </div>
+              )}
+              {typeof agent.isBanned === 'boolean' && (
+                <div>
+                  <div className="text-slate-400 text-xs font-medium mb-1">
+                    Account Status
+                  </div>
+                  <div className={`text-sm font-semibold ${
+                    agent.isBanned ? 'text-red-400' : 'text-green-400'
+                  }`}>
+                    {agent.isBanned ? 'Banned' : 'Active'}
+                  </div>
+                </div>
+              )}
+              {agent.createdAt && (
+                <div>
+                  <div className="text-slate-400 text-xs font-medium mb-1">
+                    Created At
+                  </div>
+                  <div className="text-slate-300 text-sm font-medium">
+                    {new Date(agent.createdAt).toLocaleDateString()}
                   </div>
                 </div>
               )}
@@ -236,7 +341,10 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
             )}
             {showEditProfile && (
               <EditProfileModal
-                agent={agent}
+                agent={{
+                  ...agent,
+                  name: `${agent.firstName} ${agent.lastName}`
+                }}
                 onClose={() => setShowEditProfile(false)}
                 onSave={(updated) => {
                   // TODO: Save logic (mock for now)
@@ -250,7 +358,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
           {/* Only show the rest if not minimal */}
           {!minimal && (
             <>
-              {/* Balance Information */}
+              {/* Transaction Statistics */}
               <div
                 style={{
                   background: "#23263a",
@@ -272,7 +380,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                   }}
                 >
                   <Wallet size={20} />
-                  Balance Information
+                  Transaction Statistics
                 </h3>
                 <div
                   style={{
@@ -297,7 +405,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         marginBottom: 8,
                       }}
                     >
-                      Served Users
+                      Deposits Approved
                     </div>
                     <div
                       style={{
@@ -306,8 +414,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      {120}{" "}
-                      {/* mock value, replace with real data if available */}
+                      {stats.depositsApproved.toLocaleString()}
                     </div>
                   </div>
                   <div
@@ -331,7 +438,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                       }}
                     >
                       <TrendingUp size={16} />
-                      Total Deposits
+                      Total Deposits Processed
                     </div>
                     <div
                       style={{
@@ -340,16 +447,35 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      {formatCurrency(balanceData.totalDeposits)}
+                      {formatCurrency(stats.totalDepositsProcessed)}
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      background: "#1e293b",
+                      borderRadius: 6,
+                      padding: 16,
+                      textAlign: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        color: "#94a3b8",
+                        fontSize: 14,
+                        fontWeight: 500,
+                        marginBottom: 8,
+                      }}
+                    >
+                      Withdrawals Approved
                     </div>
                     <div
                       style={{
-                        color: "#10b981",
-                        fontSize: 12,
-                        fontWeight: 500,
+                        color: "#fff",
+                        fontSize: 20,
+                        fontWeight: 700,
                       }}
                     >
-                      +{formatCurrency(balanceData.todayDeposits)} today
+                      {stats.withdrawalsApproved.toLocaleString()}
                     </div>
                   </div>
                   <div
@@ -373,7 +499,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                       }}
                     >
                       <TrendingDown size={16} />
-                      Total Withdrawals
+                      Total Withdrawals Processed
                     </div>
                     <div
                       style={{
@@ -382,22 +508,13 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                         fontWeight: 700,
                       }}
                     >
-                      {formatCurrency(balanceData.totalWithdrawals)}
-                    </div>
-                    <div
-                      style={{
-                        color: "#ef4444",
-                        fontSize: 12,
-                        fontWeight: 500,
-                      }}
-                    >
-                      +{formatCurrency(balanceData.todayWithdrawals)} today
+                      {formatCurrency(stats.totalWithdrawalsProcessed)}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Quick Stats */}
+              {/* Transaction Summary */}
               <div
                 style={{
                   background: "#23263a",
@@ -414,7 +531,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                     margin: "0 0 16px 0",
                   }}
                 >
-                  Today's Summary
+                  Transaction Summary
                 </h3>
                 <div
                   style={{
@@ -437,7 +554,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                       }}
                     />
                     <span style={{ color: "#94a3b8", fontSize: 14 }}>
-                      Deposits: {formatCurrency(balanceData.totalDeposits)}
+                      Deposits Processed: {formatCurrency(stats.totalDepositsProcessed)}
                     </span>
                   </div>
                   <div
@@ -452,8 +569,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                       }}
                     />
                     <span style={{ color: "#94a3b8", fontSize: 14 }}>
-                      Withdrawals:{" "}
-                      {formatCurrency(balanceData.totalWithdrawals)}
+                      Withdrawals Processed: {formatCurrency(stats.totalWithdrawalsProcessed)}
                     </span>
                   </div>
                   <div
@@ -468,7 +584,7 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                       }}
                     />
                     <span style={{ color: "#94a3b8", fontSize: 14 }}>
-                      Balance: {formatCurrency(balanceData.currentBalance)}
+                      Net Processed: {formatCurrency(stats.totalDepositsProcessed - stats.totalWithdrawalsProcessed)}
                     </span>
                   </div>
                 </div>

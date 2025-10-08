@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { createAgent } from "../../api/agent";
 
 export type AgentCreate = {
   branchName: string;
@@ -40,16 +39,11 @@ const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         email,
         phone,
       };
-      const res = await createAgent(agentPayload);
-      if (res.success) {
-        setSuccessMsg(res.message || "Agent created successfully.");
-        setTimeout(() => {
-          onCreate(res);
-        }, 2000);
-      } else {
-        setError(res.message || "Failed to create agent");
-      }
-      onCreate(res);
+      await onCreate(agentPayload);
+      setSuccessMsg("Agent created successfully.");
+      setTimeout(() => {
+        onClose();
+      }, 2000);
     } catch (err: unknown) {
       let errorMsg = "Failed to create agent";
       if (typeof err === "object" && err !== null && "response" in err) {

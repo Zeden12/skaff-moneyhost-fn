@@ -1,5 +1,5 @@
 import React from "react";
-import { Eye, Power, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
@@ -10,8 +10,10 @@ type Agent = {
   email: string;
   location: string;
   status: "enabled" | "disabled";
+  agentStatus: "invited" | "registered" | "unknown";
   balance: number;
   phone: string;
+  branchName: string;
 };
 
 type AgentTableProps = {
@@ -27,11 +29,15 @@ const statusColors: Record<string, string> = {
   disabled: "#ef4444",
 };
 
+const agentStatusColors: Record<string, string> = {
+  invited: "#f59e0b", // amber
+  registered: "#10b981", // green
+  unknown: "#6b7280", // gray
+};
+
 const AgentTable: React.FC<AgentTableProps> = ({
   agents,
   onViewProfile,
-  onEnable,
-  onDisable,
   onDelete,
 }) => {
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
@@ -54,8 +60,27 @@ const AgentTable: React.FC<AgentTableProps> = ({
       align: "left",
     },
     {
+      key: "agentStatus",
+      label: "Registration Status",
+      align: "left",
+      render: (value: React.ReactNode) => {
+        const status = typeof value === "string" ? value : String(value);
+        return (
+          <span
+            style={{
+              color: agentStatusColors[status] || agentStatusColors.unknown,
+              fontWeight: 600,
+              fontSize: 12,
+            }}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </span>
+        );
+      },
+    },
+    {
       key: "status",
-      label: "Status",
+      label: "Account Status",
       align: "left",
       render: (value: React.ReactNode) => {
         const status = typeof value === "string" ? value : String(value);
@@ -81,24 +106,24 @@ const AgentTable: React.FC<AgentTableProps> = ({
       backgroundColor: "#3b82f6",
       icon: <Eye size={10} />,
     },
-    {
-      label: (agent: Agent) =>
-        agent.status === "enabled" ? "Disable" : "Enable",
-      onClick: (agent: Agent) =>
-        agent.status === "enabled" ? onDisable(agent) : onEnable(agent),
-      backgroundColor: (agent: Agent) =>
-        agent.status === "enabled" ? "#ef4444" : "#10b981",
-      icon: <Power size={10} />,
-    },
-    {
-      label: "Delete",
-      onClick: (agent: Agent) => {
-        setSelectedAgent(agent);
-        setShowDeleteModal(true);
-      },
-      backgroundColor: "#dc2626",
-      icon: <Trash2 size={10} />,
-    },
+    // {
+    //   label: (agent: Agent) =>
+    //     agent.status === "enabled" ? "Disable" : "Enable",
+    //   onClick: (agent: Agent) =>
+    //     agent.status === "enabled" ? onDisable(agent) : onEnable(agent),
+    //   backgroundColor: (agent: Agent) =>
+    //     agent.status === "enabled" ? "#ef4444" : "#10b981",
+    //   icon: <Power size={10} />,
+    // },
+    // {
+    //   label: "Delete",
+    //   onClick: (agent: Agent) => {
+    //     setSelectedAgent(agent);
+    //     setShowDeleteModal(true);
+    //   },
+    //   backgroundColor: "#dc2626",
+    //   icon: <Trash2 size={10} />,
+    // },
   ];
 
   const handleConfirmDelete = (reason: string, otp: string) => {

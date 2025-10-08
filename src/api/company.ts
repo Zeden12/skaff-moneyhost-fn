@@ -4,12 +4,10 @@ import { api } from "./auth";
 export async function createCompany(data: {
   name: string;
   email: string;
-  phone?: string;
-  shares: number;
-  balance: number;
-  description?: string;
+  type: string;
+  location: string;
 }) {
-  const res = await api.post(`/company`, data);
+  const res = await api.post(`/api/company`, data);
   return res.data;
 }
 
