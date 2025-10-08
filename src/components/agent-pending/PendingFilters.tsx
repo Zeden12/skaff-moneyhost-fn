@@ -8,7 +8,6 @@ type Props = {
   onSearchChange: (v: string) => void;
   dateRange: { start: string; end: string };
   onDateRangeChange: (range: { start: string; end: string }) => void;
-  onShowAll: () => void; // new prop for the button action
 };
 
 const PendingFilters: React.FC<Props> = ({
@@ -16,7 +15,6 @@ const PendingFilters: React.FC<Props> = ({
   onSearchChange,
   dateRange,
   onDateRangeChange,
-  onShowAll,
 }) => {
   const startDate = dateRange.start ? new Date(dateRange.start) : null;
   const endDate = dateRange.end ? new Date(dateRange.end) : null;

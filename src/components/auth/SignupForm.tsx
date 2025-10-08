@@ -99,8 +99,8 @@ const SignupForm: React.FC = () => {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const firstError =
-          error.errors && error.errors[0]
-            ? error.errors[0].message
+          error.issues && error.issues[0]
+            ? error.issues[0].message
             : "Invalid input.";
         setErrors((prev) => ({ ...prev, [field]: firstError }));
       }
@@ -115,7 +115,7 @@ const SignupForm: React.FC = () => {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const newErrors: FormErrors = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           const path = err.path[0] as keyof SignupFormData;
           newErrors[path] = err.message;
         });
@@ -156,10 +156,7 @@ const SignupForm: React.FC = () => {
     }
   };
 
-  const getInputClassName = (
-    fieldName: keyof SignupFormData,
-    hasError: boolean
-  ) =>
+  const getInputClassName = (hasError: boolean) =>
     `w-full pl-10 pr-4 py-3 bg-slate-800/50 backdrop-blur-sm border rounded-lg text-white placeholder-slate-400 outline-none transition-all duration-200 focus:ring-2 group-hover:border-slate-600 ${
       hasError
         ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
@@ -202,7 +199,7 @@ const SignupForm: React.FC = () => {
               onChange={handleChange}
               onBlur={handleBlur}
               required
-              className={getInputClassName("firstName", !!errors.firstName)}
+              className={getInputClassName(!!errors.firstName)}
             />
             {errors.firstName && touched.firstName && (
               <div className="absolute right-3 top-3 text-red-500">
@@ -236,7 +233,7 @@ const SignupForm: React.FC = () => {
               onChange={handleChange}
               onBlur={handleBlur}
               required
-              className={getInputClassName("lastName", !!errors.lastName)}
+              className={getInputClassName(!!errors.lastName)}
             />
             {errors.lastName && touched.lastName && (
               <div className="absolute right-3 top-3 text-red-500">
@@ -272,7 +269,7 @@ const SignupForm: React.FC = () => {
             onChange={handleChange}
             onBlur={handleBlur}
             required
-            className={getInputClassName("email", !!errors.email)}
+            className={getInputClassName(!!errors.email)}
           />
           {errors.email && touched.email && (
             <div className="absolute right-3 top-3 text-red-500">
@@ -307,7 +304,7 @@ const SignupForm: React.FC = () => {
             onChange={handleChange}
             onBlur={handleBlur}
             required
-            className={getInputClassName("phone", !!errors.phone)}
+            className={getInputClassName(!!errors.phone)}
           />
           {errors.phone && touched.phone && (
             <div className="absolute right-3 top-3 text-red-500">
@@ -342,7 +339,7 @@ const SignupForm: React.FC = () => {
             onChange={handleChange}
             onBlur={handleBlur}
             required
-            className={getInputClassName("password", !!errors.password)}
+            className={getInputClassName(!!errors.password)}
           />
           <button
             type="button"
