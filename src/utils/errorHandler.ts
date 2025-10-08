@@ -58,6 +58,12 @@ const errorMessages: Record<string, string> = {
   '500': 'Something went wrong on our end. Please try again later.',
   '502': 'Service temporarily unavailable. Please try again later.',
   '503': 'Service temporarily unavailable. Please try again later.',
+  
+  // Axios default error messages
+  'Request failed with status code 401': 'You are not authorized. Please log in again.',
+  'Request failed with status code 403': 'You do not have permission to perform this action.',
+  'Request failed with status code 404': 'The requested resource was not found.',
+  'Request failed with status code 500': 'Something went wrong on our end. Please try again later.',
 };
 
 /**
@@ -68,15 +74,15 @@ export function getErrorMessage(error: ApiError | string): string {
     return errorMessages[error] || error;
   }
 
+  // Handle axios errors with message property
+  if (error.message && errorMessages[error.message]) {
+    return errorMessages[error.message];
+  }
+
   // Try to get message from response data
   const apiMessage = error.response?.data?.message || error.response?.data?.error;
   if (apiMessage && errorMessages[apiMessage]) {
     return errorMessages[apiMessage];
-  }
-
-  // Try to get message from error object
-  if (error.message && errorMessages[error.message]) {
-    return errorMessages[error.message];
   }
 
   // Handle HTTP status codes
