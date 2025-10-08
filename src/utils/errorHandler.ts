@@ -74,18 +74,18 @@ export function getErrorMessage(error: ApiError | string): string {
     return errorMessages[error] || error;
   }
 
-  // Handle axios errors with message property
-  if (error.message && errorMessages[error.message]) {
-    return errorMessages[error.message];
-  }
-
-  // Try to get message from response data
+  // First priority: Try to get specific message from response data
   const apiMessage = error.response?.data?.message || error.response?.data?.error;
   if (apiMessage && errorMessages[apiMessage]) {
     return errorMessages[apiMessage];
   }
 
-  // Handle HTTP status codes
+  // Second priority: Handle axios errors with message property
+  if (error.message && errorMessages[error.message]) {
+    return errorMessages[error.message];
+  }
+
+  // Third priority: Handle HTTP status codes
   const status = error.response?.status?.toString();
   if (status && errorMessages[status]) {
     return errorMessages[status];

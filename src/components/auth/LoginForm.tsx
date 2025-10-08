@@ -61,13 +61,7 @@ const LoginForm: React.FC = () => {
         navigate("/user/dashboard");
       }
     } catch (err) {
-      showErrorToast(
-        typeof err === "string"
-          ? err
-          : err && typeof err === "object" && "message" in err
-          ? (err as any).message
-          : "Login failed"
-      );
+      showErrorToast(err as any);
     } finally {
       setLoading(false);
     }
