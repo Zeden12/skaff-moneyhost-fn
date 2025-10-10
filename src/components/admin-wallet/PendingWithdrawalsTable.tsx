@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { User, Building, Eye, Check, X, Crown } from "lucide-react";
 import { getAdminPendingWithdrawals, approveWithdrawalAdmin, rejectWithdrawalAdmin } from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
+import { getPendingVipRequests, approveVipRequest, rejectVipRequest, VipRequest } from "../../api/vip";
 import { toast } from "sonner";
 import WithdrawalApprovalModal from "../admin-common/WithdrawalApprovalModal";
 
@@ -56,6 +57,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
   const [currentAction, setCurrentAction] = useState<"approve" | "reject" | null>(null);
   const [otpValue, setOtpValue] = useState("");
   const [otpError, setOtpError] = useState("");
+  const [pendingVipToConfirm, setPendingVipToConfirm] = useState<VipRequest | null>(null);
 
   // Fetch pending withdrawals from API
   const { data: pendingRes, isLoading: pendingLoading, error: pendingError } = useQuery(
@@ -73,8 +75,20 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
     }
   );
 
+  // Fetch pending VIP requests from API
+  const { data: vipRes, isLoading: vipLoading, error: vipError } = useQuery(
+    ["adminPendingVipRequests"],
+    () => getPendingVipRequests(),
+    {
+      onError: (error) => {
+        console.error("Error fetching pending VIP requests:", error);
+      },
+    }
+  );
+
   // Safe access to pending data - handle nested structure
   const allPendingData = pendingRes?.data || [];
+  const allVipData = vipRes?.data?.vipRequests || [];
 
   // Filter data based on active tab
   const filteredData = useMemo(() => {
@@ -84,11 +98,11 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       case "companies":
         return allPendingData.filter((item: PendingWithdrawal) => item.companyId);
       case "vip":
-        return []; // Placeholder for future VIP requests
+        return allVipData.filter((item: VipRequest) => item.status === "pending");
       default:
         return [];
     }
-  }, [allPendingData, activeTab]);
+  }, [allPendingData, allVipData, activeTab]);
 
   // Pagination logic for current tab
   const currentPageForTab = currentPage[activeTab];
@@ -116,7 +130,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       id: "vip" as TabType, 
       label: "VIP Requests", 
       icon: <Crown size={18} />,
-      count: 0 // Placeholder
+      count: allVipData.filter((item: VipRequest) => item.status === "pending").length
     },
   ];
 
@@ -204,27 +218,86 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
     }
   };
 
+  // VIP Approve button handler
+  const handleVipApprove = async (item: VipRequest) => {
+    try {
+      await generateOtp("vip-transfer");
+      setPendingVipToConfirm(item);
+      setCurrentAction("approve");
+      setOtpModalOpen(true);
+    } catch (err: unknown) {
+      if (typeof err === "object" && err !== null && "response" in err) {
+        // @ts-expect-error needed
+        toast.error(err.response?.data?.message || "Failed to generate OTP");
+      } else {
+        toast.error("Failed to generate OTP");
+      }
+    }
+  };
+
+  // VIP Reject button handler
+  const handleVipReject = async (item: VipRequest) => {
+    try {
+      await generateOtp("vip-transfer");
+      setPendingVipToConfirm(item);
+      setCurrentAction("reject");
+      setOtpModalOpen(true);
+    } catch (err: unknown) {
+      if (typeof err === "object" && err !== null && "response" in err) {
+        // @ts-expect-error needed
+        toast.error(err.response?.data?.message || "Failed to generate OTP");
+      } else {
+        toast.error("Failed to generate OTP");
+      }
+    }
+  };
+
+  // VIP View Details handler
+  const handleVipViewDetails = (vipRequest: VipRequest) => {
+    // For now, we'll use a simple alert, but this could be expanded to a proper modal
+    alert(`VIP Request Details:\n\nFrom: ${(vipRequest.userId as any)?.firstName} ${(vipRequest.userId as any)?.lastName}\nTo: ${vipRequest.toUserId?.firstName} ${vipRequest.toUserId?.lastName}\nAmount: ${formatCurrency(vipRequest.amount)}\nNote: ${vipRequest.note || 'N/A'}\nCreated: ${formatDate(vipRequest.createdAt)}`);
+  };
+
   // OTP confirmation handler
   const handleOtpConfirm = async (otp: string) => {
-    if (!pendingToConfirm || !currentAction) return;
+    if ((!pendingToConfirm && !pendingVipToConfirm) || !currentAction) return;
     
     try {
-      await verifyOtp("withdrawal", otp);
-      
-      if (currentAction === "approve") {
-        await approveWithdrawalAdmin(pendingToConfirm._id, otp);
-        toast.success("Withdrawal approved successfully");
-      } else {
-        await rejectWithdrawalAdmin(pendingToConfirm._id, otp);
-        toast.success("Withdrawal rejected successfully");
+      if (pendingVipToConfirm) {
+        // Handle VIP request
+        await verifyOtp("vip-transfer", otp);
+        
+        if (currentAction === "approve") {
+          await approveVipRequest(pendingVipToConfirm._id);
+          toast.success("VIP request approved successfully");
+        } else {
+          const adminNotes = prompt("Enter rejection reason:") || "Rejected by admin";
+          await rejectVipRequest(pendingVipToConfirm._id, adminNotes);
+          toast.success("VIP request rejected successfully");
+        }
+        
+        setPendingVipToConfirm(null);
+        queryClient.invalidateQueries(["adminPendingVipRequests"]);
+      } else if (pendingToConfirm) {
+        // Handle withdrawal
+        await verifyOtp("withdrawal", otp);
+        
+        if (currentAction === "approve") {
+          await approveWithdrawalAdmin(pendingToConfirm._id, otp);
+          toast.success("Withdrawal approved successfully");
+        } else {
+          await rejectWithdrawalAdmin(pendingToConfirm._id, otp);
+          toast.success("Withdrawal rejected successfully");
+        }
+        
+        setPendingToConfirm(null);
+        queryClient.invalidateQueries(["adminPendingWithdrawals"]);
       }
       
       setOtpModalOpen(false);
       setOtpValue("");
       setOtpError("");
-      setPendingToConfirm(null);
       setCurrentAction(null);
-      queryClient.invalidateQueries(["adminPendingWithdrawals"]);
     } catch (err: unknown) {
       if (typeof err === "object" && err !== null && "response" in err) {
         // @ts-expect-error needed
@@ -350,13 +423,192 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
         </div>
       </div>
 
-      {/* VIP Tab Placeholder */}
+      {/* VIP Requests Tab Content */}
       {activeTab === "vip" && (
-        <div className="text-center py-12">
-          {/* <Crown size={48} className="mx-auto text-yellow-500 mb-4" /> */}
-          <h4 className="text-white text-lg font-semibold mb-2">VIP Requests</h4>
-          {/* <p className="text-slate-400">VIP withdrawal requests will be available soon.</p> */}
-        </div>
+        <>
+          {pageSizeSelector}
+          
+          {/* Mobile-first responsive table for VIP requests */}
+          <div className="overflow-x-auto">
+            <div className="min-w-full">
+              {/* Desktop Table for VIP */}
+              <table className="w-full border-collapse hidden md:table">
+                <thead>
+                  <tr>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      From User
+                    </th>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      To User
+                    </th>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      Amount
+                    </th>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      Note
+                    </th>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      Date
+                    </th>
+                    <th className="text-left p-3 border-b border-slate-600 text-slate-400 text-sm">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vipLoading ? (
+                    <tr>
+                      <td colSpan={6} className="text-center p-4 text-slate-400">
+                        Loading VIP requests...
+                      </td>
+                    </tr>
+                  ) : vipError ? (
+                    <tr>
+                      <td colSpan={6} className="text-center p-4 text-red-400">
+                        Error loading VIP requests
+                      </td>
+                    </tr>
+                  ) : paginatedData.length > 0 ? (
+                    paginatedData.map((item: VipRequest) => (
+                      <tr key={item._id} className="hover:bg-slate-700">
+                        <td className="p-3 text-white text-sm">
+                          {(item.userId as any)?.firstName 
+                            ? `${(item.userId as any).firstName} ${(item.userId as any).lastName}`
+                            : 'Unknown User'
+                          }
+                        </td>
+                        <td className="p-3 text-white text-sm">
+                          {item.toUserId?.firstName} {item.toUserId?.lastName}
+                        </td>
+                        <td className="p-3 text-white text-sm font-semibold">
+                          {formatCurrency(item.amount)}
+                        </td>
+                        <td className="p-3 text-slate-400 text-sm">
+                          {item.note ? (
+                            <span title={item.note}>
+                              {item.note.length > 30 ? `${item.note.substring(0, 30)}...` : item.note}
+                            </span>
+                          ) : (
+                            <span className="italic">No note</span>
+                          )}
+                        </td>
+                        <td className="p-3 text-slate-400 text-sm">
+                          {formatDate(item.createdAt)}
+                        </td>
+                        <td className="p-3">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => handleVipApprove(item)}
+                              className="bg-green-600 hover:bg-green-700 text-white border-none px-3 py-1.5 rounded-md cursor-pointer text-xs flex items-center gap-1"
+                            >
+                              <Check size={12} />
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => handleVipReject(item)}
+                              className="bg-red-600 hover:bg-red-700 text-white border-none px-3 py-1.5 rounded-md cursor-pointer text-xs flex items-center gap-1"
+                            >
+                              <X size={12} />
+                              Reject
+                            </button>
+                            <button
+                              onClick={() => handleVipViewDetails(item)}
+                              className="bg-blue-600 hover:bg-blue-700 text-white border-none px-3 py-1.5 rounded-md cursor-pointer text-xs flex items-center gap-1"
+                            >
+                              <Eye size={12} />
+                              View
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="text-center p-4 text-slate-400">
+                        No pending VIP requests
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+
+              {/* Mobile Cards for VIP */}
+              <div className="md:hidden grid grid-cols-1 gap-3">
+                {vipLoading ? (
+                  <div className="text-center p-4 text-slate-400">Loading VIP requests...</div>
+                ) : vipError ? (
+                  <div className="text-center p-4 text-red-400">
+                    Error loading VIP requests
+                  </div>
+                ) : paginatedData.length > 0 ? (
+                  paginatedData.map((item: VipRequest) => (
+                    <div key={item._id} className="bg-slate-700 rounded-lg p-4 space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1 min-w-0">
+                          <div className="mb-2">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium bg-yellow-500/20 text-yellow-400">
+                              <Crown size={12} />
+                              VIP
+                            </span>
+                          </div>
+                          <div className="text-white font-medium text-sm mb-1">
+                            From: {(item.userId as any)?.firstName 
+                              ? `${(item.userId as any).firstName} ${(item.userId as any).lastName}`
+                              : 'Unknown User'
+                            }
+                          </div>
+                          <div className="text-white font-medium text-sm mb-1">
+                            To: {item.toUserId?.firstName} {item.toUserId?.lastName}
+                          </div>
+                          {item.note && (
+                            <div className="text-slate-400 text-xs truncate">
+                              Note: {item.note}
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-white font-semibold text-sm ml-2">
+                          {formatCurrency(item.amount)}
+                        </div>
+                      </div>
+                      <div className="text-slate-400 text-xs">
+                        {formatDate(item.createdAt)}
+                      </div>
+                      <div className="flex gap-2 pt-2">
+                        <button
+                          onClick={() => handleVipApprove(item)}
+                          className="flex-1 bg-green-600 hover:bg-green-700 text-white border-none px-2 py-2 rounded-md cursor-pointer text-xs flex items-center justify-center gap-1"
+                        >
+                          <Check size={12} />
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => handleVipReject(item)}
+                          className="flex-1 bg-red-600 hover:bg-red-700 text-white border-none px-2 py-2 rounded-md cursor-pointer text-xs flex items-center justify-center gap-1"
+                        >
+                          <X size={12} />
+                          Reject
+                        </button>
+                        <button
+                          onClick={() => handleVipViewDetails(item)}
+                          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-none px-2 py-2 rounded-md cursor-pointer text-xs flex items-center justify-center gap-1"
+                        >
+                          <Eye size={12} />
+                          View
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center p-4 text-slate-400">
+                    No pending VIP requests
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {paginatedData.length > 0 && pagination}
+        </>
       )}
 
       {/* Main Content - only show for individuals and companies tabs */}
@@ -553,35 +805,77 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       )}
 
       {/* OTP Modal */}
-      {otpModalOpen && pendingToConfirm && (
+      {otpModalOpen && (pendingToConfirm || pendingVipToConfirm) && (
         <div className="fixed inset-0 w-full h-full bg-black bg-opacity-35 z-50 flex items-center justify-center p-4">
           <div className="bg-slate-700 rounded-2xl p-6 sm:p-8 w-full max-w-sm sm:max-w-md shadow-2xl flex flex-col gap-4">
             <div className="text-white font-bold text-xl sm:text-2xl mb-1">
               OTP Verification
             </div>
             <div className="text-slate-300 text-sm mb-2">
-              Please enter the OTP to {currentAction} the withdrawal for{" "}
-              {pendingToConfirm.userId?.firstName ||
-                pendingToConfirm.companyId?.name}
-              .
+              {pendingVipToConfirm ? (
+                <>
+                  Please enter the OTP to {currentAction} the VIP transfer request from{" "}
+                  {(pendingVipToConfirm.userId as any)?.firstName 
+                    ? `${(pendingVipToConfirm.userId as any).firstName} ${(pendingVipToConfirm.userId as any).lastName}`
+                    : 'Unknown User'
+                  }.
+                </>
+              ) : (
+                <>
+                  Please enter the OTP to {currentAction} the withdrawal for{" "}
+                  {pendingToConfirm?.userId?.firstName ||
+                    pendingToConfirm?.companyId?.name}
+                  .
+                </>
+              )}
             </div>
             <div className="bg-slate-900 rounded-lg p-4 sm:p-5 mb-2">
               <div className="text-white font-semibold mb-2">
-                Withdrawal Details
+                {pendingVipToConfirm ? "VIP Transfer Details" : "Withdrawal Details"}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-300">
-                <div>Agent:</div>
-                <div className="font-medium text-white">
-                  {pendingToConfirm.agentName}
-                </div>
-                <div>Amount:</div>
-                <div className="font-medium text-white">
-                  {formatCurrency(pendingToConfirm.amount)}
-                </div>
-                <div>Requested At:</div>
-                <div className="font-medium text-white">
-                  {new Date(pendingToConfirm.createdAt).toLocaleString()}
-                </div>
+                {pendingVipToConfirm ? (
+                  <>
+                    <div>From:</div>
+                    <div className="font-medium text-white">
+                      {(pendingVipToConfirm.userId as any)?.firstName 
+                        ? `${(pendingVipToConfirm.userId as any).firstName} ${(pendingVipToConfirm.userId as any).lastName}`
+                        : 'Unknown User'
+                      }
+                    </div>
+                    <div>To:</div>
+                    <div className="font-medium text-white">
+                      {pendingVipToConfirm.toUserId?.firstName} {pendingVipToConfirm.toUserId?.lastName}
+                    </div>
+                    <div>Amount:</div>
+                    <div className="font-medium text-white">
+                      {formatCurrency(pendingVipToConfirm.amount)}
+                    </div>
+                    <div>Note:</div>
+                    <div className="font-medium text-white">
+                      {pendingVipToConfirm.note || 'N/A'}
+                    </div>
+                    <div>Requested At:</div>
+                    <div className="font-medium text-white">
+                      {new Date(pendingVipToConfirm.createdAt).toLocaleString()}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>Agent:</div>
+                    <div className="font-medium text-white">
+                      {pendingToConfirm?.agentName}
+                    </div>
+                    <div>Amount:</div>
+                    <div className="font-medium text-white">
+                      {pendingToConfirm ? formatCurrency(pendingToConfirm.amount) : 'N/A'}
+                    </div>
+                    <div>Requested At:</div>
+                    <div className="font-medium text-white">
+                      {pendingToConfirm ? new Date(pendingToConfirm.createdAt).toLocaleString() : 'N/A'}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
             <div>
@@ -609,6 +903,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                   setOtpError("");
                   setOtpValue("");
                   setPendingToConfirm(null);
+                  setPendingVipToConfirm(null);
                   setCurrentAction(null);
                 }}
                 className="bg-transparent border-2 border-slate-300 text-slate-300 rounded-lg px-6 py-2 font-semibold text-sm cursor-pointer hover:bg-slate-600"
