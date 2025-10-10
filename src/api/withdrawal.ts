@@ -23,6 +23,20 @@ export async function getAgentPendingWithdrawals(
   );
   return res.data;
 }
+ 
+/**
+ * Fetch pending withdrawals for authenticated user
+ */
+export async function getUserPendingWithdrawals(
+  page: number = 1,
+  limit: number = 10
+): Promise<any> {
+  const res = await api.get<ApiResponse<any>>(
+    `/api/withdrawal/pending?page=${page}&limit=${limit}`
+  );
+  return res.data;
+}
+
 /**
  * Approve a pending withdrawal for authenticated agent with OTP
  */

@@ -3,9 +3,7 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import StatCards from "./StatCards";
 import Chart from "./Chart";
-import PendingTable from "../../components/agent-pending/PendingTable";
-import { useQuery } from "@tanstack/react-query";
-import { getAgentPendingWithdrawals } from "../../api/withdrawal";
+import PendingWithdrawalsCard from "./PendingWithdrawalsCard";
 import PendingDepositsCard from "./PendingDepositsCard";
 import ScrollToTop from "./ScrollToTop";
 import { fetchAgentDashboard, AgentDashboardData } from "../../api/agent";
@@ -28,33 +26,6 @@ const AgentDashboard: React.FC = () => {
       });
   }, []);
 
-  // Pending withdrawals table state
-  const [pendingPage, setPendingPage] = React.useState(1);
-  const pendingRowsPerPage = 5;
-  const pendingQuery = useQuery(
-    ["agentDashboardPendingWithdrawals", pendingPage],
-    () => getAgentPendingWithdrawals(pendingPage, pendingRowsPerPage),
-    {
-      keepPreviousData: true,
-    }
-  );
-  const pendingItems = pendingQuery.data?.data?.data || [];
-  const pendingTableData = pendingItems.map((item: any) => ({
-    user: item.userId?.firstName
-      ? `${item.userId.firstName} ${item.userId.lastName}`
-      : item.companyId?.name || "Unknown",
-    amount: `${item.amount.toLocaleString()} rwf`,
-    date: new Date(item.createdAt).toLocaleDateString(),
-    userId: item.userId ? item.userId._id : item.companyId?._id,
-    time: `${new Date(item.createdAt).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })} – ${new Date(item.createdAt).toLocaleTimeString("en-US")}`,
-    type: "Withdrawal",
-    id: item._id,
-  }));
-
 
   return (
     <div className="flex min-h-screen w-full bg-slate-900">
@@ -73,26 +44,18 @@ const AgentDashboard: React.FC = () => {
                   totalDeposits={dashboardData.totalDeposits}
                   totalWithdrawals={dashboardData.totalWithdrawals}
                   usersServed={dashboardData.usersServed}
-                  cardClassName="w-full lg:w-64"
                 />
               </div>
             ) : null}
             <Chart />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Empty space for now - can add other components later */}
             </div>
           </div>
           <div className="flex flex-col gap-6">
-
+            {/* Put the two pending cards on the right side */}
             <PendingDepositsCard />
-            <PendingTable
-              data={pendingTableData}
-              page={pendingPage}
-              rowsPerPage={pendingRowsPerPage}
-              total={pendingQuery.data?.data?.total || 0}
-              onPageChange={setPendingPage}
-              onServe={() => {}}
-              showTypeColumn={true}
-            />
+            <PendingWithdrawalsCard />
           </div>
         </div>
         <ScrollToTop />

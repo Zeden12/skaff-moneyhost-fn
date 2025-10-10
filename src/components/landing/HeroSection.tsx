@@ -1,7 +1,26 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 import phoneImage from "../../assets/images/Phone_image.png";
 
 const HeroSection = () => {
+  const { user } = useAuth();
+
+  // Function to determine dashboard route based on user role
+  const getDashboardRoute = () => {
+    if (!user) return '/dashboard';
+    
+    switch (user.role) {
+      case 'admin':
+        return '/admin/dashboard';
+      case 'agent':
+        return '/agent/dashboard';
+      case 'company':
+        return '/company/dashboard';
+      default:
+        return '/user/dashboard'; // Regular user dashboard
+    }
+  };
+
   return (
     <section className="w-full min-h-[80vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
       {/* Background Elements */}
@@ -41,20 +60,34 @@ const HeroSection = () => {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-            <Link
-              to="/auth/signup"
-              className="group relative px-6 py-3 bg-white text-slate-900 rounded-lg font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-white/20 active:scale-95 text-sm sm:text-base"
-            >
-              <span className="relative z-10">Get Started</span>
-              <div className="absolute inset-0 bg-slate-100 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </Link>
-            
-            <Link
-              to="/auth/login"
-              className="group px-6 py-3 bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-lg font-semibold text-white transition-all duration-300 hover:bg-slate-700/50 hover:scale-105 active:scale-95 text-sm sm:text-base"
-            >
-              <span>Log In</span>
-            </Link>
+            {user ? (
+              // Show dashboard button for authenticated users
+              <Link
+                to={getDashboardRoute()}
+                className="group relative px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-blue-500/20 active:scale-95 text-sm sm:text-base"
+              >
+                <span className="relative z-10">Go to Dashboard</span>
+                <div className="absolute inset-0 bg-blue-700 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </Link>
+            ) : (
+              // Show signup/login buttons for non-authenticated users
+              <>
+                <Link
+                  to="/auth/signup"
+                  className="group relative px-6 py-3 bg-white text-slate-900 rounded-lg font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-white/20 active:scale-95 text-sm sm:text-base"
+                >
+                  <span className="relative z-10">Get Started</span>
+                  <div className="absolute inset-0 bg-slate-100 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </Link>
+                
+                <Link
+                  to="/auth/login"
+                  className="group px-6 py-3 bg-slate-800/50 backdrop-blur-sm border border-slate-600 rounded-lg font-semibold text-white transition-all duration-300 hover:bg-slate-700/50 hover:scale-105 active:scale-95 text-sm sm:text-base"
+                >
+                  <span>Log In</span>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Stats */}

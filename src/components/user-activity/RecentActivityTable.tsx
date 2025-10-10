@@ -16,44 +16,11 @@ interface Activity {
   date: string;
 }
 
-const mockActivities: Activity[] = [
-  {
-    type: "Invest",
-    description: "Invested in Company A",
-    amount: "-500,000 RWF",
-    date: "2024-06-01",
-  },
-  {
-    type: "Interest",
-    description: "Interest credited",
-    amount: "+12,000 RWF",
-    date: "2024-05-31",
-  },
-  {
-    type: "Withdraw",
-    description: "Withdrawal via Agent B",
-    amount: "-100,000 RWF",
-    date: "2024-05-28",
-  },
-  {
-    type: "Transfer",
-    description: "Sent to User X",
-    amount: "-50,000 RWF",
-    date: "2024-05-25",
-  },
-  {
-    type: "Invest",
-    description: "Invested in Company B",
-    amount: "-200,000 RWF",
-    date: "2024-05-20",
-  },
-];
-
 const RecentActivityTable: React.FC = () => {
-  const [activities, setActivities] = useState<Activity[]>(mockActivities);
+  const [activities, setActivities] = useState<Activity[]>([]);
   const [isMobile, setIsMobile] = useState(false);
 
-  const { data: activityData } = useQuery({
+  const { data: activityData, isLoading } = useQuery({
     queryKey: ["recentActivity"],
     queryFn: getRecentActivity,
   });
@@ -109,6 +76,9 @@ const RecentActivityTable: React.FC = () => {
   useEffect(() => {
     if (activityData?.success && activityData.data?.length > 0) {
       setActivities(activityData.data);
+    } else if (activityData?.success) {
+      // API returned successfully but no data
+      setActivities([]);
     }
   }, [activityData]);
 
@@ -259,9 +229,11 @@ const RecentActivityTable: React.FC = () => {
       <div style={styles.header}>
         <h3 style={styles.title}>
           Recent Activity
-          <span style={styles.badge}>
-            {activities.length}
-          </span>
+          {!isLoading && (
+            <span style={styles.badge}>
+              {activities.length}
+            </span>
+          )}
         </h3>
       </div>
       
@@ -285,28 +257,58 @@ const RecentActivityTable: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {activities.map((activity, index) => (
-              <tr key={index}>
-                <td style={{ ...styles.td, ...styles.typeCell }}>
-                  {typeIcon(activity.type)}
-                  <span style={styles.typeBadge}>
-                    {activity.type}
-                  </span>
-                </td>
-                <td 
-                  style={{ ...styles.td, ...styles.descriptionCell }}
-                  title={activity.description}
-                >
-                  {activity.description}
-                </td>
-                <td style={{ ...styles.td, ...styles.amountCell }}>
-                  {activity.amount}
-                </td>
-                <td style={{ ...styles.td, ...styles.dateCell }}>
-                  {activity.date}
+            {isLoading ? (
+              <tr>
+                <td colSpan={4} style={{ 
+                  ...styles.td, 
+                  textAlign: 'center', 
+                  padding: isMobile ? '20px 8px' : '30px 12px',
+                  color: '#94a3b8'
+                }}>
+                  Loading recent activities...
                 </td>
               </tr>
-            ))}
+            ) : activities.length === 0 ? (
+              <tr>
+                <td colSpan={4} style={{ 
+                  ...styles.td, 
+                  textAlign: 'center', 
+                  padding: isMobile ? '20px 8px' : '30px 12px',
+                  color: '#94a3b8'
+                }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                    <DollarSign size={isMobile ? 24 : 32} color="#64748b" />
+                    <span>No recent activities yet</span>
+                    <span style={{ fontSize: isMobile ? 8 : 10, color: '#64748b' }}>
+                      Your transactions will appear here
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              activities.map((activity, index) => (
+                <tr key={index}>
+                  <td style={{ ...styles.td, ...styles.typeCell }}>
+                    {typeIcon(activity.type)}
+                    <span style={styles.typeBadge}>
+                      {activity.type}
+                    </span>
+                  </td>
+                  <td 
+                    style={{ ...styles.td, ...styles.descriptionCell }}
+                    title={activity.description}
+                  >
+                    {activity.description}
+                  </td>
+                  <td style={{ ...styles.td, ...styles.amountCell }}>
+                    {activity.amount}
+                  </td>
+                  <td style={{ ...styles.td, ...styles.dateCell }}>
+                    {activity.date}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

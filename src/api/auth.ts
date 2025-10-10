@@ -124,24 +124,20 @@ export async function getCurrentUser(): Promise<User> {
   
   // Return cached data if it's still valid
   if (userCache.data && (now - userCache.timestamp) < CACHE_DURATION) {
-    console.log("Returning cached user data");
     return userCache.data;
   }
   
   // If there's already a request in flight, return that promise
   if (userCache.promise) {
-    console.log("Request already in flight, waiting for existing promise");
     return userCache.promise;
   }
   
-  // Create new request
-  console.log("Making new API request for user data");
-  userCache.promise = api.get<ApiResponse<User>>('/api/auth/me')
+  // Create new request with cache-busting timestamp
+  userCache.promise = api.get<ApiResponse<User>>(`/api/auth/me?_t=${now}`)
     .then((res) => {
       userCache.data = res.data.data;
       userCache.timestamp = now;
       userCache.promise = null;
-      console.log("User data fetched and cached:", res.data.data);
       return res.data.data;
     })
     .catch((error) => {
@@ -158,11 +154,11 @@ export async function getCurrentUser(): Promise<User> {
 /**
  * Clear user cache - call this on logout or when user data changes
  */
-export function clearUserCache(): void {
+export const clearUserCache = () => {
   userCache.data = null;
   userCache.timestamp = 0;
   userCache.promise = null;
-}
+};
 
 /**
  * GET /api/auth/verify-email/:token

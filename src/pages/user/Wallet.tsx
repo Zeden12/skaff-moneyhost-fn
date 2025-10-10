@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
+import { Wallet } from "lucide-react";
 import StatCards from "../../components/user-dashboard/StatCards";
 import UserDepositForm from "../../components/user-deposit/UserDepositForm";
 import UserWithdrawForm from "../../components/user-withdrawals/WithdrawForm";
@@ -14,24 +14,8 @@ const UserWallet: React.FC = () => {
   const PAGE_SIZE_OPTIONS = [5, 10, 20];
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
-  const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">("deposit");
   // State for overview cards
   const [walletCards, setWalletCards] = useState<StatCardData[]>([]);
-
-  const tabs = [
-    {
-      id: "deposit" as const,
-      label: "Deposit",
-      icon: TrendingUp,
-      color: "#2563eb",
-    },
-    {
-      id: "withdraw" as const,
-      label: "Withdraw",
-      icon: TrendingDown,
-      color: "#2563eb",
-    },
-  ];
 
   const {
     data: overviewRes,
@@ -43,10 +27,7 @@ const UserWallet: React.FC = () => {
   });
 
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(amount);
+    `RWF ${new Intl.NumberFormat("en-US").format(amount)}`;
 
   // Build cards when data arrives
   useEffect(() => {
@@ -87,75 +68,70 @@ const UserWallet: React.FC = () => {
           <Wallet size={28} color="#60a5fa" />
           My Wallet
         </h1>
+        <p className="text-gray-400 text-sm">
+          Manage your deposits, withdrawals, and view transaction history
+        </p>
       </div>
 
       {/* Stat Cards */}
       <StatCards cards={walletCards} />
 
-      {/* Tabs */}
-      <div className="bg-[#23263a] rounded-xl p-4 md:p-6 border border-[#334155] mt-6 w-full max-w-full">
-        <div className="flex gap-2 md:gap-4 mb-6 border-b border-[#334155] pb-3 flex-wrap md:flex-nowrap">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 md:gap-3 rounded-lg px-3 md:px-5 py-2 md:py-3 font-semibold text-sm md:text-base transition-all ${
-                activeTab === tab.id
-                  ? "bg-blue-600 text-white"
-                  : "bg-transparent text-slate-400"
-              }`}
-            >
-              <tab.icon size={18} />
-              {tab.label}
-            </button>
-          ))}
+      {/* Action Cards Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
+        {/* Deposit Card */}
+        <div className="bg-[#23263a] rounded-xl p-6 border border-[#334155]">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-green-600/20 rounded-lg">
+              <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-white text-lg font-semibold">Deposit Funds</h3>
+              <p className="text-gray-400 text-sm">Add money to your wallet</p>
+            </div>
+          </div>
+          <UserDepositForm />
         </div>
 
-        {/* Tab Content */}
-        <div>
-          {activeTab === "deposit" && (
-            <>
-              <UserDepositForm />
-              <div className="overflow-x-auto w-full sm:w-auto">
-                <div className="min-w-[320px] max-w-xs sm:max-w-full">
-                  <UserWalletHistoryTable
-                    type="received"
-                    currentUserId={CURRENT_USER_ID}
-                    page={page}
-                    pageSize={pageSize}
-                    onPageChange={setPage}
-                    onPageSizeChange={(size) => {
-                      setPageSize(size);
-                      setPage(1);
-                    }}
-                    total={undefined} // Will be set in the table from filtered data
-                  />
-                </div>
-              </div>
-            </>
-          )}
-          {activeTab === "withdraw" && (
-            <>
-              <UserWithdrawForm />
-              <div className="overflow-x-auto w-full">
-                <div className="min-w-[320px]">
-                  <UserWalletHistoryTable
-                    type="sent"
-                    currentUserId={CURRENT_USER_ID}
-                    page={page}
-                    pageSize={pageSize}
-                    onPageChange={setPage}
-                    onPageSizeChange={(size) => {
-                      setPageSize(size);
-                      setPage(1);
-                    }}
-                    total={undefined} // Will be set in the table from filtered data
-                  />
-                </div>
-              </div>
-            </>
-          )}
+        {/* Withdraw Card */}
+        <div className="bg-[#23263a] rounded-xl p-6 border border-[#334155]">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-red-600/20 rounded-lg">
+              <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-white text-lg font-semibold">Withdraw Funds</h3>
+              <p className="text-gray-400 text-sm">Transfer money from your account</p>
+            </div>
+          </div>
+          <UserWithdrawForm />
         </div>
+      </div>
+
+      {/* Transaction History Section */}
+      <div className="bg-[#23263a] rounded-xl p-6 border border-[#334155]">
+        <div className="mb-6">
+          <h3 className="text-white text-xl font-semibold mb-2">Transaction History</h3>
+          <p className="text-gray-400 text-sm">
+            View all your deposits, withdrawals, and transaction records
+          </p>
+        </div>
+        
+        <UserWalletHistoryTable
+          type="all"
+          currentUserId={CURRENT_USER_ID}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+          total={undefined}
+        />
       </div>
     </div>
   );

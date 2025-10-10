@@ -1,53 +1,29 @@
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAgentPendingDeposits, approveDeposit } from "../../api/deposit";
+import { generateOtp, verifyOtp } from "../../api/otp";
+import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 import type { PendingDeposit, OtpModalProps } from "../../types/PendingDeposit";
-
-const initialPending: PendingDeposit[] = [
-  {
-    name: "John Doe",
-    amount: "100,000 rwf",
-    userId: "USR#1013",
-    time: "June 25, 2025 – 11:42 AM",
-    agentBalance: 350000,
-    afterBalance: 230000,
-  },
-  {
-    name: "Jane Doe",
-    amount: "120,000 rwf",
-    userId: "USR#1014",
-    time: "June 25, 2025 – 11:45 AM",
-    agentBalance: 350000,
-    afterBalance: 230000,
-  },
-  {
-    name: "Simon Loe",
-    amount: "140,000 rwf",
-    userId: "USR#1015",
-    time: "June 25, 2025 – 11:50 AM",
-    agentBalance: 350000,
-    afterBalance: 230000,
-  },
-  {
-    name: "Devon Lane",
-    amount: "80,000 rwf",
-    userId: "USR#1016",
-    time: "June 25, 2025 – 11:55 AM",
-    agentBalance: 350000,
-    afterBalance: 230000,
-  },
-];
 function OtpModal({ open, onClose, onConfirm, details }: OtpModalProps) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
 
   if (!open) return null;
 
-  const handleSubmit = () => {
-    if (otp === "123456") {
-      onConfirm();
+  const handleSubmit = async () => {
+    if (!otp) {
+      setError("Please enter the OTP.");
+      return;
+    }
+    try {
+      // verify deposit OTP
+      await verifyOtp("general", otp);
+      onConfirm(otp);
       setOtp("");
       setError("");
-    } else {
-      setError("Invalid OTP. Please try again.");
+    } catch (err: any) {
+      console.error("OTP verification failed:", err);
+      setError(err?.response?.data?.message || "OTP verification failed");
     }
   };
 
@@ -73,14 +49,14 @@ function OtpModal({ open, onClose, onConfirm, details }: OtpModalProps) {
             <div className="font-medium">{details.amount}</div>
             <div>Time requested</div>
             <div className="font-medium">{details.time}</div>
-            <div>Current Agent Balance</div>
+            {/* <div>Current Agent Balance</div>
             <div className="font-medium">
               {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after deposit</div>
             <div className="font-medium">
               {details.afterBalance?.toLocaleString()} rwf
-            </div>
+            </div> */}
           </div>
         </div>
         <div>
@@ -115,13 +91,46 @@ function OtpModal({ open, onClose, onConfirm, details }: OtpModalProps) {
 }
 
 const PendingDepositsCard: React.FC = () => {
-  const [pending, setPending] = useState(initialPending);
+  // Fetch real data from API
+  const { data: depositsData, refetch } = useQuery(
+    ["agentPendingDepositsCard"],
+    () => getAgentPendingDeposits(1, 5), // Limit to 5 as requested
+    {
+      refetchInterval: 30000, // Refresh every 30 seconds
+    }
+  );
+
+  // Convert API data to format expected by the UI
+  const pending = (depositsData?.data?.deposits || []).map((deposit: any) => ({
+    id: deposit._id,
+    name: deposit.userId?.firstName 
+      ? `${deposit.userId.firstName} ${deposit.userId.lastName}` 
+      : deposit.companyId?.name || "Unknown",
+    amount: `${deposit.amount?.toLocaleString()} RWF`,
+    userId: deposit.userId?._id || deposit.companyId?._id || "N/A",
+    time: deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }) + " – " + new Date(deposit.createdAt).toLocaleTimeString("en-US") : "N/A",
+    agentBalance: 0, // This would need to come from agent balance API
+    afterBalance: 0, // This would need to be calculated
+  }));
+
   const [otpModalOpen, setOtpModalOpen] = useState(false);
   const [selected, setSelected] = useState<PendingDeposit | null>(null);
 
-  const handleConfirmClick = (row: PendingDeposit) => {
-    setSelected(row);
-    setOtpModalOpen(true);
+  const handleConfirmClick = async (row: PendingDeposit) => {
+    try {
+      // Generate OTP for deposit approval
+      await generateOtp("general");
+      showSuccessToast("Verification code sent for deposit confirmation");
+      setSelected(row);
+      setOtpModalOpen(true);
+    } catch (error: any) {
+      console.error("Failed to generate OTP:", error);
+      showErrorToast(error?.response?.data?.message || "Failed to generate OTP");
+    }
   };
 
   const handleOtpModalClose = () => {
@@ -129,11 +138,20 @@ const PendingDepositsCard: React.FC = () => {
     setSelected(null);
   };
 
-  const handleOtpModalConfirm = () => {
-    setPending(pending.filter((row) => row !== selected));
-    setOtpModalOpen(false);
-    setSelected(null);
-    alert("Deposit confirmed successfully!");
+  const handleOtpModalConfirm = async (otp: string) => {
+    if (!selected || !selected.id) return;
+    
+    try {
+      await approveDeposit(selected.id, otp);
+      await refetch(); // Refresh the deposits list
+      showSuccessToast(`Deposit confirmed successfully for ${selected.name}!`);
+    } catch (error: any) {
+      console.error("Error approving deposit:", error);
+      showErrorToast(error?.response?.data?.message || "Failed to confirm deposit");
+    } finally {
+      setOtpModalOpen(false);
+      setSelected(null);
+    }
   };
 
   return (
@@ -165,7 +183,7 @@ const PendingDepositsCard: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {pending.map((row, i) => (
+              {pending.map((row: PendingDeposit, i: number) => (
                 <tr key={i} className="text-white text-sm">
                   <td className="py-1">{row.name}</td>
                   <td className="py-1">{row.amount}</td>

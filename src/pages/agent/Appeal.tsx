@@ -159,14 +159,14 @@ function AppealDetailsModal({ open, onClose, details }: any) {
             <div className="font-medium">{details.issue}</div>
             <div>Appeal status</div>
             <div className="font-medium">{details.status}</div>
-            <div>Current Agent Balance</div>
+            {/* <div>Current Agent Balance</div>
             <div className="font-medium">
               {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after withdrawal</div>
             <div className="font-medium">
               {details.afterBalance?.toLocaleString()} rwf
-            </div>
+            </div> */}
           </div>
           <div className="mt-4">
             <div className="text-slate-300 text-[13px] mb-1.5">

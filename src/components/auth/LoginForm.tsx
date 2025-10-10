@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { z, ZodError } from "zod";
-import { logIn } from "../../api/auth";
+import { logIn, clearUserCache } from "../../api/auth";
 import { useAuth } from "../../contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 
@@ -45,12 +45,29 @@ const LoginForm: React.FC = () => {
     }
     setLoading(true);
     try {
-      const { user } = await logIn(form);
+      // First try as company, then as user
+      let user;
+      try {
+        const companyResult = await logIn({ ...form, userType: 'company' });
+        user = companyResult.user;
+        
+        // Clear any cached user data to ensure fresh data is fetched
+        clearUserCache();
+        
+      } catch (companyError) {
+        const userResult = await logIn({ ...form, userType: 'user' });
+        user = userResult.user;
+      }
+      
+      // Clear user cache to ensure fresh data on next fetch
+      clearUserCache();
+      
       setUser(user);
       resetSessionTimer();
       showSuccessToast(
         `Logged in successfully${user.lastName ? `, ${user.lastName}` : ""}!`
       );
+      
       if (user.role === "admin") {
         navigate("/admin/dashboard");
       } else if (user.role === "agent") {

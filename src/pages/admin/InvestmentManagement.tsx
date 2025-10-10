@@ -169,8 +169,8 @@ const InvestmentManagement: React.FC = () => {
       const response = await createGlobalPeriod({
         title: periodForm.title,
         description: periodForm.description,
-        investmentStartDate: periodForm.investmentStartDate,
-        investmentEndDate: periodForm.investmentEndDate
+        investmentStartDate: new Date(periodForm.investmentStartDate).toISOString(),
+        investmentEndDate: new Date(periodForm.investmentEndDate).toISOString()
       });
 
       if (response.success) {
@@ -202,8 +202,8 @@ const InvestmentManagement: React.FC = () => {
       const response = await updateGlobalPeriod(currentPeriod._id, {
         title: periodForm.title,
         description: periodForm.description,
-        investmentStartDate: periodForm.investmentStartDate,
-        investmentEndDate: periodForm.investmentEndDate
+        investmentStartDate: new Date(periodForm.investmentStartDate).toISOString(),
+        investmentEndDate: new Date(periodForm.investmentEndDate).toISOString()
       });
 
       if (response.success) {

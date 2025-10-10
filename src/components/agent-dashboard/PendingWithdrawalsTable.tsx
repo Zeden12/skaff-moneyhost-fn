@@ -42,10 +42,10 @@ function OtpModal({ open, onClose, onConfirm, details }: any) {
             <div className="font-medium">{details.amount}</div>
             <div>Time requested</div>
             <div className="font-medium">{details.time}</div>
-            <div>Current Agent Balance</div>
+            {/* <div>Current Agent Balance</div>
             <div className="font-medium">{details.agentBalance?.toLocaleString()} rwf</div>
             <div>Agent Balance after withdrawal</div>
-            <div className="font-medium">{details.afterBalance?.toLocaleString()} rwf</div>
+            <div className="font-medium">{details.afterBalance?.toLocaleString()} rwf</div> */}
           </div>
         </div>
         <input

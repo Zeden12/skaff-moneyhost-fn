@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Sidebar from "../../components/agent-dashboard/Sidebar";
 import Header from "../../components/agent-dashboard/Header";
 import PendingTable from "../../components/agent-pending/PendingTable";
@@ -56,14 +57,14 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
             <div className="font-medium">{details.amount}</div>
             <div>Time requested</div>
             <div className="font-medium">{details.time}</div>
-            <div>Current Agent Balance</div>
+            {/* <div>Current Agent Balance</div>
             <div className="font-medium">
               {details.agentBalance?.toLocaleString()} rwf
             </div>
             <div>Agent Balance after withdrawal</div>
             <div className="font-medium">
               {details.afterBalance?.toLocaleString()} rwf
-            </div>
+            </div> */}
           </div>
         </div>
         <div className="text-slate-300 text-xs mb-1">Enter OTP:</div>
@@ -122,30 +123,30 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
           OTP Verification
         </div>
         <div className="text-slate-300 text-sm mb-2">
-          Please enter the OTP to serve the withdrawal for{" "}
+          Please enter the OTP to confirm the deposit for{" "}
           {details.user || details.name}.
         </div>
         <div className="bg-[#181c2f] rounded-lg p-4 mb-2">
           <div className="text-white font-semibold text-base mb-2">
-            Withdrawal Details
+            Deposit Details
           </div>
           <div className="grid grid-cols-2 gap-y-2 gap-x-3 text-sm text-slate-300">
             <div>User Name</div>
             <div className="font-medium">{details.user || details.name}</div>
             <div>User ID</div>
             <div className="font-medium">{details.userId}</div>
-            <div>Withdrawal amount</div>
+            <div>Deposit amount</div>
             <div className="font-medium">{details.amount}</div>
             <div>Time requested</div>
             <div className="font-medium">{details.time}</div>
-            <div>Current Agent Balance</div>
+            {/* <div>Current Agent Balance</div>
             <div className="font-medium">
               {details.agentBalance?.toLocaleString()} rwf
             </div>
-            <div>Agent Balance after withdrawal</div>
+            <div>Agent Balance after deposit</div>
             <div className="font-medium">
               {details.afterBalance?.toLocaleString()} rwf
-            </div>
+            </div> */}
           </div>
         </div>
         <div className="text-slate-300 text-xs mb-1">Enter OTP:</div>
@@ -167,9 +168,9 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
           </button>
           <button
             onClick={handleSubmit}
-            className="bg-indigo-500 border-none text-white rounded-lg px-6 py-2 font-bold text-sm hover:bg-indigo-600 transition-colors"
+            className="bg-emerald-500 border-none text-white rounded-lg px-6 py-2 font-bold text-sm hover:bg-emerald-600 transition-colors"
           >
-            Verify & Serve
+            Verify & Confirm
           </button>
         </div>
       </div>
@@ -178,6 +179,7 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
 }
 
 const Pending: React.FC = () => {
+  const location = useLocation();
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState({ start: "", end: "" });
   const [page, setPage] = useState(1);
@@ -186,6 +188,15 @@ const Pending: React.FC = () => {
   const [selected, setSelected] = useState<any>(null);
   const [typeFilter, setTypeFilter] = useState<string | null>(null); // NEW
   const rowsPerPage = 10;
+
+  // Handle URL filter parameter
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.search);
+    const filterParam = urlParams.get('filter');
+    if (filterParam && (filterParam === 'Deposit' || filterParam === 'Withdrawal')) {
+      setTypeFilter(filterParam);
+    }
+  }, [location.search]);
 
   // Fetch pending deposits and withdrawals
   const depositQuery = useQuery(

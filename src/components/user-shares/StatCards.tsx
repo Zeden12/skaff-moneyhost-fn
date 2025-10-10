@@ -24,8 +24,9 @@ const StatCards: React.FC = () => {
   // Build cards when data arrives
   useEffect(() => {
     if (sharesData?.success && sharesData.data) {
-      const { totalSharesOwned, totalInvested, interestEarned } =
+      const { totalSharesOwned, totalInvested, interestEarned, totalLifetimeInvestment } =
         sharesData.data;
+
       setStatCards([
         {
           title: "Total Shares Owned",
@@ -35,11 +36,18 @@ const StatCards: React.FC = () => {
           chartColor: "#a78bfa",
         },
         {
-          title: "Total Invested",
+          title: "Active Investment",
           value: formatCurrency(totalInvested),
           change: "+1.2%",
           isPositive: true,
           chartColor: "#2563eb",
+        },
+        {
+          title: "Lifetime Investment",
+          value: formatCurrency(totalLifetimeInvestment || totalInvested),
+          change: "+3.4%",
+          isPositive: true,
+          chartColor: "#f59e0b",
         },
         {
           title: "Interest Earned",
@@ -60,11 +68,18 @@ const StatCards: React.FC = () => {
           chartColor: "#a78bfa",
         },
         {
-          title: "Total Invested",
+          title: "Active Investment",
           value: "0 RWF",
           change: "",
           isPositive: true,
           chartColor: "#2563eb",
+        },
+        {
+          title: "Lifetime Investment",
+          value: "0 RWF",
+          change: "",
+          isPositive: true,
+          chartColor: "#f59e0b",
         },
         {
           title: "Interest Earned",

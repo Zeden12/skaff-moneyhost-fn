@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Eye, Download, Calendar, DollarSign, User } from "lucide-react";
+import { Eye, Download, Calendar, DollarSign, User, ArrowDownLeft, ArrowUpRight, History } from "lucide-react";
 import { TableColumn, TableAction } from "../../types/Table";
 import { getUserTransactions } from "../../api/userTransactions";
 import { getCurrentUser } from "../../api/auth";
+import { getUserPendingDeposits } from "../../api/deposit";
+import { getUserPendingWithdrawals } from "../../api/withdrawal";
 import TailwindTable from "../common/TailwindTable";
 
 interface Transaction {
@@ -29,6 +31,33 @@ interface Transaction {
   updatedAt: string;
 }
 
+// New tab type
+type TabType = "deposits" | "withdrawals" | "transactions";
+
+interface PendingDeposit {
+  id: string;
+  amount: number;
+  status: "pending" | "approved" | "rejected";
+  agentName: string;
+  agentPhone: string;
+  reference: string;
+  createdAt: string;
+  approvedAt?: string;
+}
+
+interface PendingWithdrawal {
+  id: string;
+  amount: number;
+  status: "pending" | "admin_approved" | "completed" | "rejected";
+  agentName: string;
+  agentPhone: string;
+  reference: string;
+  createdAt: string;
+  adminApprovedAt?: string;
+  agentApprovedAt?: string;
+  completedAt?: string;
+}
+
 interface UserWalletHistoryTableProps {
   type?: "all" | "sent" | "received";
   currentUserId?: string;
@@ -49,29 +78,359 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
   total,
 }) => {
   const safeTotal = total ?? 0;
+  
+  // Tab state management
+  const [activeTab, setActiveTab] = useState<TabType>("transactions");
+  
+  // Pagination per tab
+  const [currentPage, setCurrentPage] = useState<Record<TabType, number>>({
+    deposits: 1,
+    withdrawals: 1,
+    transactions: page
+  });
+  
+  // Loading states per tab
+  const [loadingStates, setLoadingStates] = useState<Record<TabType, boolean>>({
+    deposits: false,
+    withdrawals: false,
+    transactions: false
+  });
+  
+  // Data states - will be loaded from APIs
+  const [pendingDeposits, setPendingDeposits] = useState<PendingDeposit[]>([]);
+  const [pendingWithdrawals, setPendingWithdrawals] = useState<PendingWithdrawal[]>([]);
+  
+  // Total counts for pagination
+  const [totalCounts, setTotalCounts] = useState<Record<TabType, number>>({
+    deposits: 0,
+    withdrawals: 0,
+    transactions: 0
+  });
+  
+  // Existing transaction state
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedTransaction, setSelectedTransaction] =
-    useState<Transaction | null>(null);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [userId, setUserId] = useState<string | undefined>(currentUserId);
+
+  // Tab configuration
+  const tabs = [
+    { 
+      id: "deposits" as TabType, 
+      label: "Pending Deposits", 
+      icon: <ArrowDownLeft size={18} />,
+      count: totalCounts.deposits
+    },
+    { 
+      id: "withdrawals" as TabType, 
+      label: "Pending Withdrawals", 
+      icon: <ArrowUpRight size={18} />,
+      count: totalCounts.withdrawals
+    },
+    { 
+      id: "transactions" as TabType, 
+      label: "Transaction History", 
+      icon: <History size={18} />,
+      count: safeTotal // Use total from props for transactions
+    }
+  ];
+
+  // Handle tab change
+  const handleTabChange = (tabId: TabType) => {
+    setActiveTab(tabId);
+  };
+
+  // Handle page change for current tab
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(prev => ({
+      ...prev,
+      [activeTab]: newPage
+    }));
+    
+    // Also update parent component's page if on transactions tab
+    if (activeTab === "transactions") {
+      onPageChange(newPage);
+    }
+    
+    // Refetch data for the new page with the new page number
+    if (activeTab === "deposits") {
+      fetchPendingDeposits(newPage);
+    } else if (activeTab === "withdrawals") {
+      fetchPendingWithdrawals(newPage);
+    }
+  };
+
+  // Get current page for active tab
+  const currentPageForTab = currentPage[activeTab];
+
+  // Data fetching functions
+  const fetchPendingDeposits = async (page?: number) => {
+    try {
+      setLoadingStates(prev => ({ ...prev, deposits: true }));
+      const pageToUse = page || currentPage.deposits;
+      const response = await getUserPendingDeposits(pageToUse, pageSize);
+      if (response.success && response.data) {
+        const deposits = response.data.deposits.map((deposit: any) => ({
+          id: deposit._id,
+          amount: deposit.amount,
+          status: deposit.status,
+          agentName: deposit.agentUserId ? `${deposit.agentUserId.firstName || ''} ${deposit.agentUserId.lastName || ''}`.trim() : "N/A",
+          agentPhone: deposit.agentUserId?.phone || "N/A",
+          reference: deposit._id,
+          createdAt: deposit.createdAt,
+          approvedAt: deposit.approvedAt
+        }));
+        setPendingDeposits(deposits);
+        setTotalCounts(prev => ({ ...prev, deposits: response.data.total || 0 }));
+      }
+    } catch (error) {
+      console.error('Error fetching pending deposits:', error);
+      setPendingDeposits([]);
+      setTotalCounts(prev => ({ ...prev, deposits: 0 }));
+    } finally {
+      setLoadingStates(prev => ({ ...prev, deposits: false }));
+    }
+  };
+
+  const fetchPendingWithdrawals = async (page?: number) => {
+    try {
+      setLoadingStates(prev => ({ ...prev, withdrawals: true }));
+      const pageToUse = page || currentPage.withdrawals;
+      const response = await getUserPendingWithdrawals(pageToUse, pageSize);
+      if (response.success && response.data) {
+        const withdrawals = response.data.withdrawals.map((withdrawal: any) => ({
+          id: withdrawal._id,
+          amount: withdrawal.amount,
+          status: withdrawal.status,
+          agentName: withdrawal.agentUserId ? `${withdrawal.agentUserId.firstName || ''} ${withdrawal.agentUserId.lastName || ''}`.trim() : "N/A",
+          agentPhone: withdrawal.agentUserId?.phone || "N/A",
+          reference: withdrawal._id,
+          createdAt: withdrawal.createdAt,
+          approvedAt: withdrawal.approvedAt
+        }));
+        setPendingWithdrawals(withdrawals);
+        setTotalCounts(prev => ({ ...prev, withdrawals: response.data.total || 0 }));
+      }
+    } catch (error) {
+      console.error('Error fetching pending withdrawals:', error);
+      setPendingWithdrawals([]);
+      setTotalCounts(prev => ({ ...prev, withdrawals: 0 }));
+    } finally {
+      setLoadingStates(prev => ({ ...prev, withdrawals: false }));
+    }
+  };
+
+  // Data fetching effect
+  useEffect(() => {
+    if (activeTab === "deposits") {
+      fetchPendingDeposits();
+    } else if (activeTab === "withdrawals") {
+      fetchPendingWithdrawals();
+    }
+  }, [activeTab, pageSize]);
+
+  // Data filtering and pagination logic
+  const getFilteredData = () => {
+    switch (activeTab) {
+      case "deposits":
+        return pendingDeposits;
+      case "withdrawals": 
+        return pendingWithdrawals;
+      case "transactions":
+      default:
+        return transactions;
+    }
+  };
+
+  const getPaginatedData = () => {
+    const filteredData = getFilteredData();
+    
+    // For deposits and withdrawals, data is already paginated on the server
+    if (activeTab === "deposits" || activeTab === "withdrawals") {
+      return filteredData;
+    }
+    
+    // For transactions, do client-side pagination
+    const startIndex = (currentPageForTab - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return filteredData.slice(startIndex, endIndex);
+  };
+
+  const getTotalCount = () => {
+    switch (activeTab) {
+      case "deposits":
+        return totalCounts.deposits;
+      case "withdrawals":
+        return totalCounts.withdrawals; 
+      case "transactions":
+      default:
+        return safeTotal;
+    }
+  };
+
+  const getTotalPages = () => {
+    return Math.ceil(getTotalCount() / pageSize);
+  };
+
+  // Update pagination display data
+  const totalForActiveTab = getTotalCount();
+  const totalPagesForTab = getTotalPages();
+
+  // Status badge component
+  const StatusBadge = ({ status, type }: { status: string; type: 'deposit' | 'withdrawal' }) => {
+    const getStatusConfig = () => {
+      if (type === 'deposit') {
+        switch (status) {
+          case 'pending':
+            return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Pending' };
+          case 'approved': 
+            return { bg: 'bg-green-100', text: 'text-green-800', label: 'Approved' };
+          case 'rejected':
+            return { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' };
+          default:
+            return { bg: 'bg-gray-100', text: 'text-gray-800', label: status };
+        }
+      } else {
+        switch (status) {
+          case 'pending':
+            return { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Pending' };
+          case 'admin_approved':
+            return { bg: 'bg-blue-100', text: 'text-blue-800', label: 'Admin Approved' };
+          case 'completed':
+            return { bg: 'bg-green-100', text: 'text-green-800', label: 'Completed' };
+          case 'rejected':
+            return { bg: 'bg-red-100', text: 'text-red-800', label: 'Rejected' };
+          default:
+            return { bg: 'bg-gray-100', text: 'text-gray-800', label: status };
+        }
+      }
+    };
+
+    const config = getStatusConfig();
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+        {config.label}
+      </span>
+    );
+  };
+
+  // Deposit columns
+  const depositColumns: TableColumn<PendingDeposit>[] = [
+    {
+      key: "createdAt",
+      label: "Date",
+      align: "left",
+      render: (_value: React.ReactNode, deposit: PendingDeposit) => (
+        <div>
+          <div className="text-sm">
+            {new Date(deposit.createdAt).toLocaleDateString()}
+          </div>
+          <div className="text-xs text-gray-500">
+            {new Date(deposit.createdAt).toLocaleTimeString()}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: "amount",
+      label: "Amount",
+      align: "left",
+      render: (_value: React.ReactNode, deposit: PendingDeposit) => (
+        <span className="font-semibold text-green-600">
+          RWF {deposit.amount.toLocaleString()}
+        </span>
+      )
+    },
+    {
+      key: "agentName",
+      label: "Agent Details",
+      align: "left",
+      render: (_: React.ReactNode, deposit: PendingDeposit) => (
+        <div>
+          <div className="text-sm font-medium">{deposit.agentName}</div>
+          <div className="text-xs text-gray-500">{deposit.agentPhone}</div>
+        </div>
+      )
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "left",
+      render: (_: React.ReactNode, deposit: PendingDeposit) => (
+        <StatusBadge status={deposit.status} type="deposit" />
+      )
+    }
+  ];
+
+  // Withdrawal columns  
+  const withdrawalColumns: TableColumn<PendingWithdrawal>[] = [
+    {
+      key: "createdAt",
+      label: "Date",
+      align: "left",
+      render: (_value: React.ReactNode, withdrawal: PendingWithdrawal) => (
+        <div>
+          <div className="text-sm">
+            {new Date(withdrawal.createdAt).toLocaleDateString()}
+          </div>
+          <div className="text-xs text-gray-500">
+            {new Date(withdrawal.createdAt).toLocaleTimeString()}
+          </div>
+        </div>
+      )
+    },
+    {
+      key: "amount",
+      label: "Amount",
+      align: "left", 
+      render: (_value: React.ReactNode, withdrawal: PendingWithdrawal) => (
+        <span className="font-semibold text-red-600">
+          RWF {withdrawal.amount.toLocaleString()}
+        </span>
+      )
+    },
+    {
+      key: "agentName",
+      label: "Agent Details",
+      align: "left",
+      render: (_: React.ReactNode, withdrawal: PendingWithdrawal) => (
+        <div>
+          <div className="text-sm font-medium">{withdrawal.agentName}</div>
+          <div className="text-xs text-gray-500">{withdrawal.agentPhone}</div>
+        </div>
+      )
+    },
+    {
+      key: "status", 
+      label: "Status",
+      align: "left",
+      render: (_: React.ReactNode, withdrawal: PendingWithdrawal) => (
+        <StatusBadge status={withdrawal.status} type="withdrawal" />
+      )
+    }
+  ];
 
   useEffect(() => {
     const fetchUserAndTransactions = async () => {
       try {
         setLoading(true);
+        setLoadingStates(prev => ({ ...prev, transactions: true }));
         // Get current user
         const user = await getCurrentUser();
         setUserId(user?.id);
         // Get transactions
         const data = await getUserTransactions();
         setTransactions(data);
+        setTotalCounts(prev => ({ ...prev, transactions: data.length }));
       } catch (err) {
         setError("Failed to fetch transactions or user");
         console.error("Error fetching transactions or user:", err);
+        setTotalCounts(prev => ({ ...prev, transactions: 0 }));
       } finally {
         setLoading(false);
+        setLoadingStates(prev => ({ ...prev, transactions: false }));
       }
     };
     fetchUserAndTransactions();
@@ -106,6 +465,9 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     (page - 1) * pageSize,
     page * pageSize
   );
+
+  // Get paginated data for current tab
+  const paginatedData = activeTab === "transactions" ? paginatedTransactions : getPaginatedData();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -157,7 +519,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     const color = transactionType === "sent" ? "#ef4444" : "#10b981";
     return (
       <span style={{ color, fontWeight: 600 }}>
-        {prefix}${amount.toLocaleString()}
+        {prefix}RWF {amount.toLocaleString()}
       </span>
     );
   };
@@ -195,7 +557,49 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     setSelectedTransaction(null);
   };
 
+  // Tab Navigation Component
+  const TabNavigation = () => (
+    <div className="border-b border-gray-200 mb-6">
+      <nav className="-mb-px flex space-x-8 overflow-x-auto">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => handleTabChange(tab.id)}
+            className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex items-center gap-2 ${
+              activeTab === tab.id
+                ? "border-blue-500 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+            }`}
+          >
+            {tab.icon}
+            {tab.label}
+            {tab.count > 0 && (
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                activeTab === tab.id
+                  ? "bg-blue-100 text-blue-800"
+                  : "bg-gray-100 text-gray-800"
+              }`}>
+                {tab.count}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+
   const columns: TableColumn<Transaction>[] = [
+    {
+      key: "completedAt",
+      label: "Date",
+      align: "left",
+      render: (value: React.ReactNode) => (
+        <div className="flex items-center gap-1.5 max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap">
+          <Calendar size={14} color="#94a3b8" />
+          {formatDate(String(value))}
+        </div>
+      ),
+    },
     {
       key: "transactionType",
       label: "Type",
@@ -219,7 +623,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
     {
       key: "amount",
       label: "Amount",
-      align: "right",
+      align: "left",
       render: (_: React.ReactNode, transaction: Transaction) => {
         const transactionType = getTransactionType(transaction);
         return formatAmount(transaction.amount, transactionType);
@@ -253,20 +657,9 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
       ),
     },
     {
-      key: "completedAt",
-      label: "Date",
-      align: "left",
-      render: (value: React.ReactNode) => (
-        <div className="flex items-center gap-1.5 max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap">
-          <Calendar size={14} color="#94a3b8" />
-          {formatDate(String(value))}
-        </div>
-      ),
-    },
-    {
       key: "status",
       label: "Status",
-      align: "center",
+      align: "left",
       render: (value: React.ReactNode) => (
         <span
           className={`capitalize font-medium text-[12px] px-3 py-1 rounded-full`}
@@ -277,14 +670,6 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
         >
           {String(value)}
         </span>
-      ),
-    },
-    {
-      key: "transactionReference",
-      label: "Reference",
-      align: "left",
-      render: (value: React.ReactNode) => (
-        <span className="text-slate-400 text-xs">{String(value)}</span>
       ),
     },
   ];
@@ -352,55 +737,93 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
 
   return (
     <>
-      <TailwindTable
-        title={getTitle()}
-        columns={columns}
-        data={paginatedTransactions}
-        actions={actions}
-        emptyMessage="No transactions found"
-        showSearch={true}
-        searchPlaceholder="Search transactions..."
-        compact={true}
-      />
-      <div className="flex items-center gap-3 mt-6 justify-end">
-        <span className="text-slate-400 text-[15px]">
-          Displaying {(page - 1) * pageSize + 1}-
-          {Math.min(page * pageSize, safeTotal)} of {safeTotal}
-        </span>
-        <button
-          onClick={() => onPageChange(page - 1)}
-          disabled={page === 1}
-          className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
-            page === 1
-              ? "text-slate-500 cursor-not-allowed"
-              : "text-white cursor-pointer"
-          }`}
-        >
-          &#60;
-        </button>
-        <button
-          onClick={() => onPageChange(page + 1)}
-          disabled={page * pageSize >= safeTotal}
-          className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
-            page * pageSize >= safeTotal
-              ? "text-slate-500 cursor-not-allowed"
-              : "text-white cursor-pointer"
-          }`}
-        >
-          &#62;
-        </button>
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          className="px-3 py-1.5 rounded-md bg-[#23263a] text-white border border-[#334155]"
-        >
-          {[5, 10, 20].map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+      <div className="space-y-6">
+        <TabNavigation />
+        
+        {activeTab === "transactions" && (
+          <TailwindTable
+            title={getTitle()}
+            columns={columns}
+            data={paginatedTransactions}
+            actions={actions}
+            emptyMessage={loadingStates.transactions ? "Loading transactions..." : "No transactions found"}
+            showSearch={true}
+            searchPlaceholder="Search transactions..."
+            compact={true}
+          />
+        )}
+        
+        {activeTab === "deposits" && (
+          <TailwindTable
+            title="Pending Deposits"
+            columns={depositColumns}
+            data={paginatedData as PendingDeposit[]}
+            emptyMessage={loadingStates.deposits ? "Loading deposits..." : "No pending deposits found"}
+            showSearch={true}
+            searchPlaceholder="Search deposits..."
+            compact={true}
+          />
+        )}
+        
+        {activeTab === "withdrawals" && (
+          <TailwindTable
+            title="Pending Withdrawals"
+            columns={withdrawalColumns}
+            data={paginatedData as PendingWithdrawal[]}
+            emptyMessage={loadingStates.withdrawals ? "Loading withdrawals..." : "No pending withdrawals found"}
+            showSearch={true}
+            searchPlaceholder="Search withdrawals..."
+            compact={true}
+          />
+        )}
       </div>
+      
+      {(activeTab === "transactions" || activeTab === "deposits" || activeTab === "withdrawals") && totalForActiveTab > 0 && (
+        <div className="flex items-center gap-3 mt-6 justify-end">
+          <span className="text-slate-400 text-[15px]">
+            {activeTab === "transactions" ? (
+              <>Displaying {(currentPageForTab - 1) * pageSize + 1}-
+              {Math.min(currentPageForTab * pageSize, totalForActiveTab)} of {totalForActiveTab}</>
+            ) : (
+              <>Displaying {(currentPageForTab - 1) * pageSize + 1}-
+              {Math.min((currentPageForTab - 1) * pageSize + getPaginatedData().length, totalForActiveTab)} of {totalForActiveTab}</>
+            )}
+          </span>
+          <button
+            onClick={() => handlePageChange(currentPageForTab - 1)}
+            disabled={currentPageForTab === 1}
+            className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
+              currentPageForTab === 1
+                ? "text-slate-500 cursor-not-allowed"
+                : "text-white cursor-pointer"
+            }`}
+          >
+            &#60;
+          </button>
+          <button
+            onClick={() => handlePageChange(currentPageForTab + 1)}
+            disabled={currentPageForTab >= totalPagesForTab}
+            className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
+              currentPageForTab >= totalPagesForTab
+                ? "text-slate-500 cursor-not-allowed"
+                : "text-white cursor-pointer"
+            }`}
+          >
+            &#62;
+          </button>
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="px-3 py-1.5 rounded-md bg-[#23263a] text-white border border-[#334155]"
+          >
+            {[5, 10, 20].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {/* Transaction Detail Modal */}
       {showModal && selectedTransaction && (
         <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[1000] p-5">
@@ -436,7 +859,7 @@ const UserWalletHistoryTable: React.FC<UserWalletHistoryTableProps> = ({
               <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">
                 <span className="text-slate-400 text-sm">Amount</span>
                 <span className="text-white font-semibold text-lg">
-                  ${selectedTransaction.amount.toLocaleString()}
+                  RWF {selectedTransaction.amount.toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between items-center p-4 bg-[#334155] rounded-lg">

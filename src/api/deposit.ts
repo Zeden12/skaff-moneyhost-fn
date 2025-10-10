@@ -34,3 +34,16 @@ export async function getAgentPendingDeposits(
   );
   return res.data;
 }
+
+/**
+ * Fetch pending deposits for authenticated user
+ */
+export async function getUserPendingDeposits(
+  page: number = 1,
+  limit: number = 10
+): Promise<any> {
+  const res = await api.get<ApiResponse<any>>(
+    `/api/deposit/pending?page=${page}&limit=${limit}`
+  );
+  return res.data;
+}

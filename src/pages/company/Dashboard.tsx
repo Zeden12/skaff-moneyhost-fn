@@ -24,6 +24,8 @@ const Dashboard: React.FC = () => {
   const [recentTransactions, setRecentTransactions] = React.useState<
     RecentTransaction[]
   >([]);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-RW", {
@@ -37,6 +39,9 @@ const Dashboard: React.FC = () => {
   React.useEffect(() => {
     async function loadData() {
       try {
+        setLoading(true);
+        setError(null);
+        
         const statsData = await getCompanyDashboard();
         setStats(statsData);
 
@@ -45,8 +50,12 @@ const Dashboard: React.FC = () => {
 
         const transactions = await getCompanyRecentTransactions();
         setRecentTransactions(transactions);
+        
+        setLoading(false);
       } catch (error) {
         console.error("Error loading company dashboard data:", error);
+        setError(error instanceof Error ? error.message : "Failed to load dashboard data");
+        setLoading(false);
       }
     }
     loadData();
@@ -54,9 +63,30 @@ const Dashboard: React.FC = () => {
 
   // ...existing code...
 
-  // Early return for loading state (after all hooks)
+  // Early return for loading state
+  if (loading) {
+    return (
+      <div className="bg-slate-900 min-h-screen w-full flex items-center justify-center">
+        <div className="text-white text-xl">Loading dashboard...</div>
+      </div>
+    );
+  }
+
+  // Early return for error state
+  if (error) {
+    return (
+      <div className="bg-slate-900 min-h-screen w-full flex items-center justify-center">
+        <div className="text-red-500 text-xl">Error: {error}</div>
+      </div>
+    );
+  }
+
   if (!stats) {
-    return <div>Loading...</div>;
+    return (
+      <div className="bg-slate-900 min-h-screen w-full flex items-center justify-center">
+        <div className="text-white text-xl">No data available</div>
+      </div>
+    );
   }
 
   const dashboardCards: StatCardData[] = [

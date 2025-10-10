@@ -1,38 +1,24 @@
 import { MyShare } from "../../types/MyShare";
 import { purchaseInvestment } from "../../api/purchaseInvestment";
-import { generateOtp, resendOtp, verifyOtp } from "../../api/otp";
 import React, { useState, useMemo } from "react";
+import { useQueryClient } from '@tanstack/react-query';
 
-import { ShareOpportunity } from "../../types/ShareOpportunity";
 import { SelectedShare } from "../../types/SelectedShare";
 import StatCards from "../../components/user-shares/StatCards";
-import SharesTable from "../../components/user-shares/SharesTable";
 import MySharesTable from "../../components/user-shares/MySharesTable";
-import SharesFilters from "../../components/user-shares/SharesFilters";
-import MySharesFilters from "../../components/user-shares/MySharesFilters";
-import { useInvestmentOpportunities } from "../../hooks/useInvestmentOpportunities";
+import OTPModal from "../../components/common/OTPModal";
 import { useMyInvestments } from "../../hooks/useMyInvestments";
+import { toast } from "sonner";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20];
 
 const Shares: React.FC = () => {
-  const [otpStep, setOtpStep] = useState<"info" | "input" | "verified">("info");
-  const [otp, setOtp] = useState("");
-  // Removed tradingStatus state
-  const [view, setView] = useState<"available" | "my">("my");
-  const [availableFilters, setAvailableFilters] = useState({
-    company: "",
-    interest: "",
-    price: "",
-  });
-  const [myFilters, setMyFilters] = useState({ company: "", interest: "" });
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
-  const [showOtp, setShowOtp] = useState(false);
-  const [otpLoading, setOtpLoading] = useState(false);
-  const [otpError, setOtpError] = useState<string | undefined>(undefined);
-  const [otpSuccess, setOtpSuccess] = useState<string | undefined>(undefined);
+  // Clean OTP modal state
+  const [showOtpModal, setShowOtpModal] = useState(false);
   const [selectedShare, setSelectedShare] = useState<SelectedShare | null>(
     null
   );
@@ -42,125 +28,37 @@ const Shares: React.FC = () => {
     null
   );
   const [amount, setAmount] = useState(1);
-  // Removed showTradeStatusModal and tradeStatusMsg state
-
-  // Fetch investment opportunities from API
-  const { data } = useInvestmentOpportunities({ page, limit: pageSize });
-  type ApiOpportunity = {
-    _id: string;
-    companyId?: { name?: string; type?: string; location?: string };
-    availableShares: number;
-    sharePrice: number;
-    title: string;
-    description: string;
-    investmentOptions?: ApiInvestmentPlan[];
-    status: string;
-    totalShares: number;
-    soldShares: number;
-    totalInvestmentAmount: number;
-    createdAt: string;
-    updatedAt: string;
-    userAlreadyInvested: boolean;
-    daysRemaining: number;
-    globalPeriodId: string;
-  };
-  type ApiInvestmentPlan = {
-    duration: number;
-    interestRate: number;
-    minInvestment: number;
-    maxInvestment: number;
-    _id: string;
-  };
-
-  const opportunities: ShareOpportunity[] = useMemo(() => {
-    return (data?.data?.opportunities || []).map((op: ApiOpportunity) => ({
-      id: op._id,
-      company: op.companyId?.name || "Unknown",
-      available: op.availableShares,
-      price: op.sharePrice,
-      title: op.title,
-      description: op.description,
-      plans: (op.investmentOptions || []).map((plan: ApiInvestmentPlan) => ({
-        duration: plan.duration,
-        label: `${plan.duration} months`,
-        rate: plan.interestRate,
-        minInvestment: plan.minInvestment,
-        maxInvestment: plan.maxInvestment,
-        id: plan._id,
-      })),
-      status: op.status,
-      totalShares: op.totalShares,
-      soldShares: op.soldShares,
-      totalInvestmentAmount: op.totalInvestmentAmount,
-      createdAt: op.createdAt,
-      daysRemaining: op.daysRemaining,
-      globalPeriodId: op.globalPeriodId,
-      companyType: op.companyId?.type,
-      companyLocation: op.companyId?.location,
-      companyId: op.companyId,
-      selectedPlanIdx: 0,
-    }));
-  }, [data]);
-  // Pagination (using API fields or defaults)
-  const total = data?.data?.totalItems || opportunities.length;
-  const totalPages = data?.data?.totalPages || 1;
-  const paginatedShares = opportunities;
 
   // Fetch my investments from API
   const { data: myInvestmentsData } = useMyInvestments({
     page,
     limit: pageSize,
   });
+
   const myInvestments = useMemo(() => {
     return (myInvestmentsData?.data?.investments || []).map(
-      (inv: ApiOpportunity) => ({
+      (inv: any) => ({
         id: inv._id,
         company: inv.companyId?.name || "Unknown",
-        available: inv.availableShares,
-        price: inv.sharePrice,
-        title: inv.title,
-        description: inv.description,
-        plans: (inv.investmentOptions || []).map((plan: ApiInvestmentPlan) => ({
-          duration: plan.duration,
-          label: `${plan.duration}m`,
-          rate: plan.interestRate,
-          minInvestment: plan.minInvestment,
-          maxInvestment: plan.maxInvestment,
-          id: plan._id,
-        })),
+        owned: inv.sharesOwned || 0,
+        invested: inv.totalInvested || 0,
+        plan: {
+          duration: `${inv.investmentDuration}m`,
+          rate: inv.interestRate || 0,
+        },
         status: inv.status,
-        totalShares: inv.totalShares,
-        soldShares: inv.soldShares,
-        totalInvestmentAmount: inv.totalInvestmentAmount,
-        createdAt: inv.createdAt,
-        updatedAt: inv.updatedAt,
-        userAlreadyInvested: inv.userAlreadyInvested,
-        daysRemaining: inv.daysRemaining,
-        globalPeriodId: inv.globalPeriodId,
+        investmentDate: inv.investmentDate,
+        nextMaturityDate: inv.nextMaturityDate,
+        totalInterestPaid: inv.totalInterestPaid || 0,
+        pendingInterest: inv.pendingInterest || 0,
         companyType: inv.companyId?.type,
         companyLocation: inv.companyId?.location,
       })
     );
   }, [myInvestmentsData]);
 
-  // Filtering and pagination for my shares
-  const filteredMyShares = useMemo(() => {
-    const filtered = myInvestments.filter((share: MyShare) => {
-      const companyMatch = share.company
-        .toLowerCase()
-        .includes(myFilters.company.toLowerCase());
-      return companyMatch;
-    });
-    return filtered.length > 0 ? filtered : myInvestments;
-  }, [myInvestments, myFilters]);
-
-  const paginatedMyShares = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredMyShares.slice(start, start + pageSize);
-  }, [filteredMyShares, page, pageSize]);
-
-  // Map ShareOpportunity[] to MyShare[] for MySharesTable
-  const mySharesTableData: MyShare[] = paginatedMyShares.map(
+  // Use data directly from API (no client-side filtering since backend handles pagination)
+  const mySharesTableData: MyShare[] = myInvestments.map(
     (share: MyShare) => ({
       id: share.id,
       company: share.company,
@@ -172,27 +70,22 @@ const Shares: React.FC = () => {
     })
   );
 
+  // Debug: Log the processed data
   React.useEffect(() => {
-    setPage(1);
-  }, [availableFilters, myFilters, view, pageSize]);
+    if (mySharesTableData.length > 0) {
+      console.log("🔍 My Shares Table Data:", mySharesTableData);
+    }
+  }, [mySharesTableData]);
 
-  const handleInvest = (share: ShareOpportunity) => {
-    setSelectedShare(share);
-    setDetailsAction("invest");
-    setShowDetails(true);
-    setAmount(1);
-  };
+  React.useEffect(() => {
+    setPage(1); // Reset to page 1 when pageSize changes
+  }, [pageSize]);
 
   const handleSell = (share: MyShare) => {
     setSelectedShare(share);
     setDetailsAction("sell");
     setShowDetails(true);
     setAmount(1);
-  };
-
-  const handleViewAvailable = (share: ShareOpportunity) => {
-    setSelectedShare(share);
-    setShowView(true);
   };
 
   const handleViewUser = (share: MyShare) => {
@@ -209,56 +102,63 @@ const Shares: React.FC = () => {
   const handleConfirmDetails = async () => {
     if (detailsAction === "invest" && selectedShare) {
       setShowDetails(false);
-      setOtpError(undefined);
-      setOtpSuccess(undefined);
-      setOtpLoading(true);
-      try {
-        const res = await generateOtp("investment");
-        if (res?.data?.success) {
-          setShowOtp(true);
-          setOtpSuccess(
-            res?.data?.message || "OTP generated and sent to your email."
-          );
-        } else {
-          setOtpError(
-            res?.data?.message || "Failed to generate OTP. Please try again."
-          );
-        }
-      } catch (err: unknown) {
-        if (
-          typeof err === "object" &&
-          err !== null &&
-          "response" in err &&
-          typeof (err as { response?: unknown }).response === "object" &&
-          (err as { response?: unknown }).response !== null &&
-          "data" in ((err as { response?: { data?: unknown } }).response ?? {})
-        ) {
-          const response = (
-            err as { response?: { data?: { message?: string } } }
-          ).response;
-          const message =
-            response?.data &&
-            typeof response.data === "object" &&
-            "message" in response.data
-              ? (response.data as { message?: string }).message
-              : undefined;
-          setOtpError(message || "Failed to generate OTP. Please try again.");
-        } else {
-          setOtpError("Failed to generate OTP. Please try again.");
-        }
-      } finally {
-        setOtpLoading(false);
-      }
+      setShowOtpModal(true);
     }
     // For sell, keep existing logic if any
   };
 
+  // Handle successful OTP verification and process investment
+  const handleOtpSuccess = async () => { 
+    setShowOtpModal(false);
+    
+    try {
+      let plan;
+      if (selectedShare?.plans && Array.isArray(selectedShare.plans)) {
+        // Ensure we have a valid plan index, default to 0 if invalid
+        let planIndex = selectedShare.selectedPlanIdx ?? 0;
+        if (planIndex < 0 || planIndex >= selectedShare.plans.length) {
+          planIndex = 0;
+        }
+        
+        plan = selectedShare.plans[planIndex];
+      }
+      
+      if (plan) {
+        const durationNum = typeof plan.duration === "string"
+          ? parseInt(plan.duration.replace(/\D/g, ""), 10)
+          : plan.duration;
+          
+        const investmentData = {
+          companyId: typeof selectedShare?.companyId === "object"
+            ? selectedShare?.companyId?._id ?? selectedShare?.id ?? ""
+            : selectedShare?.companyId ?? selectedShare?.id ?? "",
+          investmentDuration: durationNum,
+          investmentAmount: amount,
+        };
+        
+        await purchaseInvestment(investmentData);
+
+        toast.success(`Successfully invested in ${selectedShare?.company}!`);
+        
+        // Invalidate queries to refresh the data
+        queryClient.invalidateQueries(['myInvestments']);
+        queryClient.invalidateQueries(['investmentOpportunities']);
+      } else {
+
+        toast.error("No investment plan selected");
+      }
+    } catch (error) {
+      console.error("💥 Investment failed:", error);
+      toast.error("Investment failed. Please try again.");
+    } finally {
+      setSelectedShare(null);
+      setAmount(1);
+    }
+  };
+
   const handleCloseOtp = () => {
-    setShowOtp(false);
+    setShowOtpModal(false);
     setSelectedShare(null);
-    setOtpError(undefined);
-    setOtpSuccess(undefined);
-    setOtpLoading(false);
   };
 
   const handleCloseView = () => {
@@ -266,11 +166,20 @@ const Shares: React.FC = () => {
     setSelectedShare(null);
   };
 
+  // Pagination data for My Shares only
+  const paginationData = useMemo(() => {
+    return {
+      total: myInvestmentsData?.data?.pagination?.totalItems || myInvestments.length,
+      totalPages: myInvestmentsData?.data?.pagination?.totalPages || 1,
+      currentData: mySharesTableData,
+    };
+  }, [myInvestmentsData, myInvestments.length, mySharesTableData]);
+
   const Pagination = (
     <div className="flex items-center gap-3 mt-6 justify-end">
       <span className="text-slate-400 text-[15px]">
         Displaying {(page - 1) * pageSize + 1}-
-        {Math.min(page * pageSize, total)} of {total}
+        {Math.min(page * pageSize, paginationData.total)} of {paginationData.total}
       </span>
       <button
         onClick={() => setPage(page - 1)}
@@ -285,9 +194,9 @@ const Shares: React.FC = () => {
       </button>
       <button
         onClick={() => setPage(page + 1)}
-        disabled={page === totalPages}
+        disabled={page === paginationData.totalPages}
         className={`bg-[#23263a] border-none rounded-lg px-4 py-1.5 text-lg transition-colors ${
-          page === totalPages
+          page === paginationData.totalPages
             ? "text-slate-500 cursor-not-allowed"
             : "text-white cursor-pointer"
         }`}
@@ -320,6 +229,8 @@ const Shares: React.FC = () => {
 
       {/* Removed Set BUY, Set SELL, and Set CLOSED buttons */}
 
+      {/* Commented out view toggle and available shares section - functionality moved to Investment Opportunities page */}
+      {/* 
       <div className="flex gap-3 mb-7">
         <button
           onClick={() => setView("my")}
@@ -377,198 +288,34 @@ const Shares: React.FC = () => {
           {Pagination}
         </>
       )}
+      */}
 
-      {showOtp && detailsAction === "invest" && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-[2200] flex items-center justify-center">
-          <div className="bg-[#23263a] rounded-xl p-8 min-w-[340px] text-white max-w-[400px] shadow-lg relative flex flex-col items-center">
-            <button
-              onClick={handleCloseOtp}
-              className="absolute top-4 right-4 bg-none border-none text-white text-[22px] cursor-pointer"
-            >
-              &times;
-            </button>
-            {otpStep === "info" && (
-              <>
-                <h2 className="text-[20px] font-bold mb-4">
-                  This action requires OTP
-                </h2>
-                <p className="text-slate-400 mb-4 text-center">
-                  To continue, please generate an OTP for investment.
-                </p>
-                <button
-                  className={`bg-blue-600 text-white border-none rounded-lg px-6 py-2 font-bold text-[16px] ${
-                    otpLoading ? "cursor-not-allowed" : "cursor-pointer"
-                  }`}
-                  onClick={async () => {
-                    setOtpLoading(true);
-                    setOtpError(undefined);
-                    setOtpSuccess(undefined);
-                    try {
-                      const res = await generateOtp("investment");
-                      if (res?.data?.success) {
-                        setOtpStep("input"); // Open verify modal
-                        setShowOtp(true); // Ensure modal is open
-                        setOtpSuccess(
-                          res?.data?.message ||
-                            "OTP generated and sent to your email."
-                        );
-                      } else {
-                        setOtpError(
-                          res?.data?.message ||
-                            "Failed to generate OTP. Please try again."
-                        );
-                      }
-                    } catch {
-                      setOtpError("Failed to generate OTP. Please try again.");
-                    } finally {
-                      setOtpLoading(false);
-                    }
-                  }}
-                  disabled={otpLoading}
-                >
-                  {otpLoading ? "Generating..." : "Generate OTP"}
-                </button>
-                <button
-                  className={`bg-[#334155] text-white border-none rounded-lg px-5 py-2 font-semibold text-[15px] mt-2 ${
-                    otpLoading ? "cursor-not-allowed" : "cursor-pointer"
-                  }`}
-                  onClick={async () => {
-                    setOtpLoading(true);
-                    try {
-                      await resendOtp("investment");
-                      setOtpLoading(false);
-                      setOtpError("OTP resent successfully.");
-                    } catch {
-                      setOtpError("Failed to resend OTP. Please try again.");
-                      setOtpLoading(false);
-                    }
-                  }}
-                  disabled={otpLoading}
-                >
-                  Resend OTP
-                </button>
-                {otpError && (
-                  <div className="text-red-500 mt-3">{otpError}</div>
-                )}
-              </>
-            )}
-            {otpStep === "input" && (
-              <>
-                {otpSuccess && (
-                  <div className="text-green-500 mt-3">{otpSuccess}</div>
-                )}
-                <h2 className="text-[20px] font-bold mb-4">Enter OTP</h2>
-                <label className="font-semibold text-[15px] mb-2 block">
-                  Please enter the OTP sent to your email
-                </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  className="w-full rounded-lg bg-[#22396a] text-white border border-slate-300 px-4 py-3 text-[16px] text-center tracking-widest mb-4"
-                  value={otp}
-                  onChange={(e) => {
-                    setOtpError(undefined);
-                    setOtp(e.target.value);
-                  }}
-                  placeholder="Enter 6-digit OTP"
-                  autoFocus
-                />
-                <button
-                  className={`bg-emerald-500 text-white border-none rounded-lg px-6 py-2 font-bold text-[16px] ${
-                    otpLoading ? "cursor-not-allowed" : "cursor-pointer"
-                  }`}
-                  onClick={async () => {
-                    setOtpLoading(true);
-                    try {
-                      const res = await verifyOtp(otp, "investment");
-                      if (res.data?.success) {
-                        setOtpStep("verified");
-                        setOtpLoading(false);
-                        setOtpError(undefined);
-                        let plan;
-                        if (
-                          selectedShare?.plans &&
-                          Array.isArray(selectedShare.plans)
-                        ) {
-                          plan =
-                            selectedShare.plans[
-                              selectedShare.selectedPlanIdx ?? 0
-                            ];
-                        }
-                        if (plan) {
-                          const durationNum =
-                            typeof plan.duration === "string"
-                              ? parseInt(plan.duration.replace(/\D/g, ""), 10)
-                              : plan.duration;
-                          await purchaseInvestment({
-                            companyId:
-                              typeof selectedShare?.companyId === "object"
-                                ? selectedShare?.companyId?._id ??
-                                  selectedShare?.id ??
-                                  ""
-                                : selectedShare?.companyId ??
-                                  selectedShare?.id ??
-                                  "",
-                            investmentDuration: durationNum,
-                            investmentAmount: amount,
-                          });
-                        }
-                      } else {
-                        setOtpError("Invalid OTP. Please try again.");
-                        setOtpLoading(false);
-                      }
-                    } catch {
-                      setOtpError("OTP verification failed. Please try again.");
-                      setOtpLoading(false);
-                    }
-                  }}
-                  disabled={otpLoading || !otp}
-                >
-                  Verify OTP
-                </button>
-                <button
-                  className={`bg-[#334155] text-white border-none rounded-lg px-5 py-2 font-semibold text-[15px] mt-2 ${
-                    otpLoading ? "cursor-not-allowed" : "cursor-pointer"
-                  }`}
-                  onClick={async () => {
-                    setOtpLoading(true);
-                    try {
-                      await resendOtp("investment");
-                      setOtpLoading(false);
-                      setOtpError("OTP resent successfully.");
-                    } catch {
-                      setOtpError("Failed to resend OTP. Please try again.");
-                      setOtpLoading(false);
-                    }
-                  }}
-                  disabled={otpLoading}
-                >
-                  Resend OTP
-                </button>
-                {otpError && (
-                  <div className="text-red-500 mt-3">{otpError}</div>
-                )}
-              </>
-            )}
-            {otpStep === "verified" && (
-              <>
-                <h2 className="text-[20px] font-bold mb-4">
-                  Investment Successful
-                </h2>
-                <p className="text-green-500 mb-4 text-center">
-                  You have successfully invested in {selectedShare?.company}!
-                </p>
-                <button
-                  className="bg-blue-600 text-white border-none rounded-lg px-6 py-2 font-bold text-[16px] cursor-pointer"
-                  onClick={handleCloseOtp}
-                >
-                  Close
-                </button>
-              </>
-            )}
+      {/* Only show My Shares section */}
+      <>
+        {/* <MySharesFilters filters={myFilters} onFilter={setMyFilters} /> */}
+
+        <div className="overflow-x-auto w-full sm:w-auto">
+          <div className="min-w-[400px] sm:min-w-[320px] sm:max-w-full">
+            <MySharesTable
+              shares={mySharesTableData}
+              onSell={handleSell}
+              onView={handleViewUser}
+            />
           </div>
         </div>
-      )}
+
+        {Pagination}
+      </>
+
+      {/* Clean OTP Modal Integration */}
+      <OTPModal
+        isOpen={showOtpModal}
+        onClose={handleCloseOtp}
+        onSuccess={handleOtpSuccess}
+        title="Investment Verification"
+        description={`To complete your investment in ${selectedShare?.company}, please verify your identity with an OTP code.`}
+        purpose="investment"
+      />
 
       {showDetails && selectedShare && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-[2100] flex items-center justify-center">

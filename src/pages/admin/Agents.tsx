@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { AgentApiResponse, fetchAgentTransactionStats, AgentTransactionStats } from "../../api/agent";
+import { AgentApiResponse, fetchAgentTransactionStats, AgentTransactionStats, fetchAgentStats } from "../../api/agent";
 
 import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";

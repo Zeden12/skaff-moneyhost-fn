@@ -27,6 +27,7 @@ export interface SharesStatsResponse {
   data: {
     totalSharesOwned: number;
     totalInvested: number;
+    totalLifetimeInvestment: number;
     interestEarned: number;
   };
   message: string;

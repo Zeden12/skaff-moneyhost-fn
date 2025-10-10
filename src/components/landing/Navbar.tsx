@@ -1,7 +1,26 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 import skaffLogo from "../../assets/images/skaff-logo.jpeg";
 
 const Navbar = () => {
+  const { user } = useAuth();
+
+  // Function to determine dashboard route based on user role
+  const getDashboardRoute = () => {
+    if (!user) return '/dashboard';
+    
+    switch (user.role) {
+      case 'admin':
+        return '/admin/dashboard';
+      case 'agent':
+        return '/agent/dashboard';
+      case 'company':
+        return '/company/dashboard';
+      default:
+        return '/user/dashboard'; // Regular user dashboard
+    }
+  };
+
   return (
     <nav className="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 sticky top-0 z-50">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,18 +42,31 @@ const Navbar = () => {
 
           {/* Auth Buttons: hide on mobile, show on md+ */}
           <div className="flex items-center space-x-3">
-            <Link
-              to="/auth/login"
-              className="px-4 py-2.5 rounded-lg bg-slate-800/50 backdrop-blur-sm border border-slate-600 font-semibold text-white text-sm transition-all duration-200 hover:bg-slate-700/50 hover:border-slate-500 hover:scale-105 active:scale-95"
-            >
-              Log In
-            </Link>
-            <Link
-              to="/auth/signup"
-              className="px-4 py-2.5 rounded-lg bg-white text-slate-900 font-semibold text-sm transition-all duration-200 hover:bg-slate-200 hover:scale-105 active:scale-95 shadow-lg shadow-black/20"
-            >
-              Sign Up
-            </Link>
+            {user ? (
+              // Show dashboard button for authenticated users
+              <Link
+                to={getDashboardRoute()}
+                className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-blue-500/25"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              // Show login/signup buttons for non-authenticated users
+              <>
+                <Link
+                  to="/auth/login"
+                  className="px-4 py-2.5 rounded-lg bg-slate-800/50 backdrop-blur-sm border border-slate-600 font-semibold text-white text-sm transition-all duration-200 hover:bg-slate-700/50 hover:border-slate-500 hover:scale-105 active:scale-95"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/auth/signup"
+                  className="px-4 py-2.5 rounded-lg bg-white text-slate-900 font-semibold text-sm transition-all duration-200 hover:bg-slate-200 hover:scale-105 active:scale-95 shadow-lg shadow-black/20"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
