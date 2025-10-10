@@ -16,8 +16,8 @@ export async function getTransactionHistory(page: number = 1, limit: number = 10
   return res.data;
 }
 
-export async function generateOtp() {
-  const res = await api.post("/api/otp/generate", {});
+export async function generateOtp(payload?: { purpose: string }) {
+  const res = await api.post("/api/otp/generate", payload || {});
   return res.data;
 }
 
@@ -26,7 +26,7 @@ export async function verifyOtp(payload: { otp: string; purpose: string }) {
   return res.data;
 }
 
-export async function resendOtp() {
-  const res = await api.post("/api/otp/resend", {});
+export async function resendOtp(payload?: { purpose: string }) {
+  const res = await api.post("/api/otp/resend", payload || {});
   return res.data;
 }

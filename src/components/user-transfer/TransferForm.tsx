@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { generateOtp, resendOtp } from "../../api/otp";
-import { verifyOtp } from "../../api/transaction";
+import { generateOtp, verifyOtp, resendOtp } from "../../api/transaction";
 import { transferFunds } from "../../api/transaction";
+import { VIP_TRANSFER_THRESHOLD } from "../../types/vip";
+import { VIP_CONFIG } from "../../config/app.config";
+import VipRequestModal from "./VipRequestModal";
 
 const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   open,
@@ -11,6 +13,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   const [receiverProfileShareId, setReceiverProfileShareId] = useState("");
   const [note, setNote] = useState("");
   const [showVipModal, setShowVipModal] = useState(false);
+  const [showVipRequestModal, setShowVipRequestModal] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpError, setOtpError] = useState<string | undefined>(undefined);
   const [otpLoading, setOtpLoading] = useState(false);
@@ -21,7 +24,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   const [showTransferResultModal, setShowTransferResultModal] = useState(false);
 
   const handleReceiverIdChange = (value: string) => {
-    setReceiverProfileShareId(value);
+    setReceiverProfileShareId(value.trim());
     // Optionally, add validation or suggestions logic here if needed
   };
 
@@ -31,12 +34,20 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
       setTransferResult("Please enter a valid receiver profile share ID.");
       return;
     }
-    if (!amount) {
+    if (!amount || amount.trim() === "") {
       setTransferResult("Please enter an amount.");
       return;
     }
-    if (Number(amount) > 10000000) {
-      setShowVipModal(true);
+    
+    const numericAmount = Number(amount);
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      setTransferResult("Please enter a valid amount.");
+      return;
+    }
+    
+    // Check VIP threshold (200,000 RWF)
+    if (numericAmount > VIP_TRANSFER_THRESHOLD) {
+      setShowVipRequestModal(true);
       return;
     }
     setShowOtpModal(true);
@@ -75,10 +86,21 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                   : "Failed to request transfer."
               );
             }
-          } catch {
+          } catch (transferError: any) {
             setOtpLoading(false);
+            
+            // Handle VIP_REQUIRED error
+            if (transferError?.response?.data?.code === 'VIP_REQUIRED') {
+              setShowOtpModal(false);
+              setShowVipRequestModal(true);
+              return;
+            }
+            
+            setShowOtpModal(false);
             setShowTransferResultModal(true);
-            setTransferResult("Failed to request transfer.");
+            setTransferResult(
+              transferError?.response?.data?.message || "Failed to request transfer."
+            );
           }
         } else {
           setOtpLoading(false);
@@ -270,7 +292,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                 VIP Room Suggestion
               </div>
               <div style={{ color: "#fff", fontSize: 15, marginBottom: 18 }}>
-                Your transfer amount exceeds 10,000,000 RWF.
+                Your transfer amount exceeds 200,000 RWF.
                 <br />
                 For large transactions, we recommend using the <b>
                   VIP Room
@@ -344,7 +366,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                   setOtpLoading(true);
                   setTransferResult(null);
                   try {
-                    const res = await generateOtp("transfer");
+                    const res = await generateOtp();
                     if (res.data?.success) {
                       setOtpSent(true);
                       setTransferResult("OTP sent to your email.");
@@ -419,7 +441,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
                   onClick={async () => {
                     setResendLoading(true);
                     try {
-                      const res = await resendOtp("transfer");
+                      const res = await resendOtp();
                       if (res.data.success) {
                         setTransferResult("OTP resent to your email.");
                       } else {
@@ -548,6 +570,26 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
         >
           Close
         </button>
+
+        {/* VIP Request Modal */}
+        <VipRequestModal
+          open={showVipRequestModal}
+          onClose={() => setShowVipRequestModal(false)}
+          initialData={{
+            receiverProfileShareId,
+            amount: Number(amount) || 0,
+            note,
+          }}
+          onSuccess={() => {
+            setShowVipRequestModal(false);
+            setShowTransferResultModal(true);
+            setTransferResult(VIP_CONFIG.MESSAGES.REQUEST_SUBMITTED);
+            // Reset form
+            setAmount("");
+            setReceiverProfileShareId("");
+            setNote("");
+          }}
+        />
       </div>
     </div>
   );

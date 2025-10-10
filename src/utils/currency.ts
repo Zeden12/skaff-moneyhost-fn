@@ -1,35 +1,46 @@
+import { CURRENCY_CONFIG } from "../config/app.config";
+
 /**
- * Centralized currency formatting utilities for the application
- * All currency should be displayed as RWF (Rwandan Franc)
+ * Centralized currency formatting utilities for RWF (Rwandan Franc)
+ * Ensures consistent currency display across the entire application
  */
 
 /**
- * Format amount as RWF currency with proper locale
+ * Formats a number as RWF currency with proper locale
+ * @param amount - The amount to format
+ * @returns Formatted currency string
  */
 export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat("en-RW", {
-    style: "currency",
-    currency: "RWF",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+  return new Intl.NumberFormat(CURRENCY_CONFIG.LOCALE, {
+    style: 'currency',
+    currency: CURRENCY_CONFIG.FORMAT,
+    minimumFractionDigits: CURRENCY_CONFIG.DECIMALS,
+    maximumFractionDigits: CURRENCY_CONFIG.DECIMALS,
   }).format(amount);
 };
 
 /**
- * Format amount as simple RWF string without currency symbol
+ * Formats a number as RWF currency without currency symbol (simple format)
+ * @param amount - The amount to format  
+ * @returns Formatted number string with RWF suffix
  */
 export const formatCurrencySimple = (amount: number): string => {
-  return `RWF ${amount.toLocaleString()}`;
+  return new Intl.NumberFormat(CURRENCY_CONFIG.LOCALE, {
+    minimumFractionDigits: CURRENCY_CONFIG.DECIMALS,
+    maximumFractionDigits: CURRENCY_CONFIG.DECIMALS,
+  }).format(amount) + ` ${CURRENCY_CONFIG.FORMAT}`;
 };
 
 /**
- * Format amount with compact notation (e.g., 1.2K, 1.5M)
+ * Formats large numbers with compact notation (K, M, B)
+ * @param amount - The amount to format
+ * @returns Formatted compact currency string
  */
 export const formatCurrencyCompact = (amount: number): string => {
-  return new Intl.NumberFormat("en-RW", {
-    style: "currency",
-    currency: "RWF",
-    notation: "compact",
+  return new Intl.NumberFormat(CURRENCY_CONFIG.LOCALE, {
+    style: 'currency',
+    currency: CURRENCY_CONFIG.FORMAT,
+    notation: 'compact',
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(amount);
