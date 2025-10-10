@@ -36,6 +36,7 @@ import CompanyDashboard from "./pages/company/Dashboard";
 import CompanyShares from "./pages/company/Shares";
 import CompanyInvestments from "./pages/company/Investment";
 import CompanyWallet from "./pages/company/Wallet";
+import CompanySavings from "./pages/company/Savings";
 import InterestPayout from "./pages/company/InterestPayout";
 import CompanyLogs from "./pages/company/Logs";
 import CompanyReports from "./pages/company/Reports";
@@ -117,6 +118,7 @@ function App() {
               <Route path="shares" element={<CompanyShares />} />
               <Route path="investments" element={<CompanyInvestments />} />
               <Route path="wallet" element={<CompanyWallet />} />
+              <Route path="savings" element={<CompanySavings />} />
               <Route path="interest-payouts" element={<InterestPayout />} />
               <Route path="logs" element={<CompanyLogs />} />
               <Route path="reports" element={<CompanyReports />} />

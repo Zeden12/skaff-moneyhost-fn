@@ -10,6 +10,7 @@ import {
   LogOut,
   Calendar,
   TrendingUp,
+  PiggyBank,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -21,6 +22,7 @@ const menuItems = [
   { icon: BarChart2, label: "Shares", path: "/company/shares" },
   { icon: TrendingUp, label: "Investments", path: "/company/investments" },
   { icon: Wallet, label: "Wallet", path: "/company/wallet" },
+  { icon: PiggyBank, label: "Savings", path: "/company/savings" },
   {
     icon: Calendar,
     label: "Interest Payouts",

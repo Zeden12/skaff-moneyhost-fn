@@ -3,6 +3,7 @@ import StatCard from "../../components/admin-dashboard/StatCard";
 import AreaChart from "../../components/admin-dashboard/AreaChart";
 import PendingVerificationPanel from "../../components/admin-dashboard/PendingVerificationPanel";
 import PendingWithdrawalsPanel from "../../components/admin-dashboard/PendingWithdrawalsPanel";
+import PendingCompanySavingsPanel from "../../components/admin-dashboard/PendingCompanySavingsPanel";
 //import PendingSellRequestsPanel from "../../components/admin-dashboard/PendingSellRequestsPanel";
 // import UserActivityOverviewPanel from "../../components/admin-dashboard/UserActivityOverviewPanel";
 // import RecentPlatformActivityPanel from "../../components/admin-dashboard/RecentPlatformActivityPanel";
@@ -169,8 +170,9 @@ const AdminDashboard: React.FC = () => {
             />
           </div> */}
           <div className="flex flex-col gap-6 mt-6">
-            <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
+            <PendingWithdrawalsPanel title="User Withdrawal Requests" />
             <PendingVerificationPanel title="Pending Verification Requests" />
+            <PendingCompanySavingsPanel title="Company Savings Withdrawals" />
             {/* <VipRoomRequestsPanel /> */}
             {/* <PendingSellRequestsPanel
               title="Pending Sell Requests"
@@ -193,8 +195,9 @@ const AdminDashboard: React.FC = () => {
             activities={recentActivities}
           />
         </div> */}
-        <PendingWithdrawalsPanel title="Pending Withdrawal Requests" />
+        <PendingWithdrawalsPanel title="User Withdrawal Requests" />
         <PendingVerificationPanel title="Pending Verification Requests" />
+        <PendingCompanySavingsPanel title="Company Savings Withdrawals" />
         {/* <VipRoomRequestsPanel /> */}
         {/* <PendingSellRequestsPanel
           title="Pending Sell Requests"

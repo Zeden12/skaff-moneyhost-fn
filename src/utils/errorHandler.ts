@@ -43,6 +43,18 @@ const errorMessages: Record<string, string> = {
   'Agent not found': 'The selected agent could not be found. Please select another agent.',
   'Transaction not found': 'The requested transaction could not be found.',
   
+  // Savings-specific errors
+  'Insufficient savings balance': 'You do not have sufficient balance in your savings account for this withdrawal.',
+  'Minimum deposit amount is 1000': 'The minimum deposit amount is 1,000 RWF.',
+  'Minimum withdrawal amount is 5000': 'The minimum withdrawal amount is 5,000 RWF.',
+  'Withdrawal request already pending': 'You already have a pending withdrawal request. Please wait for it to be processed.',
+  'Cannot withdraw more than savings balance': 'You cannot withdraw more than your current savings balance.',
+  'Savings account not found': 'Your savings account could not be found. Please contact support.',
+  'Withdrawal reason required': 'Please provide a reason for your withdrawal request.',
+  'Invalid withdrawal amount': 'Please enter a valid withdrawal amount.',
+  'Savings deposit failed': 'Failed to deposit to savings. Please try again.',
+  'Withdrawal request failed': 'Failed to submit withdrawal request. Please try again.',
+  
   // Network/Server errors
   'Network Error': 'Unable to connect to the server. Please check your internet connection and try again.',
   'Server Error': 'Something went wrong on our end. Please try again later.',
