@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { PiggyBank, Lock, AlertCircle } from "lucide-react";
 import OtpModal from "../admin-common/OtpModal";
+import { formatCurrency } from "../../utils/currency";
 
 const mockWalletData = {
   availableBalance: 2500000,
@@ -16,15 +17,6 @@ const CompanySaveForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const calculateInterest = (amount: number, days: number) => {
     const annualRate = 0.05; // 5% annual interest

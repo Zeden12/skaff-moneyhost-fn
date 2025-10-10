@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Wallet, TrendingUp, TrendingDown, PiggyBank } from "lucide-react";
+import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import StatCards, { StatCardData } from "../../components/company-dashboard/StatCards";
 import CompanyDepositForm from "../../components/company-wallet/CompanyDepositForm";
 import CompanyWithdrawForm from "../../components/company-wallet/CompanyWithdrawForm";
 
-import CompanySaveForm from "../../components/company-wallet/CompanySaveForm";
+// import CompanySaveForm from "../../components/company-wallet/CompanySaveForm";
 import CompanyWalletHistoryTable from "../../components/company-wallet/CompanyWalletHistoryTable";
 import { useResponsive } from "../../hooks/useResponsive";
 import { getWalletOverview } from "../../api/wallet";
+import { formatCurrency } from "../../utils/currency";
 
 const CompanyWallet: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
@@ -28,20 +29,16 @@ const CompanyWallet: React.FC = () => {
       icon: TrendingDown,
       color: "#2563eb",
     },
-    {
-      id: "save" as const,
-      label: "Save",
-      icon: PiggyBank,
-      color: "#2563eb",
-    },
+    // {
+    //   id: "save" as const,
+    //   label: "Save",
+    //   icon: PiggyBank,
+    //   color: "#2563eb",
+    // },
   ];
 
   // State for overview cards
   const [walletCards, setWalletCards] = useState<StatCardData[]>([]);
-
-  // Helper to format currency
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
   // Fetch overview on mount
   useEffect(() => {
@@ -158,12 +155,12 @@ const CompanyWallet: React.FC = () => {
               <CompanyWalletHistoryTable type="withdraw" />
             </>
           )}
-          {activeTab === "save" && (
+          {/* {activeTab === "save" && (
             <>
               <CompanySaveForm />
               <CompanyWalletHistoryTable type="save" />
             </>
-          )}
+          )} */}
         </div>
       </div>
     </div>

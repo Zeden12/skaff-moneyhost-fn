@@ -55,7 +55,7 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
       align: "right",
       render: (value: React.ReactNode) => {
         const num = typeof value === "number" ? value : Number(value);
-        return isNaN(num) ? "$0" : `$${num.toLocaleString()}`;
+        return isNaN(num) ? "RWF 0" : `RWF ${num.toLocaleString()}`;
       },
     },
     {
@@ -88,7 +88,7 @@ const InvestmentsTable: React.FC<InvestmentsTableProps> = ({
       align: "right",
       render: (value: React.ReactNode) => {
         const num = typeof value === "number" ? value : Number(value);
-        return isNaN(num) ? "$0" : `$${num.toLocaleString()}`;
+        return isNaN(num) ? "RWF 0" : `RWF ${num.toLocaleString()}`;
       },
     },
   ];

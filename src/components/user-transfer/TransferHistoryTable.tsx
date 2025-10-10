@@ -1,20 +1,10 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getTransactionHistory } from "../../api/transactionHistory";
+import { getTransactionHistory } from "../../api/transaction";
+import { TransactionHistoryItem } from "../../types/transaction";
+import { formatCurrency } from "../../utils/currency";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn } from "../../types/Table";
-
-interface Transaction {
-  createdAt: string;
-  amount: number;
-  description: string;
-  status: string;
-  transactionType: string;
-  transactionReference: string;
-  direction: string;
-  senderUserId?: { firstName: string; lastName: string };
-  receiverUserId?: { firstName: string; lastName: string };
-}
 
 interface TransferHistoryTableProps {
   page?: number;
@@ -27,50 +17,57 @@ const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
 }) => {
   const [page, setPage] = useState(initialPage);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data: response, isLoading, isError } = useQuery({
     queryKey: ["transactionHistory", page],
     queryFn: () => getTransactionHistory(page, limit),
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
 
-  const transactions = data?.data?.transactions ?? [];
-  const pagination = data?.data?.pagination ?? {
+  const transactions = response?.data?.transactions || [];
+  const pagination = response?.data?.pagination || {
     page: 1,
     limit: 10,
-    total: 0,
-    pages: 1,
+    total: transactions.length,
+    pages: 1, // Default to 1 page if pagination is missing
   };
 
-  const columns: TableColumn<Transaction>[] = [
+  const columns: TableColumn<TransactionHistoryItem>[] = [
     {
       key: "createdAt",
       label: "Date",
       align: "left",
-      render: (value: React.ReactNode) => {
-        const dateStr = typeof value === "string" ? value : String(value);
-        const date = new Date(dateStr);
-        return isNaN(date.getTime()) ? "-" : date.toLocaleString();
+      render: (_value: React.ReactNode, row: TransactionHistoryItem) => {
+        const date = new Date(row.createdAt);
+        return date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
       },
     },
     {
       key: "amount",
       label: "Amount",
       align: "left",
-      render: (value: React.ReactNode) => {
-        const amount = typeof value === "number" ? value : Number(value);
-        return `${amount.toLocaleString()} RWF`;
+      render: (_value: React.ReactNode, row: TransactionHistoryItem) => {
+        return formatCurrency(row.amount);
       },
     },
     {
       key: "description",
       label: "Description",
       align: "left",
+      render: (_value: React.ReactNode, row: TransactionHistoryItem) => {
+        return row.description || "No description";
+      },
     },
     {
       key: "status",
       label: "Status",
       align: "left",
-      render: (value: React.ReactNode) => {
-        const status = String(value).toLowerCase();
+      render: (_value: React.ReactNode, row: TransactionHistoryItem) => {
         const statusColors: Record<string, string> = {
           completed: "#10b981",
           pending: "#f59e0b",
@@ -81,12 +78,12 @@ const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
         return (
           <span
             style={{
-              color: statusColors[status] || "#fff",
+              color: statusColors[row.status] || "#fff",
               fontWeight: 600,
               textTransform: "capitalize",
             }}
           >
-            {String(value)}
+            {row.status}
           </span>
         );
       },
@@ -95,8 +92,10 @@ const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
       key: "transactionType",
       label: "Type",
       align: "left",
-      render: (value: React.ReactNode) => (
-        <span style={{ textTransform: "capitalize" }}>{String(value)}</span>
+      render: (_value: React.ReactNode, row: TransactionHistoryItem) => (
+        <span style={{ textTransform: "capitalize" }}>
+          {row.transactionType.replace('_', ' ')}
+        </span>
       ),
     },
     {
@@ -105,13 +104,18 @@ const TransferHistoryTable: React.FC<TransferHistoryTableProps> = ({
       align: "left",
     },
     {
-      key: "custom" as keyof Transaction,
+      key: "_id",
       label: "Other Party",
       align: "left",
-      render: (_: React.ReactNode, row: Transaction) => {
-        const party =
-          row.direction === "received" ? row.senderUserId : row.receiverUserId;
-        return party ? `${party.firstName} ${party.lastName}` : "-";
+      render: (_: React.ReactNode, row: TransactionHistoryItem) => {
+        // For peer-to-peer transactions, show the other party
+        if (row.transactionType === 'peer_to_peer') {
+          // Determine if this user is sender or receiver by checking the data
+          // If we have sender info, we're the receiver; if we have receiver info, we're the sender
+          const otherParty = row.senderUserId || row.receiverUserId;
+          return otherParty ? `${otherParty.firstName} ${otherParty.lastName}` : "Unknown";
+        }
+        return "-";
       },
     },
   ];

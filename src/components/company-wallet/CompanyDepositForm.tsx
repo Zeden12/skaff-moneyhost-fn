@@ -3,6 +3,7 @@ import { TrendingUp, User, AlertCircle } from "lucide-react";
 import { getActiveAgents } from "../../api/agent";
 import { submitDeposit } from "../../api/deposit";
 import { toast } from 'sonner';
+import { formatCurrency } from "../../utils/currency";
 
 const CompanyDepositForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -50,15 +51,6 @@ const CompanyDepositForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (

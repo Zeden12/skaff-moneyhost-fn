@@ -145,7 +145,7 @@ const SpecifyShareValueModal: React.FC<SpecifyShareValueModalProps> = ({
               </div>
             )}
             <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Cost of One Share (USD)
+              Cost of One Share (RWF)
             </label>
             <input
               type="number"

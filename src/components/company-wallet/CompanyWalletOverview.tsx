@@ -1,5 +1,6 @@
 import React from "react";
 import { Wallet, PiggyBank, TrendingUp, TrendingDown } from "lucide-react";
+import { formatCurrency } from "../../utils/currency";
 
 const mockWalletData = {
   availableBalance: 2500000,
@@ -10,15 +11,6 @@ const mockWalletData = {
 };
 
 const CompanyWalletOverview: React.FC = () => {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",

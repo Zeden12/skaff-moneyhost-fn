@@ -6,21 +6,21 @@ import AppealTable from "../../components/admin-appeal/AppealTable";
 const mockAppeals: Appeal[] = [
   {
     user: "john@example.com",
-    amount: "$500",
+    amount: "RWF 500,000",
     date: "2024-06-15",
     issue: "Withdrawal not received",
     status: "Pending",
   },
   {
     user: "agent1@branch.com",
-    amount: "$200",
+    amount: "RWF 200,000",
     date: "2024-06-14",
     issue: "Incorrect amount dispensed",
     status: "Resolved",
   },
   {
     user: "alice@example.com",
-    amount: "$1000",
+    amount: "RWF 1,000,000",
     date: "2024-06-13",
     issue: "Delay in processing",
     status: "In Review",

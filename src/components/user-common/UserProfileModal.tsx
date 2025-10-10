@@ -23,14 +23,13 @@ type UserProfileModalProps = {
 };
 
 // Utility Functions
-const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-RW", {
+      style: "currency",
+      currency: "RWF",
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
 
 const validatePassword = (password: string, confirmPassword: string) => {
   if (password.length < 6) {

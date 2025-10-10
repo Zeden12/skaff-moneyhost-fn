@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Calendar, Clock, CheckCircle, XCircle, TrendingUp, TrendingDown } from "lucide-react";
 import { getRecentSavingsTransactions, SavingsTransaction } from "../../api/company/savings";
 import { showWarningToast } from "../../utils/errorHandler";
+import { formatCurrency } from "../../utils/currency";
 
 const CompanySavingsHistoryTable: React.FC = () => {
   const [transactions, setTransactions] = useState<SavingsTransaction[]>([]);
@@ -79,13 +80,6 @@ const CompanySavingsHistoryTable: React.FC = () => {
       setLoading(false);
     }
   };
-
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
-      minimumFractionDigits: 0,
-    }).format(amount);
 
   const getStatusIcon = (status: string) => {
     switch (status) {

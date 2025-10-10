@@ -102,7 +102,7 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               Choose the company making this investment.
             </div>
             <label style={{ color: "#94a3b8", fontSize: 14 }}>
-              Value (USD)
+              Value (RWF)
             </label>
             <input
               type="number"
@@ -122,7 +122,7 @@ const CreateInvestmentModal: React.FC<CreateInvestmentModalProps> = ({
               }}
             />
             <div style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
-              Enter the investment amount in USD.
+              Enter the investment amount in RWF.
             </div>
             <label style={{ color: "#94a3b8", fontSize: 14 }}>Date</label>
             <input

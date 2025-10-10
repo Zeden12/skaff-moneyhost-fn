@@ -147,7 +147,7 @@ const SetSellingPriceModal: React.FC<SetSellingPriceModalProps> = ({
                 marginBottom: 8,
               }}
             >
-              Selling Price Per Share (USD)
+              Selling Price Per Share (RWF)
             </label>
             <input
               type="number"

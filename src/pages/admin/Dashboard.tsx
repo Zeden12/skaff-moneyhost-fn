@@ -12,6 +12,7 @@ import ShareTrendsWidget, {
 } from "../../components/ShareTrendsWidget";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminDashboardStats } from "../../api/admin-dashboard";
+import { formatCurrencySimple as formatCurrency } from "../../utils/currency";
 
 // --- Mock Data for charts and activities ---
 const sharePriceData = [
@@ -35,9 +36,6 @@ const AdminDashboard: React.FC = () => {
   });
 
   // const [sellRequests, setSellRequests] = useState(initialSellRequests);
-
-  // Format currency for display as full number
-  const formatCurrency = (amount: number) => `RWF ${amount.toLocaleString()}`;
 
   // Create stat cards from real data
   const createStatCards = () => {

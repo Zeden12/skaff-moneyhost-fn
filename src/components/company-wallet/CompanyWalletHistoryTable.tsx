@@ -31,7 +31,7 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
       {
         id: "1",
         type: "deposit" as const,
-        amount: "$50,000",
+        amount: "RWF 5,000,000",
         agent: "Agent Smith",
         date: "2024-01-15",
         status: "completed" as const,
@@ -41,7 +41,7 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
       {
         id: "2",
         type: "withdraw" as const,
-        amount: "$25,000",
+        amount: "RWF 2,500,000",
         agent: "Agent Johnson",
         date: "2024-01-14",
         status: "completed" as const,
@@ -51,7 +51,7 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
       {
         id: "3",
         type: "save" as const,
-        amount: "$15,000",
+        amount: "RWF 1,500,000",
         agent: "Agent Brown",
         date: "2024-01-13",
         status: "pending" as const,

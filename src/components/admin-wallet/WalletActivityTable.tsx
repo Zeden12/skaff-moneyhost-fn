@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatCurrency } from "../../utils/currency";
 
 const buttonBase: React.CSSProperties = {
   borderRadius: 8,
@@ -42,15 +43,6 @@ const WalletActivityTable: React.FC<WalletActivityTableProps> = ({
   const [selectedTransaction, setSelectedTransaction] =
     useState<WalletTransaction | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {

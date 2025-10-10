@@ -7,6 +7,7 @@ import CompanySavingsHistoryTable from "../../components/company-savings/Company
 import PendingWithdrawalsTable from "../../components/company-savings/PendingWithdrawalsTable";
 import { getSavingsOverview, SavingsBalance } from "../../api/company/savings";
 import { showWarningToast } from "../../utils/errorHandler";
+import { formatCurrency } from "../../utils/currency";
 
 const CompanySavings: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">("deposit");
@@ -32,14 +33,6 @@ const CompanySavings: React.FC = () => {
   // State for overview cards
   const [savingsCards, setSavingsCards] = useState<StatCardData[]>([]);
   const [savingsData, setSavingsData] = useState<SavingsBalance | null>(null);
-
-  // Helper to format currency
-  const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
-      minimumFractionDigits: 0,
-    }).format(amount);
 
   // Fetch savings overview on mount
   useEffect(() => {

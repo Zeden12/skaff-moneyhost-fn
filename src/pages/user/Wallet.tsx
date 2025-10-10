@@ -7,6 +7,7 @@ import UserWalletHistoryTable from "../../components/user-wallet/UserWalletHisto
 import { useQuery } from "@tanstack/react-query";
 import { getWalletOverview } from "../../api/wallet";
 import { StatCardData } from "../../components/user-dashboard/StatCards";
+import { formatCurrencySimple as formatCurrency } from "../../utils/currency";
 
 const CURRENT_USER_ID = "your-actual-user-id";
 const UserWallet: React.FC = () => {
@@ -25,9 +26,6 @@ const UserWallet: React.FC = () => {
     queryKey: ["walletOverview"],
     queryFn: getWalletOverview,
   });
-
-  const formatCurrency = (amount: number) =>
-    `RWF ${new Intl.NumberFormat("en-US").format(amount)}`;
 
   // Build cards when data arrives
   useEffect(() => {
