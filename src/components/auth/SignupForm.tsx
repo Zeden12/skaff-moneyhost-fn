@@ -163,7 +163,7 @@ const SignupForm: React.FC = () => {
         : "border-slate-700 focus:border-blue-500 focus:ring-blue-500/20"
     }`;
 
-  const isFormValid = Object.keys(errors).length === 0;
+  // const isFormValid = Object.keys(errors).length === 0;
 
   return (
     <div className="w-full max-w-md mx-auto">
@@ -441,7 +441,7 @@ const SignupForm: React.FC = () => {
         {/* Submit Button */}
         <button
           type="submit"
-          disabled={loading || !isFormValid}
+          disabled={loading}
           className="w-full group relative bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:from-blue-600 disabled:hover:to-blue-700"
         >
           <div className="flex items-center justify-center space-x-2">

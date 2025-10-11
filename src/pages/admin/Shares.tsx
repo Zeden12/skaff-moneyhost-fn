@@ -158,9 +158,9 @@ const Shares: React.FC = () => {
   };
 
   // Handler for new dynamic modal
-  const handleOpenSetSellingPriceModal = () => {
-    setShowSelectShareModal(true);
-  };
+  // const handleOpenSetSellingPriceModal = () => {
+  //   setShowSelectShareModal(true);
+  // };
 
   // Page size selector
   const pageSizeSelector = (
@@ -252,7 +252,7 @@ const Shares: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex flex-row gap-2  sm:w-full md:w-[55%] lg:w-[70%] mb-4">
+      {/* <div className="flex flex-row gap-2  sm:w-full md:w-[55%] lg:w-[70%] mb-4">
         <button
           onClick={() => setShowCreate(true)}
           className="flex-1 px-4 py-2 md:px-2 md:py-2 bg-blue-600 text-white rounded-lg font-semibold text-xs md:text-base hover:bg-blue-700"
@@ -271,7 +271,7 @@ const Shares: React.FC = () => {
         >
           Set Selling Price
         </button>
-      </div>
+      </div> */}
       {pageSizeSelector}
       <div className="overflow-x-auto w-full sm:w-auto">
         <div className="min-w-[370px] max-w-xs sm:max-w-full">

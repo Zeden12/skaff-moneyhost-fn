@@ -1,5 +1,5 @@
 import React from "react";
-import { Eye, Power, Trash2, DollarSign, Calendar } from "lucide-react";
+import { Eye, DollarSign, Calendar } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
 import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
@@ -36,8 +36,6 @@ const SharesTable: React.FC<SharesTableProps> = ({
   shares,
   onViewProfile,
   onViewPlans,
-  onEnable,
-  onDisable,
   onDelete,
   onSetSellingPrice,
 }) => {
@@ -80,15 +78,15 @@ const SharesTable: React.FC<SharesTableProps> = ({
         return isNaN(cost) ? "RWF 0.00" : `RWF ${cost.toFixed(2)}`;
       },
     },
-    {
-      key: "sellingPrice",
-      label: "Selling Price",
-      align: "left",
-      render: (value: React.ReactNode) => {
-        const price = typeof value === "number" ? value : Number(value);
-        return isNaN(price) ? "Not set" : `$${price.toFixed(2)}`;
-      },
-    },
+    // {
+    //   key: "sellingPrice",
+    //   label: "Selling Price",
+    //   align: "left",
+    //   render: (value: React.ReactNode) => {
+    //     const price = typeof value === "number" ? value : Number(value);
+    //     return isNaN(price) ? "Not set" : `$${price.toFixed(2)}`;
+    //   },
+    // },
     {
       key: "plans",
       label: "Plans",
@@ -134,15 +132,15 @@ const SharesTable: React.FC<SharesTableProps> = ({
   }
 
   // Add Enable/Disable action
-  tableActions.push({
-    label: (share: Share) =>
-      share.status === "enabled" ? "Disable" : "Enable",
-    onClick: (share: Share) =>
-      share.status === "enabled" ? onDisable(share) : onEnable(share),
-    backgroundColor: (share: Share) =>
-      share.status === "enabled" ? "bg-red-500" : "bg-green-500",
-    icon: <Power size={10} />,
-  });
+  // tableActions.push({
+  //   label: (share: Share) =>
+  //     share.status === "enabled" ? "Disable" : "Enable",
+  //   onClick: (share: Share) =>
+  //     share.status === "enabled" ? onDisable(share) : onEnable(share),
+  //   backgroundColor: (share: Share) =>
+  //     share.status === "enabled" ? "bg-red-500" : "bg-green-500",
+  //   icon: <Power size={10} />,
+  // });
 
   // Add Set Price action if callback is provided
   if (onSetSellingPrice) {
@@ -155,15 +153,15 @@ const SharesTable: React.FC<SharesTableProps> = ({
   }
 
   // Add Delete action
-  tableActions.push({
-    label: "Delete",
-    onClick: (share: Share) => {
-      setSelectedShare(share);
-      setShowDeleteModal(true);
-    },
-    backgroundColor: "bg-red-600",
-    icon: <Trash2 size={10} />,
-  });
+  // tableActions.push({
+  //   label: "Delete",
+  //   onClick: (share: Share) => {
+  //     setSelectedShare(share);
+  //     setShowDeleteModal(true);
+  //   },
+  //   backgroundColor: "bg-red-600",
+  //   icon: <Trash2 size={10} />,
+  // });
 
   const handleConfirmDelete = (reason: string, otp: string) => {
     if (selectedShare) {

@@ -42,6 +42,8 @@ const errorMessages: Record<string, string> = {
   'Minimum withdrawal amount is 1000': 'The minimum withdrawal amount is 1,000 RWF.',
   'Agent not found': 'The selected agent could not be found. Please select another agent.',
   'Transaction not found': 'The requested transaction could not be found.',
+  'Receiver not found with provided profile link': 'The receiver profile ID you entered was not found. Please check the ID and try again.',
+  'Receiver not found for provided profileShareId': 'The receiver profile ID you entered was not found. Please check the ID and try again.',
   
   // Savings-specific errors
   'Insufficient savings balance': 'You do not have sufficient balance in your savings account for this withdrawal.',
