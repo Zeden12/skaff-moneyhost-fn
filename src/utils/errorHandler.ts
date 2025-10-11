@@ -48,7 +48,7 @@ const errorMessages: Record<string, string> = {
   // VIP-specific errors
   'Insufficient balance for VIP request': 'You don\'t have enough money in your wallet for this VIP transfer request.',
   'VIP request already exists': 'You already have a pending VIP request for this transfer. Please wait for admin approval.',
-  'Invalid VIP amount': 'The VIP transfer amount must be at least 200,000 RWF.',
+  'Invalid VIP amount': 'The VIP transfer amount must be at least 1,000,000 RWF.',
   'VIP request limit exceeded': 'You have reached the maximum number of VIP requests. Please wait for existing requests to be processed.',
   
   // Savings-specific errors

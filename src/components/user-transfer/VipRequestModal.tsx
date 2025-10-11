@@ -213,7 +213,7 @@ const VipRequestModal: React.FC<VipRequestModalProps> = ({
                   }}
                   placeholder="Enter amount"
                   required
-                  min="200001"
+                  min="1000001"
                 />
               </div>
 

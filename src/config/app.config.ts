@@ -5,7 +5,7 @@
 // VIP Transfer Configuration
 export const VIP_CONFIG = {
   // VIP transfer threshold in RWF (matches backend MAX_TRANSFER)
-  TRANSFER_THRESHOLD: 200000, // 200,000 RWF
+  TRANSFER_THRESHOLD: 1000000, // 1,000,000 RWF
   
   // VIP transfer messages
   MESSAGES: {

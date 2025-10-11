@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import {
   Home,
   BarChart2,
-  PieChart,
   DollarSign,
   Repeat,
-  Star,
   TrendingUp,
   ChevronLeft,
   ChevronRight,
@@ -72,8 +70,8 @@ const Sidebar: React.FC<SidebarProps> = ({
     { icon: BarChart2, label: "Shares", path: "/user/shares" },
     { icon: DollarSign, label: "Wallet", path: "/user/wallet" },
     { icon: Repeat, label: "Transfer Funds", path: "/user/transfer" },
-    { icon: PieChart, label: "Appeal", path: "/user/appeal" },
-    { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true },
+    // { icon: PieChart, label: "Appeal", path: "/user/appeal" },
+    // { icon: Star, label: "VIP Room", path: "/user/vip-room", visible: true },
   ];
 
   const getMenuItemClass = (active: boolean, hovered: boolean) =>

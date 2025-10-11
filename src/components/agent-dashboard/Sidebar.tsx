@@ -7,7 +7,6 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  BarChart3,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -41,7 +40,7 @@ const Sidebar: React.FC = () => {
     { icon: Clock, label: "Pending", path: "/agent/pending" },
     { icon: FileText, label: "Logs", path: "/agent/logs" },
     { icon: Flag, label: "Appeal", path: "/agent/appeal" },
-    { icon: BarChart3, label: "Reports", path: "/agent/reports" },
+    // { icon: BarChart3, label: "Reports", path: "/agent/reports" },
   ];
 
   // Tailwind class generator for menu items

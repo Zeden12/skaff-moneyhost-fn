@@ -4,7 +4,6 @@ import {
   Wallet,
   BarChart2,
   FileText,
-  List,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -29,7 +28,7 @@ const menuItems = [
     path: "/company/interest-payouts",
   },
   { icon: FileText, label: "Logs", path: "/company/logs" },
-  { icon: List, label: "Reports", path: "/company/reports" },
+  // { icon: List, label: "Reports", path: "/company/reports" },
 ];
 
 const SIDEBAR_WIDTH = 280;
