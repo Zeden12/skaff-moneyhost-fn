@@ -5,6 +5,7 @@ import { VIP_CONFIG } from "../../config/app.config";
 import VipRequestModal from "./VipRequestModal";
 import OTPModal from "../common/OTPModal";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
+import { getDashboardStats } from "../../api/wallet";
 
 const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
   open,
@@ -22,7 +23,30 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
     // Optionally, add validation or suggestions logic here if needed
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const checkBalanceAndShowVipModal = async (requestAmount: number) => {
+    try {
+      const balanceResponse = await getDashboardStats();
+      if (balanceResponse.success) {
+        const { walletBalance } = balanceResponse.data;
+        
+        // Check if user has sufficient balance for VIP request
+        if (walletBalance < requestAmount) {
+          showErrorToast("You don't have enough money in your wallet for this VIP transfer request.");
+          return;
+        }
+        
+        // User has sufficient balance, show VIP modal
+        setShowVipRequestModal(true);
+      } else {
+        showErrorToast("Unable to check your wallet balance. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error checking balance:", error);
+      showErrorToast("Unable to check your wallet balance. Please try again.");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!receiverProfileShareId) {
       showErrorToast("Please enter a valid receiver profile share ID.");
@@ -41,7 +65,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
     
     // Check VIP threshold (200,000 RWF)
     if (numericAmount > VIP_TRANSFER_THRESHOLD) {
-      setShowVipRequestModal(true);
+      await checkBalanceAndShowVipModal(numericAmount);
       return;
     }
     
@@ -73,7 +97,7 @@ const TransferForm: React.FC<{ open: boolean; onClose: () => void }> = ({
     } catch (err: any) {
       console.error("Transfer error:", err);
       if (err.response?.data?.error === "VIP_REQUIRED") {
-        setShowVipRequestModal(true);
+        await checkBalanceAndShowVipModal(Number(amount));
       } else {
         // Use error handler to get user-friendly message
         showErrorToast(err);

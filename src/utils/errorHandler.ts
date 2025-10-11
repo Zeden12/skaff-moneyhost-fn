@@ -45,6 +45,12 @@ const errorMessages: Record<string, string> = {
   'Receiver not found with provided profile link': 'The receiver profile ID you entered was not found. Please check the ID and try again.',
   'Receiver not found for provided profileShareId': 'The receiver profile ID you entered was not found. Please check the ID and try again.',
   
+  // VIP-specific errors
+  'Insufficient balance for VIP request': 'You don\'t have enough money in your wallet for this VIP transfer request.',
+  'VIP request already exists': 'You already have a pending VIP request for this transfer. Please wait for admin approval.',
+  'Invalid VIP amount': 'The VIP transfer amount must be at least 200,000 RWF.',
+  'VIP request limit exceeded': 'You have reached the maximum number of VIP requests. Please wait for existing requests to be processed.',
+  
   // Savings-specific errors
   'Insufficient savings balance': 'You do not have sufficient balance in your savings account for this withdrawal.',
   'Minimum deposit amount is 1000': 'The minimum deposit amount is 1,000 RWF.',

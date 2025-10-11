@@ -4,6 +4,7 @@ import { createVipRequest } from "../../api/vip";
 import { VipRequestInput } from "../../types/vip";
 import { VIP_CONFIG } from "../../config/app.config";
 import { formatCurrency } from "../../utils/currency";
+import { showErrorToast } from "../../utils/errorHandler";
 
 interface VipRequestModalProps {
   open: boolean;
@@ -54,7 +55,7 @@ const VipRequestModal: React.FC<VipRequestModalProps> = ({
       await generateOtp({ purpose: "vip-transfer" });
       setStep("otp");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to send OTP");
+      showErrorToast(err);
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,7 @@ const VipRequestModal: React.FC<VipRequestModalProps> = ({
       onSuccess?.();
     } catch (err: any) {
       console.error("VIP Request Error:", err);
-      setError(err.response?.data?.message || "Failed to create VIP request");
+      showErrorToast(err);
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ const VipRequestModal: React.FC<VipRequestModalProps> = ({
     try {
       await resendOtp({ purpose: "vip-transfer" });
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to resend OTP");
+      showErrorToast(err);
     } finally {
       setResendLoading(false);
     }
