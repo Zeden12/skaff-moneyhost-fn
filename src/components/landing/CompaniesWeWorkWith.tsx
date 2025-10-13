@@ -4,10 +4,11 @@ import { useResponsive } from "../../hooks/useResponsive";
 import type { CompanyWeWorkWith } from "../../types/CompanyWeWorkWith";
 
 const companies: CompanyWeWorkWith[] = [
-  { name: "Devnex Hi-Tech", logo: "/images/companies/devnex-hi-tech.jpeg" },
-  { name: "In Zoom", logo: "/images/companies/in-zoom.jpeg" },
-  { name: "Savana Films", logo: "/images/companies/savana-films.jpeg" },
+  { name: "Skaff Devnex", logo: "/images/companies/skaff-devnex.jpeg" },
+  { name: "Skaff capture", logo: "/images/companies/skaff-capture.jpeg" },
+  { name: "Skaff Films", logo: "/images/companies/skaff-films.jpeg" },
   { name: "Skaff Academy", logo: "/images/companies/skaff-academy.jpeg" },
+  { name: "Skaff Core Graphix",logo: "/images/companies/skaff-core-graphix.jpeg" },
   {
     name: "Skaff Arch Construct",
     logo: "/images/companies/skaff-arch-construct.jpeg",
@@ -18,7 +19,7 @@ const companies: CompanyWeWorkWith[] = [
     name: "Skaff Market Place",
     logo: "/images/companies/skaff-market-place.jpeg",
   },
-  { name: "Skaff Records", logo: "/images/companies/skaff-records.jpeg" },
+  { name: "Skaff Grobal music", logo: "/images/companies/skaff-grobal-music.jpeg" },
   { name: "Skaff Sport", logo: "/images/companies/skaff-sport.jpeg" },
   { name: "Skaff TV", logo: "/images/companies/skaff-tv.jpeg" },
 ];
@@ -55,7 +56,7 @@ const CompaniesWeWorkWith = () => {
           Companies We Work With
         </h2>
         <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
-          Collaborating with Skaff Group companies and trusted partners to
+          Collaborating with SKAFF INVEST R GROUP and trusted partners to
           deliver exceptional results
         </p>
       </div>

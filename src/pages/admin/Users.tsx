@@ -106,8 +106,13 @@ const Users: React.FC = () => {
       await banUser(user.id);
     },
     onSuccess: (_, user) => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
-      showSuccessToast(`User ${user.firstName} ${user.lastName} has been banned successfully.`);
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+        exact: false,
+      });
+      showSuccessToast(
+        `User ${user.firstName} ${user.lastName} has been banned successfully.`
+      );
     },
     onError: (error) => {
       showErrorToast(error as any);
@@ -119,8 +124,13 @@ const Users: React.FC = () => {
       await unbanUser(user.id);
     },
     onSuccess: (_, user) => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
-      showSuccessToast(`User ${user.firstName} ${user.lastName} has been unbanned successfully.`);
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+        exact: false,
+      });
+      showSuccessToast(
+        `User ${user.firstName} ${user.lastName} has been unbanned successfully.`
+      );
     },
     onError: (error) => {
       showErrorToast(error as any);
@@ -132,8 +142,13 @@ const Users: React.FC = () => {
       await verifyUser(user.id);
     },
     onSuccess: (_, user) => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"], exact: false });
-      showSuccessToast(`User ${user.firstName} ${user.lastName} has been approved successfully.`);
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+        exact: false,
+      });
+      showSuccessToast(
+        `User ${user.firstName} ${user.lastName} has been approved successfully.`
+      );
     },
     onError: (error) => {
       showErrorToast(error as any);
@@ -158,25 +173,25 @@ const Users: React.FC = () => {
   });
 
   const handleBan = (user: FullUser) => {
-    setOtpAction({ type: 'ban', user });
+    setOtpAction({ type: "ban", user });
     setShowOtpModal(true);
   };
   const handleUnban = (user: FullUser) => {
-    setOtpAction({ type: 'unban', user });
+    setOtpAction({ type: "unban", user });
     setShowOtpModal(true);
   };
   const handleOtpSuccess = () => {
     if (!otpAction) return;
-    
+
     const { type, user } = otpAction;
-    if (type === 'ban') {
+    if (type === "ban") {
       banUserMutation.mutate(mapFullUserToAdminUser(user));
-    } else if (type === 'unban') {
+    } else if (type === "unban") {
       unbanUserMutation.mutate(mapFullUserToAdminUser(user));
-    } else if (type === 'approve') {
+    } else if (type === "approve") {
       verifyUserMutation.mutate(mapFullUserToAdminUser(user));
     }
-    
+
     setShowOtpModal(false);
     setOtpAction(null);
   };
@@ -187,7 +202,10 @@ const Users: React.FC = () => {
   const [selectedUser, setSelectedUser] = useState<FullUser | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otpAction, setOtpAction] = useState<{ type: 'ban' | 'unban' | 'approve', user: FullUser } | null>(null);
+  const [otpAction, setOtpAction] = useState<{
+    type: "ban" | "unban" | "approve";
+    user: FullUser;
+  } | null>(null);
   // const [page, setPage] = useState(1);
   // const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
 
@@ -205,7 +223,7 @@ const Users: React.FC = () => {
     setShowProfile(true);
   };
   const handleApprove = (user: FullUser) => {
-    setOtpAction({ type: 'approve', user });
+    setOtpAction({ type: "approve", user });
     setShowOtpModal(true);
   };
   const handleCloseModal = () => {
@@ -348,16 +366,20 @@ const Users: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
           title="Total Platform Balance"
-          value={`$${totalMoney.toLocaleString()}`}
+          value={`RWF ${totalMoney.toLocaleString()}`}
           change={dashboardStats?.data?.totalPlatformBalance?.change || ""}
-          isPositive={dashboardStats?.data?.totalPlatformBalance?.isPositive ?? true}
+          isPositive={
+            dashboardStats?.data?.totalPlatformBalance?.isPositive ?? true
+          }
           chartColor="#2563eb"
         />
         <StatCard
           title="Total Active Investments"
           value={totalShares.toLocaleString()}
           change={dashboardStats?.data?.totalActiveInvestments?.change || ""}
-          isPositive={dashboardStats?.data?.totalActiveInvestments?.isPositive ?? true}
+          isPositive={
+            dashboardStats?.data?.totalActiveInvestments?.isPositive ?? true
+          }
           chartColor="#1e40af"
         />
         <StatCard
@@ -433,14 +455,18 @@ const Users: React.FC = () => {
           }}
           onSuccess={handleOtpSuccess}
           title={
-            otpAction.type === 'ban' ? 'Ban User' :
-            otpAction.type === 'unban' ? 'Unban User' :
-            'Approve User'
+            otpAction.type === "ban"
+              ? "Ban User"
+              : otpAction.type === "unban"
+              ? "Unban User"
+              : "Approve User"
           }
           description={`Please verify your identity with OTP before ${
-            otpAction.type === 'ban' ? 'banning' :
-            otpAction.type === 'unban' ? 'unbanning' :
-            'approving'
+            otpAction.type === "ban"
+              ? "banning"
+              : otpAction.type === "unban"
+              ? "unbanning"
+              : "approving"
           } ${otpAction.user.firstName} ${otpAction.user.lastName}.`}
           purpose="general"
         />

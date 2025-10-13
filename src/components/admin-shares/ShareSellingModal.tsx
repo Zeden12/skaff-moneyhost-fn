@@ -157,7 +157,7 @@ const ShareSellingModal: React.FC<ShareSellingModalProps> = ({
               <div>
                 <span style={{ color: "#94a3b8" }}>Current Price:</span>
                 <div style={{ color: "#fff", fontWeight: 600 }}>
-                  {share.currentPrice.toLocaleString()} Rwf
+                  {share.currentPrice.toLocaleString()} RWF
                 </div>
               </div>
               <div>
@@ -176,7 +176,7 @@ const ShareSellingModal: React.FC<ShareSellingModalProps> = ({
                 <span style={{ color: "#94a3b8" }}>Current Selling Price:</span>
                 <div style={{ color: "#fff", fontWeight: 600 }}>
                   {share.sellingPrice
-                    ? `${share.sellingPrice.toLocaleString()} Rwf`
+                    ? `${share.sellingPrice.toLocaleString()} RWF`
                     : "Not set"}
                 </div>
               </div>
@@ -195,7 +195,7 @@ const ShareSellingModal: React.FC<ShareSellingModalProps> = ({
                   marginBottom: 8,
                 }}
               >
-                New Selling Price (Rwf)
+                New Selling Price (RWF)
               </label>
               <div style={{ position: "relative" }}>
                 <DollarSign

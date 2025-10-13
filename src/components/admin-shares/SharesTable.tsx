@@ -31,7 +31,6 @@ type SharesTableProps = {
   onSetSellingPrice?: (share: Share) => void;
 };
 
-
 const SharesTable: React.FC<SharesTableProps> = ({
   shares,
   onViewProfile,

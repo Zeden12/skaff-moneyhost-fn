@@ -1,7 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { User, Building, Eye, Check, X, Crown } from "lucide-react";
-import { getAdminPendingWithdrawals, approveWithdrawalAdmin, rejectWithdrawalAdmin } from "../../api/withdrawal";
+import {
+  getAdminPendingWithdrawals,
+  approveWithdrawalAdmin,
+  rejectWithdrawalAdmin,
+} from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import { getPendingVipRequests, approveVipRequest, rejectVipRequest, VipRequest } from "../../api/vip";
 import { toast } from "sonner";
@@ -50,17 +54,25 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
     vip: 1,
   });
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[1]); // Default to 10
-  const [selectedWithdrawal, setSelectedWithdrawal] = useState<PendingWithdrawal | null>(null);
+  const [selectedWithdrawal, setSelectedWithdrawal] =
+    useState<PendingWithdrawal | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [otpModalOpen, setOtpModalOpen] = useState(false);
-  const [pendingToConfirm, setPendingToConfirm] = useState<PendingWithdrawal | null>(null);
-  const [currentAction, setCurrentAction] = useState<"approve" | "reject" | null>(null);
+  const [pendingToConfirm, setPendingToConfirm] =
+    useState<PendingWithdrawal | null>(null);
+  const [currentAction, setCurrentAction] = useState<
+    "approve" | "reject" | null
+  >(null);
   const [otpValue, setOtpValue] = useState("");
   const [otpError, setOtpError] = useState("");
   const [pendingVipToConfirm, setPendingVipToConfirm] = useState<VipRequest | null>(null);
 
   // Fetch pending withdrawals from API
-  const { data: pendingRes, isLoading: pendingLoading, error: pendingError } = useQuery(
+  const {
+    data: pendingRes,
+    isLoading: pendingLoading,
+    error: pendingError,
+  } = useQuery(
     ["adminPendingWithdrawals"],
     () => getAdminPendingWithdrawals(1, 100), // Fetch more to handle client-side pagination
     {
@@ -71,7 +83,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
         console.log("API Response:", data);
         console.log("Nested data:", data?.data);
         console.log("Final data:", data?.data?.data);
-      }
+      },
     }
   );
 
@@ -96,7 +108,9 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       case "individuals":
         return allPendingData.filter((item: PendingWithdrawal) => item.userId);
       case "companies":
-        return allPendingData.filter((item: PendingWithdrawal) => item.companyId);
+        return allPendingData.filter(
+          (item: PendingWithdrawal) => item.companyId
+        );
       case "vip":
         return allVipData.filter((item: VipRequest) => item.status === "pending");
       default:
@@ -114,21 +128,23 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
 
   // Tab configuration
   const tabs = [
-    { 
-      id: "individuals" as TabType, 
-      label: "Individuals", 
+    {
+      id: "individuals" as TabType,
+      label: "Individuals",
       icon: <User size={18} />,
-      count: allPendingData.filter((item: PendingWithdrawal) => item.userId).length
+      count: allPendingData.filter((item: PendingWithdrawal) => item.userId)
+        .length,
     },
-    { 
-      id: "companies" as TabType, 
-      label: "Companies", 
+    {
+      id: "companies" as TabType,
+      label: "Companies",
       icon: <Building size={18} />,
-      count: allPendingData.filter((item: PendingWithdrawal) => item.companyId).length
+      count: allPendingData.filter((item: PendingWithdrawal) => item.companyId)
+        .length,
     },
-    { 
-      id: "vip" as TabType, 
-      label: "VIP Requests", 
+    {
+      id: "vip" as TabType,
+      label: "VIP Requests",
       icon: <Crown size={18} />,
       count: allVipData.filter((item: VipRequest) => item.status === "pending").length
     },
@@ -161,9 +177,9 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
 
   // Handle page change for current tab
   const handlePageChange = (page: number) => {
-    setCurrentPage(prev => ({
+    setCurrentPage((prev) => ({
       ...prev,
-      [activeTab]: page
+      [activeTab]: page,
     }));
   };
 
@@ -293,7 +309,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
         setPendingToConfirm(null);
         queryClient.invalidateQueries(["adminPendingWithdrawals"]);
       }
-      
+
       setOtpModalOpen(false);
       setOtpValue("");
       setOtpError("");
@@ -356,14 +372,14 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
         onClick={() => handlePageChange(Math.max(1, currentPageForTab - 1))}
         disabled={currentPageForTab === 1}
         className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
-          currentPageForTab === 1 
-            ? 'bg-slate-600 cursor-not-allowed' 
-            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+          currentPageForTab === 1
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
         }`}
       >
         Prev
       </button>
-      
+
       <div className="flex gap-1 flex-wrap">
         {Array.from({ length: totalPages }, (_, i) => (
           <button
@@ -371,22 +387,24 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
             onClick={() => handlePageChange(i + 1)}
             className={`px-2 sm:px-3 py-2 rounded-md font-medium text-sm ${
               currentPageForTab === i + 1
-                ? 'bg-blue-500 text-white font-bold'
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                ? "bg-blue-500 text-white font-bold"
+                : "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white"
             } cursor-pointer`}
           >
             {i + 1}
           </button>
         ))}
       </div>
-      
+
       <button
-        onClick={() => handlePageChange(Math.min(totalPages, currentPageForTab + 1))}
+        onClick={() =>
+          handlePageChange(Math.min(totalPages, currentPageForTab + 1))
+        }
         disabled={currentPageForTab === totalPages}
         className={`px-3 sm:px-4 py-2 rounded-md font-semibold text-white text-sm ${
-          currentPageForTab === totalPages 
-            ? 'bg-slate-600 cursor-not-allowed' 
-            : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+          currentPageForTab === totalPages
+            ? "bg-slate-600 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
         }`}
       >
         Next
@@ -397,7 +415,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
   return (
     <div className="bg-slate-800 rounded-lg p-4 border border-slate-600">
       <h3 className="text-white text-lg font-semibold mb-4">{title}</h3>
-      
+
       {/* Tab Navigation */}
       <div className="mb-4">
         <div className="flex flex-wrap gap-2 bg-slate-900 p-2 rounded-lg border border-slate-700">
@@ -615,7 +633,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       {activeTab !== "vip" && (
         <>
           {pageSizeSelector}
-          
+
           {/* Mobile-first responsive table */}
           <div className="overflow-x-auto">
             <div className="min-w-full">
@@ -646,7 +664,10 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                 <tbody>
                   {pendingLoading ? (
                     <tr>
-                      <td colSpan={6} className="text-center p-4 text-slate-400">
+                      <td
+                        colSpan={6}
+                        className="text-center p-4 text-slate-400"
+                      >
                         Loading...
                       </td>
                     </tr>
@@ -659,9 +680,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                   ) : paginatedData.length > 0 ? (
                     paginatedData.map((item: PendingWithdrawal) => (
                       <tr key={item._id} className="hover:bg-slate-700">
-                        <td className="p-3">
-                          {getTypeBadge(item)}
-                        </td>
+                        <td className="p-3">{getTypeBadge(item)}</td>
                         <td className="p-3 text-white text-sm">
                           {item.userId
                             ? `${item.userId.firstName} ${item.userId.lastName}`
@@ -705,7 +724,10 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="text-center p-4 text-slate-400">
+                      <td
+                        colSpan={6}
+                        className="text-center p-4 text-slate-400"
+                      >
                         No pending {activeTab} withdrawals
                       </td>
                     </tr>
@@ -716,19 +738,22 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
               {/* Mobile Cards */}
               <div className="md:hidden grid grid-cols-1 gap-3">
                 {pendingLoading ? (
-                  <div className="text-center p-4 text-slate-400">Loading...</div>
+                  <div className="text-center p-4 text-slate-400">
+                    Loading...
+                  </div>
                 ) : pendingError ? (
                   <div className="text-center p-4 text-red-400">
                     Error loading pending withdrawals
                   </div>
                 ) : paginatedData.length > 0 ? (
                   paginatedData.map((item: PendingWithdrawal) => (
-                    <div key={item._id} className="bg-slate-700 rounded-lg p-4 space-y-3">
+                    <div
+                      key={item._id}
+                      className="bg-slate-700 rounded-lg p-4 space-y-3"
+                    >
                       <div className="flex justify-between items-start">
                         <div className="flex-1 min-w-0">
-                          <div className="mb-2">
-                            {getTypeBadge(item)}
-                          </div>
+                          <div className="mb-2">{getTypeBadge(item)}</div>
                           <div className="text-white font-medium text-sm truncate mb-1">
                             {item.userId
                               ? `${item.userId.firstName} ${item.userId.lastName}`
@@ -805,8 +830,8 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
       )}
 
       {/* OTP Modal */}
-      {otpModalOpen && (pendingToConfirm || pendingVipToConfirm) && (
-        <div className="fixed inset-0 w-full h-full bg-black bg-opacity-35 z-50 flex items-center justify-center p-4">
+      {otpModalOpen && pendingToConfirm && (
+        <div className="fixed inset-0 w-full h-full bg-transparent z-50 flex items-center justify-center p-4">
           <div className="bg-slate-700 rounded-2xl p-6 sm:p-8 w-full max-w-sm sm:max-w-md shadow-2xl flex flex-col gap-4">
             <div className="text-white font-bold text-xl sm:text-2xl mb-1">
               OTP Verification
@@ -879,9 +904,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-slate-300 text-sm mb-2">
-                Enter OTP:
-              </div>
+              <div className="text-slate-300 text-sm mb-2">Enter OTP:</div>
               <input
                 type="text"
                 value={otpValue}
@@ -891,9 +914,7 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                 className="w-full rounded-lg bg-slate-700 text-white border border-slate-300 p-3 text-base text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {otpError && (
-                <div className="text-red-400 text-xs mt-1">
-                  {otpError}
-                </div>
+                <div className="text-red-400 text-xs mt-1">{otpError}</div>
               )}
             </div>
             <div className="flex gap-4 justify-end">
@@ -919,8 +940,8 @@ const PendingWithdrawalsTable: React.FC<PendingWithdrawalsTableProps> = ({
                   }
                 }}
                 className={`border-none text-white rounded-lg px-6 py-2 font-bold text-sm cursor-pointer ${
-                  currentAction === "approve" 
-                    ? "bg-green-600 hover:bg-green-700" 
+                  currentAction === "approve"
+                    ? "bg-green-600 hover:bg-green-700"
                     : "bg-red-600 hover:bg-red-700"
                 }`}
               >

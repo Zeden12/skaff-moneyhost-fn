@@ -33,13 +33,15 @@ type PendingWithdrawalsPanelProps = {
   title: string;
 };
 
-const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title }) => {
+const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({
+  title,
+}) => {
   const [selectedWithdrawal, setSelectedWithdrawal] =
     useState<WithdrawalRequest | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const { isMobile, isTablet } = useResponsive();
   const queryClient = useQueryClient();
-  
+
   // Fetch pending withdrawals for admin
   const { data, isLoading, isError, error } = useQuery(
     ["admin-pending-withdrawals"],
@@ -47,9 +49,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
   );
   // actual list is in data.data: ApiResponse<any> => data.data
   const rawList = data?.data ?? [];
-  const safeList: WithdrawalRequest[] = Array.isArray(rawList)
-    ? rawList
-    : [];
+  const safeList: WithdrawalRequest[] = Array.isArray(rawList) ? rawList : [];
 
   const padding = isMobile ? 8 : isTablet ? 12 : 16;
   const headerFontSize = isMobile ? 12 : isTablet ? 14 : 16;
@@ -186,11 +186,11 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
                         fontSize: cardFontSize,
                       }}
                     >
-                      {withdrawal.userId 
+                      {withdrawal.userId
                         ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}`
-                        : withdrawal.companyId 
+                        : withdrawal.companyId
                         ? withdrawal.companyId.name
-                        : 'Unknown'}
+                        : "Unknown"}
                     </div>
                   </div>
                   <div
@@ -200,7 +200,7 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
                       fontSize: cardFontSize,
                     }}
                   >
-                    ${withdrawal.amount.toLocaleString()}
+                    {`RWF ${withdrawal.amount.toLocaleString()}`}
                   </div>
                 </div>
                 <div
@@ -236,11 +236,14 @@ const PendingWithdrawalsPanel: React.FC<PendingWithdrawalsPanelProps> = ({ title
       </div>
 
       {/* Withdrawal Approval Modal */}
-            {showApprovalModal && selectedWithdrawal && (
+      {showApprovalModal && selectedWithdrawal && (
         <WithdrawalApprovalModal
           withdrawal={{
             ...selectedWithdrawal,
-            id: selectedWithdrawal._id || selectedWithdrawal.id || selectedWithdrawal._id,
+            id:
+              selectedWithdrawal._id ||
+              selectedWithdrawal.id ||
+              selectedWithdrawal._id,
           }}
           onApprove={handleApprove}
           onReject={handleReject}

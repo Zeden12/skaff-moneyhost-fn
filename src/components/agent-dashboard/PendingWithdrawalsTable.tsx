@@ -1,10 +1,38 @@
 import React, { useState } from "react";
 
 const initialPending = [
-  { name: "John Doe", amount: "100,000 rwf", userId: "USR#1013", time: "June 25, 2025 – 11:42 AM", agentBalance: 350000, afterBalance: 230000 },
-  { name: "Jane Doe", amount: "120,000 rwf", userId: "USR#1014", time: "June 25, 2025 – 11:45 AM", agentBalance: 350000, afterBalance: 230000 },
-  { name: "Simon Loe", amount: "140,000 rwf", userId: "USR#1015", time: "June 25, 2025 – 11:50 AM", agentBalance: 350000, afterBalance: 230000 },
-  { name: "Devon Lane", amount: "80,000 rwf", userId: "USR#1016", time: "June 25, 2025 – 11:55 AM", agentBalance: 350000, afterBalance: 230000 },
+  {
+    name: "John Doe",
+    amount: "100,000 rwf",
+    userId: "USR#1013",
+    time: "June 25, 2025 – 11:42 AM",
+    agentBalance: 350000,
+    afterBalance: 230000,
+  },
+  {
+    name: "Jane Doe",
+    amount: "120,000 rwf",
+    userId: "USR#1014",
+    time: "June 25, 2025 – 11:45 AM",
+    agentBalance: 350000,
+    afterBalance: 230000,
+  },
+  {
+    name: "Simon Loe",
+    amount: "140,000 rwf",
+    userId: "USR#1015",
+    time: "June 25, 2025 – 11:50 AM",
+    agentBalance: 350000,
+    afterBalance: 230000,
+  },
+  {
+    name: "Devon Lane",
+    amount: "80,000 rwf",
+    userId: "USR#1016",
+    time: "June 25, 2025 – 11:55 AM",
+    agentBalance: 350000,
+    afterBalance: 230000,
+  },
 ];
 
 function OtpModal({ open, onClose, onConfirm, details }: any) {
@@ -24,15 +52,19 @@ function OtpModal({ open, onClose, onConfirm, details }: any) {
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40 px-3">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent px-3">
       <div className="bg-[#22396a] rounded-xl p-6 sm:p-8 w-full max-w-md shadow-2xl flex flex-col gap-4">
-        <div className="text-white font-bold text-xl sm:text-2xl">OTP Verification</div>
+        <div className="text-white font-bold text-xl sm:text-2xl">
+          OTP Verification
+        </div>
         <div className="text-slate-300 text-sm">
           Please enter the OTP to serve the withdrawal for{" "}
           <span className="font-semibold">{details.name}</span>.
         </div>
         <div className="bg-[#181c2f] rounded-lg p-4 overflow-auto">
-          <div className="text-white font-semibold text-base mb-2">Withdrawal Details</div>
+          <div className="text-white font-semibold text-base mb-2">
+            Withdrawal Details
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-3 text-sm text-slate-300">
             <div>User Name</div>
             <div className="font-medium break-words">{details.name}</div>
@@ -128,7 +160,10 @@ const PendingWithdrawalsTable: React.FC = () => {
             </thead>
             <tbody>
               {pending.map((row, i) => (
-                <tr key={i} className="text-white text-xs sm:text-sm border-t border-slate-700">
+                <tr
+                  key={i}
+                  className="text-white text-xs sm:text-sm border-t border-slate-700"
+                >
                   <td className="py-2">{row.name}</td>
                   <td className="py-2">{row.amount}</td>
                   <td className="py-2">
@@ -143,7 +178,10 @@ const PendingWithdrawalsTable: React.FC = () => {
               ))}
               {pending.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="text-slate-400 text-center py-4 text-sm">
+                  <td
+                    colSpan={3}
+                    className="text-slate-400 text-center py-4 text-sm"
+                  >
                     No pending withdrawals
                   </td>
                 </tr>

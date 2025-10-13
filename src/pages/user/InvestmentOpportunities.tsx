@@ -156,7 +156,7 @@ const InvestmentOpportunities: React.FC = () => {
               <DollarSign size={20} color="#10b981" />
             </div>
             <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#fff' }}>
-              ${getTotalInvestmentValue().toLocaleString()}
+              RWF {getTotalInvestmentValue().toLocaleString()}
             </div>
           </div>
 

@@ -80,17 +80,17 @@ const Appeal: React.FC = () => {
           onDateRangeChange={setDateRange}
         />
       </div>
-       <div className="overflow-x-auto w-full sm:w-auto">
+      <div className="overflow-x-auto w-full sm:w-auto">
         <div className="min-w-full max-w-xs sm:max-w-full">
-        <AppealTable
-          data={paginatedAppeals}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          total={filteredAppeals.length}
-          onPageChange={setPage}
-          onViewAppeal={handleViewAppeal}
-        />
-      </div>
+          <AppealTable
+            data={paginatedAppeals}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            total={filteredAppeals.length}
+            onPageChange={setPage}
+            onViewAppeal={handleViewAppeal}
+          />
+        </div>
       </div>
       {showAppealModal && selectedAppeal && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-50">

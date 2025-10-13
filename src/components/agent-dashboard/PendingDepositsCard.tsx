@@ -28,7 +28,7 @@ function OtpModal({ open, onClose, onConfirm, details }: OtpModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent">
       <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
         <div className="text-white font-bold text-2xl mb-1">
           OTP Verification
@@ -103,16 +103,20 @@ const PendingDepositsCard: React.FC = () => {
   // Convert API data to format expected by the UI
   const pending = (depositsData?.data?.deposits || []).map((deposit: any) => ({
     id: deposit._id,
-    name: deposit.userId?.firstName 
-      ? `${deposit.userId.firstName} ${deposit.userId.lastName}` 
+    name: deposit.userId?.firstName
+      ? `${deposit.userId.firstName} ${deposit.userId.lastName}`
       : deposit.companyId?.name || "Unknown",
     amount: `${deposit.amount?.toLocaleString()} RWF`,
     userId: deposit.userId?._id || deposit.companyId?._id || "N/A",
-    time: deposit.createdAt ? new Date(deposit.createdAt).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    }) + " – " + new Date(deposit.createdAt).toLocaleTimeString("en-US") : "N/A",
+    time: deposit.createdAt
+      ? new Date(deposit.createdAt).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }) +
+        " – " +
+        new Date(deposit.createdAt).toLocaleTimeString("en-US")
+      : "N/A",
     agentBalance: 0, // This would need to come from agent balance API
     afterBalance: 0, // This would need to be calculated
   }));
@@ -129,7 +133,9 @@ const PendingDepositsCard: React.FC = () => {
       setOtpModalOpen(true);
     } catch (error: any) {
       console.error("Failed to generate OTP:", error);
-      showErrorToast(error?.response?.data?.message || "Failed to generate OTP");
+      showErrorToast(
+        error?.response?.data?.message || "Failed to generate OTP"
+      );
     }
   };
 
@@ -140,14 +146,16 @@ const PendingDepositsCard: React.FC = () => {
 
   const handleOtpModalConfirm = async (otp: string) => {
     if (!selected || !selected.id) return;
-    
+
     try {
       await approveDeposit(selected.id, otp);
       await refetch(); // Refresh the deposits list
       showSuccessToast(`Deposit confirmed successfully for ${selected.name}!`);
     } catch (error: any) {
       console.error("Error approving deposit:", error);
-      showErrorToast(error?.response?.data?.message || "Failed to confirm deposit");
+      showErrorToast(
+        error?.response?.data?.message || "Failed to confirm deposit"
+      );
     } finally {
       setOtpModalOpen(false);
       setSelected(null);

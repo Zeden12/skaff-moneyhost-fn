@@ -264,7 +264,7 @@ const WithdrawalApprovalModal: React.FC<WithdrawalApprovalModalProps> = ({
           loading={otpLoading}
           error={otpError}
           title={`${action === "approve" ? "Approve" : "Reject"} Withdrawal`}
-          message={`Please enter the OTP to ${action} the withdrawal of $${withdrawal.amount.toLocaleString()} for ${
+          message={`Please enter the OTP to ${action} the withdrawal of RWF ${withdrawal.amount.toLocaleString()} for ${
             withdrawal.userId 
               ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}` 
               : withdrawal.companyId?.name || "Unknown"

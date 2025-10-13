@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAgentPendingWithdrawals, approveWithdrawal } from "../../api/withdrawal";
+import {
+  getAgentPendingWithdrawals,
+  approveWithdrawal,
+} from "../../api/withdrawal";
 import { generateOtp, verifyOtp } from "../../api/otp";
 import { showErrorToast, showSuccessToast } from "../../utils/errorHandler";
 import type { PendingWithdrawal } from "../../types/PendingWithdrawal";
@@ -12,7 +15,12 @@ interface OtpModalProps {
   details: PendingWithdrawal;
 }
 
-function WithdrawalOtpModal({ open, onClose, onConfirm, details }: OtpModalProps) {
+function WithdrawalOtpModal({
+  open,
+  onClose,
+  onConfirm,
+  details,
+}: OtpModalProps) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
 
@@ -35,12 +43,12 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: OtpModalProps
     }
   };
 
-  const userName = details.userId?.firstName 
-    ? `${details.userId.firstName} ${details.userId.lastName}` 
+  const userName = details.userId?.firstName
+    ? `${details.userId.firstName} ${details.userId.lastName}`
     : details.companyId?.name || "Unknown";
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent">
       <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
         <div className="text-white font-bold text-2xl mb-1">
           OTP Verification
@@ -56,10 +64,14 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: OtpModalProps
             <div>User Name</div>
             <div className="font-medium">{userName}</div>
             <div>Withdrawal amount</div>
-            <div className="font-medium">{details.amount?.toLocaleString()} RWF</div>
+            <div className="font-medium">
+              {details.amount?.toLocaleString()} RWF
+            </div>
             <div>Time requested</div>
             <div className="font-medium">
-              {details.createdAt ? new Date(details.createdAt).toLocaleString() : "N/A"}
+              {details.createdAt
+                ? new Date(details.createdAt).toLocaleString()
+                : "N/A"}
             </div>
           </div>
         </div>
@@ -107,7 +119,8 @@ const PendingWithdrawalsCard: React.FC = () => {
     }
   );
 
-  const pendingWithdrawals: PendingWithdrawal[] = withdrawalsData?.data?.data || [];
+  const pendingWithdrawals: PendingWithdrawal[] =
+    withdrawalsData?.data?.data || [];
 
   const handleConfirmClick = async (withdrawal: PendingWithdrawal) => {
     try {
@@ -128,7 +141,7 @@ const PendingWithdrawalsCard: React.FC = () => {
 
   const handleOtpModalConfirm = async (otp: string) => {
     if (!selected) return;
-    
+
     try {
       await approveWithdrawal(selected._id, otp);
       showSuccessToast("Withdrawal approved successfully!");
@@ -171,14 +184,16 @@ const PendingWithdrawalsCard: React.FC = () => {
             </thead>
             <tbody>
               {pendingWithdrawals.map((withdrawal, i) => {
-                const userName = withdrawal.userId?.firstName 
-                  ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}` 
+                const userName = withdrawal.userId?.firstName
+                  ? `${withdrawal.userId.firstName} ${withdrawal.userId.lastName}`
                   : withdrawal.companyId?.name || "Unknown";
 
                 return (
                   <tr key={withdrawal._id || i} className="text-white text-sm">
                     <td className="py-1">{userName}</td>
-                    <td className="py-1">{withdrawal.amount?.toLocaleString()} RWF</td>
+                    <td className="py-1">
+                      {withdrawal.amount?.toLocaleString()} RWF
+                    </td>
                     <td className="py-1">
                       <button
                         className="bg-blue-500 text-white rounded-lg px-4 py-1 font-semibold text-xs hover:bg-blue-600 transition-colors"

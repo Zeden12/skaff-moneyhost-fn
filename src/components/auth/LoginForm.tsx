@@ -89,7 +89,7 @@ const LoginForm: React.FC = () => {
       onSubmit={handleSubmit}
       className="w-full max-w-md mx-auto bg-[#181c2f] rounded-2xl p-8 shadow-xl flex flex-col gap-4"
     >
-      <h2 className="text-2xl font-bold text-white mb-2">Welcome back!</h2>
+      <h4 className="text-2xl font-bold text-white mb-2">Welcome to skaff money host</h4>
       <p className="text-slate-300 mb-4">Sign in to your account</p>
       <div className="flex flex-col gap-2">
         <label htmlFor="email" className="text-slate-400 text-sm">

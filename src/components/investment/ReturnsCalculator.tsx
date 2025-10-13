@@ -104,7 +104,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
             {selectedOption && (
               <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>
                 Min: RWF{selectedOption.minInvestment.toLocaleString()} 
-                {selectedOption.maxInvestment && ` • Max: $${selectedOption.maxInvestment.toLocaleString()}`}
+                {selectedOption.maxInvestment && ` • Max: RWF ${selectedOption.maxInvestment.toLocaleString()}`}
               </p>
             )}
           </div>
@@ -159,7 +159,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
                 <span style={{ fontSize: '12px', color: '#94a3b8', textTransform: 'uppercase' }}>Principal</span>
               </div>
               <p style={{ fontSize: '18px', fontWeight: '600', margin: 0 }}>
-                ${principal.toLocaleString()}
+                RWF {principal.toLocaleString()}
               </p>
             </div>
 
@@ -185,7 +185,7 @@ const ReturnsCalculator: React.FC<ReturnsCalculatorProps> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <span style={{ fontSize: '14px', color: '#94a3b8' }}>Monthly Interest Payout</span>
               <span style={{ fontSize: '16px', fontWeight: '600' }}>
-                ${monthlyPayout.toLocaleString()}
+                RWF {monthlyPayout.toLocaleString()}
               </span>
             </div>
 

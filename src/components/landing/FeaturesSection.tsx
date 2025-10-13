@@ -30,7 +30,7 @@ const features = [
     ),
     title: "Mobile-Friendly",
     description:
-      "Access your Skaff account anytime, anywhere—with a responsive design that works seamlessly across all your devices.",
+      "Access your Skaff Money Host account anytime, anywhere—with a responsive design that works seamlessly across all your devices.",
   },
 ];
 

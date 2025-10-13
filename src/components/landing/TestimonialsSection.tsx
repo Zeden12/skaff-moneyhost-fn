@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useResponsive } from "../../hooks/useResponsive";
 
 const testimonials = [
@@ -264,33 +265,15 @@ const TestimonialsSection = () => {
         >
           Ready to grow your money with ease?
         </h3>
-        <button
-          style={{
-            padding: isMobile ? "12px 24px" : "14px 32px",
-            borderRadius: 8,
-            background: "#fff",
-            color: "#0f172a",
-            fontWeight: 600,
-            fontSize: isMobile ? 16 : 18,
-            border: "none",
-            outline: "none",
-            cursor: "pointer",
-            transition: "all 0.2s ease",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-          }}
-          onMouseOver={(e) => {
-            e.currentTarget.style.background = "#f8f9fa";
-            e.currentTarget.style.transform = "translateY(-1px)";
-            e.currentTarget.style.boxShadow = "0 4px 8px rgba(0,0,0,0.15)";
-          }}
-          onMouseOut={(e) => {
-            e.currentTarget.style.background = "#fff";
-            e.currentTarget.style.transform = "translateY(0)";
-            e.currentTarget.style.boxShadow = "0 2px 4px rgba(0,0,0,0.1)";
-          }}
-        >
-          Get Started
-        </button>
+        <div className="flex justify-center">
+          <Link
+            to="/auth/signup"
+            className="group relative px-6 py-3 bg-white text-slate-900 rounded-lg font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-white/20 active:scale-95 text-sm sm:text-base"
+          >
+            <span className="relative z-10">Get Started</span>
+            <div className="absolute inset-0 bg-slate-100 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          </Link>
+        </div>
       </section>
     </>
   );

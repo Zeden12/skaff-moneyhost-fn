@@ -288,7 +288,7 @@ const Companies: React.FC = () => {
         <div className="w-full">
           <StatCard
             title="Total Money Held"
-            value={`Rwf ${totalMoney.toLocaleString()}`}
+            value={`RWF ${totalMoney.toLocaleString()}`}
             change=""
             isPositive={true}
             chartColor="#1e40af"
@@ -297,7 +297,7 @@ const Companies: React.FC = () => {
         <div className="w-full">
           <StatCard
             title="Money Earned from Shares"
-            value={`Rwf ${totalMoneyEarned.toLocaleString()}`}
+            value={`RWF ${totalMoneyEarned.toLocaleString()}`}
             change=""
             isPositive={true}
             chartColor="#3b82f6"
@@ -306,7 +306,7 @@ const Companies: React.FC = () => {
         <div className="w-full">
           <StatCard
             title="Total Company Savings"
-            value={`Rwf ${totalSavings.toLocaleString()}`}
+            value={`RWF ${totalSavings.toLocaleString()}`}
             change=""
             isPositive={true}
             chartColor="#2563eb"
@@ -315,7 +315,7 @@ const Companies: React.FC = () => {
         <div className="w-full">
           <StatCard
             title="Total Company Expenses"
-            value={`Rwf ${totalExpenses.toLocaleString()}`}
+            value={`RWF ${totalExpenses.toLocaleString()}`}
             change=""
             isPositive={false}
             chartColor="#1e40af"

@@ -91,7 +91,7 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
         setError(`Cannot purchase ${sharesCount.toLocaleString()} shares; only ${opportunity.availableShares.toLocaleString()} available.`);
       } else {
         setError(
-          `Investment amount must be between $${selectedPlan.minInvestment.toLocaleString()} and $${selectedPlan.maxInvestment.toLocaleString()}`
+          `Investment amount must be between RWF ${selectedPlan.minInvestment.toLocaleString()} and RWF ${selectedPlan.maxInvestment.toLocaleString()}`
         );
       }
       return;
@@ -216,7 +216,7 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
               </div>
             </div>
             <div style={{ marginTop: '12px', fontSize: '12px', color: '#64748b' }}>
-              Min: ${selectedPlan.minInvestment.toLocaleString()} • Max: ${selectedPlan.maxInvestment.toLocaleString()}
+              Min: RWF {selectedPlan.minInvestment.toLocaleString()} • Max: RWF {selectedPlan.maxInvestment.toLocaleString()}
             </div>
           </div>
 
@@ -283,19 +283,18 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ color: '#94a3b8', fontSize: '14px' }}>Expected return:</span>
                 <span style={{ color: '#10b981', fontSize: '14px', fontWeight: '600' }}>
-                  ${getEstimatedReturns().toLocaleString()}
+                  RWF {getEstimatedReturns().toLocaleString()}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#94a3b8', fontSize: '14px' }}>Profit:</span>
                 <span style={{ color: '#10b981', fontSize: '14px', fontWeight: '600' }}>
-                  ${(getEstimatedReturns() - parseFloat(amount)).toLocaleString()}
+                  RWF {(getEstimatedReturns() - parseFloat(amount)).toLocaleString()}
                 </span>
               </div>
             </div>
           )}
 
-          {/* Error Message */}
           {error && (
             <div style={{
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
@@ -355,7 +354,7 @@ const InvestmentPurchaseModal: React.FC<InvestmentPurchaseModalProps> = ({
         onClose={() => setShowOTPModal(false)}
         onSuccess={handleOTPSuccess}
         title="Verify Investment"
-        description={`Please verify your investment of $${amount} in ${opportunity.companyName} by entering the OTP sent to your email.`}
+        description={`Please verify your investment of RWF ${amount} in ${opportunity.companyName} by entering the OTP sent to your email.`}
         purpose="investment"
       />
     </>

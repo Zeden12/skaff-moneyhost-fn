@@ -212,7 +212,7 @@ const PendingSellRequestsPanel: React.FC<PendingSellRequestsPanelProps> = ({
                     fontWeight: 600,
                   }}
                 >
-                  ${request.totalValue.toLocaleString()}
+                  {`RWF ${request.totalValue.toLocaleString()}`}
                 </div>
               </div>
 

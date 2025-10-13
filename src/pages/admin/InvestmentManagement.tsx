@@ -649,7 +649,7 @@ const InvestmentManagement: React.FC = () => {
                   <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '500' }}>Total Investment</h3>
                 </div>
                 <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-                  ${periodStats.totalInvested.toLocaleString()}
+                  RWF{periodStats.totalInvested.toLocaleString()}
                 </p>
               </div>
 
@@ -702,7 +702,7 @@ const InvestmentManagement: React.FC = () => {
                   <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '500' }}>Total Investment</h3>
                 </div>
                 <p style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-                  ${investmentRounds.reduce((sum: number, round: ApiInvestmentRound) => sum + round.totalInvestmentAmount, 0).toLocaleString()}
+                  RWF{investmentRounds.reduce((sum: number, round: ApiInvestmentRound) => sum + round.totalInvestmentAmount, 0).toLocaleString()}
                 </p>
               </div>
 
@@ -844,7 +844,7 @@ const InvestmentManagement: React.FC = () => {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px', marginBottom: '20px' }}>
                       <div>
                         <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Share Price</h5>
-                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.sharePrice}</p>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>RWF{round.sharePrice}</p>
                       </div>
                       <div>
                         <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Shares</h5>
@@ -860,7 +860,7 @@ const InvestmentManagement: React.FC = () => {
                       </div>
                       <div>
                         <h5 style={{ color: '#94a3b8', fontSize: '12px', margin: '0 0 4px 0', textTransform: 'uppercase' }}>Total Invested</h5>
-                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>${round.totalInvestmentAmount.toLocaleString()}</p>
+                        <p style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>RWF {round.totalInvestmentAmount.toLocaleString()}</p>
                       </div>
                     </div>
 
@@ -885,7 +885,7 @@ const InvestmentManagement: React.FC = () => {
                               {option.interestRate}% APR
                             </div>
                             <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>
-                              Min: ${option.minInvestment.toLocaleString()}
+                              Min: RWF{option.minInvestment.toLocaleString()}
                             </div>
                           </div>
                         ))}
@@ -1210,7 +1210,7 @@ const InvestmentManagement: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
-                    Share Price ($)
+                    Share Price (RWF)
                   </label>
                   <input
                     type="number"
@@ -1383,7 +1383,7 @@ const InvestmentManagement: React.FC = () => {
 
                       <div>
                         <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
-                          Min Investment ($)
+                          Min Investment (RWF)
                         </label>
                         <input
                           type="number"
@@ -1405,7 +1405,7 @@ const InvestmentManagement: React.FC = () => {
 
                       <div>
                         <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
-                          Max Investment ($)
+                          Max Investment (RWF)
                         </label>
                         <input
                           type="number"
@@ -1530,7 +1530,7 @@ const InvestmentManagement: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: '#94a3b8' }}>
-                    Share Price ($)
+                    Share Price (RWF)
                   </label>
                   <input
                     type="number"
@@ -1697,7 +1697,7 @@ const InvestmentManagement: React.FC = () => {
                       
                       <div>
                         <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
-                          Min Investment ($)
+                          Min Investment (RWF)
                         </label>
                         <input
                           type="number"
@@ -1718,7 +1718,7 @@ const InvestmentManagement: React.FC = () => {
                       
                       <div>
                         <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
-                          Max Investment ($)
+                          Max Investment (RWF)
                         </label>
                         <input
                           type="number"

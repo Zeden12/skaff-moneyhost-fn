@@ -35,7 +35,7 @@ function WithdrawalOtpModal({ open, onClose, onConfirm, details }: any) {
     }
   };
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent">
       <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
         <div className="text-white font-bold text-2xl mb-1">
           OTP Verification
@@ -117,7 +117,7 @@ function DepositOtpModal({ open, onClose, onConfirm, details }: any) {
     }
   };
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-transparent">
       <div className="bg-[#22396a] rounded-xl p-8 min-w-[320px] max-w-[400px] w-[95vw] shadow-2xl flex flex-col gap-4">
         <div className="text-white font-bold text-2xl mb-1">
           OTP Verification
@@ -192,8 +192,11 @@ const Pending: React.FC = () => {
   // Handle URL filter parameter
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search);
-    const filterParam = urlParams.get('filter');
-    if (filterParam && (filterParam === 'Deposit' || filterParam === 'Withdrawal')) {
+    const filterParam = urlParams.get("filter");
+    if (
+      filterParam &&
+      (filterParam === "Deposit" || filterParam === "Withdrawal")
+    ) {
       setTypeFilter(filterParam);
     }
   }, [location.search]);
@@ -391,18 +394,18 @@ const Pending: React.FC = () => {
                 dateRange={dateRange}
                 onDateRangeChange={setDateRange}
               />
-                <div className="overflow-x-auto w-full sm:w-auto">
+              <div className="overflow-x-auto w-full sm:w-auto">
                 <div className="min-w-[350px] max-w-xs sm:max-w-full">
-                <PendingTable
-                  data={paged}
-                  page={page}
-                  rowsPerPage={rowsPerPage}
-                  total={filtered.length}
-                  onPageChange={setPage}
-                  onServe={handleServe}
-                  showTypeColumn={true}
-                />
-              </div>
+                  <PendingTable
+                    data={paged}
+                    page={page}
+                    rowsPerPage={rowsPerPage}
+                    total={filtered.length}
+                    onPageChange={setPage}
+                    onServe={handleServe}
+                    showTypeColumn={true}
+                  />
+                </div>
               </div>
             </div>
           </div>
