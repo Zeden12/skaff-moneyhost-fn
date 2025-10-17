@@ -11,10 +11,12 @@ import { CURRENCY_CONFIG } from "../config/app.config";
  * @returns Formatted currency string
  */
 export const formatCurrency = (amount: number): string => {
-  return `RWF ${amount.toLocaleString(CURRENCY_CONFIG.LOCALE, {
+  return new Intl.NumberFormat(CURRENCY_CONFIG.LOCALE, {
+    style: 'currency',
+    currency: CURRENCY_CONFIG.FORMAT,
     minimumFractionDigits: CURRENCY_CONFIG.DECIMALS,
     maximumFractionDigits: CURRENCY_CONFIG.DECIMALS,
-  })}`;
+  }).format(amount);
 };
 
 /**
@@ -35,12 +37,13 @@ export const formatCurrencySimple = (amount: number): string => {
  * @returns Formatted compact currency string
  */
 export const formatCurrencyCompact = (amount: number): string => {
-  const formatted = amount.toLocaleString(CURRENCY_CONFIG.LOCALE, {
+  return new Intl.NumberFormat(CURRENCY_CONFIG.LOCALE, {
+    style: 'currency',
+    currency: CURRENCY_CONFIG.FORMAT,
     notation: 'compact',
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
-  });
-  return `RWF ${formatted}`;
+  }).format(amount);
 };
 
 /**

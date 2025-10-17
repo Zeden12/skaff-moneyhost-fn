@@ -4,11 +4,8 @@ import CompanyTable from "../../components/admin-company/CompanyTable";
 import CompanyFilters from "../../components/admin-company/CompanyFilters";
 import CompanyProfileModal from "../../components/admin-company/CompanyProfileModal";
 import CreateCompanyModal from "../../components/admin-company/CreateCompanyModal";
-import EditCompanyModal from "../../components/admin-company/EditCompanyModal";
-import ConfirmModal from "../../components/admin-common/ConfirmModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
-import { fetchCompanies, deleteCompany } from "../../api/company";
-import { showSuccessToast, showErrorToast } from "../../utils/errorHandler";
+import { fetchCompanies } from "../../api/company";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 50];
 
@@ -20,8 +17,6 @@ const Companies: React.FC = () => {
   );
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
-  const [showEdit, setShowEdit] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const [loading, setLoading] = useState(true);
@@ -148,36 +143,6 @@ const Companies: React.FC = () => {
   };
   const handleCloseModal = () => {
     setShowProfile(false);
-    setSelectedCompany(null);
-  };
-
-  const handleEdit = (company: AdminCompany) => {
-    setSelectedCompany(company);
-    setShowEdit(true);
-  };
-
-  const handleDelete = (company: AdminCompany) => {
-    setSelectedCompany(company);
-    setShowDelete(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!selectedCompany) return;
-
-    try {
-      await deleteCompany(selectedCompany.id);
-      loadCompanies();
-      setShowDelete(false);
-      setSelectedCompany(null);
-      showSuccessToast("Company deleted successfully");
-    } catch (error: any) {
-      showErrorToast(error.response?.data?.message || "Failed to delete company");
-    }
-  };
-
-  const handleEditSuccess = () => {
-    loadCompanies();
-    setShowEdit(false);
     setSelectedCompany(null);
   };
 
@@ -381,8 +346,6 @@ const Companies: React.FC = () => {
           <CompanyTable
             companies={paginatedCompanies}
             onViewProfile={handleViewProfile}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
           />
         </div>
       </div>
@@ -397,29 +360,6 @@ const Companies: React.FC = () => {
         <CreateCompanyModal
           onCreate={handleCreate}
           onClose={() => setShowCreate(false)}
-        />
-      )}
-      {showEdit && selectedCompany && (
-        <EditCompanyModal
-          company={selectedCompany}
-          onUpdate={handleEditSuccess}
-          onClose={() => {
-            setShowEdit(false);
-            setSelectedCompany(null);
-          }}
-        />
-      )}
-      {showDelete && selectedCompany && (
-        <ConfirmModal
-          isOpen={showDelete}
-          title="Delete Company"
-          message={`Are you sure you want to delete ${selectedCompany.name}? This action cannot be undone.`}
-          confirmText="Delete"
-          onConfirm={handleConfirmDelete}
-          onClose={() => {
-            setShowDelete(false);
-            setSelectedCompany(null);
-          }}
         />
       )}
     </div>

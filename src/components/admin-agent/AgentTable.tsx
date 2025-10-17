@@ -1,8 +1,8 @@
 import React from "react";
-import { Eye, Edit, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
-import ConfirmModal from "../admin-common/ConfirmModal";
+import { DeleteWithReasonOtpModal } from "../admin-common/OtpModal";
 
 type Agent = {
   id: string;
@@ -21,7 +21,6 @@ type AgentTableProps = {
   onViewProfile: (agent: Agent) => void;
   onEnable: (agent: Agent) => void;
   onDisable: (agent: Agent) => void;
-  onEdit: (agent: Agent) => void;
   onDelete: (agent: Agent) => void;
 };
 
@@ -39,7 +38,6 @@ const agentStatusColors: Record<string, string> = {
 const AgentTable: React.FC<AgentTableProps> = ({
   agents,
   onViewProfile,
-  onEdit,
   onDelete,
 }) => {
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
@@ -108,25 +106,36 @@ const AgentTable: React.FC<AgentTableProps> = ({
       backgroundColor: "#3b82f6",
       icon: <Eye size={10} />,
     },
-    {
-      label: "Edit",
-      onClick: (agent: Agent) => onEdit(agent),
-      backgroundColor: "#f59e0b",
-      icon: <Edit size={10} />,
-    },
-    {
-      label: "Delete",
-      onClick: (agent: Agent) => {
-        setSelectedAgent(agent);
-        setShowDeleteModal(true);
-      },
-      backgroundColor: "#dc2626",
-      icon: <Trash2 size={10} />,
-    },
+    // {
+    //   label: (agent: Agent) =>
+    //     agent.status === "enabled" ? "Disable" : "Enable",
+    //   onClick: (agent: Agent) =>
+    //     agent.status === "enabled" ? onDisable(agent) : onEnable(agent),
+    //   backgroundColor: (agent: Agent) =>
+    //     agent.status === "enabled" ? "#ef4444" : "#10b981",
+    //   icon: <Power size={10} />,
+    // },
+    // {
+    //   label: "Delete",
+    //   onClick: (agent: Agent) => {
+    //     setSelectedAgent(agent);
+    //     setShowDeleteModal(true);
+    //   },
+    //   backgroundColor: "#dc2626",
+    //   icon: <Trash2 size={10} />,
+    // },
   ];
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = (reason: string, otp: string) => {
     if (selectedAgent) {
+      console.log(
+        "Deleting agent:",
+        selectedAgent.name,
+        "Reason:",
+        reason,
+        "OTP:",
+        otp
+      );
       onDelete(selectedAgent);
       setShowDeleteModal(false);
       setSelectedAgent(null);
@@ -149,11 +158,8 @@ const AgentTable: React.FC<AgentTableProps> = ({
       </div>
 
       {showDeleteModal && selectedAgent && (
-        <ConfirmModal
-          isOpen={showDeleteModal}
-          title="Delete Agent"
-          message={`Are you sure you want to delete ${selectedAgent.name}? This action cannot be undone.`}
-          confirmText="Delete"
+        <DeleteWithReasonOtpModal
+          entityName={selectedAgent.name}
           onConfirm={handleConfirmDelete}
           onClose={() => {
             setShowDeleteModal(false);

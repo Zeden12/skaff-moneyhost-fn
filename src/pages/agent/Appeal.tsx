@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from "react";
+import Sidebar from "../../components/agent-dashboard/Sidebar";
+import Header from "../../components/agent-dashboard/Header";
 import AppealTable from "../../components/agent-appeal/AppealTable";
 import AppealFilters from "../../components/agent-appeal/AppealFilters";
 
@@ -230,15 +232,19 @@ const Appeal: React.FC = () => {
         onClose={handleDetailsModalClose}
         details={selected || {}}
       />
-      <div className="flex flex-col gap-6 p-4 lg:p-6 w-full max-w-6xl mx-auto">
-        <h2 className="text-white text-2xl sm:text-3xl font-bold mb-6">
-          Flagged Withdrawals
-        </h2>
-        <div className="flex flex-col md:flex-row md:items-center gap-2 mb-4">
-          <AppealFilters
-            search={search}
-            onSearchChange={setSearch}
-            dateRange={dateRange}
+      <div className="flex min-h-screen w-full bg-slate-900">
+        <Sidebar />
+        <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[10px] md:pl-0 pl-0">
+          <Header />
+          <div className="flex flex-col gap-6 p-4 lg:p-6 w-full max-w-6xl mx-auto">
+            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-6">
+              Flagged Withdrawals
+            </h2>
+            <div className="flex flex-col md:flex-row md:items-center gap-2 mb-4">
+              <AppealFilters
+                search={search}
+                onSearchChange={setSearch}
+                dateRange={dateRange}
                 onDateRangeChange={setDateRange}
               />
             </div>
@@ -255,6 +261,8 @@ const Appeal: React.FC = () => {
             </div>
             </div>
           </div>
+        </main>
+      </div>
     </>
   );
 };

@@ -11,7 +11,6 @@ import {
   banUser,
   unbanUser,
   verifyUser,
-  deleteUserByAdmin,
   // getAllAgents,
   // getAllBannedUsers,
 } from "../../api/users";
@@ -156,24 +155,6 @@ const Users: React.FC = () => {
     },
   });
 
-  const deleteUserMutation = useMutation({
-    mutationFn: async (user: AdminUser) => {
-      await deleteUserByAdmin(user.id);
-    },
-    onSuccess: (_, user) => {
-      queryClient.invalidateQueries({
-        queryKey: ["admin-users"],
-        exact: false,
-      });
-      showSuccessToast(
-        `User ${user.firstName} ${user.lastName} has been deleted successfully.`
-      );
-    },
-    onError: (error) => {
-      showErrorToast(error as any);
-    },
-  });
-
   // Handlers
   const mapFullUserToAdminUser = (user: FullUser): AdminUser => ({
     id: user.id,
@@ -249,9 +230,9 @@ const Users: React.FC = () => {
     setShowProfile(false);
     setSelectedUser(null);
   };
-  const handleDelete = (user: FullUser) => {
-    deleteUserMutation.mutate(mapFullUserToAdminUser(user));
-  };
+  // const handleDelete = (user: any) => {
+  // handleDelete(user);
+  // };
 
   // Responsive styles
   const containerStyle: React.CSSProperties = {
@@ -456,7 +437,6 @@ const Users: React.FC = () => {
                 onApprove={handleApprove}
                 onBan={handleBan}
                 onUnban={handleUnban}
-                onDelete={handleDelete}
               />
             </div>
           </div>

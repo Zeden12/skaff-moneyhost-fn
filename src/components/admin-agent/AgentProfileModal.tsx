@@ -54,10 +54,11 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
   minimal = false,
 }) => {
   const formatCurrency = (amount: number) => {
-    return `RWF ${amount.toLocaleString("en-RW", {
+    return new Intl.NumberFormat("en-RW", {
+      style: "currency",
+      currency: "RWF",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })}`;
+    }).format(amount);
   };
 
   // Transaction stats from backend
@@ -169,20 +170,6 @@ const AgentProfileModal: React.FC<AgentProfileModalProps> = ({
                   {agent.phone || agent.agentPhone || 'Not provided'}
                 </div>
               </div>
-              {/* {agent.balance !== undefined && (
-                <div>
-                  <div className="text-slate-400 text-xs font-medium mb-1">
-                    Account Balance
-                  </div>
-                  <div className="text-emerald-400 text-sm font-bold">
-                    {new Intl.NumberFormat("en-RW", {
-                      style: "currency",ag
-                      currency: "RWF",
-                      minimumFractionDigits: 0,
-                    }).format(agent.balance)}
-                  </div>
-                </div>
-              )} */}
               <div>
                 <div className="text-slate-400 text-xs font-medium mb-1">
                   Branch Name

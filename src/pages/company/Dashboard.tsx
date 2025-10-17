@@ -28,10 +28,11 @@ const Dashboard: React.FC = () => {
   const [error, setError] = React.useState<string | null>(null);
 
   const formatCurrency = (amount: number) => {
-    return `RWF ${amount.toLocaleString("en-RW", {
+    return new Intl.NumberFormat("en-RW", {
+      style: "currency",
+      currency: "RWF",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })}`;
+    }).format(amount);
   };
 
   // Load dashboard data

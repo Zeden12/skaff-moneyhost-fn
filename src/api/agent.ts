@@ -94,12 +94,12 @@ export async function createAgent(agentData: AgentData) {
 }
 
 export async function updateAgent(agentId: string, agentData: AgentData) {
-  const res = await api.put(`/api/agent/${agentId}`, agentData);
+  const res = await api.put(`/api/user/agents/${agentId}`, agentData);
   return res.data;
 }
 
 export async function deleteAgent(agentId: string) {
-  const res = await api.delete(`/api/agent/${agentId}`);
+  const res = await api.delete(`/api/user/agents/${agentId}`);
   return res.data;
 }
 /**
@@ -153,15 +153,4 @@ export async function fetchAgentTransactionStats(agentId: string): Promise<Agent
     return res.data.data;
   }
   throw new Error(res.data.message || "Failed to fetch agent transaction statistics");
-}
-
-/**
- * Get current agent's details (for logged-in agent)
- */
-export async function getCurrentAgent(): Promise<AgentApiResponse> {
-  const res = await api.get('/api/agent/me');
-  if (res.data.success && res.data.data) {
-    return res.data.data;
-  }
-  throw new Error(res.data.message || "Failed to fetch current agent details");
 }

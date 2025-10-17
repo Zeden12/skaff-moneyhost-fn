@@ -196,7 +196,6 @@ const Header: React.FC = () => {
                       updatedAt: "",
                       profileShareId: undefined,
                       wallet: undefined,
-                      balance: user.balance,
                     }
                   : undefined
               }

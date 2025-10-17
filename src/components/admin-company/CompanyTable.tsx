@@ -1,5 +1,5 @@
 import React from "react";
-import { Eye, Edit, Trash2 } from "lucide-react";
+import { Eye } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
 
@@ -10,15 +10,11 @@ type Company = AdminCompany;
 type CompanyTableProps = {
   companies: AdminCompany[];
   onViewProfile: (company: AdminCompany) => void;
-  onEdit: (company: AdminCompany) => void;
-  onDelete: (company: AdminCompany) => void;
 };
 
 const CompanyTable: React.FC<CompanyTableProps> = ({
   companies,
   onViewProfile,
-  onEdit,
-  onDelete,
 }) => {
 
   const columns: TableColumn<Company>[] = [
@@ -58,18 +54,6 @@ const CompanyTable: React.FC<CompanyTableProps> = ({
       onClick: (company: Company) => onViewProfile(company),
       backgroundColor: "#3b82f6",
       icon: <Eye size={10} />,
-    },
-    {
-      label: "Edit",
-      onClick: (company: Company) => onEdit(company),
-      backgroundColor: "#f59e0b",
-      icon: <Edit size={10} />,
-    },
-    {
-      label: "Delete",
-      onClick: (company: Company) => onDelete(company),
-      backgroundColor: "#dc2626",
-      icon: <Trash2 size={10} />,
     },
   ];
 

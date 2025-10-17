@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import Sidebar from "../../components/agent-dashboard/Sidebar";
+import Header from "../../components/agent-dashboard/Header";
 import PendingTable from "../../components/agent-pending/PendingTable";
 import PendingFilters from "../../components/agent-pending/PendingFilters";
 import { useQuery } from "@tanstack/react-query";
@@ -345,33 +347,37 @@ const Pending: React.FC = () => {
         onConfirm={handleWithdrawalModalConfirm}
         details={selected || {}}
       />
-      <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
-        <div className="flex flex-col gap-6">
-          <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
-            Pending Transactions
-          </h2>
-          <div className="flex flex-wrap gap-3 mb-6">
-            <button
-              onClick={() => setTypeFilter("Withdrawal")}
-              className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
-                typeFilter === "Withdrawal"
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-800 text-white"
-              }`}
-            >
-              View Pending Withdrawals
-            </button>
-            <button
-              onClick={() => setTypeFilter("Deposit")}
-              className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
-                typeFilter === "Deposit"
-                  ? "bg-green-500 text-white"
-                  : "bg-slate-800 text-white"
-              }`}
-            >
-              View Pending Deposits
-            </button>
-            <button
+      <div className="flex min-h-screen w-full bg-slate-900">
+        <Sidebar />
+        <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[10px] md:pl-0 pl-0">
+          <Header />
+          <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
+            <div className="flex flex-col gap-6">
+              <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
+                Pending Transactions
+              </h2>
+              <div className="flex flex-wrap gap-3 mb-6">
+                <button
+                  onClick={() => setTypeFilter("Withdrawal")}
+                  className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
+                    typeFilter === "Withdrawal"
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-800 text-white"
+                  }`}
+                >
+                  View Pending Withdrawals
+                </button>
+                <button
+                  onClick={() => setTypeFilter("Deposit")}
+                  className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
+                    typeFilter === "Deposit"
+                      ? "bg-green-500 text-white"
+                      : "bg-slate-800 text-white"
+                  }`}
+                >
+                  View Pending Deposits
+                </button>
+                <button
                   onClick={() => setTypeFilter(null)}
                   className={`px-4 py-2 rounded font-semibold text-base transition-colors duration-200 shadow-sm focus:outline-none ${
                     !typeFilter
@@ -403,6 +409,8 @@ const Pending: React.FC = () => {
               </div>
             </div>
           </div>
+        </main>
+      </div>
     </>
   );
 };
