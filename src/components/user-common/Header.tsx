@@ -120,7 +120,7 @@ const Header: React.FC = () => {
                 lastName: user.lastName ?? "",
                 email: user.email,
                 phone: user.phone ?? "",
-                balance: 1000000,
+                balance: user.balance ?? 0,
                 status: "approved",
               }}
               onClose={() => setShowProfileModal(false)}

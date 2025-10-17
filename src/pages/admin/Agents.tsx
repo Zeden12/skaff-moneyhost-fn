@@ -5,11 +5,13 @@ import StatCard from "../../components/admin-dashboard/StatCard";
 import AgentTable from "../../components/admin-agent/AgentTable";
 import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
 import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
-import { createAgent } from "../../api/agent";
+import EditAgentModal from "../../components/admin-agent/EditAgentModal";
+import { createAgent, deleteAgent } from "../../api/agent";
 import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
 import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchAgents } from "../../api/agent";
+import { showSuccessToast, showErrorToast } from "../../utils/errorHandler";
 
 
 type AgentWallet = {
@@ -41,6 +43,7 @@ const Agents: React.FC = () => {
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
   const [agentTransactionStats, setAgentTransactionStats] = useState<AgentTransactionStats | null>(null);
@@ -65,6 +68,18 @@ const Agents: React.FC = () => {
   const { data: statsData } = useQuery({
     queryKey: ["agent-stats"],
     queryFn: () => fetchAgentStats(),
+  });
+
+  // Delete agent mutation
+  const deleteAgentMutation = useMutation({
+    mutationFn: (agentId: string) => deleteAgent(agentId),
+    onSuccess: () => {
+      refetch();
+      showSuccessToast("Agent deleted successfully");
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
+    },
   });
 
   // Map API response to table format
@@ -128,8 +143,17 @@ const Agents: React.FC = () => {
     setShowDisable(true);
   };
   const handleDelete = (agent: Agent) => {
-    // TODO: Implement delete mutation and refetch
-    console.log("Delete agent:", agent);
+    deleteAgentMutation.mutate(agent.id);
+  };
+
+  const handleEdit = (agent: Agent) => {
+    setSelectedAgent(agent);
+    setShowEdit(true);
+  };
+
+  const handleEditSuccess = () => {
+    setShowEdit(false);
+    setSelectedAgent(null);
     refetch();
   };
   const handleCreate = async (
@@ -281,6 +305,7 @@ const Agents: React.FC = () => {
             onViewProfile={handleViewProfile}
             onEnable={handleEnable}
             onDisable={handleDisable}
+            onEdit={handleEdit}
             onDelete={handleDelete}
           />
         </div>
@@ -304,6 +329,16 @@ const Agents: React.FC = () => {
       )}
       {showDisable && selectedAgent && (
         <DisableAgentModal agent={selectedAgent} onClose={handleCloseModal} />
+      )}
+      {showEdit && selectedAgent && (
+        <EditAgentModal
+          agent={selectedAgent}
+          onUpdate={handleEditSuccess}
+          onClose={() => {
+            setShowEdit(false);
+            setSelectedAgent(null);
+          }}
+        />
       )}
     </div>
   );

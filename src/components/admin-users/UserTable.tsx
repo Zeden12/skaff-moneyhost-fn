@@ -2,7 +2,8 @@ import React from "react";
 import type { FullUser } from "../../types/User";
 import type { TableColumn } from "../../types/Table";
 import ReusableTable from "../common/ReusableTable";
-import { Eye, Power, UserCheck } from "lucide-react";
+import { Eye, Power, UserCheck, Trash2 } from "lucide-react";
+import ConfirmModal from "../admin-common/ConfirmModal";
 
 type UserTableProps = {
   users: FullUser[];
@@ -10,6 +11,7 @@ type UserTableProps = {
   onApprove: (user: FullUser) => void;
   onBan: (user: FullUser) => void;
   onUnban: (user: FullUser) => void;
+  onDelete: (user: FullUser) => void;
 };
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -18,7 +20,10 @@ const UserTable: React.FC<UserTableProps> = ({
   onApprove,
   onBan,
   onUnban,
+  onDelete,
 }) => {
+  const [showDeleteModal, setShowDeleteModal] = React.useState(false);
+  const [selectedUser, setSelectedUser] = React.useState<FullUser | null>(null);
 
   const columns: TableColumn<FullUser>[] = [
     { key: "firstName", label: "First Name", align: "left" },
@@ -76,9 +81,28 @@ const UserTable: React.FC<UserTableProps> = ({
             {user.isBanned ? "Unban" : "Ban"}
           </button>
         )}
+        <button
+          onClick={() => {
+            setSelectedUser(user);
+            setShowDeleteModal(true);
+          }}
+          className="rounded px-2 py-1 text-xs font-medium flex items-center gap-1"
+          style={{ backgroundColor: "#dc2626", color: "#fff", cursor: "pointer" }}
+        >
+          <Trash2 size={10} />
+          Delete
+        </button>
       </div>
     ) },
   ];
+
+  const handleConfirmDelete = () => {
+    if (selectedUser) {
+      onDelete(selectedUser);
+      setShowDeleteModal(false);
+      setSelectedUser(null);
+    }
+  };
 
   return (
     <>
@@ -91,6 +115,20 @@ const UserTable: React.FC<UserTableProps> = ({
         searchPlaceholder="Search users..."
         compact={true}
       />
+
+      {showDeleteModal && selectedUser && (
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          title="Delete User"
+          message={`Are you sure you want to delete ${selectedUser.firstName} ${selectedUser.lastName}? This action cannot be undone.`}
+          confirmText="Delete"
+          onConfirm={handleConfirmDelete}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setSelectedUser(null);
+          }}
+        />
+      )}
     </>
   );
 };

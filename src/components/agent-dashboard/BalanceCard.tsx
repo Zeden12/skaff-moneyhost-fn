@@ -22,12 +22,11 @@ const BalanceCard: React.FC<Props> = ({ balanceData }) => {
   const monthlyDeposits = 3000000; // mock
   const monthlyWithdrawals = 2100000; // mock
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-RW", {
-      style: "currency",
-      currency: "RWF",
+    const formatCurrency = (amount: number) => {
+    return `RWF ${amount.toLocaleString("en-RW", {
       minimumFractionDigits: 0,
-    }).format(amount);
+      maximumFractionDigits: 0,
+    })}`;
   };
 
   let deposits = balanceData.todayDeposits;
