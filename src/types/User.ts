@@ -17,6 +17,7 @@
   emailVerificationTokenExpires?: string;
   __v?: number;
   status?: "pending" | "approved" | "disabled";
+  balance?: number;
 }
 export interface User {
   id: string;
@@ -26,4 +27,5 @@ export interface User {
   firstName?: string;
   lastName?: string;
   phone?: string;
+  balance?: number;
 }

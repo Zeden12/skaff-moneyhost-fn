@@ -50,7 +50,7 @@ const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
           {company.availableShares?.toLocaleString()}
         </div>
         <div className="mb-3">
-          <span className="font-semibold">Deposited Money:</span> $
+          <span className="font-semibold">Deposited Money:</span> RWF 
           {company.depositedMoney?.toLocaleString()}
         </div>
         {/* <div className="mb-3">

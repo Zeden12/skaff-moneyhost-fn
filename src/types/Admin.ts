@@ -15,4 +15,5 @@ export interface Admin {
   wallet?: string;
   registrationNumber?: string;
   address?: string;
+  balance?: number;
 }

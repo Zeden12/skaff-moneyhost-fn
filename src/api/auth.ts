@@ -8,6 +8,7 @@ export interface User {
   firstName?: string
   lastName?: string
   phone?: string
+  balance?: number
 }
 
 export interface AuthPayload {
