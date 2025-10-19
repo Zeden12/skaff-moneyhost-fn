@@ -203,9 +203,7 @@ const AdminProfileModal: React.FC<AdminProfileModalProps> = ({
   onClose,
   canChangePassword = false,
   open = true,
-  minimal = false,
 }) => {
-  console.log("Minimal prop:", minimal);
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
