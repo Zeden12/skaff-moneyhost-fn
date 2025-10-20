@@ -2,26 +2,15 @@ import React from "react";
 import { ChevronDown, UserCircle } from "lucide-react";
 import NovuInbox from "../common/NovuInbox";
 import CompanyProfileModal from "./CompanyProfileModal";
-import { useQuery } from "@tanstack/react-query";
-import { getCurrentUser } from "../../api/auth";
+import { useAuth } from "../../contexts/AuthContext";
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
-
-  // Fetch current company info from backend
-  const {
-    data: company,
-    isLoading: companyLoading,
-    isError: companyError,
-  } = useQuery<any, Error>({
-    queryKey: ["currentUser"],
-    queryFn: () => getCurrentUser(),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
   const [showProfileModal, setShowProfileModal] = React.useState(false);
+
+  // Get company data from AuthContext instead of separate query
+  const { user: company, loading: companyLoading } = useAuth();
+  const companyError = false; // AuthContext handles errors internally
 
   return (
     <header
@@ -66,7 +55,7 @@ const Header: React.FC = () => {
               ? "Loading..."
               : companyError
               ? "Failed to load company"
-              : company
+              : company && company.role === 'company'
               ? `Hello, ${company.name ?? "Company"}`
               : "Hello"}
           </h1>
@@ -129,15 +118,15 @@ const Header: React.FC = () => {
                 ? ""
                 : companyError
                 ? ""
-                : company
+                : company && company.role === 'company'
                 ? company.name || "Company"
                 : ""}
             </span>
             <ChevronDown style={{ width: 18, height: 18, color: "#94a3b8" }} />
           </div>
-          {showProfileModal && company && (
+          {showProfileModal && company && company.role === 'company' && (
             <CompanyProfileModal
-              company={company}
+              company={company as any} // AuthContext User type is more generic than Company type
               onClose={() => setShowProfileModal(false)}
               open={showProfileModal}
             />

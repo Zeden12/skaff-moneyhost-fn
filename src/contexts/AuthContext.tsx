@@ -8,6 +8,7 @@ interface AuthContextType {
   setUser: (user: User | null) => void;
   logout: () => void;
   resetSessionTimer: () => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,6 +39,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     clearTimers();
     apiLogout(); // Clear token from localStorage
     clearUserCache(); // Clear user cache
+    
+    // Clear React Query cache to prevent cross-user data leakage
+    const queryClient = (window as any).queryClient;
+    if (queryClient) {
+      queryClient.clear();
+    }
+    
     setUser(null);
   }, [clearTimers]);
 
@@ -68,12 +76,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     sessionTimerRef.current = setTimeout(handleSessionExpiry, SESSION_TIMEOUT);
   }, [user, clearTimers, showWarning, handleSessionExpiry]);
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setUser(null);
+        return;
+      }
+      
+      const current = await getCurrentUser();
+      setUser(current);
+      resetSessionTimer();
+    } catch (e) {
+      // If token is invalid, clear it and set user to null
+      localStorage.removeItem('token');
+      setUser(null);
+    }
+  }, [resetSessionTimer]);
+
   useEffect(() => {
     const initUser = async () => {
       try {
         // Only try to get current user if token exists
         const token = localStorage.getItem('token');
         if (!token) {
+          clearUserCache(); // Clear any stale cache
           setUser(null);
           setLoading(false);
           return;
@@ -86,6 +113,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } catch (e) {
         // If token is invalid, clear it and set user to null
         localStorage.removeItem('token');
+        clearUserCache(); // Clear cache on error
         setUser(null);
       } finally {
         setLoading(false);
@@ -93,6 +121,35 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
     initUser();
   }, [resetSessionTimer]);
+
+  // Listen for storage changes (e.g., login/logout in another tab)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'token') {
+        const queryClient = (window as any).queryClient;
+        
+        if (!e.newValue) {
+          // Token was removed (logout)
+          clearUserCache();
+          if (queryClient) {
+            queryClient.clear();
+          }
+          setUser(null);
+        } else if (e.newValue !== e.oldValue) {
+          // Token changed (new login)
+          clearUserCache();
+          if (queryClient) {
+            queryClient.clear();
+          }
+          // Refresh user data with new token
+          refreshUser();
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [refreshUser]);
 
   // Listen for session expiry events from API interceptor
   useEffect(() => {
@@ -113,7 +170,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user, clearTimers]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, setUser, logout, resetSessionTimer }}>
+    <AuthContext.Provider value={{ user, loading, setUser, logout, resetSessionTimer, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

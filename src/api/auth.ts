@@ -25,15 +25,17 @@ export interface ApiResponse<T> {
 
 const API_URL = import.meta.env.VITE_API_URL as string
 
-// Cache for user data
+// Cache for user data - now token-specific to prevent cross-user data leakage
 let userCache: {
   data: User | null;
   timestamp: number;
   promise: Promise<User> | null;
+  token: string | null; // Track which token this cache belongs to
 } = {
   data: null,
   timestamp: 0,
   promise: null,
+  token: null,
 };
 
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
@@ -91,6 +93,9 @@ export async function logIn(data: {
   password: string
   userType?: 'user' | 'company'
 }): Promise<AuthPayload> {
+  // Clear any existing cache before login
+  clearUserCache();
+  
   const res = await api.post<ApiResponse<AuthPayload>>('/api/auth/login', data)
   
   // Store token in localStorage on successful login
@@ -108,6 +113,9 @@ export async function logInCompany(data: {
   email: string
   password: string
 }): Promise<AuthPayload> {
+  // Clear any existing cache before login
+  clearUserCache();
+  
   const res = await api.post<ApiResponse<AuthPayload>>('/api/auth/login', { ...data, userType: 'company' })
   
   // Store token in localStorage on successful login
@@ -123,14 +131,30 @@ export async function logInCompany(data: {
  */
 export async function getCurrentUser(): Promise<User> {
   const now = Date.now();
+  const currentToken = localStorage.getItem('token');
   
-  // Return cached data if it's still valid
-  if (userCache.data && (now - userCache.timestamp) < CACHE_DURATION) {
+  // If no token, clear cache and throw error
+  if (!currentToken) {
+    clearUserCache();
+    throw new Error('No authentication token found');
+  }
+  
+  // Check if cache belongs to current token and is still valid
+  const isCacheValid = userCache.data && 
+                      userCache.token === currentToken && 
+                      (now - userCache.timestamp) < CACHE_DURATION;
+  
+  if (isCacheValid && userCache.data) {
     return userCache.data;
   }
   
-  // If there's already a request in flight, return that promise
-  if (userCache.promise) {
+  // If cache is for different token, clear it
+  if (userCache.token && userCache.token !== currentToken) {
+    clearUserCache();
+  }
+  
+  // If there's already a request in flight for the same token, return that promise
+  if (userCache.promise && userCache.token === currentToken) {
     return userCache.promise;
   }
   
@@ -139,14 +163,14 @@ export async function getCurrentUser(): Promise<User> {
     .then((res) => {
       userCache.data = res.data.data;
       userCache.timestamp = now;
+      userCache.token = currentToken;
       userCache.promise = null;
       return res.data.data;
     })
     .catch((error) => {
       userCache.promise = null;
       // Clear cache on error
-      userCache.data = null;
-      userCache.timestamp = 0;
+      clearUserCache();
       throw error;
     });
   
@@ -160,6 +184,7 @@ export const clearUserCache = () => {
   userCache.data = null;
   userCache.timestamp = 0;
   userCache.promise = null;
+  userCache.token = null;
 };
 
 /**
