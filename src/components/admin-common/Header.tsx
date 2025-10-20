@@ -1,29 +1,9 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUser, User } from "../../api/auth";
-import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
+import { ChevronDown, UserCircle } from "lucide-react";
 import AdminProfileModal from "./AdminProfileModal";
-import NotificationBell from "./NotificationBell";
-import NotificationDropdown from "./NotificationDropdown";
-import { mockNotifications, Notification } from "../../types/Notification";
-
-const iconButtonStyle = {
-  padding: 8,
-  borderRadius: 10,
-  background: "none",
-  border: "none",
-  cursor: "pointer",
-  transition: "background 0.2s",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  height: 40,
-  width: 40,
-};
-const iconButtonHoverStyle = {
-  ...iconButtonStyle,
-  background: "#23263a",
-};
+import NovuInbox from "../common/NovuInbox";
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
@@ -40,28 +20,6 @@ const Header: React.FC = () => {
     refetchOnWindowFocus: false, // Don't refetch when window regains focus
     refetchOnMount: false, // Don't refetch on component mount if data exists
   });
-
-  const [notifications, setNotifications] =
-    React.useState<Notification[]>(mockNotifications);
-  const adminNotifications = notifications.filter(
-    (n) => n.target === "admin" || n.target === "all"
-  );
-  const [notifOpen, setNotifOpen] = React.useState(false);
-  const unreadCount = adminNotifications.filter((n) => !n.read).length;
-  // Use only notifBellButtonRef for both NotificationBell and NotificationDropdown
-  const notifBellButtonRef = React.useRef<HTMLButtonElement>(
-    null
-  ) as React.RefObject<HTMLButtonElement>;
-
-  const handleMarkRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  };
-
-  const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
 
   return (
     <header
@@ -109,37 +67,8 @@ const Header: React.FC = () => {
             position: "relative",
           }}
         >
-          <button
-            style={hovered === "sun" ? iconButtonHoverStyle : iconButtonStyle}
-            onMouseOver={() => setHovered("sun")}
-            onMouseOut={() => setHovered(null)}
-          >
-            <Sun style={{ width: 22, height: 22, color: "#94a3b8" }} />
-          </button>
-          <button
-            style={
-              hovered === "search" ? iconButtonHoverStyle : iconButtonStyle
-            }
-            onMouseOver={() => setHovered("search")}
-            onMouseOut={() => setHovered(null)}
-          >
-            <Search style={{ width: 22, height: 22, color: "#94a3b8" }} />
-          </button>
           {/* Notifications */}
-          <NotificationBell
-            unreadCount={unreadCount}
-            onClick={() => setNotifOpen((o) => !o)}
-            ref={notifBellButtonRef}
-          />
-          {notifOpen && (
-            <NotificationDropdown
-              notifications={adminNotifications}
-              onMarkRead={handleMarkRead}
-              onDelete={handleDeleteNotification}
-              onClose={() => setNotifOpen(false)}
-              anchorRef={notifBellButtonRef}
-            />
-          )}
+          <NovuInbox />
           {/* Admin Profile */}
           <div
             style={{

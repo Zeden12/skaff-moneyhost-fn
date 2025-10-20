@@ -6,6 +6,7 @@ import AgentTable from "../../components/admin-agent/AgentTable";
 import AgentProfileModal from "../../components/admin-agent/AgentProfileModal";
 import CreateAgentModal from "../../components/admin-agent/CreateAgentModal";
 import EditAgentModal from "../../components/admin-agent/EditAgentModal";
+import OTPModal from "../../components/common/OTPModal";
 import { createAgent, deleteAgent } from "../../api/agent";
 import EnableAgentModal from "../../components/admin-agent/EnableAgentModal";
 import DisableAgentModal from "../../components/admin-agent/DisableAgentModal";
@@ -46,6 +47,7 @@ const Agents: React.FC = () => {
   const [showEdit, setShowEdit] = useState(false);
   const [showEnable, setShowEnable] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
   const [agentTransactionStats, setAgentTransactionStats] = useState<AgentTransactionStats | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
@@ -81,6 +83,14 @@ const Agents: React.FC = () => {
       showErrorToast(error as any);
     },
   });
+
+  const handleOtpSuccess = () => {
+    if (selectedAgent) {
+      deleteAgentMutation.mutate(selectedAgent.id);
+      setShowOtpModal(false);
+      setSelectedAgent(null);
+    }
+  };
 
   // Map API response to table format
   const agents: Agent[] = useMemo(() => {
@@ -143,7 +153,8 @@ const Agents: React.FC = () => {
     setShowDisable(true);
   };
   const handleDelete = (agent: Agent) => {
-    deleteAgentMutation.mutate(agent.id);
+    setSelectedAgent(agent);
+    setShowOtpModal(true);
   };
 
   const handleEdit = (agent: Agent) => {
@@ -336,6 +347,19 @@ const Agents: React.FC = () => {
           onUpdate={handleEditSuccess}
           onClose={() => {
             setShowEdit(false);
+            setSelectedAgent(null);
+          }}
+        />
+      )}
+      {showOtpModal && selectedAgent && (
+        <OTPModal
+          isOpen={showOtpModal}
+          title="Delete Agent"
+          description={`Please verify your identity with OTP before deleting ${selectedAgent.name}. This action cannot be undone.`}
+          purpose="delete-agent"
+          onSuccess={handleOtpSuccess}
+          onClose={() => {
+            setShowOtpModal(false);
             setSelectedAgent(null);
           }}
         />

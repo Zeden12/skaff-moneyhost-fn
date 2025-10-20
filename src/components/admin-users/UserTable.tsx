@@ -3,7 +3,6 @@ import type { FullUser } from "../../types/User";
 import type { TableColumn } from "../../types/Table";
 import ReusableTable from "../common/ReusableTable";
 import { Eye, Power, UserCheck, Trash2 } from "lucide-react";
-import ConfirmModal from "../admin-common/ConfirmModal";
 
 type UserTableProps = {
   users: FullUser[];
@@ -22,9 +21,6 @@ const UserTable: React.FC<UserTableProps> = ({
   onUnban,
   onDelete,
 }) => {
-  const [showDeleteModal, setShowDeleteModal] = React.useState(false);
-  const [selectedUser, setSelectedUser] = React.useState<FullUser | null>(null);
-
   const columns: TableColumn<FullUser>[] = [
     { key: "firstName", label: "First Name", align: "left" },
     { key: "lastName", label: "Last Name", align: "left" },
@@ -83,8 +79,7 @@ const UserTable: React.FC<UserTableProps> = ({
         )}
         <button
           onClick={() => {
-            setSelectedUser(user);
-            setShowDeleteModal(true);
+            onDelete(user);
           }}
           className="rounded px-2 py-1 text-xs font-medium flex items-center gap-1"
           style={{ backgroundColor: "#dc2626", color: "#fff", cursor: "pointer" }}
@@ -95,14 +90,6 @@ const UserTable: React.FC<UserTableProps> = ({
       </div>
     ) },
   ];
-
-  const handleConfirmDelete = () => {
-    if (selectedUser) {
-      onDelete(selectedUser);
-      setShowDeleteModal(false);
-      setSelectedUser(null);
-    }
-  };
 
   return (
     <>
@@ -115,20 +102,6 @@ const UserTable: React.FC<UserTableProps> = ({
         searchPlaceholder="Search users..."
         compact={true}
       />
-
-      {showDeleteModal && selectedUser && (
-        <ConfirmModal
-          isOpen={showDeleteModal}
-          title="Delete User"
-          message={`Are you sure you want to delete ${selectedUser.firstName} ${selectedUser.lastName}? This action cannot be undone.`}
-          confirmText="Delete"
-          onConfirm={handleConfirmDelete}
-          onClose={() => {
-            setShowDeleteModal(false);
-            setSelectedUser(null);
-          }}
-        />
-      )}
     </>
   );
 };

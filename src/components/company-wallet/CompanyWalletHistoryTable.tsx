@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Eye, Calendar, DollarSign, User } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
+import { getMyCompanyWalletTransactions } from "../../api/companyWallet";
 
 interface Transaction {
   id: string;
@@ -24,46 +25,49 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+  });
 
-  // Mock data based on type
-  const getMockData = (): Transaction[] => {
-    const baseData = [
-      {
-        id: "1",
-        type: "deposit" as const,
-        amount: "RWF 5,000,000",
-        agent: "Agent Smith",
-        date: "2024-01-15",
-        status: "completed" as const,
-        reference: "DEP-2024-001",
-        notes: "Monthly deposit for operations",
-      },
-      {
-        id: "2",
-        type: "withdraw" as const,
-        amount: "RWF 2,500,000",
-        agent: "Agent Johnson",
-        date: "2024-01-14",
-        status: "completed" as const,
-        reference: "WTH-2024-001",
-        notes: "Emergency withdrawal for equipment",
-      },
-      {
-        id: "3",
-        type: "save" as const,
-        amount: "RWF 1,500,000",
-        agent: "Agent Brown",
-        date: "2024-01-13",
-        status: "pending" as const,
-        reference: "SAV-2024-001",
-        notes: "Long-term savings allocation",
-      },
-    ];
+  // Fetch transactions from API
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const response = await getMyCompanyWalletTransactions(type, pagination.page, 10);
+        
+        if (response.success) {
+          setTransactions(response.data.transactions);
+          setPagination({
+            page: response.data.page,
+            totalPages: response.data.totalPages,
+            total: response.data.total,
+          });
+        } else {
+          setError('Failed to fetch transactions');
+        }
+      } catch (err) {
+        console.error('Error fetching transactions:', err);
+        setError('Failed to fetch transactions');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    return baseData.filter((transaction) => transaction.type === type);
-  };
+    fetchTransactions();
+  }, [type, pagination.page]);
 
-  const transactions = getMockData();
+  // Reset page when type changes
+  useEffect(() => {
+    setPagination(prev => ({ ...prev, page: 1 }));
+  }, [type]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -208,12 +212,34 @@ const CompanyWalletHistoryTable: React.FC<CompanyWalletHistoryTableProps> = ({
 
   return (
     <div>
-      <ReusableTable
-        columns={columns}
-        data={transactions}
-        actions={actions}
-        emptyMessage={`No ${type} transactions found.`}
-      />
+      {loading ? (
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          padding: '40px',
+          color: '#94a3b8'
+        }}>
+          Loading transactions...
+        </div>
+      ) : error ? (
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          padding: '40px',
+          color: '#ef4444'
+        }}>
+          {error}
+        </div>
+      ) : (
+        <ReusableTable
+          columns={columns}
+          data={transactions}
+          actions={actions}
+          emptyMessage={`No ${type} transactions found.`}
+        />
+      )}
 
       {/* Modal */}
       {showModal && selectedTransaction && (

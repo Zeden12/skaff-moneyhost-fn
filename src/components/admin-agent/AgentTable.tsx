@@ -2,7 +2,6 @@ import React from "react";
 import { Eye, Edit, Trash2 } from "lucide-react";
 import ReusableTable from "../common/ReusableTable";
 import { TableColumn, TableAction } from "../../types/Table";
-import ConfirmModal from "../admin-common/ConfirmModal";
 
 type Agent = {
   id: string;
@@ -42,8 +41,6 @@ const AgentTable: React.FC<AgentTableProps> = ({
   onEdit,
   onDelete,
 }) => {
-  const [showDeleteModal, setShowDeleteModal] = React.useState(false);
-  const [selectedAgent, setSelectedAgent] = React.useState<Agent | null>(null);
 
   const columns: TableColumn<Agent>[] = [
     {
@@ -116,22 +113,11 @@ const AgentTable: React.FC<AgentTableProps> = ({
     },
     {
       label: "Delete",
-      onClick: (agent: Agent) => {
-        setSelectedAgent(agent);
-        setShowDeleteModal(true);
-      },
+      onClick: (agent: Agent) => onDelete(agent),
       backgroundColor: "#dc2626",
       icon: <Trash2 size={10} />,
     },
   ];
-
-  const handleConfirmDelete = () => {
-    if (selectedAgent) {
-      onDelete(selectedAgent);
-      setShowDeleteModal(false);
-      setSelectedAgent(null);
-    }
-  };
 
   return (
     <>
@@ -147,20 +133,6 @@ const AgentTable: React.FC<AgentTableProps> = ({
           compact={true}
         />
       </div>
-
-      {showDeleteModal && selectedAgent && (
-        <ConfirmModal
-          isOpen={showDeleteModal}
-          title="Delete Agent"
-          message={`Are you sure you want to delete ${selectedAgent.name}? This action cannot be undone.`}
-          confirmText="Delete"
-          onConfirm={handleConfirmDelete}
-          onClose={() => {
-            setShowDeleteModal(false);
-            setSelectedAgent(null);
-          }}
-        />
-      )}
     </>
   );
 };

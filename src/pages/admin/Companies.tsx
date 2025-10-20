@@ -5,7 +5,7 @@ import CompanyFilters from "../../components/admin-company/CompanyFilters";
 import CompanyProfileModal from "../../components/admin-company/CompanyProfileModal";
 import CreateCompanyModal from "../../components/admin-company/CreateCompanyModal";
 import EditCompanyModal from "../../components/admin-company/EditCompanyModal";
-import ConfirmModal from "../../components/admin-common/ConfirmModal";
+import OTPModal from "../../components/common/OTPModal";
 import StatCard from "../../components/admin-dashboard/StatCard";
 import { fetchCompanies, deleteCompany } from "../../api/company";
 import { showSuccessToast, showErrorToast } from "../../utils/errorHandler";
@@ -21,7 +21,7 @@ const Companies: React.FC = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
-  const [showDelete, setShowDelete] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
   const [loading, setLoading] = useState(true);
@@ -158,16 +158,16 @@ const Companies: React.FC = () => {
 
   const handleDelete = (company: AdminCompany) => {
     setSelectedCompany(company);
-    setShowDelete(true);
+    setShowOtpModal(true);
   };
 
-  const handleConfirmDelete = async () => {
+  const handleOtpSuccess = async () => {
     if (!selectedCompany) return;
 
     try {
       await deleteCompany(selectedCompany.id);
       loadCompanies();
-      setShowDelete(false);
+      setShowOtpModal(false);
       setSelectedCompany(null);
       showSuccessToast("Company deleted successfully");
     } catch (error: any) {
@@ -409,15 +409,15 @@ const Companies: React.FC = () => {
           }}
         />
       )}
-      {showDelete && selectedCompany && (
-        <ConfirmModal
-          isOpen={showDelete}
+      {showOtpModal && selectedCompany && (
+        <OTPModal
+          isOpen={showOtpModal}
           title="Delete Company"
-          message={`Are you sure you want to delete ${selectedCompany.name}? This action cannot be undone.`}
-          confirmText="Delete"
-          onConfirm={handleConfirmDelete}
+          description={`Please verify your identity with OTP before deleting ${selectedCompany.name}. This action cannot be undone.`}
+          purpose="delete-company"
+          onSuccess={handleOtpSuccess}
           onClose={() => {
-            setShowDelete(false);
+            setShowOtpModal(false);
             setSelectedCompany(null);
           }}
         />

@@ -1,9 +1,7 @@
 import React from "react";
 import { ChevronDown, UserCircle } from "lucide-react";
 import AgentProfileModal from "../admin-agent/AgentProfileModal";
-import NotificationBell from "../admin-common/NotificationBell";
-import NotificationDropdown from "../admin-common/NotificationDropdown";
-import { mockNotifications, Notification } from "../../types/Notification";
+import NovuInbox from "../common/NovuInbox";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentAgent } from "../../api/agent";
 
@@ -28,26 +26,6 @@ const Header: React.FC = () => {
     refetchOnMount: false,
   });
 
-  const [notifications, setNotifications] =
-    React.useState<Notification[]>(mockNotifications);
-  const agentNotifications = notifications.filter(
-    (n) => n.target === "agent" || n.target === "all"
-  );
-  const [notifOpen, setNotifOpen] = React.useState(false);
-  const unreadCount = agentNotifications.filter((n) => !n.read).length;
-  // Ref for NotificationBell and NotificationDropdown (button)
-  const notifBellButtonRef = React.useRef<HTMLButtonElement>(null);
-
-  const handleMarkRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  };
-
-  const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
-
   return (
     <header className="bg-[#181c2f] border-b border-slate-800 px-4 md:px-10 h-[72px] flex items-center w-full max-w-full">
       <div className="flex items-center justify-between w-full">
@@ -64,24 +42,7 @@ const Header: React.FC = () => {
         </div>
         <div className="flex items-center gap-4 md:gap-6 relative">
           {/* Notifications */}
-          <div className="relative inline-block">
-            <NotificationBell
-              unreadCount={unreadCount}
-              onClick={() => setNotifOpen((o) => !o)}
-              ref={notifBellButtonRef}
-            />
-            {notifOpen && (
-              <NotificationDropdown
-                notifications={agentNotifications}
-                onMarkRead={handleMarkRead}
-                onDelete={handleDeleteNotification}
-                onClose={() => setNotifOpen(false)}
-                anchorRef={
-                  notifBellButtonRef as React.RefObject<HTMLButtonElement>
-                }
-              />
-            )}
-          </div>
+          <NovuInbox />
           {/* Agent Profile */}
           <div
             className={`flex items-center gap-2 md:gap-2.5 cursor-pointer rounded-lg px-2.5 py-1 transition-colors ${

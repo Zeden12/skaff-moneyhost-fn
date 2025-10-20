@@ -2,6 +2,7 @@ import axios, { AxiosInstance } from 'axios'
 
 export interface User {
   id: string
+  _id?: string
   email: string
   name?: string
   role?: string

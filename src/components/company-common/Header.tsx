@@ -1,29 +1,9 @@
 import React from "react";
-import { Search, Sun, ChevronDown, UserCircle } from "lucide-react";
-import NotificationBell from "../admin-common/NotificationBell";
-import NotificationDropdown from "../admin-common/NotificationDropdown";
-import { mockNotifications, Notification } from "../../types/Notification";
+import { ChevronDown, UserCircle } from "lucide-react";
+import NovuInbox from "../common/NovuInbox";
 import CompanyProfileModal from "./CompanyProfileModal";
 import { useQuery } from "@tanstack/react-query";
 import { getCurrentUser } from "../../api/auth";
-
-const iconButtonStyle = {
-  padding: 10,
-  borderRadius: 10,
-  background: "none",
-  border: "none",
-  cursor: "pointer",
-  transition: "background 0.2s",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  height: 40,
-  width: 40,
-};
-const iconButtonHoverStyle = {
-  ...iconButtonStyle,
-  background: "#23263a",
-};
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
@@ -41,24 +21,7 @@ const Header: React.FC = () => {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
   });
-  const [notifications, setNotifications] =
-    React.useState<Notification[]>(mockNotifications);
-  const companyNotifications = notifications.filter(
-    (n) => n.target === "user" || n.target === "all"
-  );
-  const [notifOpen, setNotifOpen] = React.useState(false);
-  const unreadCount = companyNotifications.filter((n) => !n.read).length;
-  const notifBellRef = React.useRef<HTMLButtonElement>(null);
   const [showProfileModal, setShowProfileModal] = React.useState(false);
-
-  const handleMarkRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  };
-  const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
 
   return (
     <header
@@ -117,37 +80,8 @@ const Header: React.FC = () => {
             minWidth: 0,
           }}
         >
-          <button
-            style={hovered === "sun" ? iconButtonHoverStyle : iconButtonStyle}
-            onMouseOver={() => setHovered("sun")}
-            onMouseOut={() => setHovered(null)}
-          >
-            <Sun style={{ width: 22, height: 22, color: "#94a3b8" }} />
-          </button>
-          <button
-            style={
-              hovered === "search" ? iconButtonHoverStyle : iconButtonStyle
-            }
-            onMouseOver={() => setHovered("search")}
-            onMouseOut={() => setHovered(null)}
-          >
-            <Search style={{ width: 22, height: 22, color: "#94a3b8" }} />
-          </button>
           {/* Notifications */}
-          <NotificationBell
-            unreadCount={unreadCount}
-            onClick={() => setNotifOpen((o) => !o)}
-            ref={notifBellRef}
-          />
-          {notifOpen && (
-            <NotificationDropdown
-              notifications={companyNotifications}
-              onMarkRead={handleMarkRead}
-              onDelete={handleDeleteNotification}
-              onClose={() => setNotifOpen(false)}
-              anchorRef={notifBellRef}
-            />
-          )}
+          <NovuInbox />
           <div
             style={{
               display: "flex",
