@@ -1,25 +1,16 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getCurrentUser, User } from "../../api/auth";
 import { ChevronDown, UserCircle } from "lucide-react";
 import AdminProfileModal from "./AdminProfileModal";
 import NovuInbox from "../common/NovuInbox";
+import { useAuth } from "../../contexts/AuthContext";
 
 const Header: React.FC = () => {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const [showProfile, setShowProfile] = React.useState(false);
-  const {
-    data: user,
-    isLoading,
-    isError,
-  } = useQuery<User, Error>({
-    queryKey: ["currentUser"],
-    queryFn: () => getCurrentUser(),
-    staleTime: 5 * 60 * 1000, // 5 minutes - data is considered fresh for 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes - cache data for 10 minutes
-    refetchOnWindowFocus: false, // Don't refetch when window regains focus
-    refetchOnMount: false, // Don't refetch on component mount if data exists
-  });
+  
+  // Use AuthContext instead of separate React Query to prevent cache issues
+  const { user, loading: isLoading } = useAuth();
+  const isError = false; // AuthContext handles errors internally
 
   return (
     <header

@@ -9,8 +9,8 @@ type Company = {
   phone?: string;
   registrationNumber?: string;
   address?: string;
-  balance: number;
-  status: "enabled" | "disabled";
+  balance?: number;
+  status?: "enabled" | "disabled";
 };
 
 type CompanyProfileModalProps = {
@@ -20,7 +20,10 @@ type CompanyProfileModalProps = {
 };
 
 // Utility Functions
-const formatCurrency = (amount: number) => {
+const formatCurrency = (amount: number | undefined) => {
+  if (amount === undefined || amount === null || isNaN(amount)) {
+    return "RWF 0";
+  }
   return `RWF ${amount.toLocaleString("en-RW", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,

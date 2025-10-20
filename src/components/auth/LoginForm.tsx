@@ -14,7 +14,7 @@ const loginSchema = z.object({
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
-  const { setUser, resetSessionTimer } = useAuth();
+  const { refreshUser } = useAuth();
   const [form, setForm] = useState<{ email: string; password: string }>({
     email: "",
     password: "",
@@ -62,10 +62,11 @@ const LoginForm: React.FC = () => {
       // Clear user cache to ensure fresh data on next fetch
       clearUserCache();
       
-      setUser(user);
-      resetSessionTimer();
+      // Use the refreshUser method to fetch fresh data from /api/auth/me
+      await refreshUser();
+      
       showSuccessToast(
-        `Logged in successfully${user.lastName ? `, ${user.lastName}` : ""}!`
+        `Logged in successfully${user.name || user.lastName ? `, ${user.name || user.lastName}` : ""}!`
       );
       
       if (user.role === "admin") {
