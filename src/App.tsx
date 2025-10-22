@@ -1,4 +1,4 @@
-import TailwindTest from "./pages/TailwindTest";
+
 // import React from "react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
@@ -142,7 +142,6 @@ function App() {
               <Route path="vip-room" element={<VipRoom />} />
               <Route index element={<UserDashboard />} />
             </Route>
-            <Route path="/tailwind-test" element={<TailwindTest />} />
           </Routes>
         </div>
       </Router>

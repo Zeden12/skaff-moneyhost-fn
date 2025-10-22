@@ -4,17 +4,20 @@ const Footer = () => (
   <footer className="w-full bg-slate-900 border-t border-slate-700 mt-8">
     <div className="max-w-6xl mx-auto px-6 py-4">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        
-
-        <div className="text-white font-bold text-sm sm:text-base tracking-wide text-center sm:text-left order-1 sm:order-1">
-          SKAFF MONEY HOST
+        <div className="flex flex-col text-center sm:text-left order-1 sm:order-1">
+          <div className="text-white font-bold text-sm sm:text-base tracking-wide">
+            SKAFF MONEY HOST
+          </div>
+          <div className="text-slate-400 text-xs sm:text-sm mt-2">
+            1234 Kigali Rd., Nyarugenge, Kigali
+            <div>Phone: +250 788 000 000</div>
+            <div>Email: info@skaffmoneyhost.test</div>
+          </div>
         </div>
-
 
         <div className="text-slate-400 text-xs sm:text-sm text-center order-3 sm:order-2">
           © SKAFF MONEY HOST – 2025
         </div>
-
 
         <div className="flex items-center gap-3 order-2 sm:order-3">
           <a
