@@ -139,12 +139,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
+    return `RWF ${amount.toLocaleString('en-RW', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(amount);
+    })}`;
   };
 
   const getStatusColor = (status: string) => {

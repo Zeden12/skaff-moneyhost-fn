@@ -1,7 +1,5 @@
 import React, { useState, useMemo } from "react";
 import type { Log } from "../../types/Log";
-import Sidebar from "../../components/agent-dashboard/Sidebar";
-import Header from "../../components/agent-dashboard/Header";
 import LogTable from "../../components/agent-logs/LogTable";
 import LogFilters from "../../components/agent-logs/LogFilters";
 
@@ -234,22 +232,18 @@ const Logs: React.FC = () => {
     </div>
   );
   return (
-    <div className="flex min-h-screen w-full bg-slate-900">
-      <Sidebar />
-      <main className="flex-1 flex flex-col min-h-screen transition-all duration-200 md:ml-[10px] md:pl-0 pl-0">
-        <Header />
-        <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
-          <div className="flex flex-col gap-6">
-            <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
-              Agent Logs
-            </h2>
-            <LogDetailsModal
-              open={showLogDetails}
-              onClose={handleCloseModal}
-              log={selectedLog}
-            />
-            <LogFilters
-              onFilter={setFilters}
+    <div className="w-full max-w-7xl mx-auto p-4 lg:p-6">
+      <div className="flex flex-col gap-6">
+        <h2 className="text-white text-2xl sm:text-3xl font-bold mb-8">
+          Agent Logs
+        </h2>
+        <LogDetailsModal
+          open={showLogDetails}
+          onClose={handleCloseModal}
+          log={selectedLog}
+        />
+        <LogFilters
+          onFilter={setFilters}
               actionTypeOptions={ACTION_TYPE_OPTIONS}
               roleOptions={["USER", "COMPANY", "AGENT"]}
             />
@@ -278,8 +272,6 @@ const Logs: React.FC = () => {
             </div>
           </div>
         </div>
-      </main>
-    </div>
   );
 };
 
