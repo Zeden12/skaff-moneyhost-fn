@@ -73,11 +73,10 @@ const InterestPayout: React.FC = () => {
    ];
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-RW", {
-      style: "currency", 
-      currency: "RWF",
+    return `RWF ${amount.toLocaleString("en-RW", {
       minimumFractionDigits: 0,
-    }).format(amount);
+      maximumFractionDigits: 0,
+    })}`;
   };
 
   const formatDate = (dateString?: string | null) => {

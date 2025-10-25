@@ -2,7 +2,7 @@ import React from "react";
 import type { FullUser } from "../../types/User";
 import type { TableColumn } from "../../types/Table";
 import ReusableTable from "../common/ReusableTable";
-import { Eye, Power, UserCheck } from "lucide-react";
+import { Eye, Power, UserCheck, Trash2 } from "lucide-react";
 
 type UserTableProps = {
   users: FullUser[];
@@ -10,6 +10,7 @@ type UserTableProps = {
   onApprove: (user: FullUser) => void;
   onBan: (user: FullUser) => void;
   onUnban: (user: FullUser) => void;
+  onDelete: (user: FullUser) => void;
 };
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -18,8 +19,8 @@ const UserTable: React.FC<UserTableProps> = ({
   onApprove,
   onBan,
   onUnban,
+  onDelete,
 }) => {
-
   const columns: TableColumn<FullUser>[] = [
     { key: "firstName", label: "First Name", align: "left" },
     { key: "lastName", label: "Last Name", align: "left" },
@@ -76,6 +77,16 @@ const UserTable: React.FC<UserTableProps> = ({
             {user.isBanned ? "Unban" : "Ban"}
           </button>
         )}
+        <button
+          onClick={() => {
+            onDelete(user);
+          }}
+          className="rounded px-2 py-1 text-xs font-medium flex items-center gap-1"
+          style={{ backgroundColor: "#dc2626", color: "#fff", cursor: "pointer" }}
+        >
+          <Trash2 size={10} />
+          Delete
+        </button>
       </div>
     ) },
   ];

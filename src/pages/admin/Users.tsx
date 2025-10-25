@@ -11,6 +11,7 @@ import {
   banUser,
   unbanUser,
   verifyUser,
+  deleteUserByAdmin,
   // getAllAgents,
   // getAllBannedUsers,
 } from "../../api/users";
@@ -155,6 +156,24 @@ const Users: React.FC = () => {
     },
   });
 
+  const deleteUserMutation = useMutation({
+    mutationFn: async (user: AdminUser) => {
+      await deleteUserByAdmin(user.id);
+    },
+    onSuccess: (_, user) => {
+      queryClient.invalidateQueries({
+        queryKey: ["admin-users"],
+        exact: false,
+      });
+      showSuccessToast(
+        `User ${user.firstName} ${user.lastName} has been deleted successfully.`
+      );
+    },
+    onError: (error) => {
+      showErrorToast(error as any);
+    },
+  });
+
   // Handlers
   const mapFullUserToAdminUser = (user: FullUser): AdminUser => ({
     id: user.id,
@@ -190,6 +209,8 @@ const Users: React.FC = () => {
       unbanUserMutation.mutate(mapFullUserToAdminUser(user));
     } else if (type === "approve") {
       verifyUserMutation.mutate(mapFullUserToAdminUser(user));
+    } else if (type === "delete") {
+      deleteUserMutation.mutate(mapFullUserToAdminUser(user));
     }
 
     setShowOtpModal(false);
@@ -203,7 +224,7 @@ const Users: React.FC = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [otpAction, setOtpAction] = useState<{
-    type: "ban" | "unban" | "approve";
+    type: "ban" | "unban" | "approve" | "delete";
     user: FullUser;
   } | null>(null);
   // const [page, setPage] = useState(1);
@@ -230,9 +251,10 @@ const Users: React.FC = () => {
     setShowProfile(false);
     setSelectedUser(null);
   };
-  // const handleDelete = (user: any) => {
-  // handleDelete(user);
-  // };
+  const handleDelete = (user: FullUser) => {
+    setOtpAction({ type: "delete", user });
+    setShowOtpModal(true);
+  };
 
   // Responsive styles
   const containerStyle: React.CSSProperties = {
@@ -437,6 +459,7 @@ const Users: React.FC = () => {
                 onApprove={handleApprove}
                 onBan={handleBan}
                 onUnban={handleUnban}
+                onDelete={handleDelete}
               />
             </div>
           </div>
@@ -459,6 +482,8 @@ const Users: React.FC = () => {
               ? "Ban User"
               : otpAction.type === "unban"
               ? "Unban User"
+              : otpAction.type === "delete"
+              ? "Delete User"
               : "Approve User"
           }
           description={`Please verify your identity with OTP before ${
@@ -466,9 +491,11 @@ const Users: React.FC = () => {
               ? "banning"
               : otpAction.type === "unban"
               ? "unbanning"
+              : otpAction.type === "delete"
+              ? "deleting"
               : "approving"
           } ${otpAction.user.firstName} ${otpAction.user.lastName}.`}
-          purpose="general"
+          purpose={otpAction.type === "delete" ? "delete-user" : "general"}
         />
       )}
     </div>
