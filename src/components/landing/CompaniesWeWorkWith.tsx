@@ -10,8 +10,8 @@ const companies: CompanyWeWorkWith[] = [
   { name: "Skaff Academy", logo: "/images/companies/skaff-academy.jpeg" },
   { name: "Skaff Core Graphix",logo: "/images/companies/skaff-core-graphix.jpeg" },
   {
-    name: "Skaff Arch Construct",
-    logo: "/images/companies/skaff-arch-construct.jpeg",
+    name: "Skaff Brand",
+    logo: "/images/companies/skaff-brand.jpeg",
   },
   { name: "Skaff Arch", logo: "/images/companies/skaff-arch.jpeg" },
   { name: "Skaff Industry", logo: "/images/companies/skaff-industry.jpeg" },
