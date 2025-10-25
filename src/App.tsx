@@ -1,4 +1,3 @@
-
 // import React from "react";
 import { AuthProvider } from "./contexts/AuthContext";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
@@ -17,6 +16,8 @@ import Users from "./pages/admin/Users";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import EmailVerification from "./components/EmailVerification";
+import SupportPage from "./pages/SupportPage";
+import Contact from "./pages/Contact";
 import Logs from "./pages/admin/Logs";
 import Companies from "./pages/admin/Companies";
 import Agents from "./pages/admin/Agents";
@@ -68,16 +69,27 @@ function App() {
             <Route path="/auth/login" element={<Login />} />
             <Route path="/auth/signup" element={<Signup />} />
             <Route path="/auth/forgot-password" element={<ForgotPassword />} />
-            <Route path="/auth/reset-password/:token" element={<ResetPassword />} />
-            <Route path="/auth/verify-email/:token" element={<EmailVerification />} />
+            <Route
+              path="/auth/reset-password/:token"
+              element={<ResetPassword />}
+            />
+            <Route
+              path="/auth/verify-email/:token"
+              element={<EmailVerification />}
+            />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/contact" element={<Contact />} />
 
-            <Route path="/admin" element={
-              <ProtectedRoute>
-                <RoleRoute allowedRoles="admin">
-                  <AdminLayout />
-                </RoleRoute>
-              </ProtectedRoute>
-            }>
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles="admin">
+                    <AdminLayout />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            >
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="users" element={<Users />} />
@@ -86,18 +98,24 @@ function App() {
               <Route path="agents" element={<Agents />} />
               <Route path="shares" element={<Shares />} />
               <Route path="investors" element={<Investors />} />
-              <Route path="investment-management" element={<InvestmentManagement />} />
+              <Route
+                path="investment-management"
+                element={<InvestmentManagement />}
+              />
               <Route path="wallet" element={<AdminWallet />} />
               <Route path="appeal" element={<AdminAppeal />} />
             </Route>
 
-            <Route path="/agent" element={
-              <ProtectedRoute>
-                <RoleRoute allowedRoles="agent">
-                  <AgentLayout />
-                </RoleRoute>
-              </ProtectedRoute>
-            }>
+            <Route
+              path="/agent"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles="agent">
+                    <AgentLayout />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            >
               <Route index element={<AgentDashboard />} />
               <Route path="dashboard" element={<AgentDashboard />} />
               <Route path="pending" element={<Pending />} />
@@ -106,13 +124,16 @@ function App() {
               <Route path="reports" element={<Reports />} />
             </Route>
 
-            <Route path="/company" element={
-              <ProtectedRoute>
-                <RoleRoute allowedRoles="company">
-                  <CompanyLayout />
-                </RoleRoute>
-              </ProtectedRoute>
-            }>
+            <Route
+              path="/company"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles="company">
+                    <CompanyLayout />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            >
               <Route index element={<CompanyDashboard />} />
               <Route path="dashboard" element={<CompanyDashboard />} />
               <Route path="shares" element={<CompanyShares />} />
@@ -124,13 +145,16 @@ function App() {
               <Route path="reports" element={<CompanyReports />} />
             </Route>
 
-            <Route path="/user" element={
-              <ProtectedRoute>
-                <RoleRoute allowedRoles="user">
-                  <UserLayout />
-                </RoleRoute>
-              </ProtectedRoute>
-            }>
+            <Route
+              path="/user"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles="user">
+                    <UserLayout />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            >
               <Route path="dashboard" element={<UserDashboard />} />
               <Route path="investments" element={<InvestmentOpportunities />} />
               <Route path="shares" element={<UserShares />} />

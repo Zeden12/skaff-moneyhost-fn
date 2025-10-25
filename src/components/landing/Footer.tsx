@@ -9,9 +9,40 @@ const Footer = () => (
             SKAFF MONEY HOST
           </div>
           <div className="text-slate-400 text-xs sm:text-sm mt-2">
-            1234 Kigali Rd., Nyarugenge, Kigali
-            <div>Phone: +250 788 000 000</div>
-            <div>Email: info@skaffmoneyhost.test</div>
+            Kigali, Gasabo, Gisozi — near Gisozi sector
+            <div>Total Energy Building, Floor 1</div>
+            <div>
+              Phone:{" "}
+              <a
+                className="text-slate-300 hover:underline"
+                href="tel:+250788732295"
+              >
+                +250 788 732 295
+              </a>
+              ,{" "}
+              <a
+                className="text-slate-300 hover:underline"
+                href="tel:+250788338877"
+              >
+                +250 788 338 877
+              </a>
+            </div>
+            <div>
+              Email:{" "}
+              <a
+                className="text-slate-300 hover:underline"
+                href="mailto:info@skaffmoneyhost.com"
+              >
+                info@skaffmoneyhost.com
+              </a>
+              ,{" "}
+              <a
+                className="text-slate-300 hover:underline"
+                href="mailto:support@skaffmoneyhost.com"
+              >
+                support@skaffmoneyhost.com
+              </a>
+            </div>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { HelpCircle } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import skaffLogo from "../../assets/images/skaff-logo.jpeg";
 
@@ -7,7 +8,6 @@ const Navbar = () => {
   const location = useLocation();
 
   const isAuthPage = location.pathname.startsWith("/auth");
-
 
   const getDashboardRoute = () => {
     if (!user) return "/dashboard";
@@ -20,7 +20,7 @@ const Navbar = () => {
       case "company":
         return "/company/dashboard";
       default:
-        return "/user/dashboard"; 
+        return "/user/dashboard";
     }
   };
 
@@ -44,7 +44,6 @@ const Navbar = () => {
 
           <div className="flex items-center space-x-3">
             {user ? (
-
               <Link
                 to={getDashboardRoute()}
                 className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-blue-500/25"
@@ -52,7 +51,6 @@ const Navbar = () => {
                 Go to Dashboard
               </Link>
             ) : isAuthPage ? (
-
               <Link
                 to="/"
                 className="px-4 py-2.5 rounded-lg bg-slate-800/50 backdrop-blur-sm border border-slate-600 font-semibold text-white text-sm transition-all duration-200 hover:bg-slate-700/50 hover:border-slate-500 hover:scale-105 active:scale-95"
@@ -60,8 +58,14 @@ const Navbar = () => {
                 Back to Home
               </Link>
             ) : (
-
               <>
+                <Link
+                  to="/support"
+                  className="px-3 py-2 rounded-lg text-sm text-white/90 hover:text-white/100 flex items-center gap-2 border border-transparent hover:bg-slate-800/40 transition-colors"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  Support
+                </Link>
                 <Link
                   to="/auth/login"
                   className="px-4 py-2.5 rounded-lg bg-slate-800/50 backdrop-blur-sm border border-slate-600 font-semibold text-white text-sm transition-all duration-200 hover:bg-slate-700/50 hover:border-slate-500 hover:scale-105 active:scale-95"
